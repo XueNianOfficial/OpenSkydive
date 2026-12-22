@@ -1,41 +1,44 @@
-# OpenSkydive 本地开发
+# OpenSkydive 本地开发与早期原型记录
 
-**当前版本**　从 [Atlas 复现指南](./docs/REPRODUCE.md) 开始。另见[第十三阶段](./research/ATLAS.md)、[第十二阶段](./research/STUDIO.md)、[第十一阶段](./research/CONTINUUM.md)。下文记录早期阶段的开发流程。文中提及的权重和回放需要在本地生成。
+简体中文 | [English](./DEVELOPMENT.en.md) · [项目首页](./README.md) · [Atlas 复现指南](./docs/REPRODUCE.md)
 
-第十阶段的 [motor](./openskydive/motor/) 根据单帧画面和模型记忆逐步操作云港桌面。使用 `python -m openskydive.motor --task split --seed 31184 --layout 592703` 运行联合权重。见[复现命令、消融结果与边界](./research/MOTOR.md)和逐步回放（本地生成的 `artifacts/motor/live/index.html`）。
+当前主线版本请直接从 [Atlas 复现指南](./docs/REPRODUCE.md) 开始。下文汇总各历史阶段的源码与报告入口，并保留第一阶段原型环境、离线检查和初始实验记录。文中涉及的模型权重与本地回放均需在本地生成。
 
-第九阶段新增[视觉点击定位和分段改派](./research/GROUNDING.md)。在[云港桌面](./research/harbor.html)的任务菜单中可独立设置布局编号。定位器、采集、训练、对照与回放生成见 [grounding](./openskydive/grounding/)。
+## 各阶段源码与文档索引
 
-第八阶段将冻结的 Qwen 视觉编码器和新训练的 GRU、循环 Transformer 接入云港。见[桌面策略的训练、测试和已知限制](./research/PILOT.md)与 [pilot 源码](./openskydive/pilot/)。模型决策回放（本地生成的 `artifacts/pilot/live/index.html`）由评测截图生成。
+| 阶段 | 模块路径 | 报告与回放入口 | 说明 |
+|---|---|---|---|
+| 13 · Atlas | [openskydive/atlas](./openskydive/atlas/) | [ATLAS.md](./research/ATLAS.md) · [INTERNALS.md](./docs/INTERNALS.md) | 语言条件全屏视觉定位与可学习记忆更新（当前版本） |
+| 12 · Studio | [openskydive/studio](./openskydive/studio/) | [STUDIO.md](./research/STUDIO.md) | 异步桌面采集、动态对象发现与长程延迟回忆 |
+| 11 · Continuum | [openskydive/continuum](./openskydive/continuum/) | [CONTINUUM.md](./research/CONTINUUM.md) | 全屏视觉注意力、动态对象记忆与多会话抢占 |
+| 10 · Motor | [openskydive/motor](./openskydive/motor/) | [MOTOR.md](./research/MOTOR.md) | 根据单帧画面与模型记忆逐步操作云港桌面；联合权重示例：`python -m openskydive.motor --task split --seed 31184 --layout 592703`；本地回放 `artifacts/motor/live/index.html` |
+| 9 · Grounding | [openskydive/grounding](./openskydive/grounding/) | [GROUNDING.md](./research/GROUNDING.md) · [harbor.html](./research/harbor.html) | 视觉点击定位与分段中文改派；云港任务菜单支持独立设置布局编号 |
+| 8 · Pilot | [openskydive/pilot](./openskydive/pilot/) | [PILOT.md](./research/PILOT.md) | 冻结 Qwen 视觉编码器接入 GRU 与循环 Transformer；本地回放 `artifacts/pilot/live/index.html` |
+| 7 · 云港桌面 | [openskydive/desktop](./openskydive/desktop/) | [DESKTOP.md](./research/DESKTOP.md) · [harbor.html](./research/harbor.html) | 可离线操作的云港虚拟桌面、Python 接口与示范样本生成 |
+| 6 · Predictive | [openskydive/predictive](./openskydive/predictive/) | [PREDICTIVE.md](./research/PREDICTIVE.md) · [predictive_replay.html](./research/predictive_replay.html) | 动作结果预测与画面纠错（含点击丢失、意外移动、领取失败与封路修正） |
+| 5 · Streaming | [openskydive/streaming](./openskydive/streaming/) | [STREAMING.md](./research/STREAMING.md) | 接入[流式指令控制器](./openskydive/streaming/controller.py)、CUDA Graph 与提前退出 |
+| 4 · Recurrent | [openskydive/recurrent](./openskydive/recurrent/) | [RECURRENT.md](./research/RECURRENT.md) | 分层循环模型与记忆消融，复用第 2、3 阶段语言与视觉权重 |
+| 3 · Pixels | [openskydive/pixels](./openskydive/pixels/) | [PIXELS.md](./research/PIXELS.md) · [pixel_replay.html](./research/pixel_replay.html) | 像素输入、跨帧建图与在线修订，复用第 2 阶段规划器 |
+| 2 · Routes | [openskydive/routes](./openskydive/routes/) | [ROUTES.md](./research/ROUTES.md) | 跨时间步推理与执行中改口，复用第 1 阶段特征与动作头（权重分开保存） |
 
-第七阶段新增[云港虚拟桌面](./research/harbor.html)，可离线操作。见[场景、Python 接口与样本生成](./research/DESKTOP.md)及 [desktop 源码](./openskydive/desktop/)。
+## 基础运行环境
 
-第六阶段的[视觉预测与实测报告](./research/PREDICTIVE.md)介绍如何使用 `openskydive/predictive/`。可先打开[离线回放](./research/predictive_replay.html)，查看点击丢失、意外移动、领取失败及封路后的修正。
+以下第一阶段及通用检查命令均在 Windows x64 项目根目录的 PowerShell 中执行。环境锁定为 Python 3.12、PyTorch 2.12.1 + CUDA 13.2、torchvision 0.27.1 与 Transformers 5.27.1，完整依赖见 [uv.lock](./uv.lock)，无需改动系统 Python。
 
-第五阶段在第四阶段执行器上接入[流式指令控制器](./openskydive/streaming/controller.py)。[运行方式、保护策略和延迟数据](./research/STREAMING.md)包含 RTX 5090 的 GPU 集成测试和复现命令。
-
-第四阶段的[分层循环模型和消融报告](./research/RECURRENT.md)位于 `openskydive/recurrent/`。复用第二、三阶段的指令和视觉编码权重。训练、评测和并发演示命令见报告末尾。
-
-第三阶段的[像素输入、跨帧建图和实时修订实验](./research/PIXELS.md)位于 `openskydive/pixels/`，使用第二阶段的规划器和新训练的视觉网络。可直接查看[离线回放](./research/pixel_replay.html)。
-
-第二阶段的[训练、对照实验和在线改口演示](./research/ROUTES.md)位于 `openskydive/routes/`，复用下方第一阶段的特征与动作头。两阶段权重分开保存。
-
-在 Windows x64 的项目根目录运行 PowerShell。使用 Python 3.12、PyTorch 2.12.1 + CUDA 13.2、torchvision 0.27.1 和 Transformers 5.27.1。依赖版本固定在 [uv.lock](./uv.lock)，无需修改系统 Python。
-
-## 已安装环境的离线检查
+### 已安装环境的离线检查
 
 ```powershell
 uv pip check --python .venv\Scripts\python.exe
 .\.venv\Scripts\python.exe tools/check_env.py
-# 可选，加载完整权重并测试中文看图问答，使用两条 CPU 线程
+# 可选：加载完整权重并测试中文看图问答（使用两条 CPU 线程）
 .\.venv\Scripts\python.exe tools/check_env.py --generate
 ```
 
-离线检查禁用 CUDA，读取模型配置、两个权重分片的文件头，并检查中文图文处理器。它不重新计算文件哈希。
+离线检查会禁用 CUDA，读取模型配置与两个权重分片的文件头，并验证中文图文处理器；不会重新计算完整文件哈希。
 
-## 首次安装或在其他机器上复现
+### 首次安装或跨机复现
 
-需要 uv 和 Hugging Face CLI。检查点来自 [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B)，项目记录了确切提交。完整模型目录与虚拟环境均不纳入版本控制。
+需要 `uv` 与 Hugging Face CLI。主干模型来自 [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B)，具体提交固定在 `research/backbone.json`。完整模型目录与虚拟环境均不纳入 Git 版本控制。
 
 ```powershell
 uv sync --locked --extra desktop --link-mode copy
@@ -44,17 +47,19 @@ hf download $m.model_id --revision $m.revision --local-dir models/Qwen3.5-4B
 hf cache verify $m.model_id --revision $m.revision --local-dir models/Qwen3.5-4B --fail-on-missing-files
 ```
 
-## GPU 预检
+### GPU 预检
 
 ```powershell
 .\.venv\Scripts\python.exe tools/wait_gpu.py
 ```
 
-每 5 秒用 nvidia-smi 读取 GPU 0。利用率不超过 15% 且空闲显存至少 20480 MiB 持续 30 秒后返回。参数可通过 `--max-util`、`--min-free`、`--seconds` 调整。脚本只检查，不占用、预留显卡或终止其他进程。开始任务前需确认负载没有重新升高。
+脚本每 5 秒调用 `nvidia-smi` 读取 GPU 0，在利用率不超过 15% 且空闲显存至少 20,480 MiB 持续 30 秒后返回。可通过 `--max-util`、`--min-free`、`--seconds` 调整阈值。脚本只做只读检查，不占用或预留显卡，也不终止其他进程；正式启动任务前仍需确认负载没有重新升高。
 
-## 运行已训练原型
+## 第一阶段原型：运行与复现
 
-根目录下已保存 `artifacts/policy.safetensors`。演示使用本地 Qwen 编码新渲染的界面与中文指令，在 CPU 上并行调度动作分支与状态更新。仅操作内存中的模拟指针，不读取真实屏幕或操作系统键鼠。
+### 运行已训练原型
+
+根目录下若已生成 `artifacts/policy.safetensors`，可直接运行演示。演示会用本地 Qwen 编码新渲染画面与中文指令，在 CPU 上并发调度动作分支与状态更新。所有操作仅作用于内存中的模拟指针，不读取真实屏幕，也不操作操作系统键鼠。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -62,9 +67,9 @@ hf cache verify $m.model_id --revision $m.revision --local-dir models/Qwen3.5-4B
 if ($LASTEXITCODE -eq 0) { .\.venv\Scripts\python.exe -m openskydive.demo }
 ```
 
-## 从冻结骨干复现
+### 从冻结主干复现
 
-下列命令按顺序重建缓存、训练新增层、评估并运行测试，会覆盖 artifacts 中本轮的同名输出。原始 Qwen 权重不变。
+以下命令依次重建特征缓存、训练新增层、运行评测与演示，会覆盖 `artifacts/` 下本轮的同名产物；原始 Qwen 权重保持不变：
 
 ```powershell
 .\.venv\Scripts\python.exe tools/wait_gpu.py
@@ -76,24 +81,24 @@ foreach ($stage in 'encode','train','evaluate','demo') {
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-### 结构
+### 原型结构
 
-- [特征提取](./openskydive/encode.py) 冻结 Qwen3.5-4B。视觉取 8×12 网格，文字取加入固定任务提示后最后一个非填充词元的隐藏状态。两路各 2560 维。训练使用 24 种布局 × 5 种指针状态的像素编码和 60 个中文短句编码。仅部分布局进入优化。
-- [双分支模型](./openskydive/policy.py) 共享 512 维表征。快速分支预测指向、等待、取消及目标象限，慢分支用 GRU 更新任务状态，并辅助预测目标。新指令可直接影响当步动作，下一画面包含上一步指针反馈。共训练 5,070,985 个参数，150 次更新，每次 48 条 9 步序列。
-- [运行时](./openskydive/runtime.py) 接收增量指令并维护版本。慢分支的迟到结果不能覆盖更新的指令。已处理、过期帧及停止后的动作都不提交。[测试](./tests/test_stream.py) 主动阻塞慢分支，验证改口仍能生效。推理分支可以在 CPU 上并发调度，当前演示的输入编码仍为逐帧串行，未验证 GPU 内核并行或长时推理。
+- **[特征提取](./openskydive/encode.py)：** 冻结 `Qwen3.5-4B`。视觉取 8 × 12 网格特征，文本取拼接固定任务提示后最后一个非填充 token 的隐藏状态，两路各 2,560 维。训练数据包含 24 种布局 × 5 种指针状态的像素编码和 60 条中文短句编码，仅部分布局参与优化。
+- **[双分支模型](./openskydive/policy.py)：** 共享 512 维表征。快速分支预测指向、等待、取消及目标象限；慢分支用 GRU 更新任务状态并辅助预测目标。新指令可直接作用于当步动作，下一帧包含上一步指针反馈。可训练参数 5,070,985 个，优化 150 步，每批 48 条 9 步序列。
+- **[运行时](./openskydive/runtime.py)：** 接收增量指令并维护版本号。慢分支迟到结果不能覆盖更新的指令；已处理帧、过期帧及停止后的动作均不提交。[测试](./tests/test_stream.py)通过主动阻塞慢分支，验证改口仍能即时生效。推理分支可在 CPU 上并发调度，但当前演示的输入编码仍为逐帧串行，未验证 GPU 内核并行或长时推理。
 
 ### 2026-12-21 本机结果
 
-固定种子 6789，留出 4 个未训练布局。每组 512 条 9 步序列，随机中途改口，末尾固定等待与取消。完整通过要求所有动作及指向位置都正确。对照组使用同一模型权重，分别替换为保存最近指令或不保存状态。以下为同步批量评估，异步行为另用测试验证。
+固定随机种子 6789，留出 4 个未训练布局。每组 512 条 9 步序列，中途随机改口，末尾固定为等待与取消。整段通过要求全部动作与指向位置均正确。对照组复用同一权重，分别替换为“仅保存最近指令”和“无状态”。下表为同步批量评测结果，异步打断由单元测试另行验证。
 
 | 指令组 | 双分支整段通过 | 保存最近指令 | 无状态 |
 |---|---:|---:|---:|
 | 熟悉措辞 | 512/512 | 512/512 | 0/512 |
-| 第一轮改写，开发时已看过结果 | 512/512 | 512/512 | 0/512 |
+| 第一轮改写（开发时已查看过结果） | 512/512 | 512/512 | 0/512 |
 | 新留出的 12 条措辞 | 203/512 | 203/512 | 0/512 |
 
-第一轮只训练 12 条措辞时，改写整段通过率为零。第二轮同时扩充到 60 条并增加固定任务提示，无法单独归因。新留出组逐步正确率 75.48%，改口当步 62.89%。这说明需要保留上下文，但目前任务没有证实 GRU 优于保存最近指令。任务只有四种颜色、四个固定象限和六种意图，未覆盖语音、拖动、任意坐标、复杂推理或真实软件。
+第一轮仅用 12 条措辞训练时，改写整段通过率为 0。第二轮同时扩充到 60 条并加入固定任务提示，两项改动无法单独归因。新留出组的逐步正确率为 75.48%，改口当步正确率为 62.89%。结果说明任务需要保留上下文，但尚未证明 GRU 优于“只保存最近指令”。该任务仅含四种颜色、四个固定象限与六种意图，未覆盖语音、拖动、任意坐标、复杂推理或真实软件。
 
-RTX 5090 上，预热后 24 次单图编码，中位附近耗时 38.0 ms，p95 40.3 ms，特征提取峰值分配约 8959 MiB。单次端到端演示 6 步全部正确，模型加载后首个冷请求 13.84 秒，后续带新文字的三步约 175–180 ms，仅刷新画面的两步约 41–42 ms。文本计算使用 PyTorch 回退实现，未安装额外融合算子。上述是本机小样本数据，不能推断完整桌面速度。
+在 RTX 5090 上，预热后 24 次单图编码中位耗时约 38.0 ms，P95 为 40.3 ms，特征提取峰值显存分配约 8,959 MiB。单次端到端 6 步演示全部正确：模型加载后首个冷请求耗时 13.84 秒，后续带新文字的三步约 175–180 ms，仅刷新画面的两步约 41–42 ms。文本计算采用 PyTorch 回退实现，未安装额外融合算子。上述数字属于小样本本机测量，不能直接外推为完整桌面速度。
 
-本机记录保存在 `artifacts/encoder.json`、`metrics.json`、`challenge.json` 和 `demo.json`。第一轮文件位于 `artifacts/baseline/`。建议下一轮加入依赖早期条件的指令，如“回到刚才选中的颜色”，用配对输入检查长程状态是否真正有用。
+本机记录保存在 `artifacts/encoder.json`、`artifacts/metrics.json`、`artifacts/challenge.json` 与 `artifacts/demo.json`，第一轮基线位于 `artifacts/baseline/`。后续阶段（从第二阶段起）据此引入了依赖早期条件的指令与长程状态检验。

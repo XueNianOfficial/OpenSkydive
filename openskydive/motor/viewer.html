@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: 'self'; script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>云港 · 逐步操作与记忆写入</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1827;color:#ebf4ff;font:15px 'Microsoft YaHei',sans-serif}
+main{width:min(96vw,1440px,calc(160vh - 330px));min-width:min(94vw,680px);margin:auto}
+header,footer,.memory{display:flex;align-items:center;gap:12px;min-height:60px}
+b{font-size:18px;margin-right:auto}
+small,#num{color:#a9c3db;font-size:14px}
+button,select{font:inherit;color:#fff;background:#1b334b;border:1px solid #35536e;border-radius:9px;padding:8px 13px;cursor:pointer}
+button:hover{background:#315574}button:disabled{opacity:.4}#toggle{background:#265fe7}
+#screen{position:relative}img{display:block;width:100%;border-radius:12px;aspect-ratio:1.6}
+#mark{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;border:3px solid #f84c22;box-shadow:0 0 0 2px white,0 0 0 6px #ff5c2144}
+input{width:100%;margin:12px 0 0;accent-color:#58d9cd}
+#action{font-size:17px;color:#74ebd6;margin-right:auto;white-space:nowrap}
+.memory{border-top:1px solid #304156;min-height:48px}
+.slot{flex:1;color:#b5cde3;display:flex;align-items:center;gap:8px}
+.track{flex:1;height:7px;border-radius:6px;background:#304259;overflow:hidden}
+.fill{height:100%;background:#50dbc1}
+.value{width:43px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:800px){header,footer,.memory{flex-wrap:wrap;gap:6px;padding:6px}small{font-size:12px}.memory{font-size:12px}.value{width:33px}b{font-size:16px}button,select{font-size:13px}}
+</style>
+<main>
+<header><b>云港 · 逐步操作与记忆写入</b><a style="color:#74ebd6" href="../../continuum/live/index.html">第十一阶段 · 原始输出与计时</a><small id="status"></small><select aria-label="选择任务" id="scenario"></select></header>
+<div id="screen"><img id="frame" alt="执行这一步之前的屏幕"><span id="mark" hidden></span></div>
+<input id="range" type="range" aria-label="选择步骤" min="0">
+<footer><span id="num"></span><span id="action"></span><small id="timing"></small><button id="prev">上一步</button><button id="toggle">播放</button><button id="next">下一步</button></footer>
+<div class="memory" title="0% 表示沿用记忆，100% 表示用本帧观察覆盖。"><small>写入门值</small></div>
+</main>
+<script>
+const data=/*DATA*/,el=id=>document.getElementById(id);
+let pos=0,timer;
+const labels={transfer:"常规调拨",reroute:"临时改派",recall:"撤单归档",split:"跨仓补发"};
+for(const [key,r] of Object.entries(data)){
+ el("scenario").add(new Option((r.external?"临时插入改派":labels[r.scenario])+" · "+r.seed,key));
+ if(r.scenario==="split")el("scenario").value=key;
+}
+for(const text of ["订单","库存","凭证"]){
+ const slot=document.createElement("div");slot.className="slot";
+ slot.innerHTML=text+'<div class="track"><div class="fill"></div></div><span class="value"></span>';
+ document.querySelector(".memory").append(slot);
+}
+function stop(){clearInterval(timer);timer=null;el("toggle").textContent="播放"}
+function show(n){
+ const name=el("scenario").value,r=data[name],len=r.trace.length;
+ pos=Math.max(0,Math.min(n,len-1));
+ const item=r.trace[pos],[op,a]=item.action;
+ el("status").textContent="布局 "+r.layout+"　"+(r.complete?"已完成":"未完成");
+ el("num").textContent=(pos+1)+" / "+len;
+ el("frame").src=name+"/"+String(pos).padStart(3,"0")+".png";
+ el("mark").hidden=op!=="click";
+ if(op==="click"){el("mark").style.left=a[0]/14.4+"%";el("mark").style.top=a[1]/9+"%"}
+ el("action").textContent=({click:"点击",key:"按键",type_text:"输入",wait:"等待",stop:"停止"})[op]+"　"+(a??"")+(op==="wait"?" ms":"");
+ el("timing").textContent="决策 "+item.ms+" ms";
+ el("range").value=pos;el("range").max=len-1;
+ item.gates.forEach((g,i)=>{
+  const pct=Math.round(g*100)+"%";
+  document.querySelectorAll(".fill")[i].style.width=pct;
+  document.querySelectorAll(".value")[i].textContent=pct;
+ });
+ el("prev").disabled=!pos;el("next").disabled=pos===len-1;
+ if(pos===len-1){stop();el("toggle").textContent="重播"}
+}
+function jump(n){stop();show(n)}
+el("scenario").onchange=()=>jump(0);
+el("prev").onclick=()=>jump(pos-1);el("next").onclick=()=>jump(pos+1);
+el("range").oninput=e=>jump(+e.target.value);
+el("toggle").onclick=()=>{
+ if(timer){stop();return}
+ if(el("next").disabled)show(0);
+ el("toggle").textContent="暂停";timer=setInterval(()=>show(pos+1),820)
+};
+show(0);
+</script></html>

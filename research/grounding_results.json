@@ -1,0 +1,9873 @@
+{
+  "location_ms": [
+    3.6,
+    7.44
+  ],
+  "results": [
+    {
+      "success": true,
+      "scenario": "transfer",
+      "seed": 95431,
+      "steps": 2,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 1,
+      "version": 3,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 8016,
+      "stop": "done",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            1154,
+            839
+          ],
+          "score": 30.022,
+          "ms": 75.75
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            733,
+            263
+          ],
+          "score": 17.746,
+          "ms": 11.65
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            233,
+            507
+          ],
+          "score": 13.928,
+          "ms": 5.2
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            709,
+            683
+          ],
+          "score": 17.09,
+          "ms": 6.29
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            758,
+            839
+          ],
+          "score": 20.688,
+          "ms": 2.16
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            767,
+            229
+          ],
+          "score": 19.778,
+          "ms": 9.37
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            967,
+            345
+          ],
+          "score": 15.718,
+          "ms": 5.11
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 6.3
+        },
+        {
+          "panel": "desk",
+          "role": "site0",
+          "point": [
+            1113,
+            360
+          ],
+          "score": 22.367,
+          "ms": 422.88
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            552
+          ],
+          "score": 20.271,
+          "ms": 7.03
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.562,
+          "ms": 2.24
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            1154,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            733,
+            263
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "TC-24"
+        ],
+        [
+          "click",
+          [
+            233,
+            507
+          ]
+        ],
+        [
+          "click",
+          [
+            709,
+            683
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "7"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            758,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            767,
+            229
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-3902-R3"
+        ],
+        [
+          "click",
+          [
+            967,
+            345
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1113,
+            360
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            552
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "6577"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "reroute",
+      "seed": 95431,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 4,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 8016,
+      "stop": "done",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "amend",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            1154,
+            839
+          ],
+          "score": 30.022,
+          "ms": 2.12
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            733,
+            263
+          ],
+          "score": 17.746,
+          "ms": 5.82
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            233,
+            507
+          ],
+          "score": 13.928,
+          "ms": 5.73
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            709,
+            683
+          ],
+          "score": 17.09,
+          "ms": 5.81
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            758,
+            839
+          ],
+          "score": 20.688,
+          "ms": 2.24
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            767,
+            229
+          ],
+          "score": 19.778,
+          "ms": 5.55
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            967,
+            345
+          ],
+          "score": 15.718,
+          "ms": 5.48
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.44
+        },
+        {
+          "panel": "desk",
+          "role": "site0",
+          "point": [
+            1113,
+            360
+          ],
+          "score": 22.367,
+          "ms": 6.55
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            552
+          ],
+          "score": 20.271,
+          "ms": 7.13
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.562,
+          "ms": 2.28
+        },
+        {
+          "panel": "dock",
+          "role": "mail",
+          "point": [
+            890,
+            839
+          ],
+          "score": 25.857,
+          "ms": 2.91
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            758,
+            839
+          ],
+          "score": 20.69,
+          "ms": 2.47
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            767,
+            229
+          ],
+          "score": 17.512,
+          "ms": 6.11
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            967,
+            345
+          ],
+          "score": 15.718,
+          "ms": 6.9
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.57
+        },
+        {
+          "panel": "desk",
+          "role": "site3",
+          "point": [
+            1189,
+            260
+          ],
+          "score": 22.937,
+          "ms": 6.25
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            552
+          ],
+          "score": 17.066,
+          "ms": 7.36
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.562,
+          "ms": 2.83
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            1154,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            733,
+            263
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "TC-24"
+        ],
+        [
+          "click",
+          [
+            233,
+            507
+          ]
+        ],
+        [
+          "click",
+          [
+            709,
+            683
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "7"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            758,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            767,
+            229
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-3902-R3"
+        ],
+        [
+          "click",
+          [
+            967,
+            345
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1113,
+            360
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            552
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "6577"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            890,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            758,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            767,
+            229
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-3902-R4"
+        ],
+        [
+          "click",
+          [
+            967,
+            345
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1189,
+            260
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            552
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8296"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "recall",
+      "seed": 95431,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 3,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 8016,
+      "stop": "done",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "lookup",
+        "read",
+        "attach",
+        "withdraw",
+        "confirm",
+        "poll",
+        "poll",
+        "release",
+        "confirm",
+        "poll",
+        "poll",
+        "archive",
+        "move",
+        "cancel_folder",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            758,
+            839
+          ],
+          "score": 20.719,
+          "ms": 2.59
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            767,
+            229
+          ],
+          "score": 19.778,
+          "ms": 5.21
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            967,
+            345
+          ],
+          "score": 15.718,
+          "ms": 7.19
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            894,
+            622
+          ],
+          "score": 14.304,
+          "ms": 2.58
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            552
+          ],
+          "score": 20.271,
+          "ms": 6.48
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            526
+          ],
+          "score": 15.809,
+          "ms": 2.39
+        },
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            1154,
+            839
+          ],
+          "score": 30.022,
+          "ms": 2.58
+        },
+        {
+          "panel": "stock",
+          "role": "release",
+          "point": [
+            245,
+            683
+          ],
+          "score": 14.807,
+          "ms": 5.81
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            526
+          ],
+          "score": 16.451,
+          "ms": 2.39
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            758,
+            839
+          ],
+          "score": 20.701,
+          "ms": 2.36
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            767,
+            229
+          ],
+          "score": 17.512,
+          "ms": 5.13
+        },
+        {
+          "panel": "files",
+          "role": "row",
+          "point": [
+            359,
+            345
+          ],
+          "score": 17.219,
+          "ms": 5.11
+        },
+        {
+          "panel": "files",
+          "role": "archive",
+          "point": [
+            771,
+            697
+          ],
+          "score": 17.439,
+          "ms": 5.31
+        },
+        {
+          "panel": "modal",
+          "role": "folder",
+          "point": [
+            542,
+            482
+          ],
+          "score": 17.222,
+          "ms": 3.57
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            550
+          ],
+          "score": 20.085,
+          "ms": 3.27
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            758,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            767,
+            229
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-3902-R3"
+        ],
+        [
+          "click",
+          [
+            967,
+            345
+          ]
+        ],
+        [
+          "click",
+          [
+            894,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            552
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "6577"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            526
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            1154,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            245,
+            683
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            526
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            758,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            767,
+            229
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-3902-R3"
+        ],
+        [
+          "click",
+          [
+            359,
+            345
+          ]
+        ],
+        [
+          "click",
+          [
+            771,
+            697
+          ]
+        ],
+        [
+          "click",
+          [
+            542,
+            482
+          ]
+        ],
+        [
+          "key",
+          "Home"
+        ],
+        [
+          "key",
+          "ArrowDown"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            550
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "split",
+      "seed": 95431,
+      "steps": 6,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 5,
+      "rerouted": true,
+      "timeout": true,
+      "pending": false,
+      "paused": false,
+      "progress": 4,
+      "executor": "VisualPilot",
+      "layout": 8016,
+      "stop": "done",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "poll",
+        "retry",
+        "poll",
+        "poll",
+        "reserve",
+        "poll",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "amend",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "poll",
+        "poll",
+        "receipt",
+        "move",
+        "ack_folder",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            1154,
+            839
+          ],
+          "score": 30.023,
+          "ms": 2.68
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            733,
+            263
+          ],
+          "score": 17.746,
+          "ms": 3.97
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            233,
+            507
+          ],
+          "score": 13.928,
+          "ms": 5.4
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            709,
+            683
+          ],
+          "score": 17.09,
+          "ms": 5.38
+        },
+        {
+          "panel": "stock",
+          "role": "reserve",
+          "point": [
+            825,
+            683
+          ],
+          "score": 16.189,
+          "ms": 5.2
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            233,
+            443
+          ],
+          "score": 13.154,
+          "ms": 5.38
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            709,
+            683
+          ],
+          "score": 17.653,
+          "ms": 4.82
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            758,
+            839
+          ],
+          "score": 20.687,
+          "ms": 2.18
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            767,
+            229
+          ],
+          "score": 19.778,
+          "ms": 8.88
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            967,
+            345
+          ],
+          "score": 15.718,
+          "ms": 6.1
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.27
+        },
+        {
+          "panel": "desk",
+          "role": "site0",
+          "point": [
+            1113,
+            369
+          ],
+          "score": 22.367,
+          "ms": 7.33
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            561
+          ],
+          "score": 20.271,
+          "ms": 7.61
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.561,
+          "ms": 2.57
+        },
+        {
+          "panel": "dock",
+          "role": "mail",
+          "point": [
+            890,
+            839
+          ],
+          "score": 25.858,
+          "ms": 3.05
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            758,
+            839
+          ],
+          "score": 20.692,
+          "ms": 1.99
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            767,
+            229
+          ],
+          "score": 17.561,
+          "ms": 5.46
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            967,
+            345
+          ],
+          "score": 15.718,
+          "ms": 4.98
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.32
+        },
+        {
+          "panel": "desk",
+          "role": "site3",
+          "point": [
+            1189,
+            269
+          ],
+          "score": 22.932,
+          "ms": 6.51
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            561
+          ],
+          "score": 18.801,
+          "ms": 6.58
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.561,
+          "ms": 2.67
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            758,
+            839
+          ],
+          "score": 20.692,
+          "ms": 2.45
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            767,
+            229
+          ],
+          "score": 17.484,
+          "ms": 5.92
+        },
+        {
+          "panel": "files",
+          "role": "row",
+          "point": [
+            359,
+            345
+          ],
+          "score": 15.508,
+          "ms": 5.21
+        },
+        {
+          "panel": "files",
+          "role": "archive",
+          "point": [
+            771,
+            697
+          ],
+          "score": 17.438,
+          "ms": 5.17
+        },
+        {
+          "panel": "modal",
+          "role": "folder",
+          "point": [
+            542,
+            482
+          ],
+          "score": 17.227,
+          "ms": 2.37
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            550
+          ],
+          "score": 20.085,
+          "ms": 3.73
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            1154,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            733,
+            263
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "TC-24"
+        ],
+        [
+          "click",
+          [
+            233,
+            507
+          ]
+        ],
+        [
+          "click",
+          [
+            709,
+            683
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "4"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            825,
+            683
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            233,
+            443
+          ]
+        ],
+        [
+          "click",
+          [
+            709,
+            683
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "3"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            758,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            767,
+            229
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-3902-R4"
+        ],
+        [
+          "click",
+          [
+            967,
+            345
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1113,
+            369
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            561
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "5225"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            890,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            758,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            767,
+            229
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-3902-R5"
+        ],
+        [
+          "click",
+          [
+            967,
+            345
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1189,
+            269
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            561
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "6774"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            758,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            767,
+            229
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-3902-ACK"
+        ],
+        [
+          "click",
+          [
+            359,
+            345
+          ]
+        ],
+        [
+          "click",
+          [
+            771,
+            697
+          ]
+        ],
+        [
+          "click",
+          [
+            542,
+            482
+          ]
+        ],
+        [
+          "key",
+          "Home"
+        ],
+        [
+          "key",
+          "ArrowDown"
+        ],
+        [
+          "key",
+          "ArrowDown"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            550
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "transfer",
+      "seed": 17342,
+      "steps": 2,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 1,
+      "version": 5,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 40651,
+      "stop": "done",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            518,
+            839
+          ],
+          "score": 32.342,
+          "ms": 2.53
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            485,
+            264
+          ],
+          "score": 17.746,
+          "ms": 4.73
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            473,
+            508
+          ],
+          "score": 13.928,
+          "ms": 7.2
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            949,
+            684
+          ],
+          "score": 17.09,
+          "ms": 5.4
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            386,
+            839
+          ],
+          "score": 26.08,
+          "ms": 2.07
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            439,
+            231
+          ],
+          "score": 17.237,
+          "ms": 5.52
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1079,
+            347
+          ],
+          "score": 15.718,
+          "ms": 5.22
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.87
+        },
+        {
+          "panel": "desk",
+          "role": "site2",
+          "point": [
+            749,
+            360
+          ],
+          "score": 23.361,
+          "ms": 6.72
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            657,
+            484
+          ],
+          "score": 16.818,
+          "ms": 6.65
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.561,
+          "ms": 2.35
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            518,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            485,
+            264
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "PW-32"
+        ],
+        [
+          "click",
+          [
+            473,
+            508
+          ]
+        ],
+        [
+          "click",
+          [
+            949,
+            684
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "7"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            386,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            439,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-2612-R5"
+        ],
+        [
+          "click",
+          [
+            1079,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            749,
+            360
+          ]
+        ],
+        [
+          "click",
+          [
+            657,
+            484
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8542"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "wait",
+          950
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "reroute",
+      "seed": 17342,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 6,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 40651,
+      "stop": "done",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "amend",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            518,
+            839
+          ],
+          "score": 32.342,
+          "ms": 2.54
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            485,
+            264
+          ],
+          "score": 17.746,
+          "ms": 5.05
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            473,
+            508
+          ],
+          "score": 13.928,
+          "ms": 5.44
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            949,
+            684
+          ],
+          "score": 17.09,
+          "ms": 4.84
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            386,
+            839
+          ],
+          "score": 26.08,
+          "ms": 2.18
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            439,
+            231
+          ],
+          "score": 17.237,
+          "ms": 6.25
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1079,
+            347
+          ],
+          "score": 15.718,
+          "ms": 5.38
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.35
+        },
+        {
+          "panel": "desk",
+          "role": "site2",
+          "point": [
+            749,
+            360
+          ],
+          "score": 23.361,
+          "ms": 8.21
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            657,
+            484
+          ],
+          "score": 16.818,
+          "ms": 7.83
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.561,
+          "ms": 2.38
+        },
+        {
+          "panel": "dock",
+          "role": "mail",
+          "point": [
+            254,
+            839
+          ],
+          "score": 23.009,
+          "ms": 2.17
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            386,
+            839
+          ],
+          "score": 26.073,
+          "ms": 2.77
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            439,
+            231
+          ],
+          "score": 18.211,
+          "ms": 6.2
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1079,
+            347
+          ],
+          "score": 15.718,
+          "ms": 5.72
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.37
+        },
+        {
+          "panel": "desk",
+          "role": "site3",
+          "point": [
+            1181,
+            264
+          ],
+          "score": 21.277,
+          "ms": 6.22
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            657,
+            484
+          ],
+          "score": 16.227,
+          "ms": 6.81
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.561,
+          "ms": 2.74
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            518,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            485,
+            264
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "PW-32"
+        ],
+        [
+          "click",
+          [
+            473,
+            508
+          ]
+        ],
+        [
+          "click",
+          [
+            949,
+            684
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "7"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            386,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            439,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-2612-R5"
+        ],
+        [
+          "click",
+          [
+            1079,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            749,
+            360
+          ]
+        ],
+        [
+          "click",
+          [
+            657,
+            484
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8542"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            254,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            386,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            439,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-2612-R6"
+        ],
+        [
+          "click",
+          [
+            1079,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1181,
+            264
+          ]
+        ],
+        [
+          "click",
+          [
+            657,
+            484
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "1570"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "wait",
+          950
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "recall",
+      "seed": 17342,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 5,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 40651,
+      "stop": "done",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "lookup",
+        "read",
+        "attach",
+        "withdraw",
+        "confirm",
+        "poll",
+        "release",
+        "confirm",
+        "poll",
+        "archive",
+        "move",
+        "cancel_folder",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            386,
+            839
+          ],
+          "score": 26.086,
+          "ms": 2.29
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            439,
+            231
+          ],
+          "score": 17.237,
+          "ms": 5.27
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1079,
+            347
+          ],
+          "score": 15.718,
+          "ms": 5.19
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            894,
+            622
+          ],
+          "score": 14.304,
+          "ms": 2.23
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            657,
+            484
+          ],
+          "score": 16.818,
+          "ms": 6.32
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            526
+          ],
+          "score": 15.808,
+          "ms": 2.33
+        },
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            518,
+            839
+          ],
+          "score": 32.343,
+          "ms": 2.19
+        },
+        {
+          "panel": "stock",
+          "role": "release",
+          "point": [
+            485,
+            684
+          ],
+          "score": 14.807,
+          "ms": 6.8
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            526
+          ],
+          "score": 16.455,
+          "ms": 2.25
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            386,
+            839
+          ],
+          "score": 26.062,
+          "ms": 2.35
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            439,
+            231
+          ],
+          "score": 17.973,
+          "ms": 5.3
+        },
+        {
+          "panel": "files",
+          "role": "row",
+          "point": [
+            471,
+            347
+          ],
+          "score": 16.444,
+          "ms": 4.81
+        },
+        {
+          "panel": "files",
+          "role": "archive",
+          "point": [
+            883,
+            699
+          ],
+          "score": 17.164,
+          "ms": 5.4
+        },
+        {
+          "panel": "modal",
+          "role": "folder",
+          "point": [
+            542,
+            482
+          ],
+          "score": 17.13,
+          "ms": 2.21
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            550
+          ],
+          "score": 20.085,
+          "ms": 3.41
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            386,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            439,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-2612-R5"
+        ],
+        [
+          "click",
+          [
+            1079,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            894,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            657,
+            484
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8542"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            526
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            518,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            485,
+            684
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            526
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            386,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            439,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-2612-R5"
+        ],
+        [
+          "click",
+          [
+            471,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            883,
+            699
+          ]
+        ],
+        [
+          "click",
+          [
+            542,
+            482
+          ]
+        ],
+        [
+          "key",
+          "Home"
+        ],
+        [
+          "key",
+          "ArrowDown"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            550
+          ]
+        ],
+        [
+          "wait",
+          950
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "split",
+      "seed": 17342,
+      "steps": 6,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 6,
+      "rerouted": true,
+      "timeout": true,
+      "pending": false,
+      "paused": false,
+      "progress": 4,
+      "executor": "VisualPilot",
+      "layout": 40651,
+      "stop": "done",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "retry",
+        "poll",
+        "reserve",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "amend",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "receipt",
+        "move",
+        "ack_folder",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            518,
+            839
+          ],
+          "score": 32.335,
+          "ms": 3.23
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            485,
+            264
+          ],
+          "score": 17.746,
+          "ms": 5.92
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            473,
+            508
+          ],
+          "score": 13.928,
+          "ms": 5.18
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            949,
+            684
+          ],
+          "score": 17.09,
+          "ms": 5.55
+        },
+        {
+          "panel": "stock",
+          "role": "reserve",
+          "point": [
+            1065,
+            684
+          ],
+          "score": 16.042,
+          "ms": 4.92
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            473,
+            444
+          ],
+          "score": 13.719,
+          "ms": 5.23
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            949,
+            684
+          ],
+          "score": 17.09,
+          "ms": 4.76
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            386,
+            839
+          ],
+          "score": 26.08,
+          "ms": 2.3
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            439,
+            231
+          ],
+          "score": 17.237,
+          "ms": 5.49
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1079,
+            347
+          ],
+          "score": 15.718,
+          "ms": 4.97
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.48
+        },
+        {
+          "panel": "desk",
+          "role": "site2",
+          "point": [
+            749,
+            349
+          ],
+          "score": 23.358,
+          "ms": 6.33
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            657,
+            473
+          ],
+          "score": 16.818,
+          "ms": 9.39
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.561,
+          "ms": 2.26
+        },
+        {
+          "panel": "dock",
+          "role": "mail",
+          "point": [
+            254,
+            839
+          ],
+          "score": 23.009,
+          "ms": 2.47
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            386,
+            839
+          ],
+          "score": 26.073,
+          "ms": 2.16
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            439,
+            231
+          ],
+          "score": 18.211,
+          "ms": 6.15
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1079,
+            347
+          ],
+          "score": 15.718,
+          "ms": 4.86
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.68
+        },
+        {
+          "panel": "desk",
+          "role": "site3",
+          "point": [
+            1181,
+            253
+          ],
+          "score": 21.275,
+          "ms": 6.24
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            657,
+            473
+          ],
+          "score": 15.592,
+          "ms": 7.56
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.561,
+          "ms": 2.27
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            386,
+            839
+          ],
+          "score": 26.06,
+          "ms": 2.16
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            439,
+            231
+          ],
+          "score": 18.288,
+          "ms": 5.14
+        },
+        {
+          "panel": "files",
+          "role": "row",
+          "point": [
+            471,
+            347
+          ],
+          "score": 15.604,
+          "ms": 6.38
+        },
+        {
+          "panel": "files",
+          "role": "archive",
+          "point": [
+            883,
+            699
+          ],
+          "score": 17.194,
+          "ms": 5.77
+        },
+        {
+          "panel": "modal",
+          "role": "folder",
+          "point": [
+            542,
+            482
+          ],
+          "score": 17.122,
+          "ms": 2.04
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            550
+          ],
+          "score": 20.085,
+          "ms": 3.39
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            518,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            485,
+            264
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "PW-32"
+        ],
+        [
+          "click",
+          [
+            473,
+            508
+          ]
+        ],
+        [
+          "click",
+          [
+            949,
+            684
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "4"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            1065,
+            684
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            473,
+            444
+          ]
+        ],
+        [
+          "click",
+          [
+            949,
+            684
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "3"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            386,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            439,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-2612-R5"
+        ],
+        [
+          "click",
+          [
+            1079,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            749,
+            349
+          ]
+        ],
+        [
+          "click",
+          [
+            657,
+            473
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "6780"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            254,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            386,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            439,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-2612-R6"
+        ],
+        [
+          "click",
+          [
+            1079,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1181,
+            253
+          ]
+        ],
+        [
+          "click",
+          [
+            657,
+            473
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8155"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            386,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            439,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-2612-ACK"
+        ],
+        [
+          "click",
+          [
+            471,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            883,
+            699
+          ]
+        ],
+        [
+          "click",
+          [
+            542,
+            482
+          ]
+        ],
+        [
+          "key",
+          "Home"
+        ],
+        [
+          "key",
+          "ArrowDown"
+        ],
+        [
+          "key",
+          "ArrowDown"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            550
+          ]
+        ],
+        [
+          "wait",
+          950
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "transfer",
+      "seed": 59316,
+      "steps": 2,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 1,
+      "version": 4,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 77164,
+      "stop": "done",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            618,
+            839
+          ],
+          "score": 30.455,
+          "ms": 2.42
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            426,
+            239
+          ],
+          "score": 17.746,
+          "ms": 5.08
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            414,
+            483
+          ],
+          "score": 13.844,
+          "ms": 5.23
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            890,
+            659
+          ],
+          "score": 17.09,
+          "ms": 5.68
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            486,
+            839
+          ],
+          "score": 27.53,
+          "ms": 2.06
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            511,
+            231
+          ],
+          "score": 17.237,
+          "ms": 5.66
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1151,
+            347
+          ],
+          "score": 15.718,
+          "ms": 5.1
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 2.19
+        },
+        {
+          "panel": "desk",
+          "role": "site1",
+          "point": [
+            230,
+            361
+          ],
+          "score": 24.408,
+          "ms": 6.21
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            150,
+            473
+          ],
+          "score": 16.818,
+          "ms": 6.55
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.825,
+          "ms": 2.14
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            618,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            426,
+            239
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "TC-24"
+        ],
+        [
+          "click",
+          [
+            414,
+            483
+          ]
+        ],
+        [
+          "click",
+          [
+            890,
+            659
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            486,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            511,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-9227-R4"
+        ],
+        [
+          "click",
+          [
+            1151,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            230,
+            361
+          ]
+        ],
+        [
+          "click",
+          [
+            150,
+            473
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8501"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "reroute",
+      "seed": 59316,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 5,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 77164,
+      "stop": "done",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "amend",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            618,
+            839
+          ],
+          "score": 30.455,
+          "ms": 2.3
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            426,
+            239
+          ],
+          "score": 17.746,
+          "ms": 5.72
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            414,
+            483
+          ],
+          "score": 13.844,
+          "ms": 6.11
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            890,
+            659
+          ],
+          "score": 17.09,
+          "ms": 12.07
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            486,
+            839
+          ],
+          "score": 27.53,
+          "ms": 2.28
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            511,
+            231
+          ],
+          "score": 17.237,
+          "ms": 5.22
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1151,
+            347
+          ],
+          "score": 15.718,
+          "ms": 5.77
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 2.84
+        },
+        {
+          "panel": "desk",
+          "role": "site1",
+          "point": [
+            230,
+            361
+          ],
+          "score": 24.408,
+          "ms": 7.57
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            150,
+            473
+          ],
+          "score": 16.818,
+          "ms": 7.53
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.825,
+          "ms": 2.32
+        },
+        {
+          "panel": "dock",
+          "role": "mail",
+          "point": [
+            738,
+            839
+          ],
+          "score": 20.378,
+          "ms": 2.63
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            486,
+            839
+          ],
+          "score": 27.534,
+          "ms": 2.13
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            511,
+            231
+          ],
+          "score": 21.06,
+          "ms": 5.8
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1151,
+            347
+          ],
+          "score": 15.718,
+          "ms": 5.11
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 2.82
+        },
+        {
+          "panel": "desk",
+          "role": "site3",
+          "point": [
+            570,
+            373
+          ],
+          "score": 23.638,
+          "ms": 6.24
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            150,
+            473
+          ],
+          "score": 16.455,
+          "ms": 5.89
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.825,
+          "ms": 2.33
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            618,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            426,
+            239
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "TC-24"
+        ],
+        [
+          "click",
+          [
+            414,
+            483
+          ]
+        ],
+        [
+          "click",
+          [
+            890,
+            659
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            486,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            511,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-9227-R4"
+        ],
+        [
+          "click",
+          [
+            1151,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            230,
+            361
+          ]
+        ],
+        [
+          "click",
+          [
+            150,
+            473
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8501"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            738,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            486,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            511,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-9227-R5"
+        ],
+        [
+          "click",
+          [
+            1151,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            570,
+            373
+          ]
+        ],
+        [
+          "click",
+          [
+            150,
+            473
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "1102"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "recall",
+      "seed": 59316,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 4,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 77164,
+      "stop": "done",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "lookup",
+        "read",
+        "attach",
+        "withdraw",
+        "confirm",
+        "poll",
+        "poll",
+        "release",
+        "confirm",
+        "poll",
+        "poll",
+        "archive",
+        "move",
+        "cancel_folder",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            486,
+            839
+          ],
+          "score": 27.553,
+          "ms": 2.19
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            511,
+            231
+          ],
+          "score": 17.237,
+          "ms": 5.12
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1151,
+            347
+          ],
+          "score": 15.718,
+          "ms": 5.52
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            546,
+            622
+          ],
+          "score": 17.075,
+          "ms": 2.25
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            150,
+            473
+          ],
+          "score": 16.818,
+          "ms": 6.08
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            526
+          ],
+          "score": 16.387,
+          "ms": 2.36
+        },
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            618,
+            839
+          ],
+          "score": 30.43,
+          "ms": 2.17
+        },
+        {
+          "panel": "stock",
+          "role": "release",
+          "point": [
+            426,
+            659
+          ],
+          "score": 14.72,
+          "ms": 5.95
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            526
+          ],
+          "score": 18.221,
+          "ms": 2.9
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            486,
+            839
+          ],
+          "score": 27.534,
+          "ms": 2.34
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            511,
+            231
+          ],
+          "score": 21.32,
+          "ms": 6.03
+        },
+        {
+          "panel": "files",
+          "role": "row",
+          "point": [
+            543,
+            347
+          ],
+          "score": 18.172,
+          "ms": 4.96
+        },
+        {
+          "panel": "files",
+          "role": "archive",
+          "point": [
+            955,
+            699
+          ],
+          "score": 17.163,
+          "ms": 5.29
+        },
+        {
+          "panel": "modal",
+          "role": "folder",
+          "point": [
+            542,
+            482
+          ],
+          "score": 16.763,
+          "ms": 2.21
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            550
+          ],
+          "score": 23.651,
+          "ms": 3.22
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            486,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            511,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-9227-R4"
+        ],
+        [
+          "click",
+          [
+            1151,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            546,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            150,
+            473
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8501"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            526
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            618,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            426,
+            659
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            526
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            486,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            511,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-9227-R4"
+        ],
+        [
+          "click",
+          [
+            543,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            955,
+            699
+          ]
+        ],
+        [
+          "click",
+          [
+            542,
+            482
+          ]
+        ],
+        [
+          "key",
+          "Home"
+        ],
+        [
+          "key",
+          "ArrowDown"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            550
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "split",
+      "seed": 59316,
+      "steps": 6,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 6,
+      "rerouted": true,
+      "timeout": true,
+      "pending": false,
+      "paused": false,
+      "progress": 4,
+      "executor": "VisualPilot",
+      "layout": 77164,
+      "stop": "done",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "poll",
+        "retry",
+        "poll",
+        "poll",
+        "reserve",
+        "poll",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "amend",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "poll",
+        "poll",
+        "receipt",
+        "move",
+        "ack_folder",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            618,
+            839
+          ],
+          "score": 30.452,
+          "ms": 2.11
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            426,
+            239
+          ],
+          "score": 17.746,
+          "ms": 5.54
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            414,
+            419
+          ],
+          "score": 13.844,
+          "ms": 4.86
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            890,
+            659
+          ],
+          "score": 17.09,
+          "ms": 6.16
+        },
+        {
+          "panel": "stock",
+          "role": "reserve",
+          "point": [
+            1006,
+            659
+          ],
+          "score": 16.043,
+          "ms": 5.12
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            414,
+            547
+          ],
+          "score": 13.228,
+          "ms": 5.49
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            890,
+            659
+          ],
+          "score": 17.09,
+          "ms": 6.36
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            486,
+            839
+          ],
+          "score": 27.529,
+          "ms": 2.09
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            511,
+            231
+          ],
+          "score": 17.237,
+          "ms": 4.97
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1151,
+            347
+          ],
+          "score": 15.718,
+          "ms": 5.09
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 2.81
+        },
+        {
+          "panel": "desk",
+          "role": "site1",
+          "point": [
+            230,
+            364
+          ],
+          "score": 24.41,
+          "ms": 6.88
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            150,
+            476
+          ],
+          "score": 16.818,
+          "ms": 7.99
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.826,
+          "ms": 2.24
+        },
+        {
+          "panel": "dock",
+          "role": "mail",
+          "point": [
+            738,
+            839
+          ],
+          "score": 20.376,
+          "ms": 2.74
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            486,
+            839
+          ],
+          "score": 27.544,
+          "ms": 2.23
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            511,
+            231
+          ],
+          "score": 21.158,
+          "ms": 5.57
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1151,
+            347
+          ],
+          "score": 15.718,
+          "ms": 4.95
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 2.67
+        },
+        {
+          "panel": "desk",
+          "role": "site3",
+          "point": [
+            570,
+            376
+          ],
+          "score": 23.638,
+          "ms": 8.46
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            150,
+            476
+          ],
+          "score": 13.386,
+          "ms": 6.57
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.826,
+          "ms": 2.12
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            486,
+            839
+          ],
+          "score": 27.557,
+          "ms": 2.48
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            511,
+            231
+          ],
+          "score": 21.17,
+          "ms": 5.23
+        },
+        {
+          "panel": "files",
+          "role": "row",
+          "point": [
+            543,
+            347
+          ],
+          "score": 16.654,
+          "ms": 5.54
+        },
+        {
+          "panel": "files",
+          "role": "archive",
+          "point": [
+            955,
+            699
+          ],
+          "score": 17.163,
+          "ms": 6.44
+        },
+        {
+          "panel": "modal",
+          "role": "folder",
+          "point": [
+            542,
+            482
+          ],
+          "score": 16.776,
+          "ms": 2.7
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            550
+          ],
+          "score": 23.651,
+          "ms": 7.3
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            618,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            426,
+            239
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "TC-24"
+        ],
+        [
+          "click",
+          [
+            414,
+            419
+          ]
+        ],
+        [
+          "click",
+          [
+            890,
+            659
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "5"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            1006,
+            659
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            414,
+            547
+          ]
+        ],
+        [
+          "click",
+          [
+            890,
+            659
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "3"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            486,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            511,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-9227-R5"
+        ],
+        [
+          "click",
+          [
+            1151,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            230,
+            364
+          ]
+        ],
+        [
+          "click",
+          [
+            150,
+            476
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "9717"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            738,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            486,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            511,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-9227-R6"
+        ],
+        [
+          "click",
+          [
+            1151,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            570,
+            376
+          ]
+        ],
+        [
+          "click",
+          [
+            150,
+            476
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "2129"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            486,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            511,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-9227-ACK"
+        ],
+        [
+          "click",
+          [
+            543,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            955,
+            699
+          ]
+        ],
+        [
+          "click",
+          [
+            542,
+            482
+          ]
+        ],
+        [
+          "key",
+          "Home"
+        ],
+        [
+          "key",
+          "ArrowDown"
+        ],
+        [
+          "key",
+          "ArrowDown"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            550
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "transfer",
+      "seed": 2741,
+      "steps": 2,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 1,
+      "version": 5,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 99437,
+      "stop": "done",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            678,
+            839
+          ],
+          "score": 28.804,
+          "ms": 2.18
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            653,
+            257
+          ],
+          "score": 17.746,
+          "ms": 5.59
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            153,
+            437
+          ],
+          "score": 14.024,
+          "ms": 5.04
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            629,
+            677
+          ],
+          "score": 17.09,
+          "ms": 6.45
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            410,
+            839
+          ],
+          "score": 26.527,
+          "ms": 2.23
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            1073,
+            251
+          ],
+          "score": 19.778,
+          "ms": 5.68
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1273,
+            367
+          ],
+          "score": 15.718,
+          "ms": 6.33
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 2.46
+        },
+        {
+          "panel": "desk",
+          "role": "site0",
+          "point": [
+            745,
+            251
+          ],
+          "score": 19.067,
+          "ms": 6.1
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            571
+          ],
+          "score": 20.271,
+          "ms": 7.23
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.824,
+          "ms": 2.09
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            678,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            653,
+            257
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "OP-16"
+        ],
+        [
+          "click",
+          [
+            153,
+            437
+          ]
+        ],
+        [
+          "click",
+          [
+            629,
+            677
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "11"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            410,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            1073,
+            251
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-6634-R5"
+        ],
+        [
+          "click",
+          [
+            1273,
+            367
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            745,
+            251
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            571
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8548"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "wait",
+          950
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "reroute",
+      "seed": 2741,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 6,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 99437,
+      "stop": "done",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "amend",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            678,
+            839
+          ],
+          "score": 28.804,
+          "ms": 2.34
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            653,
+            257
+          ],
+          "score": 17.746,
+          "ms": 6.21
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            153,
+            437
+          ],
+          "score": 14.024,
+          "ms": 5.69
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            629,
+            677
+          ],
+          "score": 17.09,
+          "ms": 6.39
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            410,
+            839
+          ],
+          "score": 26.527,
+          "ms": 2.34
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            1073,
+            251
+          ],
+          "score": 19.778,
+          "ms": 5.65
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1273,
+            367
+          ],
+          "score": 15.718,
+          "ms": 5.45
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 1.06
+        },
+        {
+          "panel": "desk",
+          "role": "site0",
+          "point": [
+            745,
+            251
+          ],
+          "score": 19.067,
+          "ms": 4.45
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            571
+          ],
+          "score": 20.271,
+          "ms": 3.59
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.824,
+          "ms": 1.65
+        },
+        {
+          "panel": "dock",
+          "role": "mail",
+          "point": [
+            542,
+            839
+          ],
+          "score": 20.592,
+          "ms": 1.92
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            410,
+            839
+          ],
+          "score": 26.616,
+          "ms": 1.77
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            1073,
+            251
+          ],
+          "score": 18.944,
+          "ms": 3.22
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1273,
+            367
+          ],
+          "score": 15.718,
+          "ms": 2.89
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 1.51
+        },
+        {
+          "panel": "desk",
+          "role": "site1",
+          "point": [
+            1121,
+            367
+          ],
+          "score": 20.387,
+          "ms": 3.18
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            571
+          ],
+          "score": 18.416,
+          "ms": 4.28
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.827,
+          "ms": 1.03
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            678,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            653,
+            257
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "OP-16"
+        ],
+        [
+          "click",
+          [
+            153,
+            437
+          ]
+        ],
+        [
+          "click",
+          [
+            629,
+            677
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "11"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            410,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            1073,
+            251
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-6634-R5"
+        ],
+        [
+          "click",
+          [
+            1273,
+            367
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            745,
+            251
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            571
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8548"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            542,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            410,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            1073,
+            251
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-6634-R6"
+        ],
+        [
+          "click",
+          [
+            1273,
+            367
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1121,
+            367
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            571
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "9911"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "wait",
+          950
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "recall",
+      "seed": 2741,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 5,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 99437,
+      "stop": "done",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "lookup",
+        "read",
+        "attach",
+        "withdraw",
+        "confirm",
+        "poll",
+        "release",
+        "confirm",
+        "poll",
+        "archive",
+        "move",
+        "cancel_folder",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            410,
+            839
+          ],
+          "score": 26.53,
+          "ms": 1.24
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            1073,
+            251
+          ],
+          "score": 19.778,
+          "ms": 2.96
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1273,
+            367
+          ],
+          "score": 15.718,
+          "ms": 2.87
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            546,
+            622
+          ],
+          "score": 17.075,
+          "ms": 1.05
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            571
+          ],
+          "score": 20.271,
+          "ms": 3.48
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            526
+          ],
+          "score": 16.382,
+          "ms": 1.06
+        },
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            678,
+            839
+          ],
+          "score": 28.772,
+          "ms": 1.05
+        },
+        {
+          "panel": "stock",
+          "role": "release",
+          "point": [
+            165,
+            677
+          ],
+          "score": 14.707,
+          "ms": 2.77
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            526
+          ],
+          "score": 18.221,
+          "ms": 1.21
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            410,
+            839
+          ],
+          "score": 26.616,
+          "ms": 1.1
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            1073,
+            251
+          ],
+          "score": 18.944,
+          "ms": 2.81
+        },
+        {
+          "panel": "files",
+          "role": "row",
+          "point": [
+            665,
+            367
+          ],
+          "score": 17.403,
+          "ms": 2.73
+        },
+        {
+          "panel": "files",
+          "role": "archive",
+          "point": [
+            1077,
+            719
+          ],
+          "score": 17.163,
+          "ms": 2.98
+        },
+        {
+          "panel": "modal",
+          "role": "folder",
+          "point": [
+            542,
+            482
+          ],
+          "score": 16.538,
+          "ms": 1.23
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            550
+          ],
+          "score": 23.652,
+          "ms": 1.33
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            410,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            1073,
+            251
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-6634-R5"
+        ],
+        [
+          "click",
+          [
+            1273,
+            367
+          ]
+        ],
+        [
+          "click",
+          [
+            546,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            571
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8548"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            526
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            678,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            165,
+            677
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            526
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            410,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            1073,
+            251
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-6634-R5"
+        ],
+        [
+          "click",
+          [
+            665,
+            367
+          ]
+        ],
+        [
+          "click",
+          [
+            1077,
+            719
+          ]
+        ],
+        [
+          "click",
+          [
+            542,
+            482
+          ]
+        ],
+        [
+          "key",
+          "Home"
+        ],
+        [
+          "key",
+          "ArrowDown"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            550
+          ]
+        ],
+        [
+          "wait",
+          950
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "split",
+      "seed": 2741,
+      "steps": 6,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 6,
+      "rerouted": true,
+      "timeout": true,
+      "pending": false,
+      "paused": false,
+      "progress": 4,
+      "executor": "VisualPilot",
+      "layout": 99437,
+      "stop": "done",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "retry",
+        "poll",
+        "reserve",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "amend",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "receipt",
+        "move",
+        "ack_folder",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            678,
+            839
+          ],
+          "score": 28.801,
+          "ms": 1.07
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            653,
+            257
+          ],
+          "score": 17.746,
+          "ms": 3.09
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            153,
+            373
+          ],
+          "score": 13.928,
+          "ms": 2.65
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            629,
+            677
+          ],
+          "score": 17.09,
+          "ms": 2.85
+        },
+        {
+          "panel": "stock",
+          "role": "reserve",
+          "point": [
+            745,
+            677
+          ],
+          "score": 16.094,
+          "ms": 2.83
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            153,
+            501
+          ],
+          "score": 14.141,
+          "ms": 2.66
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            629,
+            677
+          ],
+          "score": 17.138,
+          "ms": 3.17
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            410,
+            839
+          ],
+          "score": 26.543,
+          "ms": 1.13
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            1073,
+            251
+          ],
+          "score": 19.778,
+          "ms": 2.88
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1273,
+            367
+          ],
+          "score": 15.718,
+          "ms": 2.67
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 1.06
+        },
+        {
+          "panel": "desk",
+          "role": "site0",
+          "point": [
+            745,
+            263
+          ],
+          "score": 19.067,
+          "ms": 3.37
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            583
+          ],
+          "score": 20.271,
+          "ms": 3.98
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.824,
+          "ms": 1.48
+        },
+        {
+          "panel": "dock",
+          "role": "mail",
+          "point": [
+            542,
+            839
+          ],
+          "score": 20.599,
+          "ms": 1.21
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            410,
+            839
+          ],
+          "score": 26.63,
+          "ms": 0.97
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            1073,
+            251
+          ],
+          "score": 18.944,
+          "ms": 2.78
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1273,
+            367
+          ],
+          "score": 15.718,
+          "ms": 2.83
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 1.11
+        },
+        {
+          "panel": "desk",
+          "role": "site1",
+          "point": [
+            1121,
+            379
+          ],
+          "score": 20.387,
+          "ms": 3.25
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            583
+          ],
+          "score": 18.053,
+          "ms": 3.62
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.827,
+          "ms": 1.37
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            410,
+            839
+          ],
+          "score": 26.63,
+          "ms": 1.15
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            1073,
+            251
+          ],
+          "score": 19.009,
+          "ms": 2.92
+        },
+        {
+          "panel": "files",
+          "role": "row",
+          "point": [
+            665,
+            367
+          ],
+          "score": 15.577,
+          "ms": 2.58
+        },
+        {
+          "panel": "files",
+          "role": "archive",
+          "point": [
+            1077,
+            719
+          ],
+          "score": 17.163,
+          "ms": 2.92
+        },
+        {
+          "panel": "modal",
+          "role": "folder",
+          "point": [
+            542,
+            482
+          ],
+          "score": 16.539,
+          "ms": 1.06
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            550
+          ],
+          "score": 23.651,
+          "ms": 2.26
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            678,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            653,
+            257
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "OP-16"
+        ],
+        [
+          "click",
+          [
+            153,
+            373
+          ]
+        ],
+        [
+          "click",
+          [
+            629,
+            677
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            745,
+            677
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            153,
+            501
+          ]
+        ],
+        [
+          "click",
+          [
+            629,
+            677
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "3"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            410,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            1073,
+            251
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-6634-R5"
+        ],
+        [
+          "click",
+          [
+            1273,
+            367
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            745,
+            263
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            583
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "6233"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            542,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            410,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            1073,
+            251
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-6634-R6"
+        ],
+        [
+          "click",
+          [
+            1273,
+            367
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1121,
+            379
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            583
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "7692"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            410,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            1073,
+            251
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-6634-ACK"
+        ],
+        [
+          "click",
+          [
+            665,
+            367
+          ]
+        ],
+        [
+          "click",
+          [
+            1077,
+            719
+          ]
+        ],
+        [
+          "click",
+          [
+            542,
+            482
+          ]
+        ],
+        [
+          "key",
+          "Home"
+        ],
+        [
+          "key",
+          "ArrowDown"
+        ],
+        [
+          "key",
+          "ArrowDown"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            550
+          ]
+        ],
+        [
+          "wait",
+          950
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "transfer",
+      "seed": 95431,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 4,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 8016,
+      "stop": "done",
+      "external": true,
+      "stride": 900,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "amend",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            1154,
+            839
+          ],
+          "score": 30.022,
+          "ms": 1.03
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            733,
+            263
+          ],
+          "score": 17.746,
+          "ms": 2.76
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            233,
+            507
+          ],
+          "score": 13.928,
+          "ms": 2.99
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            709,
+            683
+          ],
+          "score": 17.09,
+          "ms": 3.21
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            758,
+            839
+          ],
+          "score": 20.688,
+          "ms": 2.06
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            767,
+            229
+          ],
+          "score": 19.778,
+          "ms": 6.41
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            967,
+            345
+          ],
+          "score": 15.718,
+          "ms": 5.19
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.34
+        },
+        {
+          "panel": "desk",
+          "role": "site0",
+          "point": [
+            1113,
+            360
+          ],
+          "score": 22.367,
+          "ms": 9.53
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            552
+          ],
+          "score": 20.271,
+          "ms": 6.69
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.562,
+          "ms": 2.31
+        },
+        {
+          "panel": "dock",
+          "role": "mail",
+          "point": [
+            890,
+            839
+          ],
+          "score": 25.857,
+          "ms": 2.74
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            758,
+            839
+          ],
+          "score": 20.69,
+          "ms": 1.95
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            767,
+            229
+          ],
+          "score": 17.512,
+          "ms": 5.37
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            967,
+            345
+          ],
+          "score": 15.718,
+          "ms": 4.79
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.61
+        },
+        {
+          "panel": "desk",
+          "role": "site3",
+          "point": [
+            1189,
+            260
+          ],
+          "score": 22.937,
+          "ms": 6.49
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            552
+          ],
+          "score": 17.066,
+          "ms": 7.44
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.562,
+          "ms": 2.11
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            1154,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            733,
+            263
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "TC-24"
+        ],
+        [
+          "click",
+          [
+            233,
+            507
+          ]
+        ],
+        [
+          "click",
+          [
+            709,
+            683
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "7"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "click",
+          [
+            758,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            767,
+            229
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-3902-R3"
+        ],
+        [
+          "click",
+          [
+            967,
+            345
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1113,
+            360
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            552
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "6577"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "signal",
+          "reroute"
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            890,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            758,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            767,
+            229
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-3902-R4"
+        ],
+        [
+          "click",
+          [
+            967,
+            345
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1189,
+            260
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            552
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8296"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "wait",
+          900
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "transfer",
+      "seed": 17342,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 6,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 40651,
+      "stop": "done",
+      "external": true,
+      "stride": 900,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "amend",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            518,
+            839
+          ],
+          "score": 32.342,
+          "ms": 2.27
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            485,
+            264
+          ],
+          "score": 17.746,
+          "ms": 5.02
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            473,
+            508
+          ],
+          "score": 13.928,
+          "ms": 5.61
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            949,
+            684
+          ],
+          "score": 17.09,
+          "ms": 5.18
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            386,
+            839
+          ],
+          "score": 26.08,
+          "ms": 2.31
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            439,
+            231
+          ],
+          "score": 17.237,
+          "ms": 5.48
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1079,
+            347
+          ],
+          "score": 15.718,
+          "ms": 4.7
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.47
+        },
+        {
+          "panel": "desk",
+          "role": "site2",
+          "point": [
+            749,
+            360
+          ],
+          "score": 23.361,
+          "ms": 6.91
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            657,
+            484
+          ],
+          "score": 16.818,
+          "ms": 6.73
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.561,
+          "ms": 2.76
+        },
+        {
+          "panel": "dock",
+          "role": "mail",
+          "point": [
+            254,
+            839
+          ],
+          "score": 23.009,
+          "ms": 2.33
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            386,
+            839
+          ],
+          "score": 26.073,
+          "ms": 2.6
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            439,
+            231
+          ],
+          "score": 18.211,
+          "ms": 7.05
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1079,
+            347
+          ],
+          "score": 15.718,
+          "ms": 5.93
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            622
+          ],
+          "score": 17.054,
+          "ms": 2.32
+        },
+        {
+          "panel": "desk",
+          "role": "site3",
+          "point": [
+            1181,
+            264
+          ],
+          "score": 21.277,
+          "ms": 6.25
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            657,
+            484
+          ],
+          "score": 16.227,
+          "ms": 7.04
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            886,
+            542
+          ],
+          "score": 17.561,
+          "ms": 2.12
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            518,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            485,
+            264
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "PW-32"
+        ],
+        [
+          "click",
+          [
+            473,
+            508
+          ]
+        ],
+        [
+          "click",
+          [
+            949,
+            684
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "7"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "click",
+          [
+            386,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            439,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-2612-R5"
+        ],
+        [
+          "click",
+          [
+            1079,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            749,
+            360
+          ]
+        ],
+        [
+          "click",
+          [
+            657,
+            484
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8542"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "signal",
+          "reroute"
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            254,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            386,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            439,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-2612-R6"
+        ],
+        [
+          "click",
+          [
+            1079,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            886,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1181,
+            264
+          ]
+        ],
+        [
+          "click",
+          [
+            657,
+            484
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "1570"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            886,
+            542
+          ]
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "wait",
+          900
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "transfer",
+      "seed": 59316,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 5,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 77164,
+      "stop": "done",
+      "external": true,
+      "stride": 900,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "amend",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            618,
+            839
+          ],
+          "score": 30.455,
+          "ms": 2.42
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            426,
+            239
+          ],
+          "score": 17.746,
+          "ms": 6.02
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            414,
+            483
+          ],
+          "score": 13.844,
+          "ms": 5.39
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            890,
+            659
+          ],
+          "score": 17.09,
+          "ms": 4.78
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            486,
+            839
+          ],
+          "score": 27.53,
+          "ms": 2.33
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            511,
+            231
+          ],
+          "score": 17.237,
+          "ms": 5.5
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1151,
+            347
+          ],
+          "score": 15.718,
+          "ms": 5.08
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 2.32
+        },
+        {
+          "panel": "desk",
+          "role": "site1",
+          "point": [
+            230,
+            361
+          ],
+          "score": 24.408,
+          "ms": 7.26
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            150,
+            473
+          ],
+          "score": 16.818,
+          "ms": 7.33
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.825,
+          "ms": 2.32
+        },
+        {
+          "panel": "dock",
+          "role": "mail",
+          "point": [
+            738,
+            839
+          ],
+          "score": 20.378,
+          "ms": 2.74
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            486,
+            839
+          ],
+          "score": 27.534,
+          "ms": 2.38
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            511,
+            231
+          ],
+          "score": 21.06,
+          "ms": 5.86
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1151,
+            347
+          ],
+          "score": 15.718,
+          "ms": 5.13
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 2.59
+        },
+        {
+          "panel": "desk",
+          "role": "site3",
+          "point": [
+            570,
+            373
+          ],
+          "score": 23.638,
+          "ms": 6.1
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            150,
+            473
+          ],
+          "score": 16.455,
+          "ms": 8.3
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.825,
+          "ms": 2.28
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            618,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            426,
+            239
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "TC-24"
+        ],
+        [
+          "click",
+          [
+            414,
+            483
+          ]
+        ],
+        [
+          "click",
+          [
+            890,
+            659
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "click",
+          [
+            486,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            511,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-9227-R4"
+        ],
+        [
+          "click",
+          [
+            1151,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            230,
+            361
+          ]
+        ],
+        [
+          "click",
+          [
+            150,
+            473
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8501"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "signal",
+          "reroute"
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            738,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            486,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            511,
+            231
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-9227-R5"
+        ],
+        [
+          "click",
+          [
+            1151,
+            347
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            570,
+            373
+          ]
+        ],
+        [
+          "click",
+          [
+            150,
+            473
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "1102"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "wait",
+          900
+        ]
+      ]
+    },
+    {
+      "success": true,
+      "scenario": "transfer",
+      "seed": 2741,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 6,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3,
+      "executor": "VisualPilot",
+      "layout": 99437,
+      "stop": "done",
+      "external": true,
+      "stride": 900,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "amend",
+        "lookup",
+        "read",
+        "attach",
+        "dispatch",
+        "confirm",
+        "poll",
+        "poll",
+        "poll",
+        "done"
+      ],
+      "points": [
+        {
+          "panel": "dock",
+          "role": "stock",
+          "point": [
+            678,
+            839
+          ],
+          "score": 28.804,
+          "ms": 2.76
+        },
+        {
+          "panel": "stock",
+          "role": "search",
+          "point": [
+            653,
+            257
+          ],
+          "score": 17.746,
+          "ms": 6.48
+        },
+        {
+          "panel": "stock",
+          "role": "lot",
+          "point": [
+            153,
+            437
+          ],
+          "score": 14.024,
+          "ms": 5.38
+        },
+        {
+          "panel": "stock",
+          "role": "quantity",
+          "point": [
+            629,
+            677
+          ],
+          "score": 17.09,
+          "ms": 5.76
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            410,
+            839
+          ],
+          "score": 26.527,
+          "ms": 2.27
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            1073,
+            251
+          ],
+          "score": 19.778,
+          "ms": 5.96
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1273,
+            367
+          ],
+          "score": 15.718,
+          "ms": 4.81
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 2.19
+        },
+        {
+          "panel": "desk",
+          "role": "site0",
+          "point": [
+            745,
+            251
+          ],
+          "score": 19.067,
+          "ms": 6.18
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            571
+          ],
+          "score": 20.271,
+          "ms": 8.25
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.824,
+          "ms": 2.33
+        },
+        {
+          "panel": "dock",
+          "role": "mail",
+          "point": [
+            542,
+            839
+          ],
+          "score": 20.592,
+          "ms": 2.22
+        },
+        {
+          "panel": "dock",
+          "role": "files",
+          "point": [
+            410,
+            839
+          ],
+          "score": 26.616,
+          "ms": 2.63
+        },
+        {
+          "panel": "files",
+          "role": "search",
+          "point": [
+            1073,
+            251
+          ],
+          "score": 18.944,
+          "ms": 5.32
+        },
+        {
+          "panel": "files",
+          "role": "read",
+          "point": [
+            1273,
+            367
+          ],
+          "score": 15.718,
+          "ms": 5.15
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            622
+          ],
+          "score": 19.332,
+          "ms": 2.37
+        },
+        {
+          "panel": "desk",
+          "role": "site1",
+          "point": [
+            1121,
+            367
+          ],
+          "score": 20.387,
+          "ms": 7.14
+        },
+        {
+          "panel": "desk",
+          "role": "code",
+          "point": [
+            1037,
+            571
+          ],
+          "score": 18.416,
+          "ms": 6.55
+        },
+        {
+          "panel": "modal",
+          "role": "primary",
+          "point": [
+            554,
+            542
+          ],
+          "score": 21.827,
+          "ms": 4.09
+        }
+      ],
+      "actions": [
+        [
+          "click",
+          [
+            678,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            653,
+            257
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "OP-16"
+        ],
+        [
+          "click",
+          [
+            153,
+            437
+          ]
+        ],
+        [
+          "click",
+          [
+            629,
+            677
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "11"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "click",
+          [
+            410,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            1073,
+            251
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-6634-R5"
+        ],
+        [
+          "click",
+          [
+            1273,
+            367
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            745,
+            251
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            571
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8548"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "signal",
+          "reroute"
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            542,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            410,
+            839
+          ]
+        ],
+        [
+          "click",
+          [
+            1073,
+            251
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-6634-R6"
+        ],
+        [
+          "click",
+          [
+            1273,
+            367
+          ]
+        ],
+        [
+          "click",
+          [
+            554,
+            622
+          ]
+        ],
+        [
+          "click",
+          [
+            1121,
+            367
+          ]
+        ],
+        [
+          "click",
+          [
+            1037,
+            571
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "9911"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            554,
+            542
+          ]
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "wait",
+          900
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "transfer",
+      "seed": 95431,
+      "steps": 0,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 3,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 0,
+      "executor": "Pilot",
+      "layout": 8016,
+      "stop": "missing window: stock",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "stock"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            654,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "reroute",
+      "seed": 95431,
+      "steps": 0,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 3,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 0,
+      "executor": "Pilot",
+      "layout": 8016,
+      "stop": "missing window: stock",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "stock"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            654,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "recall",
+      "seed": 95431,
+      "steps": 0,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 3,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 0,
+      "executor": "Pilot",
+      "layout": 8016,
+      "stop": "invalid text area",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "lookup",
+        "read",
+        "attach"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            778,
+            840
+          ]
+        ],
+        [
+          "click",
+          [
+            433,
+            230
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "YG-3902-R3"
+        ],
+        [
+          "click",
+          [
+            966,
+            344
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "split",
+      "seed": 95431,
+      "steps": 0,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 4,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 0,
+      "executor": "Pilot",
+      "layout": 8016,
+      "stop": "missing window: stock",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "stock"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            654,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "transfer",
+      "seed": 17342,
+      "steps": 0,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 5,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 0,
+      "executor": "Pilot",
+      "layout": 40651,
+      "stop": "missing window: stock",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "stock"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            654,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "reroute",
+      "seed": 17342,
+      "steps": 0,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 5,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 0,
+      "executor": "Pilot",
+      "layout": 40651,
+      "stop": "missing window: stock",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "stock"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            654,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "recall",
+      "seed": 17342,
+      "steps": 0,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 5,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 0,
+      "executor": "Pilot",
+      "layout": 40651,
+      "stop": "missing window: files",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "lookup"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            778,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "split",
+      "seed": 17342,
+      "steps": 0,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 5,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 0,
+      "executor": "Pilot",
+      "layout": 40651,
+      "stop": "missing window: stock",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "stock"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            654,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "transfer",
+      "seed": 59316,
+      "steps": 1,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 4,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 1,
+      "executor": "Pilot",
+      "layout": 77164,
+      "stop": "missing window: files",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "poll",
+        "lookup"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            654,
+            840
+          ]
+        ],
+        [
+          "click",
+          [
+            531,
+            240
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "TC-24"
+        ],
+        [
+          "click",
+          [
+            758,
+            483
+          ]
+        ],
+        [
+          "click",
+          [
+            891,
+            661
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            778,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "reroute",
+      "seed": 59316,
+      "steps": 1,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 4,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 1,
+      "executor": "Pilot",
+      "layout": 77164,
+      "stop": "missing window: files",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "poll",
+        "lookup"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            654,
+            840
+          ]
+        ],
+        [
+          "click",
+          [
+            531,
+            240
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "TC-24"
+        ],
+        [
+          "click",
+          [
+            758,
+            483
+          ]
+        ],
+        [
+          "click",
+          [
+            891,
+            661
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "8"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            778,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "recall",
+      "seed": 59316,
+      "steps": 0,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 4,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 0,
+      "executor": "Pilot",
+      "layout": 77164,
+      "stop": "missing window: files",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "lookup"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            778,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "split",
+      "seed": 59316,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 5,
+      "rerouted": false,
+      "timeout": true,
+      "pending": false,
+      "paused": false,
+      "progress": 1,
+      "executor": "Pilot",
+      "layout": 77164,
+      "stop": "missing window: files",
+      "external": false,
+      "stride": 600,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "poll",
+        "retry",
+        "poll",
+        "poll",
+        "reserve",
+        "poll",
+        "poll",
+        "lookup"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            654,
+            840
+          ]
+        ],
+        [
+          "click",
+          [
+            531,
+            240
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "TC-24"
+        ],
+        [
+          "click",
+          [
+            758,
+            418
+          ]
+        ],
+        [
+          "click",
+          [
+            891,
+            661
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "5"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "key",
+          "Escape"
+        ],
+        [
+          "click",
+          [
+            1006,
+            661
+          ]
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            758,
+            547
+          ]
+        ],
+        [
+          "click",
+          [
+            891,
+            661
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "3"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "wait",
+          600
+        ],
+        [
+          "click",
+          [
+            778,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "transfer",
+      "seed": 2741,
+      "steps": 1,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 5,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 1,
+      "executor": "Pilot",
+      "layout": 99437,
+      "stop": "missing window: files",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "lookup"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            654,
+            840
+          ]
+        ],
+        [
+          "click",
+          [
+            270,
+            258
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "OP-16"
+        ],
+        [
+          "click",
+          [
+            497,
+            501
+          ]
+        ],
+        [
+          "click",
+          [
+            630,
+            679
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "11"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            778,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "reroute",
+      "seed": 2741,
+      "steps": 1,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 5,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 1,
+      "executor": "Pilot",
+      "layout": 99437,
+      "stop": "missing window: files",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "stock",
+        "reserve",
+        "poll",
+        "lookup"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            654,
+            840
+          ]
+        ],
+        [
+          "click",
+          [
+            270,
+            258
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "OP-16"
+        ],
+        [
+          "click",
+          [
+            497,
+            501
+          ]
+        ],
+        [
+          "click",
+          [
+            630,
+            679
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "11"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "wait",
+          950
+        ],
+        [
+          "click",
+          [
+            778,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "recall",
+      "seed": 2741,
+      "steps": 0,
+      "errors": 0,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 5,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 0,
+      "executor": "Pilot",
+      "layout": 99437,
+      "stop": "missing window: files",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "lookup"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            778,
+            840
+          ]
+        ]
+      ]
+    },
+    {
+      "success": false,
+      "scenario": "split",
+      "seed": 2741,
+      "steps": 0,
+      "errors": 1,
+      "invalidated": 0,
+      "dispatches": 0,
+      "version": 5,
+      "rerouted": false,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 0,
+      "executor": "Pilot",
+      "layout": 99437,
+      "stop": "missing window: files",
+      "external": false,
+      "stride": 950,
+      "skills": [
+        "stock",
+        "reserve",
+        "lookup"
+      ],
+      "points": [],
+      "actions": [
+        [
+          "click",
+          [
+            654,
+            840
+          ]
+        ],
+        [
+          "click",
+          [
+            270,
+            258
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "OP-16"
+        ],
+        [
+          "click",
+          [
+            497,
+            372
+          ]
+        ],
+        [
+          "click",
+          [
+            630,
+            679
+          ]
+        ],
+        [
+          "key",
+          "Control+a"
+        ],
+        [
+          "type_text",
+          "11"
+        ],
+        [
+          "key",
+          "Enter"
+        ],
+        [
+          "click",
+          [
+            778,
+            840
+          ]
+        ]
+      ]
+    }
+  ]
+}

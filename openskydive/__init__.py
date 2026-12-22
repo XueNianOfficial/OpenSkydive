@@ -1,0 +1,1 @@
+"""OpenSkydive supervised simulation prototype."""

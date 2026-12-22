@@ -1,0 +1,122 @@
+{
+  "visual": {
+    "rail": {
+      "teacher": 569,
+      "student_one": 576,
+      "student_four": 576,
+      "wrong_language": 136,
+      "total": 576
+    },
+    "bar": {
+      "teacher": 576,
+      "student_one": 557,
+      "student_four": 574,
+      "wrong_language": 136,
+      "total": 576
+    },
+    "orbit": {
+      "teacher": 576,
+      "student_one": 576,
+      "student_four": 576,
+      "wrong_language": 130,
+      "total": 576
+    }
+  },
+  "memory": [
+    {
+      "text": "请把这个记录为默认入口。",
+      "replace": 1,
+      "gate": 0.9756819605827332,
+      "n": 144,
+      "first": 0,
+      "always": 144,
+      "learned": 144
+    },
+    {
+      "text": "我决定换成当前工具，记好了。",
+      "replace": 1,
+      "gate": 0.25408339500427246,
+      "n": 144,
+      "first": 0,
+      "always": 144,
+      "learned": 0
+    },
+    {
+      "text": "把之前的收藏设置换掉，就存现在打开的。",
+      "replace": 1,
+      "gate": 0.9773982167243958,
+      "n": 144,
+      "first": 0,
+      "always": 144,
+      "learned": 144
+    },
+    {
+      "text": "取消原来的选择，今后常用的就是眼前这个。",
+      "replace": 1,
+      "gate": 0.9188850522041321,
+      "n": 144,
+      "first": 0,
+      "always": 144,
+      "learned": 144
+    },
+    {
+      "text": "不要保留之前的了，换成刚点开的。",
+      "replace": 1,
+      "gate": 0.006264764815568924,
+      "n": 144,
+      "first": 0,
+      "always": 144,
+      "learned": 0
+    },
+    {
+      "text": "刚才只是想看看这个功能，不必记下来。",
+      "replace": 0,
+      "gate": 0.00014598864072468132,
+      "n": 144,
+      "first": 144,
+      "always": 0,
+      "learned": 144
+    },
+    {
+      "text": "保留旧记录，切勿覆盖。",
+      "replace": 0,
+      "gate": 0.006811575498431921,
+      "n": 144,
+      "first": 144,
+      "always": 0,
+      "learned": 144
+    },
+    {
+      "text": "别把这次点开的工具当作我的默认项。",
+      "replace": 0,
+      "gate": 0.003021176438778639,
+      "n": 144,
+      "first": 144,
+      "always": 0,
+      "learned": 144
+    },
+    {
+      "text": "我没想更新常用设置。",
+      "replace": 0,
+      "gate": 2.9172997528803535e-05,
+      "n": 144,
+      "first": 144,
+      "always": 0,
+      "learned": 144
+    },
+    {
+      "text": "对以前的选择不要做任何改动。",
+      "replace": 0,
+      "gate": 0.0001462594955228269,
+      "n": 144,
+      "first": 144,
+      "always": 0,
+      "learned": 144
+    }
+  ],
+  "scores": {
+    "first": 720,
+    "always": 720,
+    "learned": 1152
+  }
+}

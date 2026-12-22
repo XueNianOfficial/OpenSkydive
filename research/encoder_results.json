@@ -1,0 +1,33 @@
+{
+  "device": "NVIDIA GeForce RTX 5090",
+  "tokens": [
+    50,
+    50,
+    50,
+    50
+  ],
+  "stage_medians_ms": {
+    "prepare_upload": 0.7406999993690988,
+    "forward": 171.8294500005868,
+    "readback": 0.28095000016037375,
+    "head": 0.27120000049762893
+  },
+  "capture_first_replay_ms": 314.00589999975637,
+  "samples_per_mode": 24,
+  "same_class": 24,
+  "correct": 24,
+  "exact_embeddings": 0,
+  "min_cosine": 0.9999054074287415,
+  "original": {
+    "median_ms": 170.59419999895908,
+    "p95_ms": 179.756700003054
+  },
+  "fixed": {
+    "median_ms": 171.1378500003775,
+    "p95_ms": 183.64990000191028
+  },
+  "graph": {
+    "median_ms": 14.523999998345971,
+    "p95_ms": 15.527499999734573
+  }
+}

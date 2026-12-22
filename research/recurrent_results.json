@@ -1,0 +1,1052 @@
+{
+  "training": {
+    "parameters": 14190,
+    "device": "cuda",
+    "history": [
+      [
+        0,
+        5.322817802429199,
+        0.15440265834331512
+      ],
+      [
+        150,
+        0.4061546325683594,
+        1.776025237631984e-05
+      ],
+      [
+        300,
+        0.2064342200756073,
+        1.3026908163737971e-05
+      ],
+      [
+        450,
+        0.16523665189743042,
+        0.0036351769231259823
+      ],
+      [
+        600,
+        0.12454910576343536,
+        0.0019552726298570633
+      ],
+      [
+        750,
+        0.08772356808185577,
+        0.001544186845421791
+      ],
+      [
+        900,
+        0.07613524049520493,
+        7.3330947998329066e-06
+      ],
+      [
+        1050,
+        0.07024254649877548,
+        3.23813219438307e-06
+      ],
+      [
+        1200,
+        0.06658931076526642,
+        2.140259539373801e-06
+      ],
+      [
+        1350,
+        0.06277372688055038,
+        1.6991502889140975e-06
+      ],
+      [
+        1499,
+        0.05980309098958969,
+        1.1934545227632043e-06
+      ]
+    ]
+  },
+  "short": {
+    "parameters": 14190,
+    "device": "cuda",
+    "history": [
+      [
+        0,
+        5.34062385559082,
+        0.15440265834331512
+      ],
+      [
+        150,
+        0.273320734500885,
+        1.7911195755004883e-05
+      ],
+      [
+        300,
+        0.041916411370038986,
+        1.3129786566423718e-05
+      ],
+      [
+        450,
+        0.018343158066272736,
+        0.0036807190626859665
+      ],
+      [
+        600,
+        0.008962438441812992,
+        0.0019756609108299017
+      ],
+      [
+        750,
+        0.005068192724138498,
+        0.001550045213662088
+      ],
+      [
+        900,
+        0.003951897379010916,
+        7.211154752440052e-06
+      ],
+      [
+        1050,
+        0.003282045479863882,
+        3.2066272979136556e-06
+      ],
+      [
+        1200,
+        0.0028466740623116493,
+        2.1473563265317352e-06
+      ],
+      [
+        1350,
+        0.0025490366388112307,
+        1.7071431557269534e-06
+      ],
+      [
+        1499,
+        0.0024183893110603094,
+        1.2098878414690262e-06
+      ]
+    ]
+  },
+  "evaluation": {
+    "full": {
+      "n": 128,
+      "success": 128,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 128,
+      "messages": 128,
+      "closures": 128,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 33.0625,
+      "mean_moves": 20.328125,
+      "reasons": {
+        "done": 128
+      },
+      "both": 64
+    },
+    "reset_plan": {
+      "n": 128,
+      "success": 128,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 128,
+      "messages": 128,
+      "closures": 128,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 54.46875,
+      "mean_moves": 20.234375,
+      "reasons": {
+        "done": 128
+      },
+      "both": 64
+    },
+    "one_step": {
+      "n": 128,
+      "success": 0,
+      "switched_ok": 0,
+      "switches": 64,
+      "reached_input": 0,
+      "messages": 0,
+      "closures": 0,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 1.0,
+      "mean_moves": 0.0,
+      "reasons": {
+        "no_action": 128
+      },
+      "both": 0
+    },
+    "no_spatial": {
+      "n": 128,
+      "success": 13,
+      "switched_ok": 4,
+      "switches": 64,
+      "reached_input": 32,
+      "messages": 32,
+      "closures": 25,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 297.1796875,
+      "mean_moves": 143.8125,
+      "reasons": {
+        "timeout": 115,
+        "done": 13
+      },
+      "both": 4
+    },
+    "neither": {
+      "n": 128,
+      "success": 0,
+      "switched_ok": 0,
+      "switches": 64,
+      "reached_input": 0,
+      "messages": 0,
+      "closures": 0,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 1.0,
+      "mean_moves": 0.0,
+      "reasons": {
+        "no_action": 128
+      },
+      "both": 0
+    },
+    "ignore_changes": {
+      "n": 128,
+      "success": 64,
+      "switched_ok": 0,
+      "switches": 64,
+      "reached_input": 128,
+      "messages": 128,
+      "closures": 128,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 30.9375,
+      "mean_moves": 17.734375,
+      "reasons": {
+        "done": 128
+      },
+      "both": 0
+    },
+    "three_switches": {
+      "n": 64,
+      "success": 64,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 64,
+      "messages": 192,
+      "closures": 64,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 37.046875,
+      "mean_moves": 33.171875,
+      "reasons": {
+        "done": 64
+      }
+    },
+    "depth4": {
+      "n": 128,
+      "success": 57,
+      "switched_ok": 22,
+      "switches": 64,
+      "reached_input": 124,
+      "messages": 124,
+      "closures": 85,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 27.5703125,
+      "mean_moves": 14.5546875,
+      "reasons": {
+        "done": 57,
+        "no_action": 71
+      },
+      "both": 17
+    },
+    "depth8": {
+      "n": 128,
+      "success": 120,
+      "switched_ok": 59,
+      "switches": 64,
+      "reached_input": 128,
+      "messages": 128,
+      "closures": 123,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 32.53125,
+      "mean_moves": 19.6171875,
+      "reasons": {
+        "done": 120,
+        "no_action": 8
+      },
+      "both": 57
+    },
+    "depth16": {
+      "n": 128,
+      "success": 128,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 128,
+      "messages": 128,
+      "closures": 128,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 33.0625,
+      "mean_moves": 20.328125,
+      "reasons": {
+        "done": 128
+      },
+      "both": 64
+    },
+    "uniform_attention": {
+      "n": 128,
+      "success": 128,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 128,
+      "messages": 128,
+      "closures": 128,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 33.078125,
+      "mean_moves": 20.140625,
+      "reasons": {
+        "done": 128
+      },
+      "both": 64
+    },
+    "last_only": {
+      "n": 128,
+      "success": 128,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 128,
+      "messages": 128,
+      "closures": 128,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 33.0625,
+      "mean_moves": 20.328125,
+      "reasons": {
+        "done": 128
+      },
+      "both": 64
+    }
+  },
+  "retention": {
+    "full": {
+      "0": {
+        "n": 16,
+        "correct": 16,
+        "both": 8,
+        "locations": 16,
+        "abstain": 0
+      },
+      "32": {
+        "n": 16,
+        "correct": 16,
+        "both": 8,
+        "locations": 16,
+        "abstain": 0
+      },
+      "128": {
+        "n": 16,
+        "correct": 16,
+        "both": 8,
+        "locations": 16,
+        "abstain": 0
+      },
+      "256": {
+        "n": 16,
+        "correct": 16,
+        "both": 8,
+        "locations": 16,
+        "abstain": 0
+      },
+      "512": {
+        "n": 16,
+        "correct": 16,
+        "both": 8,
+        "locations": 16,
+        "abstain": 0
+      }
+    },
+    "short": {
+      "0": {
+        "n": 16,
+        "correct": 16,
+        "both": 8,
+        "locations": 16,
+        "abstain": 0
+      },
+      "32": {
+        "n": 16,
+        "correct": 16,
+        "both": 8,
+        "locations": 8,
+        "abstain": 0
+      },
+      "128": {
+        "n": 16,
+        "correct": 16,
+        "both": 8,
+        "locations": 0,
+        "abstain": 0
+      },
+      "256": {
+        "n": 16,
+        "correct": 16,
+        "both": 8,
+        "locations": 0,
+        "abstain": 0
+      },
+      "512": {
+        "n": 16,
+        "correct": 16,
+        "both": 8,
+        "locations": 0,
+        "abstain": 0
+      }
+    },
+    "no_spatial": {
+      "0": {
+        "n": 16,
+        "correct": 8,
+        "both": 0,
+        "locations": 0,
+        "abstain": 0
+      },
+      "32": {
+        "n": 16,
+        "correct": 8,
+        "both": 0,
+        "locations": 0,
+        "abstain": 0
+      },
+      "128": {
+        "n": 16,
+        "correct": 8,
+        "both": 0,
+        "locations": 0,
+        "abstain": 0
+      },
+      "256": {
+        "n": 16,
+        "correct": 8,
+        "both": 0,
+        "locations": 0,
+        "abstain": 0
+      },
+      "512": {
+        "n": 16,
+        "correct": 8,
+        "both": 0,
+        "locations": 0,
+        "abstain": 0
+      }
+    }
+  },
+  "check": {
+    "memory": {
+      "0": {
+        "roles": 64,
+        "edges": 64,
+        "empty": 0
+      },
+      "4": {
+        "roles": 64,
+        "edges": 64,
+        "empty": 0
+      },
+      "16": {
+        "roles": 64,
+        "edges": 64,
+        "empty": 0
+      },
+      "32": {
+        "roles": 64,
+        "edges": 64,
+        "empty": 0
+      },
+      "64": {
+        "roles": 64,
+        "edges": 64,
+        "empty": 0
+      },
+      "128": {
+        "roles": 64,
+        "edges": 64,
+        "empty": 0
+      },
+      "256": {
+        "roles": 64,
+        "edges": 64,
+        "empty": 0
+      },
+      "512": {
+        "roles": 64,
+        "edges": 64,
+        "empty": 0
+      }
+    },
+    "short": {
+      "0": {
+        "roles": 64,
+        "edges": 64,
+        "empty": 0
+      },
+      "4": {
+        "roles": 64,
+        "edges": 64,
+        "empty": 0
+      },
+      "16": {
+        "roles": 64,
+        "edges": 64,
+        "empty": 0
+      },
+      "32": {
+        "roles": 56,
+        "edges": 53,
+        "empty": 0
+      },
+      "64": {
+        "roles": 30,
+        "edges": 21,
+        "empty": 0
+      },
+      "128": {
+        "roles": 25,
+        "edges": 13,
+        "empty": 0
+      },
+      "256": {
+        "roles": 18,
+        "edges": 7,
+        "empty": 0
+      },
+      "512": {
+        "roles": 15,
+        "edges": 8,
+        "empty": 0
+      }
+    },
+    "learned": {
+      "shortest_step": 3168,
+      "queries": 3168,
+      "mae": 0.021422719582915306
+    },
+    "uniform": {
+      "shortest_step": 3153,
+      "queries": 3168,
+      "mae": 0.45110493898391724
+    }
+  },
+  "schedule": {
+    "discard": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 77.16666666666667,
+      "mean_moves": 49.0,
+      "reasons": {
+        "done": 12
+      },
+      "precomputed": 288,
+      "extra": 98,
+      "zero_extra": 16,
+      "same_trace_as_discard": 12
+    },
+    "retain": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 68.75,
+      "mean_moves": 49.0,
+      "reasons": {
+        "done": 12
+      },
+      "precomputed": 288,
+      "extra": 8,
+      "zero_extra": 33,
+      "same_trace_as_discard": 12
+    },
+    "adaptive": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 53.166666666666664,
+      "mean_moves": 49.0,
+      "reasons": {
+        "done": 12
+      },
+      "precomputed": 90,
+      "extra": 8,
+      "zero_extra": 33,
+      "same_trace_as_discard": 12
+    }
+  },
+  "weights_sha256": {
+    "memory.safetensors": "e4f5cfab0f3f7fdbad6426cd5fd8d5cca4e78fe369a2ae1e865a0a21e866ce70",
+    "short.safetensors": "23f932d19f4183ef56d835ecdcb904ecd03908bba38f2900ec625dbe7f6e831f",
+    "transformer.safetensors": "5c023c83b52c45189dc1025a757447fe3ca941586a689cf7f7eecb6b0b6564c7"
+  },
+  "live": {
+    "background": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 67.41666666666667,
+      "mean_moves": 49.0,
+      "reasons": {
+        "done": 12
+      },
+      "timed": 36,
+      "zero_extra": 33,
+      "stop_ms": {
+        "median": 2.117050000379095,
+        "p95": 15.82090000010794,
+        "maximum": 36.7714000021806,
+        "total": 144.57279999987804
+      },
+      "decode_ms": {
+        "median": 103.37790000085079,
+        "p95": 130.65280000228086,
+        "maximum": 138.2430999983626,
+        "total": 3611.3141999921936
+      },
+      "commit_ms": {
+        "median": 103.58540000015637,
+        "p95": 130.94050000290736,
+        "maximum": 138.5225999983959,
+        "total": 3625.7781000058458
+      },
+      "frames": {
+        "median": 3.0,
+        "p95": 3,
+        "maximum": 3,
+        "total": 98
+      },
+      "background": {
+        "median": 8.0,
+        "p95": 8,
+        "maximum": 8,
+        "total": 272
+      },
+      "extra": {
+        "median": 0.0,
+        "p95": 2,
+        "maximum": 4,
+        "total": 8
+      }
+    },
+    "paused": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 53.166666666666664,
+      "mean_moves": 49.0,
+      "reasons": {
+        "done": 12
+      },
+      "timed": 36,
+      "zero_extra": 16,
+      "stop_ms": {
+        "median": 2.5212500004272442,
+        "p95": 21.50199999960023,
+        "maximum": 39.9528999987524,
+        "total": 199.91160000063246
+      },
+      "decode_ms": {
+        "median": 99.68189999926835,
+        "p95": 126.29200000083074,
+        "maximum": 129.44989999959944,
+        "total": 3463.18090000932
+      },
+      "commit_ms": {
+        "median": 100.59784999975818,
+        "p95": 131.53450000027078,
+        "maximum": 136.58349999968777,
+        "total": 3550.481399997807
+      },
+      "frames": {
+        "median": 3.0,
+        "p95": 3,
+        "maximum": 3,
+        "total": 95
+      },
+      "background": {
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0,
+        "total": 0
+      },
+      "extra": {
+        "median": 1.0,
+        "p95": 10,
+        "maximum": 12,
+        "total": 98
+      }
+    }
+  },
+  "adaptive": {
+    "adaptive": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 53.166666666666664,
+      "mean_moves": 49.0,
+      "reasons": {
+        "done": 12
+      },
+      "timed": 36,
+      "zero_extra": 33,
+      "stop_ms": {
+        "median": 2.3319500014622463,
+        "p95": 4.787199999555014,
+        "maximum": 5.450900000141701,
+        "total": 90.0009999932081
+      },
+      "decode_ms": {
+        "median": 169.02089999894088,
+        "p95": 186.9884000007005,
+        "maximum": 195.85490000099526,
+        "total": 6057.650699996884
+      },
+      "commit_ms": {
+        "median": 169.3884500000422,
+        "p95": 187.95780000073137,
+        "maximum": 196.12080000297283,
+        "total": 6080.726600011985
+      },
+      "frames": {
+        "median": 3.0,
+        "p95": 3,
+        "maximum": 3,
+        "total": 97
+      },
+      "background": {
+        "median": 1.0,
+        "p95": 8,
+        "maximum": 8,
+        "total": 90
+      },
+      "extra": {
+        "median": 0.0,
+        "p95": 2,
+        "maximum": 4,
+        "total": 8
+      }
+    },
+    "paused": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 53.166666666666664,
+      "mean_moves": 49.0,
+      "reasons": {
+        "done": 12
+      },
+      "timed": 36,
+      "zero_extra": 16,
+      "stop_ms": {
+        "median": 2.566549999755807,
+        "p95": 5.668399997375673,
+        "maximum": 6.37780000033672,
+        "total": 108.35000001316075
+      },
+      "decode_ms": {
+        "median": 167.61084999961895,
+        "p95": 184.77060000077472,
+        "maximum": 188.27310000051511,
+        "total": 5965.573300007236
+      },
+      "commit_ms": {
+        "median": 170.67660000066098,
+        "p95": 189.09310000162804,
+        "maximum": 197.94869999896036,
+        "total": 6073.0347000135225
+      },
+      "frames": {
+        "median": 3.0,
+        "p95": 3,
+        "maximum": 3,
+        "total": 99
+      },
+      "background": {
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0,
+        "total": 0
+      },
+      "extra": {
+        "median": 1.0,
+        "p95": 10,
+        "maximum": 12,
+        "total": 98
+      }
+    }
+  },
+  "example": {
+    "seed": 3000,
+    "arm": 1,
+    "success": true,
+    "reason": "done",
+    "stale": 0,
+    "rounds": 42,
+    "events": [
+      {
+        "t": 15,
+        "new": 1,
+        "extra": 6,
+        "changed": true
+      },
+      {
+        "t": 23,
+        "new": 0,
+        "extra": 6,
+        "changed": true
+      },
+      {
+        "t": 31,
+        "new": 1,
+        "extra": 0,
+        "changed": true
+      }
+    ],
+    "closed": true,
+    "rejected": 0,
+    "moves": 40,
+    "collected": [
+      3
+    ],
+    "trace": [
+      [
+        72,
+        120
+      ],
+      [
+        72,
+        120
+      ],
+      [
+        72,
+        120
+      ],
+      [
+        120,
+        72
+      ],
+      [
+        120,
+        72
+      ],
+      [
+        120,
+        72
+      ],
+      [
+        120,
+        72
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        120,
+        72
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        120,
+        168
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        120,
+        168
+      ],
+      [
+        120,
+        120
+      ],
+      [
+        72,
+        120
+      ],
+      [
+        72,
+        120
+      ],
+      [
+        72,
+        120
+      ],
+      [
+        72,
+        120
+      ],
+      [
+        120,
+        72
+      ],
+      [
+        72,
+        120
+      ],
+      [
+        120,
+        72
+      ],
+      [
+        120,
+        120
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        120,
+        168
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        120,
+        168
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        120,
+        120
+      ],
+      [
+        72,
+        120
+      ],
+      [
+        72,
+        120
+      ],
+      [
+        72,
+        120
+      ],
+      [
+        72,
+        120
+      ],
+      [
+        120,
+        72
+      ],
+      [
+        72,
+        120
+      ],
+      [
+        120,
+        72
+      ],
+      [
+        120,
+        120
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        120,
+        72
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        120,
+        72
+      ],
+      [
+        168,
+        120
+      ],
+      [
+        120,
+        120
+      ]
+    ]
+  }
+}

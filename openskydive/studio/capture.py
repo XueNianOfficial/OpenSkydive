@@ -1,0 +1,148 @@
+"""Independent capture producer. Only newest completed frame is kept."""
+
+import asyncio
+import base64
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from time import perf_counter as now
+
+import cv2
+import numpy as np
+
+
+@dataclass
+class Frame:
+    seq: int
+    start: float
+    end: float
+    rgb: np.ndarray
+
+    @property
+    def ms(self):
+        return (self.end - self.start) * 1000
+
+
+class Latest:
+    def __init__(self, acquire, interval=0):
+        self.acquire = acquire
+        self.interval = interval
+        self.latest = None
+        self.event = asyncio.Event()
+        self.count = 0
+        self.wake = asyncio.Event()
+        self.worker = None
+        self.stopped = False
+
+    async def __aenter__(self):
+        self.worker = asyncio.create_task(self._loop())
+        return self
+
+    async def __aexit__(self, *_):
+        self.stopped = True
+        self.wake.set()
+        # Bound teardown even if the source has stopped producing.
+        if self.worker.done():
+            self.worker.result()
+        else:
+            done, _ = await asyncio.wait([self.worker], timeout=0.5)
+            if not done:
+                self.worker.cancel()
+                await asyncio.gather(self.worker, return_exceptions=True)
+            else:
+                self.worker.result()
+
+    async def _loop(self):
+        try:
+            while not self.stopped:
+                start = now()
+                rgb = await self.acquire()
+                self.count += 1
+                rgb.setflags(write=False)
+                self.latest = Frame(self.count, start, now(), rgb)
+                self.event.set()
+                delay = self.interval - (now() - start)
+                if delay > 0:
+                    try:
+                        await asyncio.wait_for(self.wake.wait(), delay)
+                    except TimeoutError:
+                        pass
+                else:
+                    await asyncio.sleep(0)
+        finally:
+            self.event.set()
+
+    async def get(self, after=0, seq=0, timeout=4):
+        # Reject a frame whose acquisition *began* before the action completed.
+        async with asyncio.timeout(timeout):
+            while True:
+                f = self.latest
+                if f and f.seq > seq and f.start >= after:
+                    return f
+                if self.worker.done():
+                    self.worker.result()
+                    raise EOFError("capture stopped")
+                self.event.clear()
+                await self.event.wait()
+
+
+def decode(data):
+    a = np.frombuffer(base64.b64decode(data), dtype=np.uint8)
+    return cv2.cvtColor(cv2.imdecode(a, cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
+
+
+def browser_feed(session):
+    async def grab():
+        data = await session.send(
+            "Page.captureScreenshot",
+            {"format": "jpeg", "quality": 95, "optimizeForSpeed": True},
+        )
+        return await asyncio.to_thread(decode, data["data"])
+
+    return Latest(grab)
+
+
+@asynccontextmanager
+async def desktop_feed(bbox=None, fps=60):
+    """Read-only primary display, or a (left,top,right,bottom) region."""
+    from mss import MSS
+
+    loop = asyncio.get_running_loop()
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        screen = await loop.run_in_executor(worker, MSS)
+        try:
+
+            def read():
+                image = screen.grab(bbox or screen.monitors[1])
+                return cv2.cvtColor(np.asarray(image), cv2.COLOR_BGRA2RGB)
+
+            async def grab():
+                return await loop.run_in_executor(worker, read)
+
+            async with Latest(grab, 1 / fps) as feed:
+                yield feed
+        finally:
+            await loop.run_in_executor(worker, screen.close)
+
+
+async def benchmark(n=40):
+    # No screenshot or pixel content is stored or printed.
+    times = []
+    async with desktop_feed() as feed:
+        seq = 0
+        for i in range(n):
+            frame = await feed.get(seq=seq)
+            seq = frame.seq
+            if i == 0:
+                first = frame.end
+            times.append(frame.ms)
+    return {
+        "frames": len(times),
+        "shape": frame.rgb.shape,
+        "capture_p50_p95_ms": np.percentile(times, [50, 95]).tolist(),
+        "fps": (n - 1) / (frame.end - first),
+    }
+
+
+if __name__ == "__main__":
+    print(asyncio.run(benchmark()))

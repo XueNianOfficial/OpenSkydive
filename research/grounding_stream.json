@@ -1,0 +1,1954 @@
+[
+  {
+    "success": true,
+    "scenario": "transfer",
+    "seed": 95431,
+    "steps": 3,
+    "errors": 0,
+    "invalidated": 1,
+    "dispatches": 1,
+    "version": 4,
+    "rerouted": true,
+    "timeout": false,
+    "pending": false,
+    "paused": false,
+    "progress": 3,
+    "executor": "VisualPilot",
+    "layout": 8016,
+    "stop": "done",
+    "external": true,
+    "stride": 900,
+    "skills": [
+      "stock",
+      "reserve",
+      "poll",
+      "lookup",
+      "read",
+      "attach",
+      "dispatch",
+      "confirm",
+      "poll",
+      "amend",
+      "lookup",
+      "read",
+      "attach",
+      "dispatch",
+      "confirm",
+      "poll",
+      "poll",
+      "poll",
+      "done"
+    ],
+    "points": [
+      {
+        "panel": "dock",
+        "role": "stock",
+        "point": [
+          1154,
+          839
+        ],
+        "score": 30.022,
+        "ms": 2.58
+      },
+      {
+        "panel": "stock",
+        "role": "search",
+        "point": [
+          733,
+          263
+        ],
+        "score": 17.746,
+        "ms": 5.08
+      },
+      {
+        "panel": "stock",
+        "role": "lot",
+        "point": [
+          233,
+          507
+        ],
+        "score": 13.928,
+        "ms": 6.36
+      },
+      {
+        "panel": "stock",
+        "role": "quantity",
+        "point": [
+          709,
+          683
+        ],
+        "score": 17.09,
+        "ms": 5.85
+      },
+      {
+        "panel": "dock",
+        "role": "files",
+        "point": [
+          758,
+          839
+        ],
+        "score": 20.688,
+        "ms": 2.36
+      },
+      {
+        "panel": "files",
+        "role": "search",
+        "point": [
+          767,
+          229
+        ],
+        "score": 19.778,
+        "ms": 5.26
+      },
+      {
+        "panel": "files",
+        "role": "read",
+        "point": [
+          967,
+          345
+        ],
+        "score": 15.718,
+        "ms": 5.55
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          886,
+          622
+        ],
+        "score": 17.054,
+        "ms": 2.9
+      },
+      {
+        "panel": "desk",
+        "role": "site0",
+        "point": [
+          1113,
+          360
+        ],
+        "score": 22.367,
+        "ms": 6.43
+      },
+      {
+        "panel": "desk",
+        "role": "code",
+        "point": [
+          1037,
+          552
+        ],
+        "score": 20.271,
+        "ms": 6.41
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          886,
+          542
+        ],
+        "score": 17.562,
+        "ms": 2.56
+      },
+      {
+        "panel": "dock",
+        "role": "mail",
+        "point": [
+          890,
+          839
+        ],
+        "score": 25.857,
+        "ms": 2.53
+      },
+      {
+        "panel": "dock",
+        "role": "files",
+        "point": [
+          758,
+          839
+        ],
+        "score": 20.69,
+        "ms": 2.02
+      },
+      {
+        "panel": "files",
+        "role": "search",
+        "point": [
+          767,
+          229
+        ],
+        "score": 17.512,
+        "ms": 4.9
+      },
+      {
+        "panel": "files",
+        "role": "read",
+        "point": [
+          967,
+          345
+        ],
+        "score": 15.718,
+        "ms": 5.64
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          886,
+          622
+        ],
+        "score": 17.054,
+        "ms": 2.66
+      },
+      {
+        "panel": "desk",
+        "role": "site1",
+        "point": [
+          745,
+          232
+        ],
+        "score": 22.197,
+        "ms": 6.06
+      },
+      {
+        "panel": "desk",
+        "role": "code",
+        "point": [
+          1037,
+          552
+        ],
+        "score": 17.066,
+        "ms": 6.8
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          886,
+          542
+        ],
+        "score": 17.562,
+        "ms": 2.41
+      }
+    ],
+    "actions": [
+      [
+        "click",
+        [
+          1154,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          733,
+          263
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "TC-24"
+      ],
+      [
+        "click",
+        [
+          233,
+          507
+        ]
+      ],
+      [
+        "click",
+        [
+          709,
+          683
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "7"
+      ],
+      [
+        "key",
+        "Enter"
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "click",
+        [
+          758,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          767,
+          229
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "YG-3902-R3"
+      ],
+      [
+        "click",
+        [
+          967,
+          345
+        ]
+      ],
+      [
+        "click",
+        [
+          886,
+          622
+        ]
+      ],
+      [
+        "click",
+        [
+          1113,
+          360
+        ]
+      ],
+      [
+        "click",
+        [
+          1037,
+          552
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "6577"
+      ],
+      [
+        "key",
+        "Enter"
+      ],
+      [
+        "click",
+        [
+          886,
+          542
+        ]
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "signal",
+        "pause"
+      ],
+      [
+        "wait",
+        1800
+      ],
+      [
+        "signal",
+        "resume"
+      ],
+      [
+        "redirect",
+        1
+      ],
+      [
+        "key",
+        "Escape"
+      ],
+      [
+        "click",
+        [
+          890,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          758,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          767,
+          229
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "YG-3902-R4"
+      ],
+      [
+        "click",
+        [
+          967,
+          345
+        ]
+      ],
+      [
+        "click",
+        [
+          886,
+          622
+        ]
+      ],
+      [
+        "click",
+        [
+          745,
+          232
+        ]
+      ],
+      [
+        "click",
+        [
+          1037,
+          552
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "8296"
+      ],
+      [
+        "key",
+        "Enter"
+      ],
+      [
+        "click",
+        [
+          886,
+          542
+        ]
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "wait",
+        900
+      ]
+    ],
+    "expected": 1,
+    "input": [
+      {
+        "text": "原定北岸站",
+        "final": false,
+        "target": null,
+        "depth": 32,
+        "reused_tokens": 28,
+        "ms": 23.44
+      },
+      {
+        "text": "原定北岸站，现在切换到东港站",
+        "final": true,
+        "target": 1,
+        "depth": 16,
+        "reused_tokens": 28,
+        "ms": 21.74
+      }
+    ],
+    "correct": true
+  },
+  {
+    "success": true,
+    "scenario": "transfer",
+    "seed": 17342,
+    "steps": 3,
+    "errors": 0,
+    "invalidated": 1,
+    "dispatches": 1,
+    "version": 6,
+    "rerouted": true,
+    "timeout": false,
+    "pending": false,
+    "paused": false,
+    "progress": 3,
+    "executor": "VisualPilot",
+    "layout": 40651,
+    "stop": "done",
+    "external": true,
+    "stride": 900,
+    "skills": [
+      "stock",
+      "reserve",
+      "poll",
+      "lookup",
+      "read",
+      "attach",
+      "dispatch",
+      "confirm",
+      "poll",
+      "amend",
+      "lookup",
+      "read",
+      "attach",
+      "dispatch",
+      "confirm",
+      "poll",
+      "poll",
+      "poll",
+      "done"
+    ],
+    "points": [
+      {
+        "panel": "dock",
+        "role": "stock",
+        "point": [
+          518,
+          839
+        ],
+        "score": 32.342,
+        "ms": 4.35
+      },
+      {
+        "panel": "stock",
+        "role": "search",
+        "point": [
+          485,
+          264
+        ],
+        "score": 17.746,
+        "ms": 5.64
+      },
+      {
+        "panel": "stock",
+        "role": "lot",
+        "point": [
+          473,
+          508
+        ],
+        "score": 13.928,
+        "ms": 5.34
+      },
+      {
+        "panel": "stock",
+        "role": "quantity",
+        "point": [
+          949,
+          684
+        ],
+        "score": 17.09,
+        "ms": 5.61
+      },
+      {
+        "panel": "dock",
+        "role": "files",
+        "point": [
+          386,
+          839
+        ],
+        "score": 26.08,
+        "ms": 2.04
+      },
+      {
+        "panel": "files",
+        "role": "search",
+        "point": [
+          439,
+          231
+        ],
+        "score": 17.237,
+        "ms": 5.64
+      },
+      {
+        "panel": "files",
+        "role": "read",
+        "point": [
+          1079,
+          347
+        ],
+        "score": 15.718,
+        "ms": 5.31
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          886,
+          622
+        ],
+        "score": 17.054,
+        "ms": 2.18
+      },
+      {
+        "panel": "desk",
+        "role": "site2",
+        "point": [
+          749,
+          360
+        ],
+        "score": 23.361,
+        "ms": 6.58
+      },
+      {
+        "panel": "desk",
+        "role": "code",
+        "point": [
+          657,
+          484
+        ],
+        "score": 16.818,
+        "ms": 6.79
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          886,
+          542
+        ],
+        "score": 17.561,
+        "ms": 3.02
+      },
+      {
+        "panel": "dock",
+        "role": "mail",
+        "point": [
+          254,
+          839
+        ],
+        "score": 23.009,
+        "ms": 2.66
+      },
+      {
+        "panel": "dock",
+        "role": "files",
+        "point": [
+          386,
+          839
+        ],
+        "score": 26.073,
+        "ms": 2.17
+      },
+      {
+        "panel": "files",
+        "role": "search",
+        "point": [
+          439,
+          231
+        ],
+        "score": 18.211,
+        "ms": 5.11
+      },
+      {
+        "panel": "files",
+        "role": "read",
+        "point": [
+          1079,
+          347
+        ],
+        "score": 15.718,
+        "ms": 5.29
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          886,
+          622
+        ],
+        "score": 17.054,
+        "ms": 2.81
+      },
+      {
+        "panel": "desk",
+        "role": "site3",
+        "point": [
+          1181,
+          264
+        ],
+        "score": 21.277,
+        "ms": 6.12
+      },
+      {
+        "panel": "desk",
+        "role": "code",
+        "point": [
+          657,
+          484
+        ],
+        "score": 16.227,
+        "ms": 9.06
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          886,
+          542
+        ],
+        "score": 17.561,
+        "ms": 2.23
+      }
+    ],
+    "actions": [
+      [
+        "click",
+        [
+          518,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          485,
+          264
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "PW-32"
+      ],
+      [
+        "click",
+        [
+          473,
+          508
+        ]
+      ],
+      [
+        "click",
+        [
+          949,
+          684
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "7"
+      ],
+      [
+        "key",
+        "Enter"
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "click",
+        [
+          386,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          439,
+          231
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "YG-2612-R5"
+      ],
+      [
+        "click",
+        [
+          1079,
+          347
+        ]
+      ],
+      [
+        "click",
+        [
+          886,
+          622
+        ]
+      ],
+      [
+        "click",
+        [
+          749,
+          360
+        ]
+      ],
+      [
+        "click",
+        [
+          657,
+          484
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "8542"
+      ],
+      [
+        "key",
+        "Enter"
+      ],
+      [
+        "click",
+        [
+          886,
+          542
+        ]
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "signal",
+        "pause"
+      ],
+      [
+        "wait",
+        1800
+      ],
+      [
+        "signal",
+        "resume"
+      ],
+      [
+        "redirect",
+        3
+      ],
+      [
+        "key",
+        "Escape"
+      ],
+      [
+        "click",
+        [
+          254,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          386,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          439,
+          231
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "YG-2612-R6"
+      ],
+      [
+        "click",
+        [
+          1079,
+          347
+        ]
+      ],
+      [
+        "click",
+        [
+          886,
+          622
+        ]
+      ],
+      [
+        "click",
+        [
+          1181,
+          264
+        ]
+      ],
+      [
+        "click",
+        [
+          657,
+          484
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "1570"
+      ],
+      [
+        "key",
+        "Enter"
+      ],
+      [
+        "click",
+        [
+          886,
+          542
+        ]
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "wait",
+        900
+      ]
+    ],
+    "expected": 3,
+    "input": [
+      {
+        "text": "先别去松林站",
+        "final": false,
+        "target": null,
+        "depth": 16,
+        "reused_tokens": 28,
+        "ms": 15.25
+      },
+      {
+        "text": "先别去松林站，请去南湾站",
+        "final": true,
+        "target": 3,
+        "depth": 16,
+        "reused_tokens": 28,
+        "ms": 22.67
+      }
+    ],
+    "correct": true
+  },
+  {
+    "success": true,
+    "scenario": "transfer",
+    "seed": 59316,
+    "steps": 3,
+    "errors": 0,
+    "invalidated": 1,
+    "dispatches": 1,
+    "version": 5,
+    "rerouted": true,
+    "timeout": false,
+    "pending": false,
+    "paused": false,
+    "progress": 3,
+    "executor": "VisualPilot",
+    "layout": 77164,
+    "stop": "done",
+    "external": true,
+    "stride": 900,
+    "skills": [
+      "stock",
+      "reserve",
+      "poll",
+      "lookup",
+      "read",
+      "attach",
+      "dispatch",
+      "confirm",
+      "poll",
+      "amend",
+      "lookup",
+      "read",
+      "attach",
+      "dispatch",
+      "confirm",
+      "poll",
+      "poll",
+      "poll",
+      "done"
+    ],
+    "points": [
+      {
+        "panel": "dock",
+        "role": "stock",
+        "point": [
+          618,
+          839
+        ],
+        "score": 30.455,
+        "ms": 2.12
+      },
+      {
+        "panel": "stock",
+        "role": "search",
+        "point": [
+          426,
+          239
+        ],
+        "score": 17.746,
+        "ms": 5.1
+      },
+      {
+        "panel": "stock",
+        "role": "lot",
+        "point": [
+          414,
+          483
+        ],
+        "score": 13.844,
+        "ms": 5.23
+      },
+      {
+        "panel": "stock",
+        "role": "quantity",
+        "point": [
+          890,
+          659
+        ],
+        "score": 17.09,
+        "ms": 5.53
+      },
+      {
+        "panel": "dock",
+        "role": "files",
+        "point": [
+          486,
+          839
+        ],
+        "score": 27.53,
+        "ms": 2.44
+      },
+      {
+        "panel": "files",
+        "role": "search",
+        "point": [
+          511,
+          231
+        ],
+        "score": 17.237,
+        "ms": 7.84
+      },
+      {
+        "panel": "files",
+        "role": "read",
+        "point": [
+          1151,
+          347
+        ],
+        "score": 15.718,
+        "ms": 5.21
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          554,
+          622
+        ],
+        "score": 19.332,
+        "ms": 2.15
+      },
+      {
+        "panel": "desk",
+        "role": "site1",
+        "point": [
+          230,
+          361
+        ],
+        "score": 24.408,
+        "ms": 6.16
+      },
+      {
+        "panel": "desk",
+        "role": "code",
+        "point": [
+          150,
+          473
+        ],
+        "score": 16.818,
+        "ms": 6.92
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          554,
+          542
+        ],
+        "score": 21.825,
+        "ms": 2.93
+      },
+      {
+        "panel": "dock",
+        "role": "mail",
+        "point": [
+          738,
+          839
+        ],
+        "score": 20.378,
+        "ms": 2.75
+      },
+      {
+        "panel": "dock",
+        "role": "files",
+        "point": [
+          486,
+          839
+        ],
+        "score": 27.534,
+        "ms": 2.17
+      },
+      {
+        "panel": "files",
+        "role": "search",
+        "point": [
+          511,
+          231
+        ],
+        "score": 21.06,
+        "ms": 4.93
+      },
+      {
+        "panel": "files",
+        "role": "read",
+        "point": [
+          1151,
+          347
+        ],
+        "score": 15.718,
+        "ms": 5.56
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          554,
+          622
+        ],
+        "score": 19.332,
+        "ms": 2.33
+      },
+      {
+        "panel": "desk",
+        "role": "site0",
+        "point": [
+          290,
+          249
+        ],
+        "score": 19.365,
+        "ms": 8.25
+      },
+      {
+        "panel": "desk",
+        "role": "code",
+        "point": [
+          150,
+          473
+        ],
+        "score": 16.455,
+        "ms": 7.62
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          554,
+          542
+        ],
+        "score": 21.825,
+        "ms": 3.43
+      }
+    ],
+    "actions": [
+      [
+        "click",
+        [
+          618,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          426,
+          239
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "TC-24"
+      ],
+      [
+        "click",
+        [
+          414,
+          483
+        ]
+      ],
+      [
+        "click",
+        [
+          890,
+          659
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "8"
+      ],
+      [
+        "key",
+        "Enter"
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "click",
+        [
+          486,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          511,
+          231
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "YG-9227-R4"
+      ],
+      [
+        "click",
+        [
+          1151,
+          347
+        ]
+      ],
+      [
+        "click",
+        [
+          554,
+          622
+        ]
+      ],
+      [
+        "click",
+        [
+          230,
+          361
+        ]
+      ],
+      [
+        "click",
+        [
+          150,
+          473
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "8501"
+      ],
+      [
+        "key",
+        "Enter"
+      ],
+      [
+        "click",
+        [
+          554,
+          542
+        ]
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "signal",
+        "pause"
+      ],
+      [
+        "wait",
+        1800
+      ],
+      [
+        "signal",
+        "resume"
+      ],
+      [
+        "redirect",
+        0
+      ],
+      [
+        "key",
+        "Escape"
+      ],
+      [
+        "click",
+        [
+          738,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          486,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          511,
+          231
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "YG-9227-R5"
+      ],
+      [
+        "click",
+        [
+          1151,
+          347
+        ]
+      ],
+      [
+        "click",
+        [
+          554,
+          622
+        ]
+      ],
+      [
+        "click",
+        [
+          290,
+          249
+        ]
+      ],
+      [
+        "click",
+        [
+          150,
+          473
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "1102"
+      ],
+      [
+        "key",
+        "Enter"
+      ],
+      [
+        "click",
+        [
+          554,
+          542
+        ]
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "wait",
+        900
+      ]
+    ],
+    "expected": 0,
+    "input": [
+      {
+        "text": "去东港站",
+        "final": false,
+        "target": null,
+        "depth": 8,
+        "reused_tokens": 28,
+        "ms": 12.34
+      },
+      {
+        "text": "去北岸站，别去东港站",
+        "final": true,
+        "target": 0,
+        "depth": 16,
+        "reused_tokens": 28,
+        "ms": 20.24
+      }
+    ],
+    "correct": true
+  },
+  {
+    "success": true,
+    "scenario": "transfer",
+    "seed": 2741,
+    "steps": 3,
+    "errors": 0,
+    "invalidated": 1,
+    "dispatches": 1,
+    "version": 6,
+    "rerouted": true,
+    "timeout": false,
+    "pending": false,
+    "paused": false,
+    "progress": 3,
+    "executor": "VisualPilot",
+    "layout": 99437,
+    "stop": "done",
+    "external": true,
+    "stride": 900,
+    "skills": [
+      "stock",
+      "reserve",
+      "poll",
+      "lookup",
+      "read",
+      "attach",
+      "dispatch",
+      "confirm",
+      "poll",
+      "amend",
+      "lookup",
+      "read",
+      "attach",
+      "dispatch",
+      "confirm",
+      "poll",
+      "poll",
+      "poll",
+      "done"
+    ],
+    "points": [
+      {
+        "panel": "dock",
+        "role": "stock",
+        "point": [
+          678,
+          839
+        ],
+        "score": 28.804,
+        "ms": 2.36
+      },
+      {
+        "panel": "stock",
+        "role": "search",
+        "point": [
+          653,
+          257
+        ],
+        "score": 17.746,
+        "ms": 5.19
+      },
+      {
+        "panel": "stock",
+        "role": "lot",
+        "point": [
+          153,
+          437
+        ],
+        "score": 14.024,
+        "ms": 5.19
+      },
+      {
+        "panel": "stock",
+        "role": "quantity",
+        "point": [
+          629,
+          677
+        ],
+        "score": 17.09,
+        "ms": 5.53
+      },
+      {
+        "panel": "dock",
+        "role": "files",
+        "point": [
+          410,
+          839
+        ],
+        "score": 26.527,
+        "ms": 2.7
+      },
+      {
+        "panel": "files",
+        "role": "search",
+        "point": [
+          1073,
+          251
+        ],
+        "score": 19.778,
+        "ms": 5.9
+      },
+      {
+        "panel": "files",
+        "role": "read",
+        "point": [
+          1273,
+          367
+        ],
+        "score": 15.718,
+        "ms": 5.21
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          554,
+          622
+        ],
+        "score": 19.332,
+        "ms": 2.32
+      },
+      {
+        "panel": "desk",
+        "role": "site0",
+        "point": [
+          745,
+          251
+        ],
+        "score": 19.067,
+        "ms": 6.06
+      },
+      {
+        "panel": "desk",
+        "role": "code",
+        "point": [
+          1037,
+          571
+        ],
+        "score": 20.271,
+        "ms": 6.24
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          554,
+          542
+        ],
+        "score": 21.824,
+        "ms": 2.58
+      },
+      {
+        "panel": "dock",
+        "role": "mail",
+        "point": [
+          542,
+          839
+        ],
+        "score": 20.592,
+        "ms": 2.48
+      },
+      {
+        "panel": "dock",
+        "role": "files",
+        "point": [
+          410,
+          839
+        ],
+        "score": 26.616,
+        "ms": 2.74
+      },
+      {
+        "panel": "files",
+        "role": "search",
+        "point": [
+          1073,
+          251
+        ],
+        "score": 18.944,
+        "ms": 5.29
+      },
+      {
+        "panel": "files",
+        "role": "read",
+        "point": [
+          1273,
+          367
+        ],
+        "score": 15.718,
+        "ms": 4.91
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          554,
+          622
+        ],
+        "score": 19.332,
+        "ms": 2.41
+      },
+      {
+        "panel": "desk",
+        "role": "site2",
+        "point": [
+          817,
+          371
+        ],
+        "score": 27.384,
+        "ms": 6.72
+      },
+      {
+        "panel": "desk",
+        "role": "code",
+        "point": [
+          1037,
+          571
+        ],
+        "score": 18.416,
+        "ms": 6.63
+      },
+      {
+        "panel": "modal",
+        "role": "primary",
+        "point": [
+          554,
+          542
+        ],
+        "score": 21.827,
+        "ms": 2.68
+      }
+    ],
+    "actions": [
+      [
+        "click",
+        [
+          678,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          653,
+          257
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "OP-16"
+      ],
+      [
+        "click",
+        [
+          153,
+          437
+        ]
+      ],
+      [
+        "click",
+        [
+          629,
+          677
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "11"
+      ],
+      [
+        "key",
+        "Enter"
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "click",
+        [
+          410,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          1073,
+          251
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "YG-6634-R5"
+      ],
+      [
+        "click",
+        [
+          1273,
+          367
+        ]
+      ],
+      [
+        "click",
+        [
+          554,
+          622
+        ]
+      ],
+      [
+        "click",
+        [
+          745,
+          251
+        ]
+      ],
+      [
+        "click",
+        [
+          1037,
+          571
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "8548"
+      ],
+      [
+        "key",
+        "Enter"
+      ],
+      [
+        "click",
+        [
+          554,
+          542
+        ]
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "signal",
+        "pause"
+      ],
+      [
+        "wait",
+        1800
+      ],
+      [
+        "signal",
+        "resume"
+      ],
+      [
+        "redirect",
+        2
+      ],
+      [
+        "key",
+        "Escape"
+      ],
+      [
+        "click",
+        [
+          542,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          410,
+          839
+        ]
+      ],
+      [
+        "click",
+        [
+          1073,
+          251
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "YG-6634-R6"
+      ],
+      [
+        "click",
+        [
+          1273,
+          367
+        ]
+      ],
+      [
+        "click",
+        [
+          554,
+          622
+        ]
+      ],
+      [
+        "click",
+        [
+          817,
+          371
+        ]
+      ],
+      [
+        "click",
+        [
+          1037,
+          571
+        ]
+      ],
+      [
+        "key",
+        "Control+a"
+      ],
+      [
+        "type_text",
+        "9911"
+      ],
+      [
+        "key",
+        "Enter"
+      ],
+      [
+        "click",
+        [
+          554,
+          542
+        ]
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "wait",
+        900
+      ],
+      [
+        "wait",
+        900
+      ]
+    ],
+    "expected": 2,
+    "input": [
+      {
+        "text": "先去北岸站",
+        "final": false,
+        "target": null,
+        "depth": 8,
+        "reused_tokens": 28,
+        "ms": 10.27
+      },
+      {
+        "text": "先去北岸站？不，去松林站。",
+        "final": true,
+        "target": 2,
+        "depth": 16,
+        "reused_tokens": 28,
+        "ms": 17.48
+      }
+    ],
+    "correct": true
+  }
+]

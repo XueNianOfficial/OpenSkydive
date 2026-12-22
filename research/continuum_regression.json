@@ -1,0 +1,338 @@
+[
+  {
+    "variant": "transformer",
+    "task": "reroute",
+    "seed": 86740,
+    "layout": 23844,
+    "offset": [
+      0,
+      0
+    ],
+    "stop": "stop",
+    "steps": 40,
+    "complete": true,
+    "score": {
+      "success": true,
+      "scenario": "reroute",
+      "seed": 86740,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 3,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3
+    }
+  },
+  {
+    "variant": "hybrid",
+    "task": "reroute",
+    "seed": 86740,
+    "layout": 23844,
+    "offset": [
+      0,
+      0
+    ],
+    "stop": "stop",
+    "steps": 40,
+    "complete": true,
+    "score": {
+      "success": true,
+      "scenario": "reroute",
+      "seed": 86740,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 3,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3
+    }
+  },
+  {
+    "variant": "gru",
+    "task": "reroute",
+    "seed": 86740,
+    "layout": 23844,
+    "offset": [
+      0,
+      0
+    ],
+    "stop": "stop",
+    "steps": 40,
+    "complete": true,
+    "score": {
+      "success": true,
+      "scenario": "reroute",
+      "seed": 86740,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 3,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3
+    }
+  },
+  {
+    "variant": "gru",
+    "task": "external",
+    "seed": 86740,
+    "layout": 23844,
+    "offset": [
+      0,
+      0
+    ],
+    "stop": "stop",
+    "steps": 40,
+    "complete": true,
+    "score": {
+      "success": true,
+      "scenario": "transfer",
+      "seed": 86740,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 3,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3
+    }
+  },
+  {
+    "variant": "transformer",
+    "task": "external",
+    "seed": 86740,
+    "layout": 23844,
+    "offset": [
+      0,
+      0
+    ],
+    "stop": "stop",
+    "steps": 40,
+    "complete": true,
+    "score": {
+      "success": true,
+      "scenario": "transfer",
+      "seed": 86740,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 3,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3
+    }
+  },
+  {
+    "variant": "hybrid",
+    "task": "external",
+    "seed": 86740,
+    "layout": 23844,
+    "offset": [
+      0,
+      0
+    ],
+    "stop": "stop",
+    "steps": 40,
+    "complete": true,
+    "score": {
+      "success": true,
+      "scenario": "transfer",
+      "seed": 86740,
+      "steps": 3,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 3,
+      "rerouted": true,
+      "timeout": false,
+      "pending": false,
+      "paused": false,
+      "progress": 3
+    }
+  },
+  {
+    "variant": "gru",
+    "task": "split",
+    "seed": 86740,
+    "layout": 23844,
+    "offset": [
+      0,
+      0
+    ],
+    "stop": "stop",
+    "steps": 62,
+    "complete": true,
+    "score": {
+      "success": true,
+      "scenario": "split",
+      "seed": 86740,
+      "steps": 6,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 4,
+      "rerouted": true,
+      "timeout": true,
+      "pending": false,
+      "paused": false,
+      "progress": 4
+    }
+  },
+  {
+    "variant": "transformer",
+    "task": "split",
+    "seed": 86740,
+    "layout": 23844,
+    "offset": [
+      0,
+      0
+    ],
+    "stop": "stop",
+    "steps": 62,
+    "complete": true,
+    "score": {
+      "success": true,
+      "scenario": "split",
+      "seed": 86740,
+      "steps": 6,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 4,
+      "rerouted": true,
+      "timeout": true,
+      "pending": false,
+      "paused": false,
+      "progress": 4
+    }
+  },
+  {
+    "variant": "hybrid",
+    "task": "split",
+    "seed": 86740,
+    "layout": 23844,
+    "offset": [
+      0,
+      0
+    ],
+    "stop": "stop",
+    "steps": 62,
+    "complete": true,
+    "score": {
+      "success": true,
+      "scenario": "split",
+      "seed": 86740,
+      "steps": 6,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 4,
+      "rerouted": true,
+      "timeout": true,
+      "pending": false,
+      "paused": false,
+      "progress": 4
+    }
+  },
+  {
+    "variant": "gru",
+    "task": "split",
+    "seed": 48193,
+    "layout": 181342,
+    "offset": [
+      12,
+      -10
+    ],
+    "stop": "stop",
+    "steps": 62,
+    "complete": true,
+    "score": {
+      "success": true,
+      "scenario": "split",
+      "seed": 48193,
+      "steps": 6,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 3,
+      "rerouted": true,
+      "timeout": true,
+      "pending": false,
+      "paused": false,
+      "progress": 4
+    }
+  },
+  {
+    "variant": "transformer",
+    "task": "split",
+    "seed": 48193,
+    "layout": 181342,
+    "offset": [
+      12,
+      -10
+    ],
+    "stop": "stop",
+    "steps": 62,
+    "complete": true,
+    "score": {
+      "success": true,
+      "scenario": "split",
+      "seed": 48193,
+      "steps": 6,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 3,
+      "rerouted": true,
+      "timeout": true,
+      "pending": false,
+      "paused": false,
+      "progress": 4
+    }
+  },
+  {
+    "variant": "hybrid",
+    "task": "split",
+    "seed": 48193,
+    "layout": 181342,
+    "offset": [
+      12,
+      -10
+    ],
+    "stop": "stop",
+    "steps": 62,
+    "complete": true,
+    "score": {
+      "success": true,
+      "scenario": "split",
+      "seed": 48193,
+      "steps": 6,
+      "errors": 0,
+      "invalidated": 1,
+      "dispatches": 1,
+      "version": 3,
+      "rerouted": true,
+      "timeout": true,
+      "pending": false,
+      "paused": false,
+      "progress": 4
+    }
+  }
+]

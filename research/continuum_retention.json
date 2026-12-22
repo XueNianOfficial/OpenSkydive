@@ -1,0 +1,149 @@
+[
+  {
+    "capacity": 1,
+    "task": "external",
+    "reads": 9,
+    "matching": 8,
+    "errors": [
+      [
+        13,
+        "type.document",
+        [
+          "type_text",
+          "YG-1775-R7"
+        ],
+        [
+          "type_text",
+          "YG-5337-R3"
+        ]
+      ]
+    ]
+  },
+  {
+    "capacity": 24,
+    "task": "external",
+    "reads": 9,
+    "matching": 9,
+    "errors": []
+  },
+  {
+    "capacity": 1,
+    "task": "recall",
+    "reads": 3,
+    "matching": 2,
+    "errors": [
+      [
+        19,
+        "type.document",
+        [
+          "type_text",
+          "YG-9282-R7"
+        ],
+        [
+          "type_text",
+          "YG-5337-R3"
+        ]
+      ]
+    ]
+  },
+  {
+    "capacity": 24,
+    "task": "recall",
+    "reads": 3,
+    "matching": 3,
+    "errors": []
+  },
+  {
+    "capacity": 1,
+    "task": "reroute",
+    "reads": 9,
+    "matching": 8,
+    "errors": [
+      [
+        13,
+        "type.document",
+        [
+          "type_text",
+          "YG-1775-R7"
+        ],
+        [
+          "type_text",
+          "YG-5337-R3"
+        ]
+      ]
+    ]
+  },
+  {
+    "capacity": 24,
+    "task": "reroute",
+    "reads": 9,
+    "matching": 9,
+    "errors": []
+  },
+  {
+    "capacity": 1,
+    "task": "split",
+    "reads": 12,
+    "matching": 10,
+    "errors": [
+      [
+        22,
+        "type.document",
+        [
+          "type_text",
+          "YG-1377-R8"
+        ],
+        [
+          "type_text",
+          "YG-5337-R5"
+        ]
+      ],
+      [
+        51,
+        "type.receipt",
+        [
+          "type_text",
+          "YG-7358-ACK"
+        ],
+        [
+          "type_text",
+          "YG-5337-ACK"
+        ]
+      ]
+    ]
+  },
+  {
+    "capacity": 24,
+    "task": "split",
+    "reads": 12,
+    "matching": 12,
+    "errors": []
+  },
+  {
+    "capacity": 1,
+    "task": "transfer",
+    "reads": 6,
+    "matching": 5,
+    "errors": [
+      [
+        13,
+        "type.document",
+        [
+          "type_text",
+          "YG-1775-R7"
+        ],
+        [
+          "type_text",
+          "YG-5337-R3"
+        ]
+      ]
+    ]
+  },
+  {
+    "capacity": 24,
+    "task": "transfer",
+    "reads": 6,
+    "matching": 6,
+    "errors": []
+  }
+]

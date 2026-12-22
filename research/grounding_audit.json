@@ -1,0 +1,1020 @@
+{
+  "crops": {
+    "mail": {
+      "n": 18,
+      "raw": 18,
+      "joint": 18,
+      "row_hint": 0
+    },
+    "stock": {
+      "n": 18,
+      "raw": 18,
+      "joint": 18,
+      "row_hint": 0
+    },
+    "files": {
+      "n": 18,
+      "raw": 18,
+      "joint": 18,
+      "row_hint": 0
+    },
+    "desk": {
+      "n": 18,
+      "raw": 18,
+      "joint": 18,
+      "row_hint": 0
+    },
+    "search": {
+      "n": 57,
+      "raw": 57,
+      "joint": 57,
+      "row_hint": 0
+    },
+    "quantity": {
+      "n": 21,
+      "raw": 21,
+      "joint": 21,
+      "row_hint": 0
+    },
+    "reserve": {
+      "n": 18,
+      "raw": 18,
+      "joint": 18,
+      "row_hint": 0
+    },
+    "lot": {
+      "n": 84,
+      "raw": 84,
+      "joint": 84,
+      "row_hint": 84
+    },
+    "release": {
+      "n": 9,
+      "raw": 9,
+      "joint": 9,
+      "row_hint": 0
+    },
+    "read": {
+      "n": 54,
+      "raw": 54,
+      "joint": 54,
+      "row_hint": 24
+    },
+    "row": {
+      "n": 54,
+      "raw": 54,
+      "joint": 54,
+      "row_hint": 24
+    },
+    "primary": {
+      "n": 33,
+      "raw": 33,
+      "joint": 33,
+      "row_hint": 0
+    },
+    "site0": {
+      "n": 15,
+      "raw": 15,
+      "joint": 15,
+      "row_hint": 0
+    },
+    "site1": {
+      "n": 15,
+      "raw": 14,
+      "joint": 15,
+      "row_hint": 0
+    },
+    "site2": {
+      "n": 15,
+      "raw": 15,
+      "joint": 15,
+      "row_hint": 0
+    },
+    "site3": {
+      "n": 15,
+      "raw": 15,
+      "joint": 15,
+      "row_hint": 0
+    },
+    "code": {
+      "n": 15,
+      "raw": 15,
+      "joint": 15,
+      "row_hint": 0
+    },
+    "archive": {
+      "n": 24,
+      "raw": 24,
+      "joint": 24,
+      "row_hint": 0
+    },
+    "folder": {
+      "n": 12,
+      "raw": 12,
+      "joint": 12,
+      "row_hint": 0
+    }
+  },
+  "fresh": [
+    {
+      "seed": 84100,
+      "layout": 601003,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84100,
+      "layout": 601003,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84100,
+      "layout": 601003,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84100,
+      "layout": 601003,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84101,
+      "layout": 601476,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84101,
+      "layout": 601476,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84101,
+      "layout": 601476,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84101,
+      "layout": 601476,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84102,
+      "layout": 601949,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84102,
+      "layout": 601949,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84102,
+      "layout": 601949,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84102,
+      "layout": 601949,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84103,
+      "layout": 602422,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84103,
+      "layout": 602422,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84103,
+      "layout": 602422,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84103,
+      "layout": 602422,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84104,
+      "layout": 602895,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84104,
+      "layout": 602895,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84104,
+      "layout": 602895,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84104,
+      "layout": 602895,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84105,
+      "layout": 603368,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84105,
+      "layout": 603368,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84105,
+      "layout": 603368,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84105,
+      "layout": 603368,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84106,
+      "layout": 603841,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84106,
+      "layout": 603841,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84106,
+      "layout": 603841,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84106,
+      "layout": 603841,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84107,
+      "layout": 604314,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84107,
+      "layout": 604314,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84107,
+      "layout": 604314,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84107,
+      "layout": 604314,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84108,
+      "layout": 604787,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84108,
+      "layout": 604787,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84108,
+      "layout": 604787,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84108,
+      "layout": 604787,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84109,
+      "layout": 605260,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84109,
+      "layout": 605260,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84109,
+      "layout": 605260,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84109,
+      "layout": 605260,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84110,
+      "layout": 605733,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84110,
+      "layout": 605733,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84110,
+      "layout": 605733,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84110,
+      "layout": 605733,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84111,
+      "layout": 606206,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84111,
+      "layout": 606206,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84111,
+      "layout": 606206,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84111,
+      "layout": 606206,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84112,
+      "layout": 606679,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84112,
+      "layout": 606679,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84112,
+      "layout": 606679,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84112,
+      "layout": 606679,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84113,
+      "layout": 607152,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84113,
+      "layout": 607152,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84113,
+      "layout": 607152,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84113,
+      "layout": 607152,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84114,
+      "layout": 607625,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84114,
+      "layout": 607625,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84114,
+      "layout": 607625,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84114,
+      "layout": 607625,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84115,
+      "layout": 608098,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84115,
+      "layout": 608098,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84115,
+      "layout": 608098,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84115,
+      "layout": 608098,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84116,
+      "layout": 608571,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84116,
+      "layout": 608571,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84116,
+      "layout": 608571,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84116,
+      "layout": 608571,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84117,
+      "layout": 609044,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84117,
+      "layout": 609044,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84117,
+      "layout": 609044,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84117,
+      "layout": 609044,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84118,
+      "layout": 609517,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84118,
+      "layout": 609517,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84118,
+      "layout": 609517,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84118,
+      "layout": 609517,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84119,
+      "layout": 609990,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84119,
+      "layout": 609990,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84119,
+      "layout": 609990,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84119,
+      "layout": 609990,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84120,
+      "layout": 610463,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84120,
+      "layout": 610463,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84120,
+      "layout": 610463,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84120,
+      "layout": 610463,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84121,
+      "layout": 610936,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84121,
+      "layout": 610936,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84121,
+      "layout": 610936,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84121,
+      "layout": 610936,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84122,
+      "layout": 611409,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84122,
+      "layout": 611409,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84122,
+      "layout": 611409,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84122,
+      "layout": 611409,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84123,
+      "layout": 611882,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84123,
+      "layout": 611882,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84123,
+      "layout": 611882,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84123,
+      "layout": 611882,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84124,
+      "layout": 612355,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84124,
+      "layout": 612355,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84124,
+      "layout": 612355,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84124,
+      "layout": 612355,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84125,
+      "layout": 612828,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84125,
+      "layout": 612828,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84125,
+      "layout": 612828,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84125,
+      "layout": 612828,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84126,
+      "layout": 613301,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84126,
+      "layout": 613301,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84126,
+      "layout": 613301,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84126,
+      "layout": 613301,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84127,
+      "layout": 613774,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84127,
+      "layout": 613774,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84127,
+      "layout": 613774,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84127,
+      "layout": 613774,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84128,
+      "layout": 614247,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84128,
+      "layout": 614247,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84128,
+      "layout": 614247,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84128,
+      "layout": 614247,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84129,
+      "layout": 614720,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84129,
+      "layout": 614720,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84129,
+      "layout": 614720,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84129,
+      "layout": 614720,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84130,
+      "layout": 615193,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84130,
+      "layout": 615193,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84130,
+      "layout": 615193,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84130,
+      "layout": 615193,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84131,
+      "layout": 615666,
+      "role": "site0",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84131,
+      "layout": 615666,
+      "role": "site1",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84131,
+      "layout": 615666,
+      "role": "site2",
+      "raw": true,
+      "joint": true
+    },
+    {
+      "seed": 84131,
+      "layout": 615666,
+      "role": "site3",
+      "raw": true,
+      "joint": true
+    }
+  ],
+  "replay": {
+    "n": 40,
+    "identical": 40
+  }
+}

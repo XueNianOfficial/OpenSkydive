@@ -1,0 +1,464 @@
+[
+  {
+    "success": true,
+    "scenario": "transfer",
+    "seed": 92231,
+    "steps": 3,
+    "errors": 0,
+    "invalidated": 1,
+    "dispatches": 1,
+    "version": 5,
+    "rerouted": true,
+    "timeout": false,
+    "pending": false,
+    "paused": false,
+    "progress": 3,
+    "wait_ms": 390,
+    "event_ms": 2945.77,
+    "first_confirmation_ms": 2250.85,
+    "discarded": {
+      "skill": "poll",
+      "p": 0.9999,
+      "ms": 33.35
+    },
+    "overlap": true,
+    "reaction_ms": 161.9,
+    "wall_ms": 6351.63,
+    "timeline": [
+      {
+        "start_ms": 95.55,
+        "end_ms": 127.62,
+        "skill": "stock",
+        "discarded": false
+      },
+      {
+        "start_ms": 345.82,
+        "end_ms": 384.47,
+        "skill": "reserve",
+        "discarded": false
+      },
+      {
+        "start_ms": 491.09,
+        "end_ms": 522.62,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 1006.42,
+        "end_ms": 1037.79,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 1523.06,
+        "end_ms": 1551.71,
+        "skill": "lookup",
+        "discarded": false
+      },
+      {
+        "start_ms": 1750.95,
+        "end_ms": 1780.34,
+        "skill": "read",
+        "discarded": false
+      },
+      {
+        "start_ms": 1932.77,
+        "end_ms": 1964.61,
+        "skill": "attach",
+        "discarded": false
+      },
+      {
+        "start_ms": 2066.77,
+        "end_ms": 2096.01,
+        "skill": "dispatch",
+        "discarded": false
+      },
+      {
+        "start_ms": 2215.98,
+        "end_ms": 2245.24,
+        "skill": "confirm",
+        "discarded": false
+      },
+      {
+        "start_ms": 2390.05,
+        "end_ms": 2420.48,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 2936.12,
+        "end_ms": 2969.52,
+        "skill": "poll",
+        "discarded": true
+      },
+      {
+        "start_ms": 3076.77,
+        "end_ms": 3107.67,
+        "skill": "amend",
+        "discarded": false
+      },
+      {
+        "start_ms": 3399.28,
+        "end_ms": 3429.7,
+        "skill": "lookup",
+        "discarded": false
+      },
+      {
+        "start_ms": 3621.19,
+        "end_ms": 3652.21,
+        "skill": "read",
+        "discarded": false
+      },
+      {
+        "start_ms": 3745.64,
+        "end_ms": 3778.71,
+        "skill": "attach",
+        "discarded": false
+      },
+      {
+        "start_ms": 3881.77,
+        "end_ms": 3911.83,
+        "skill": "dispatch",
+        "discarded": false
+      },
+      {
+        "start_ms": 4048.26,
+        "end_ms": 4075.42,
+        "skill": "confirm",
+        "discarded": false
+      },
+      {
+        "start_ms": 4176.73,
+        "end_ms": 4243.84,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 4734.47,
+        "end_ms": 4765.66,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 5253.92,
+        "end_ms": 5288.51,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 5790.29,
+        "end_ms": 5821.15,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 6317.8,
+        "end_ms": 6349.64,
+        "skill": "done",
+        "discarded": false
+      }
+    ]
+  },
+  {
+    "success": true,
+    "scenario": "transfer",
+    "seed": 87066,
+    "steps": 3,
+    "errors": 0,
+    "invalidated": 1,
+    "dispatches": 1,
+    "version": 4,
+    "rerouted": true,
+    "timeout": false,
+    "pending": false,
+    "paused": false,
+    "progress": 3,
+    "wait_ms": 530,
+    "event_ms": 3208.03,
+    "first_confirmation_ms": 2447.77,
+    "discarded": {
+      "skill": "poll",
+      "p": 0.9999,
+      "ms": 31.11
+    },
+    "overlap": true,
+    "reaction_ms": 142.93,
+    "wall_ms": 6447.83,
+    "timeline": [
+      {
+        "start_ms": 96.66,
+        "end_ms": 127.64,
+        "skill": "stock",
+        "discarded": false
+      },
+      {
+        "start_ms": 320.24,
+        "end_ms": 350.74,
+        "skill": "reserve",
+        "discarded": false
+      },
+      {
+        "start_ms": 457.55,
+        "end_ms": 489.07,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 1115.86,
+        "end_ms": 1145.65,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 1779.03,
+        "end_ms": 1811.56,
+        "skill": "lookup",
+        "discarded": false
+      },
+      {
+        "start_ms": 2011.68,
+        "end_ms": 2041.91,
+        "skill": "read",
+        "discarded": false
+      },
+      {
+        "start_ms": 2138.09,
+        "end_ms": 2167.42,
+        "skill": "attach",
+        "discarded": false
+      },
+      {
+        "start_ms": 2268.15,
+        "end_ms": 2296.81,
+        "skill": "dispatch",
+        "discarded": false
+      },
+      {
+        "start_ms": 2412.51,
+        "end_ms": 2442.06,
+        "skill": "confirm",
+        "discarded": false
+      },
+      {
+        "start_ms": 2543.32,
+        "end_ms": 2572.91,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 3198.73,
+        "end_ms": 3229.91,
+        "skill": "poll",
+        "discarded": true
+      },
+      {
+        "start_ms": 3321.53,
+        "end_ms": 3350.96,
+        "skill": "amend",
+        "discarded": false
+      },
+      {
+        "start_ms": 3646.79,
+        "end_ms": 3678.51,
+        "skill": "lookup",
+        "discarded": false
+      },
+      {
+        "start_ms": 3869.35,
+        "end_ms": 3899.34,
+        "skill": "read",
+        "discarded": false
+      },
+      {
+        "start_ms": 3992.84,
+        "end_ms": 4024.16,
+        "skill": "attach",
+        "discarded": false
+      },
+      {
+        "start_ms": 4127.28,
+        "end_ms": 4158.88,
+        "skill": "dispatch",
+        "discarded": false
+      },
+      {
+        "start_ms": 4280.48,
+        "end_ms": 4309.35,
+        "skill": "confirm",
+        "discarded": false
+      },
+      {
+        "start_ms": 4411.77,
+        "end_ms": 4440.92,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 5072.0,
+        "end_ms": 5102.45,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 5765.71,
+        "end_ms": 5795.33,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 6416.77,
+        "end_ms": 6446.07,
+        "skill": "done",
+        "discarded": false
+      }
+    ]
+  },
+  {
+    "success": true,
+    "scenario": "transfer",
+    "seed": 12345,
+    "steps": 3,
+    "errors": 0,
+    "invalidated": 1,
+    "dispatches": 1,
+    "version": 4,
+    "rerouted": true,
+    "timeout": false,
+    "pending": false,
+    "paused": false,
+    "progress": 3,
+    "wait_ms": 720,
+    "event_ms": 2932.03,
+    "first_confirmation_ms": 1975.87,
+    "discarded": {
+      "skill": "poll",
+      "p": 0.9999,
+      "ms": 31.57
+    },
+    "overlap": true,
+    "reaction_ms": 147.63,
+    "wall_ms": 6687.3,
+    "timeline": [
+      {
+        "start_ms": 96.05,
+        "end_ms": 124.67,
+        "skill": "stock",
+        "discarded": false
+      },
+      {
+        "start_ms": 324.86,
+        "end_ms": 353.79,
+        "skill": "reserve",
+        "discarded": false
+      },
+      {
+        "start_ms": 459.59,
+        "end_ms": 487.56,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 1302.27,
+        "end_ms": 1333.4,
+        "skill": "lookup",
+        "discarded": false
+      },
+      {
+        "start_ms": 1534.16,
+        "end_ms": 1564.92,
+        "skill": "read",
+        "discarded": false
+      },
+      {
+        "start_ms": 1662.77,
+        "end_ms": 1695.02,
+        "skill": "attach",
+        "discarded": false
+      },
+      {
+        "start_ms": 1794.23,
+        "end_ms": 1822.47,
+        "skill": "dispatch",
+        "discarded": false
+      },
+      {
+        "start_ms": 1938.59,
+        "end_ms": 1970.39,
+        "skill": "confirm",
+        "discarded": false
+      },
+      {
+        "start_ms": 2073.03,
+        "end_ms": 2104.17,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 2922.31,
+        "end_ms": 2953.94,
+        "skill": "poll",
+        "discarded": true
+      },
+      {
+        "start_ms": 3050.46,
+        "end_ms": 3079.66,
+        "skill": "amend",
+        "discarded": false
+      },
+      {
+        "start_ms": 3371.23,
+        "end_ms": 3402.27,
+        "skill": "lookup",
+        "discarded": false
+      },
+      {
+        "start_ms": 3591.38,
+        "end_ms": 3622.81,
+        "skill": "read",
+        "discarded": false
+      },
+      {
+        "start_ms": 3715.6,
+        "end_ms": 3744.37,
+        "skill": "attach",
+        "discarded": false
+      },
+      {
+        "start_ms": 3842.32,
+        "end_ms": 3871.63,
+        "skill": "dispatch",
+        "discarded": false
+      },
+      {
+        "start_ms": 3985.71,
+        "end_ms": 4016.61,
+        "skill": "confirm",
+        "discarded": false
+      },
+      {
+        "start_ms": 4124.96,
+        "end_ms": 4156.25,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 4969.47,
+        "end_ms": 4999.44,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 5812.81,
+        "end_ms": 5842.93,
+        "skill": "poll",
+        "discarded": false
+      },
+      {
+        "start_ms": 6655.41,
+        "end_ms": 6685.6,
+        "skill": "done",
+        "discarded": false
+      }
+    ]
+  }
+]

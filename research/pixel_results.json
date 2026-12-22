@@ -1,0 +1,576 @@
+{
+  "online": {
+    "episodes": 128,
+    "reasons": {
+      "done": 128
+    },
+    "max_steps": 42,
+    "success": 128,
+    "revised": 128,
+    "closure": 128,
+    "frames": 3260,
+    "pose_errors": 0,
+    "cells": 7470,
+    "bad_cells": 0,
+    "rejected_actions": 0,
+    "old_input_commits": 0,
+    "old_screen_commits": 0,
+    "explored": 1349,
+    "successful_pairs": 64
+  },
+  "frame_only": {
+    "episodes": 128,
+    "reasons": {
+      "timeout": 114,
+      "done": 14
+    },
+    "max_steps": 160,
+    "success": 14,
+    "revised": 40,
+    "closure": 31,
+    "frames": 18598,
+    "pose_errors": 0,
+    "cells": 2696,
+    "bad_cells": 0,
+    "rejected_actions": 0,
+    "old_input_commits": 0,
+    "old_screen_commits": 0,
+    "explored": 18160,
+    "successful_pairs": 2
+  },
+  "blind_commit": {
+    "episodes": 128,
+    "reasons": {
+      "done": 128
+    },
+    "max_steps": 42,
+    "success": 128,
+    "revised": 128,
+    "closure": 128,
+    "frames": 3260,
+    "pose_errors": 0,
+    "cells": 7470,
+    "bad_cells": 0,
+    "rejected_actions": 128,
+    "old_input_commits": 0,
+    "old_screen_commits": 128,
+    "explored": 1349,
+    "successful_pairs": 64
+  },
+  "live": {
+    "episodes": 12,
+    "reasons": {
+      "done": 12
+    },
+    "max_steps": 48,
+    "success": 12,
+    "revised": 12,
+    "closure": 12,
+    "frames": 468,
+    "pose_errors": 0,
+    "cells": 1136,
+    "bad_cells": 0,
+    "rejected_actions": 0,
+    "old_input_commits": 0,
+    "old_screen_commits": 0,
+    "explored": 248,
+    "timed": 12,
+    "stop_ms": [
+      0.47679999988758937,
+      1.9584500005294103,
+      4.064499997184612
+    ],
+    "decoded_ms": [
+      62.50500000169268,
+      65.30600000041886,
+      70.59619999927236
+    ],
+    "new_commit_ms": [
+      66.48999999742955,
+      74.31220000034955,
+      81.79699999891454
+    ],
+    "concurrent_rounds": [
+      10,
+      16.0,
+      26
+    ]
+  },
+  "training": {
+    "train": 12288,
+    "test": 2048,
+    "steps": 700,
+    "device": "cuda",
+    "parameters": 206243,
+    "fields": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "exact": 2048,
+    "task_fit": 32
+  },
+  "example": {
+    "seed": 3000,
+    "arm": 1,
+    "mode": "online",
+    "steps": 29,
+    "frames": 31,
+    "explored": 11,
+    "pose_errors": 0,
+    "click_dropped": true,
+    "revised": true,
+    "closure": true,
+    "old_input_commits": 0,
+    "old_screen_commits": 0,
+    "rejected_actions": 0,
+    "success": true,
+    "reason": "done",
+    "moves": 26,
+    "bad_cells": 0,
+    "cells": 63,
+    "rounds": 35,
+    "trace": [
+      {
+        "t": 0,
+        "position": [
+          0,
+          0
+        ],
+        "seen": 15,
+        "cargo": 1,
+        "action": "explore",
+        "xy": [
+          72,
+          120
+        ],
+        "event": "lost_click"
+      },
+      {
+        "t": 1,
+        "position": [
+          0,
+          0
+        ],
+        "seen": 15,
+        "cargo": 1,
+        "action": "explore",
+        "xy": [
+          72,
+          120
+        ]
+      },
+      {
+        "t": 2,
+        "position": [
+          -1,
+          0
+        ],
+        "seen": 18,
+        "cargo": 1,
+        "action": "explore",
+        "xy": [
+          72,
+          120
+        ]
+      },
+      {
+        "t": 3,
+        "position": [
+          -2,
+          0
+        ],
+        "seen": 21,
+        "cargo": 1,
+        "action": "explore",
+        "xy": [
+          120,
+          72
+        ]
+      },
+      {
+        "t": 4,
+        "position": [
+          -2,
+          -1
+        ],
+        "seen": 26,
+        "cargo": 1,
+        "action": "explore",
+        "xy": [
+          120,
+          72
+        ]
+      },
+      {
+        "t": 5,
+        "position": [
+          -2,
+          -2
+        ],
+        "seen": 31,
+        "cargo": 1,
+        "action": "explore",
+        "xy": [
+          120,
+          72
+        ]
+      },
+      {
+        "t": 6,
+        "position": [
+          -2,
+          -3
+        ],
+        "seen": 36,
+        "cargo": 1,
+        "action": "explore",
+        "xy": [
+          120,
+          72
+        ]
+      },
+      {
+        "t": 7,
+        "position": [
+          -2,
+          -4
+        ],
+        "seen": 41,
+        "cargo": 1,
+        "action": "explore",
+        "xy": [
+          120,
+          72
+        ]
+      },
+      {
+        "t": 8,
+        "position": [
+          -2,
+          -5
+        ],
+        "seen": 46,
+        "cargo": 1,
+        "action": "explore",
+        "xy": [
+          168,
+          120
+        ]
+      },
+      {
+        "t": 9,
+        "position": [
+          -1,
+          -5
+        ],
+        "seen": 51,
+        "cargo": 1,
+        "action": "explore",
+        "xy": [
+          168,
+          120
+        ]
+      },
+      {
+        "t": 10,
+        "position": [
+          0,
+          -5
+        ],
+        "seen": 56,
+        "cargo": 1,
+        "action": "explore",
+        "xy": [
+          168,
+          120
+        ]
+      },
+      {
+        "t": 11,
+        "position": [
+          1,
+          -5
+        ],
+        "seen": 61,
+        "cargo": 1,
+        "action": "navigate",
+        "xy": [
+          168,
+          120
+        ]
+      },
+      {
+        "t": 12,
+        "position": [
+          2,
+          -5
+        ],
+        "seen": 61,
+        "cargo": 1,
+        "action": "navigate",
+        "xy": [
+          120,
+          168
+        ]
+      },
+      {
+        "t": 13,
+        "position": [
+          2,
+          -4
+        ],
+        "seen": 62,
+        "cargo": 1,
+        "action": "navigate",
+        "xy": [
+          168,
+          120
+        ]
+      },
+      {
+        "t": 14,
+        "position": [
+          3,
+          -4
+        ],
+        "seen": 62,
+        "cargo": 1,
+        "action": "navigate",
+        "xy": [
+          120,
+          168
+        ]
+      },
+      {
+        "t": 15,
+        "position": [
+          3,
+          -3
+        ],
+        "seen": 63,
+        "cargo": 1,
+        "action": "interact",
+        "xy": [
+          120,
+          120
+        ],
+        "event": "switch"
+      },
+      {
+        "t": 16,
+        "position": [
+          3,
+          -3
+        ],
+        "seen": 63,
+        "cargo": 1,
+        "action": "navigate",
+        "xy": [
+          120,
+          72
+        ]
+      },
+      {
+        "t": 17,
+        "position": [
+          3,
+          -4
+        ],
+        "seen": 63,
+        "cargo": 1,
+        "action": "navigate",
+        "xy": [
+          72,
+          120
+        ]
+      },
+      {
+        "t": 18,
+        "position": [
+          2,
+          -4
+        ],
+        "seen": 63,
+        "cargo": 1,
+        "action": "navigate",
+        "xy": [
+          120,
+          72
+        ]
+      },
+      {
+        "t": 19,
+        "position": [
+          2,
+          -5
+        ],
+        "seen": 63,
+        "cargo": 1,
+        "action": "navigate",
+        "xy": [
+          72,
+          120
+        ]
+      },
+      {
+        "t": 20,
+        "position": [
+          1,
+          -5
+        ],
+        "seen": 63,
+        "cargo": 1,
+        "action": "navigate",
+        "xy": [
+          72,
+          120
+        ]
+      },
+      {
+        "t": 21,
+        "position": [
+          0,
+          -5
+        ],
+        "seen": 63,
+        "cargo": 1,
+        "action": "navigate",
+        "xy": [
+          72,
+          120
+        ]
+      },
+      {
+        "t": 22,
+        "position": [
+          -1,
+          -5
+        ],
+        "seen": 63,
+        "cargo": 1,
+        "action": "navigate",
+        "xy": [
+          72,
+          120
+        ]
+      },
+      {
+        "t": 23,
+        "position": [
+          -2,
+          -5
+        ],
+        "seen": 63,
+        "cargo": 1,
+        "action": "interact",
+        "xy": [
+          120,
+          120
+        ]
+      },
+      {
+        "t": 24,
+        "position": [
+          -2,
+          -5
+        ],
+        "seen": 63,
+        "cargo": 3,
+        "action": "navigate",
+        "xy": [
+          120,
+          72
+        ],
+        "event": "road_closed"
+      },
+      {
+        "t": 25,
+        "position": [
+          -2,
+          -5
+        ],
+        "seen": 63,
+        "cargo": 3,
+        "action": "navigate",
+        "xy": [
+          168,
+          120
+        ]
+      },
+      {
+        "t": 26,
+        "position": [
+          -1,
+          -5
+        ],
+        "seen": 63,
+        "cargo": 3,
+        "action": "navigate",
+        "xy": [
+          120,
+          72
+        ]
+      },
+      {
+        "t": 27,
+        "position": [
+          -1,
+          -6
+        ],
+        "seen": 63,
+        "cargo": 3,
+        "action": "navigate",
+        "xy": [
+          168,
+          120
+        ]
+      },
+      {
+        "t": 28,
+        "position": [
+          0,
+          -6
+        ],
+        "seen": 63,
+        "cargo": 3,
+        "action": "navigate",
+        "xy": [
+          120,
+          72
+        ]
+      },
+      {
+        "t": 29,
+        "position": [
+          0,
+          -7
+        ],
+        "seen": 63,
+        "cargo": 3,
+        "action": "navigate",
+        "xy": [
+          168,
+          120
+        ]
+      },
+      {
+        "t": 30,
+        "position": [
+          1,
+          -7
+        ],
+        "seen": 63,
+        "cargo": 3,
+        "action": "interact",
+        "xy": [
+          120,
+          120
+        ]
+      }
+    ]
+  }
+}

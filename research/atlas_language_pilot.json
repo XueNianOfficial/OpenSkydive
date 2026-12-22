@@ -1,0 +1,128 @@
+[
+  {
+    "instruction": "先打开相机，再去看邮件，最后返回首页。",
+    "raw": "FKD\n",
+    "expected": "FDB",
+    "exact": false,
+    "batch_ms": 2981.7850999970688
+  },
+  {
+    "instruction": "请查找内容并加到收藏。",
+    "raw": "AC\n",
+    "expected": "AC",
+    "exact": true,
+    "batch_ms": 2981.7850999970688
+  },
+  {
+    "instruction": "想先听音乐，接着看看今天的日程。",
+    "raw": "GX\n",
+    "expected": "GE",
+    "exact": false,
+    "batch_ms": 2981.7850999970688
+  },
+  {
+    "instruction": "先打开云端存储，然后把文件下载到本地。",
+    "raw": "IH\n",
+    "expected": "IH",
+    "exact": true,
+    "batch_ms": 2981.7850999970688
+  },
+  {
+    "instruction": "不用打开邮箱了，改为查看日历，再锁定。",
+    "raw": "EK\n",
+    "expected": "EJ",
+    "exact": false,
+    "batch_ms": 2981.7850999970688
+  },
+  {
+    "instruction": "依次进入回收站、搜索和相机。",
+    "raw": "LAXF\n",
+    "expected": "LAF",
+    "exact": false,
+    "batch_ms": 2981.7850999970688
+  },
+  {
+    "instruction": "把喜欢的按钮点一下，然后回到主页。",
+    "raw": "KB\n",
+    "expected": "KB",
+    "exact": true,
+    "batch_ms": 749.2019999990589
+  },
+  {
+    "instruction": "先去主页，再打开云盘，接着进入收藏夹，最后查看邮件。",
+    "raw": "BICD\n",
+    "expected": "BICD",
+    "exact": true,
+    "batch_ms": 749.2019999990589
+  },
+  {
+    "instruction": "原计划是下载，取消这个想法，只打开相机。",
+    "raw": "F\n",
+    "expected": "F",
+    "exact": true,
+    "batch_ms": 749.2019999990589
+  },
+  {
+    "instruction": "打开常用工具然后去查邮件。",
+    "raw": "XD\n",
+    "expected": "XD",
+    "exact": true,
+    "batch_ms": 749.2019999990589
+  },
+  {
+    "instruction": "请依次打开搜索、常用项和相机。",
+    "raw": "AFX\n",
+    "expected": "AXF",
+    "exact": false,
+    "batch_ms": 749.2019999990589
+  },
+  {
+    "instruction": "改为打开邮件，接着回主页。",
+    "raw": "DB\n",
+    "expected": "DB",
+    "exact": true,
+    "batch_ms": 749.2019999990589
+  },
+  {
+    "instruction": "打开天气预报。",
+    "raw": "-\n",
+    "expected": "-",
+    "exact": true,
+    "batch_ms": 521.1616000015056
+  },
+  {
+    "instruction": "暂停，不要点击任何东西。",
+    "raw": "-\n",
+    "expected": "-",
+    "exact": true,
+    "batch_ms": 521.1616000015056
+  },
+  {
+    "instruction": "打开相机。",
+    "raw": "F\n",
+    "expected": "F",
+    "exact": true,
+    "batch_ms": 521.1616000015056
+  },
+  {
+    "instruction": "去看看收件箱。",
+    "raw": "D\n",
+    "expected": "D",
+    "exact": true,
+    "batch_ms": 521.1616000015056
+  },
+  {
+    "instruction": "返回主页。",
+    "raw": "B\n",
+    "expected": "B",
+    "exact": true,
+    "batch_ms": 521.1616000015056
+  },
+  {
+    "instruction": "请打开常用项。",
+    "raw": "X\n",
+    "expected": "X",
+    "exact": true,
+    "batch_ms": 521.1616000015056
+  }
+]

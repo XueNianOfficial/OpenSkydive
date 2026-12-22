@@ -1,0 +1,14 @@
+{
+  "model_id": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "architecture": "Qwen3_5ForConditionalGeneration",
+  "weight_bytes": 9319737856,
+  "vision_output_dim": 2560,
+  "text_hidden_dim": 2560,
+  "prototype": {
+    "freeze_backbone": true,
+    "state_dim": 512,
+    "user_input": "incremental_text",
+    "action_space": ["point", "wait", "cancel"]
+  }
+}

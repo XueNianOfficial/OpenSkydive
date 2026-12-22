@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>云港 · 视觉工作台</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f8f9fb;color:#26313e;font:15px "Microsoft YaHei",sans-serif;user-select:none;overflow:hidden}header,footer{height:60px;display:flex;align-items:center;gap:20px;padding:0 25px;background:white;border-bottom:1px solid #d4d9df}
+header b{font-size:18px}small,footer{color:#646e7b}small{margin-right:auto}span{font:14px Consolas,monospace}
+canvas{display:block;touch-action:none;background-image:radial-gradient(#d9dce0 1px,transparent 1px);background-size:18px 18px}
+footer{height:54px;border-top:1px solid #d4d9df;font-size:13px}#hint{margin-left:auto}
+</style>
+<header><b>云港画板</b><small>视觉操作实验室</small><span id="mode"></span><span id="xy"></span></header>
+<canvas width="960" height="486" tabindex="0"></canvas>
+<footer>输入区 <span id="value">—</span><span id="hint"></span></footer>
+<script>
+const $=id=>document.getElementById(id),canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d");
+let items=[],state,lines,active,selected,cancelled;
+function render(){
+ ctx.clearRect(0,0,960,486);
+ ctx.strokeStyle="#3a4353";ctx.lineWidth=6;ctx.lineCap=ctx.lineJoin="round";
+ for(const line of lines){
+  ctx.beginPath();for(const [x,y] of line)ctx.lineTo(x,y);ctx.stroke()
+ }
+ for(const {x,y,w,h,label,hue,shape,size} of items){
+  ctx.beginPath();ctx.fillStyle="hsl("+hue+",72%,37%)";
+  if(shape===0)ctx.roundRect(x-w/2,y-h/2,w,h,8);
+  if(shape===1)ctx.ellipse(x,y,w/2,h/2,0,0,Math.PI*2);
+  if(shape===2)ctx.roundRect(x-w/2,y-h/2,w,h,h/2);
+  if(shape===3){for(let i of [-1,1]){ctx.lineTo(x-i*(w/2-14),y+i*h/2);ctx.lineTo(x+i*(w/2-14),y+i*h/2);ctx.lineTo(x+i*w/2,y)}ctx.closePath()}
+  if(shape===4||shape===5){
+   const sides=shape===4?8:24;
+   for(let n=0;n<sides;n++){
+    const a=2*Math.PI*n/sides,r=shape===5&&n%2 ? .84 : 1;
+    ctx.lineTo(x+Math.cos(a)*w*r/2,y+Math.sin(a)*h*r/2)
+   }
+   ctx.closePath()
+  }
+  ctx.fill();
+  if(selected===label){ctx.lineWidth=3;ctx.strokeStyle="#394050";ctx.stroke()}
+  ctx.fillStyle="white";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold "+size+"px Consolas";
+  ctx.fillText(label,x,y+1)
+ }
+ $("value").textContent=state.text||"—";$("hint").textContent=(active?"按住左键":"已抬起")+"   ·   "+(state.held.join(" + ")||"键盘空闲")+"   ·   "+state.events.length+" events";
+}
+window.setup=(objects,title)=>{
+ items=objects;cancelled=false;lines=[];active=false;selected=null;
+ state={events:[],held:[],text:"",submitted:null,points:[],clicks:[],moves:[],drops:[]};
+ $("mode").textContent=title;$("xy").textContent="—";render()
+};
+window.result=()=>({...state,active,lines});
+function hit(x,y){return items.find(t=>Math.abs(t.x-x)<t.w/2&&Math.abs(t.y-y)<t.h/2)?.label??null}
+for(const type of ["pointermove","pointerdown","pointerup","click"]){
+ canvas.addEventListener(type,e=>{
+  const x=Math.round(e.clientX),y=Math.round(e.clientY-60),id=hit(x,y);
+  $("xy").textContent=x+" × "+(y+60);
+  state.events.push([type,id,e.shiftKey,x,y]);
+  if(cancelled && type==="pointerup")return;
+  if(cancelled && type==="click"){cancelled=false;return}
+  if(type==="pointerdown"){cancelled=false;
+   canvas.setPointerCapture(e.pointerId);active=true;state.points=[id];lines.push([[x,y]])
+  }
+  if(type==="pointermove"){
+   state.moves.push(id);
+   if(active){lines.at(-1).push([x,y]);if(id&&id!==state.points.at(-1))state.points.push(id)}
+  }
+  if(type==="pointerup"){active=false;state.drops.push([state.points[0],id])}
+  if(type==="click"){selected=id;state.clicks.push([id,e.shiftKey])}
+  render()
+ })
+}
+for(const type of ["keydown","keyup"])addEventListener(type,e=>{
+ e.preventDefault();const key=e.key;
+ state.events.push([type,key,e.ctrlKey]);
+ if(type==="keydown"){
+  if(key==="Escape" && active){lines.pop();active=false;cancelled=true;state.points=[]}
+  if(!state.held.includes(key))state.held.push(key);
+  if(e.ctrlKey&&key.toLowerCase()==="a")state.text="";
+  else if(key==="Enter")state.submitted=state.text;
+  else if(/^[a-z0-9]$/i.test(key))state.text+=key.toUpperCase()
+ }else state.held=state.held.filter(s=>s!==key);
+ render()
+});
+setup([],"STUDIO 12")
+</script></html>

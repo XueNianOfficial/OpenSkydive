@@ -1,0 +1,37 @@
+[project]
+name = "openskydive"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch==2.12.1+cu132",
+    "torchvision==0.27.1+cu132",
+    "transformers==5.27.1",
+    "accelerate>=1.10,<3",
+    "huggingface-hub>=1.0",
+    "safetensors>=0.6",
+    "pillow>=11",
+    "numpy>=2.1",
+    "pytest>=8",
+]
+
+[project.optional-dependencies]
+desktop = [
+    "mss>=10,<11",
+    "opencv-python-headless>=4.10,<5",
+    "playwright==1.66.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv]
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu132" }
+torchvision = { index = "pytorch-cu132" }

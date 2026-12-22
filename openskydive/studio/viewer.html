@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: 'self'; script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>云港 · 画板实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#e4eef5;font:14px/1.55 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark}
+main{width:min(96%,1600px);margin:auto}header,footer,.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header{padding:18px 0}header strong{font-size:20px}small,.dim{color:#aabed1;font-size:13px}.push{margin-right:auto}
+#stage,button:hover,.good{color:#76e6c1}#stage{background:#143e38;border:1px solid #246453;padding:5px 9px;border-radius:6px;font:bold 14px monospace}
+select,button{padding:8px 12px;border:1px solid #3a4b5e;background:#1e3041;border-radius:7px;color:#ebf5fd;font:inherit;cursor:pointer}
+button:disabled{opacity:.4}#play{background:#86e9ce;color:#0e3534;font-weight:bold;min-width:76px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(325px,29vw,435px);gap:16px;align-items:start}
+#surface{position:relative;background:#fff;overflow:hidden;border-radius:10px}img{display:block;width:100%;aspect-ratio:1.6}
+#overlay{position:absolute;inset:0;pointer-events:none}.outline{position:absolute;border:1.5px dashed #164881;border-radius:4px}
+.outline i{position:absolute;top:0;left:0;transform:translateY(-100%);font:12px Consolas,monospace;padding:2px 4px;border-radius:3px;background:#143052;color:white;white-space:nowrap}
+.point{position:absolute;height:22px;width:22px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #f55;box-shadow:0 0 0 2px white,0 0 0 8px #f554}
+#prompt{padding:0 0 12px;font-weight:500;font-size:17px}#prompt span{color:#92adc0;font-size:13px;padding-right:12px}
+footer{margin-top:10px}button,select,input{accent-color:#62d9bf}#seek{width:100%;margin:16px 0 0}
+#op{font:600 17px Consolas,monospace;color:#80edd3}
+aside{background:#182534;border:1px solid #2a3a4a;border-radius:10px;max-height:calc(100vh - 100px);overflow:auto;scrollbar-width:thin}
+article{border-bottom:1px solid #344452;padding:13px 17px}article:last-child{border:0}
+h2{font-size:14px;line-height:2;margin:0}#ms{font:bold 23px Consolas,monospace}
+.line{display:grid;grid-template-columns:100px auto 70px;gap:10px;align-items:center;line-height:26px}
+.line b{text-align:right;font:14px Consolas,monospace}.line>div{background:#314658;height:5px;border-radius:6px}.line i{display:block;height:5px;border-radius:6px;background:#68bddc}
+#labels{overflow-wrap:anywhere;color:#a5d7f7;font:14px/1.9 Consolas,monospace}#note{color:#fcce8d;margin-top:10px}
+pre{overflow-wrap:anywhere;white-space:pre-wrap;font:13px/1.6 Consolas,monospace;color:#c5daee}summary{cursor:pointer;color:#9fdafe}
+@media(max-width:960px){.layout{grid-template-columns:1fr}aside{max-height:none}header,footer{gap:7px}button,select{padding:6px 10px}#prompt{font-size:15px}.outline i{font-size:9px}}
+</style>
+<main>
+<header><span id="stage">12</span><strong>云港 · 画板实验</strong><small class="push" id="status"></small>
+<a style="color:#76e6c1" href="../../atlas/live/index.html">第十三阶段 · 计划与视觉定位</a>
+<select id="task" aria-label="选择任务"></select><select id="model" aria-label="选择模型"></select></header>
+<div class="layout"><div><div id="prompt"></div>
+<div id="surface"><img id="screen" alt="执行当前动作前的画面"><div id="overlay"></div></div>
+<input id="seek" type="range" min="0" value="0" aria-label="步骤">
+<footer><button id="prev">←</button><button id="play">播放</button><button id="next">→</button><span id="op" class="push"></span><small id="number"></small></footer>
+<footer><label><input type="checkbox" checked id="boxes"> 显示发现的对象</label><small class="push">操作前画面 · 方向键逐步回看</small><small id="seq"></small></footer><div id="note"></div>
+</div><aside>
+<article><div class="row"><h2 class="push">决策耗时</h2><span class="good" id="ms"></span></div><div id="time"></div>
+<div class="dim" id="cycle"></div></article>
+<article><h2>动作分数 · logits</h2><div id="scores"></div></article>
+<article><h2 id="objects"></h2><div id="labels"></div><div class="dim" id="memory"></div><div id="recall" class="good"></div></article>
+<article><details><summary>原始输出与分步耗时</summary><pre id="raw"></pre></details></article>
+</aside></div></main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),fmt=v=>v.toFixed(2);
+for(const [k,v] of Object.entries(data.titles))$('task').add(new Option(v,k));
+for(const [k,v] of Object.entries({hybrid:'混合架构',gru:'GRU',transformer:'循环 Transformer'}))$('model').add(new Option(v,k));
+let index=0,row,timer=null;
+function load(n){pause();row=data.runs[$('task').value][$('model').value];$('seek').max=row.steps.length-1;$('status').textContent=row.success?'已完成':'未完成';show(n)}
+function bar(id,k,v,f){
+ const line=document.createElement('div');line.className='line';
+ line.innerHTML='<span></span><div><i></i></div><b></b>';
+ line.firstChild.textContent=k;line.lastChild.textContent=v.toFixed(3);line.querySelector('i').style.width=(100*f)+'%';$(id).append(line)
+}
+function show(n){
+ index=Math.max(0,Math.min(n,row.steps.length-1));const s=row.steps[index],r=s.raw;
+ $('screen').src=s.image;$('seek').value=index;
+ $('prompt').innerHTML='<span>文字指令</span>';$('prompt').append(s.prompt);
+ $('prev').disabled=index===0;$('next').disabled=index===row.steps.length-1;
+ $('op').textContent=s.cmd.join('  ');$('number').textContent=(index+1)+' / '+row.steps.length;
+ $('seq').textContent='采集帧 '+s.seq+' · 时序步 '+s.tick;
+ $('note').textContent=s.interrupt?'中断并释放输入，收到新指令「'+s.interrupt+'」':s.gap?'此处跳过 '+s.gap+' 个实测操作步骤，恢复时保留同一任务记忆。':'';
+ $('ms').textContent=fmt(s.ms)+' ms';$('ms').style.color=s.ms>=30?'#ffbd77':'';
+ $('time').replaceChildren();const tags={text:'指令理解',vision:'对象发现',binding:'目标匹配',core:'时序推理',decode:'动作解码'};
+ for(const [k,v] of Object.entries(s.timing))bar('time',tags[k],v,v/s.ms);
+ $('cycle').textContent='等帧 '+fmt(s.wait)+' ms（含采集 '+fmt(s.capture)+'） · 执行 '+fmt(s.execute)+' ms · 完整周期 '+fmt(s.cycle)+' ms';
+ $('scores').replaceChildren();const logits=r.op_logits,top=logits.map((v,k)=>[data.ops[k],v]).sort((a,b)=>b[1]-a[1]),scale=Math.max(...logits.map(Math.abs),.01);
+ for(const [k,v] of top.slice(0,3))bar('scores',k,v,.5+.5*v/scale);
+ $('objects').textContent=r.objects.length+' 个视觉对象';$('labels').textContent=r.objects.map(o=>o.label||'·').join('   /   ');
+ $('memory').textContent='对象记忆 '+r.records+' 条 · '+r.intent+'  '+r.arguments.join(' → ');
+ const nearest=hue=>r.objects.map(o=>[o.label,o.color[0]*hue[0]+o.color[1]*hue[1]]).sort((a,b)=>b[1]-a[1])[0][0];
+ $('recall').textContent=r.read_logits.length?'仅时序核心 → '+nearest(r.native_hue)+'　融合记忆 → '+nearest(r.output_hue):'';
+ $('raw').textContent=JSON.stringify({...s,op_order:data.ops,intent_order:data.intents,alphabet:data.alphabet},null,2);
+ $('overlay').replaceChildren();
+ if($('boxes').checked)for(const o of r.objects){
+ const [x,y,w,h]=o.box,b=document.createElement('div');b.className='outline';b.style.cssText='left:'+x/9.6+'%;top:'+y/6+'%;width:'+w/9.6+'%;height:'+h/6+'%';
+ const badge=document.createElement('i');badge.textContent=o.label||'—';b.append(badge);$('overlay').append(b)
+ }
+ const move=row.steps.slice(0,index+1).reverse().find(t=>t.cmd[0]==='move'&&t.scene===s.scene);
+ if(move){const dot=document.createElement('div');dot.className='point';dot.style.left=move.cmd[1]/9.6+'%';dot.style.top=move.cmd[2]/6+'%';$('overlay').append(dot)}
+ if(index===row.steps.length-1)pause()
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='播放'}
+function play(){if(timer)return pause();if(index===row.steps.length-1)show(0);timer=setInterval(()=>show(index+1),850);$('play').textContent='暂停'}
+$('model').onchange=()=>load(index);$('task').onchange=()=>load(0);$('seek').oninput=e=>{pause();show(+e.target.value)};
+$('boxes').onchange=()=>show(index);$('play').onclick=play;
+$('prev').onclick=()=>{pause();show(index-1)};$('next').onclick=()=>{pause();show(index+1)};
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pause();show(index+(e.key==='ArrowRight'?1:-1))}};
+load(0)
+</script></html>

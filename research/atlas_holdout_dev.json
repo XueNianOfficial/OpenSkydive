@@ -1,0 +1,242 @@
+[
+  {
+    "instruction": "打开日程表，然后带我回首页。",
+    "expected": "EB",
+    "code": "EB",
+    "raw": "日历 | 主页\n",
+    "exact": true,
+    "ms": 860.2564000029815
+  },
+  {
+    "instruction": "不要进回收站，请先查邮件，再打开相机拍照。",
+    "expected": "DF",
+    "code": "DF",
+    "raw": "邮件 | 相机\n",
+    "exact": true,
+    "ms": 840.2341000037268
+  },
+  {
+    "instruction": "我想听歌，先打开播放，接着点一下喜欢。",
+    "expected": "GK",
+    "code": "GK",
+    "raw": "播放 | 喜欢\n",
+    "exact": true,
+    "ms": 857.1369999990566
+  },
+  {
+    "instruction": "去收藏夹看一眼，随后打开搜索。",
+    "expected": "CA",
+    "code": "CA",
+    "raw": "收藏 | 搜索\n",
+    "exact": true,
+    "ms": 891.6554000024917
+  },
+  {
+    "instruction": "先锁定，算了，还是只回到主页。",
+    "expected": "B",
+    "code": "B",
+    "raw": "主页\n",
+    "exact": true,
+    "ms": 519.963499995356
+  },
+  {
+    "instruction": "我需要按顺序使用相机、云盘和下载。",
+    "expected": "FIH",
+    "code": "FIH",
+    "raw": "相机|云盘|下载\n",
+    "exact": true,
+    "ms": 934.7259999995003
+  },
+  {
+    "instruction": "别打开相机，我只要看看日历。",
+    "expected": "E",
+    "code": "E",
+    "raw": "日历\n",
+    "exact": true,
+    "ms": 403.41730000363896
+  },
+  {
+    "instruction": "从首页开始，依次去邮件、喜欢和回收站。",
+    "expected": "BDKL",
+    "code": "BDKL",
+    "raw": "主页 | 邮件 | 喜欢 | 回收站\n",
+    "exact": true,
+    "ms": 1680.6605000019772
+  },
+  {
+    "instruction": "先启动常用工具，然后打开云盘。",
+    "expected": "XI",
+    "code": "XI",
+    "raw": "常用|云盘\n",
+    "exact": true,
+    "ms": 882.7779999992345
+  },
+  {
+    "instruction": "我本来想搜索。现在请改成进入收藏夹和相机。",
+    "expected": "CF",
+    "code": "CF",
+    "raw": "收藏|相机\n",
+    "exact": true,
+    "ms": 803.8242000038736
+  },
+  {
+    "instruction": "先点一下喜欢，再去日历，接着回到首页。",
+    "expected": "KEB",
+    "code": "KEB",
+    "raw": "喜欢 | 日历 | 主页\n",
+    "exact": true,
+    "ms": 1265.1158000007854
+  },
+  {
+    "instruction": "把常用项打开，再去搜索，然后再打开常用项。",
+    "expected": "XAX",
+    "code": "XAX",
+    "raw": "常用 | 搜索 | 常用\n",
+    "exact": true,
+    "ms": 1199.6355000010226
+  },
+  {
+    "instruction": "先选回收站，随后锁定。",
+    "expected": "LJ",
+    "code": "LJ",
+    "raw": "回收站|锁定\n",
+    "exact": true,
+    "ms": 877.314599994861
+  },
+  {
+    "instruction": "我想翻译一个英文文档。",
+    "expected": "-",
+    "code": "-",
+    "raw": "-\n",
+    "exact": true,
+    "ms": 526.8865999969421
+  },
+  {
+    "instruction": "到此为止，什么都不用点。",
+    "expected": "-",
+    "code": "-",
+    "raw": "-\n",
+    "exact": true,
+    "ms": 539.8965999993379
+  },
+  {
+    "instruction": "请打开邮件、回到主页，再打开邮件。",
+    "expected": "DBD",
+    "code": "DBD",
+    "raw": "邮件 | 主页 | 邮件\n",
+    "exact": true,
+    "ms": 1251.3384999983828
+  },
+  {
+    "instruction": "只进云盘，不要下载。",
+    "expected": "I",
+    "code": "I",
+    "raw": "云盘\n",
+    "exact": true,
+    "ms": 637.4463999964064
+  },
+  {
+    "instruction": "从相机切换到播放，最后再点喜欢。",
+    "expected": "FGK",
+    "code": "FGK",
+    "raw": "相机 | 播放 | 喜欢\n",
+    "exact": true,
+    "ms": 1227.3696000047494
+  },
+  {
+    "instruction": "原本要听歌，不过现在直接锁定就好。",
+    "expected": "J",
+    "code": "J",
+    "raw": "锁定\n",
+    "exact": true,
+    "ms": 529.6920999971917
+  },
+  {
+    "instruction": "先去日历，接着使用常用工具。",
+    "expected": "EX",
+    "code": "EX",
+    "raw": "日历 | 常用\n",
+    "exact": true,
+    "ms": 836.9350999928429
+  },
+  {
+    "instruction": "打开喜欢列表，再点击搜索，然后回主页。",
+    "expected": "KAB",
+    "code": "KAB",
+    "raw": "喜欢 | 搜索 | 主页\n",
+    "exact": true,
+    "ms": 1208.4222999983467
+  },
+  {
+    "instruction": "先打开云盘，算了，不要动云盘，只进收件箱。",
+    "expected": "D",
+    "code": "D",
+    "raw": "邮件\n",
+    "exact": true,
+    "ms": 484.89880000124685
+  },
+  {
+    "instruction": "我想点收藏，不过改主意了，直接看日历吧。",
+    "expected": "E",
+    "code": "E",
+    "raw": "日历\n",
+    "exact": true,
+    "ms": 478.1434000033187
+  },
+  {
+    "instruction": "我不需要锁定。帮我先打开相机再下载。",
+    "expected": "FH",
+    "code": "FH",
+    "raw": "相机 | 下载\n",
+    "exact": true,
+    "ms": 847.9150000057416
+  },
+  {
+    "instruction": "播放、收藏、主页，这三个按顺序点。",
+    "expected": "GCB",
+    "code": "GCB",
+    "raw": "播放 | 收藏 | 主页\n",
+    "exact": true,
+    "ms": 1212.146700003359
+  },
+  {
+    "instruction": "暂时别动，等我下一条消息。",
+    "expected": "-",
+    "code": "-",
+    "raw": "-\n",
+    "exact": true,
+    "ms": 529.8571999956039
+  },
+  {
+    "instruction": "先用常用工具，然后去回收站。",
+    "expected": "XL",
+    "code": "XL",
+    "raw": "常用|回收站\n",
+    "exact": true,
+    "ms": 883.5971000007703
+  },
+  {
+    "instruction": "我需要你先搜索，接下来去日历，最后锁定。",
+    "expected": "AEJ",
+    "code": "AEJ",
+    "raw": "搜索 | 日历 | 锁定\n",
+    "exact": true,
+    "ms": 1257.1824000042398
+  },
+  {
+    "instruction": "进入相机和邮箱，前一句当我没说，只看收藏。",
+    "expected": "C",
+    "code": "C",
+    "raw": "收藏\n",
+    "exact": true,
+    "ms": 509.9285000032978
+  },
+  {
+    "instruction": "先点邮件，每次都要点两遍邮件。",
+    "expected": "DD",
+    "code": "D",
+    "raw": "邮件\n",
+    "exact": false,
+    "ms": 534.2693000056897
+  }
+]

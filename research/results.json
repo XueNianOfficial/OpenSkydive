@@ -1,0 +1,121 @@
+{
+  "torch": "2.12.1+cu132",
+  "parameters": 13736,
+  "evaluation_seed": 314159,
+  "episodes": 2048,
+  "ticks": 24,
+  "unit": "percent except errors_per_episode",
+  "runs": [
+    {
+      "seed": 11,
+      "scores": {
+        "online": {
+          "switch_tick": 100.0,
+          "next_3_ticks": 100.0,
+          "from_tick_3": 100.0,
+          "errors_per_episode": 0.0,
+          "final_state": 100.0,
+          "perfect_episode": 100.0
+        },
+        "action_only": {
+          "switch_tick": 100.0,
+          "next_3_ticks": 0.0,
+          "from_tick_3": 0.0,
+          "errors_per_episode": 11.4614,
+          "final_state": 0.0,
+          "perfect_episode": 0.0
+        },
+        "delayed_3": {
+          "switch_tick": 0.0,
+          "next_3_ticks": 10.807,
+          "from_tick_3": 32.353,
+          "errors_per_episode": 9.4004,
+          "final_state": 32.422,
+          "perfect_episode": 0.0
+        },
+        "replay_3": {
+          "switch_tick": 0.0,
+          "next_3_ticks": 33.333,
+          "from_tick_3": 100.0,
+          "errors_per_episode": 3.0,
+          "final_state": 100.0,
+          "perfect_episode": 0.0
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "scores": {
+        "online": {
+          "switch_tick": 100.0,
+          "next_3_ticks": 100.0,
+          "from_tick_3": 100.0,
+          "errors_per_episode": 0.0,
+          "final_state": 100.0,
+          "perfect_episode": 100.0
+        },
+        "action_only": {
+          "switch_tick": 100.0,
+          "next_3_ticks": 0.0,
+          "from_tick_3": 0.0,
+          "errors_per_episode": 11.4614,
+          "final_state": 0.0,
+          "perfect_episode": 0.0
+        },
+        "delayed_3": {
+          "switch_tick": 0.0,
+          "next_3_ticks": 10.807,
+          "from_tick_3": 32.353,
+          "errors_per_episode": 9.4004,
+          "final_state": 32.422,
+          "perfect_episode": 0.0
+        },
+        "replay_3": {
+          "switch_tick": 0.0,
+          "next_3_ticks": 33.333,
+          "from_tick_3": 100.0,
+          "errors_per_episode": 3.0,
+          "final_state": 100.0,
+          "perfect_episode": 0.0
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "scores": {
+        "online": {
+          "switch_tick": 99.707,
+          "next_3_ticks": 100.0,
+          "from_tick_3": 100.0,
+          "errors_per_episode": 0.0029,
+          "final_state": 100.0,
+          "perfect_episode": 99.707
+        },
+        "action_only": {
+          "switch_tick": 99.707,
+          "next_3_ticks": 0.0,
+          "from_tick_3": 0.0,
+          "errors_per_episode": 11.4644,
+          "final_state": 0.0,
+          "perfect_episode": 0.0
+        },
+        "delayed_3": {
+          "switch_tick": 0.0,
+          "next_3_ticks": 10.775,
+          "from_tick_3": 32.342,
+          "errors_per_episode": 9.4014,
+          "final_state": 32.422,
+          "perfect_episode": 0.0
+        },
+        "replay_3": {
+          "switch_tick": 0.0,
+          "next_3_ticks": 33.333,
+          "from_tick_3": 100.0,
+          "errors_per_episode": 3.0,
+          "final_state": 100.0,
+          "perfect_episode": 0.0
+        }
+      }
+    }
+  ]
+}

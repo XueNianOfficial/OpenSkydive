@@ -1,0 +1,49 @@
+{
+  "seeds": [
+    3000,
+    3063
+  ],
+  "arms": [
+    "reaffirm",
+    "switch"
+  ],
+  "identical_traces": 127,
+  "cached": {
+    "episodes": 128,
+    "success": 128,
+    "switch_success": 64,
+    "rounds": 4183,
+    "mean_rounds": 32.6796875,
+    "switches": 64,
+    "mean_extra_rounds_first_proposal_after_switch": 2.96875,
+    "switches_with_zero_extra_rounds": 9,
+    "success_with_hard_round_limit_per_proposal": {
+      "1": 0,
+      "2": 3,
+      "4": 51,
+      "8": 115,
+      "16": 128,
+      "32": 128,
+      "64": 128
+    }
+  },
+  "reset_neural_state": {
+    "episodes": 128,
+    "success": 128,
+    "switch_success": 64,
+    "rounds": 6956,
+    "mean_rounds": 54.34375,
+    "switches": 64,
+    "mean_extra_rounds_first_proposal_after_switch": 3.515625,
+    "switches_with_zero_extra_rounds": 7,
+    "success_with_hard_round_limit_per_proposal": {
+      "1": 0,
+      "2": 2,
+      "4": 47,
+      "8": 112,
+      "16": 128,
+      "32": 128,
+      "64": 128
+    }
+  }
+}

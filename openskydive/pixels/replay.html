@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenSkydive · 从局部画面建立地图</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#0c121c;color:#edf3ff;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:980px;margin:4vh auto;padding:0 20px} small,b{color:#7bd8cf;font-weight:600;letter-spacing:.08em}
+h1{font-size:clamp(23px,4vw,34px);margin:.2em 0}p{color:#aebed2;margin:.5em 0 1.2em}
+section{display:grid;grid-template-columns:1fr 1fr;gap:16px} article,footer{background:#141e2b;border:1px solid #29394d;border-radius:14px;padding:16px}
+h2{font-size:16px;margin:0 0 10px}span{color:#a1b6cd;font-variant-numeric:tabular-nums}h2 span{float:right;font-size:14px}
+img,svg{width:100%;display:block;border-radius:9px;background:#111825}footer{margin-top:16px}
+input{width:100%;accent-color:#79dcd5}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;cursor:pointer;color:#e4ebf8;border:1px solid #3a4a60;background:#202c3e;padding:6px 14px;border-radius:8px}
+button:hover{border-color:#79dcd5}#play{background:#7bd8cf;color:#10232c}#msg{font-size:17px;min-height:2em}#count{margin-left:auto}
+@media(max-width:600px){main{padding:0 10px}section{gap:6px}article{padding:6px}h2 span{float:none;display:block;font-size:11px}h2{font-size:14px}}
+</style>
+<main><small>OPENSKYDIVE　/　03　 ·　实验回放　3000-B</small>
+<h1>从局部画面建立地图</h1>
+<p>左侧是智能体收到的画面，右侧只显示它当时记住的路径。蓝方块为主站，橙菱形为备用站，绿色为归还点。白圈表示当前位置。</p>
+<section><article><h2>当前画面 <span>240 × 240 RGB</span></h2><img id="camera" alt="智能体收到的屏幕画面"></article>
+<article><h2>累积地图 <span id="known"></span></h2><svg viewBox="0 0 420 420" id="map" aria-label="智能体推断的地图"></svg></article></section>
+<footer><div id="msg" aria-live="polite"></div>
+<input type="range" value="0" min="0" id="seek" aria-label="选择观察帧">
+<nav><button id="prev">上一步</button><button id="play">播放</button><button id="next">下一步</button><span id="count"></span></nav>
+<nav id="jump"><b>跳到事件</b></nav></footer>
+<p>点线框对应当前视野。粉色虚线圆表示准备点击的位置，事件可能取消这次点击。播放速度经过调整。地图坐标以起点为原点，未观察区域留空。</p></main>
+<script>
+const frames=/*FRAMES*/[], el=id=>document.getElementById(id), seek=el("seek");
+let index=0,timer;
+const names={lost_click:"点击未生效",switch:"中途改去备用站",road_closed:"返程道路封闭"};
+const purposes={explore:"探索未见区域",navigate:"沿已知路径前进",interact:"在当前位置交互"};
+seek.max=frames.length-1;
+function show(n){
+ index=Math.min(frames.length-1,Math.max(n,0));seek.value=index;
+ const f=frames[index], [x,y]=f.pos;
+ el("camera").src="data:image/png;base64,"+f.image;
+ el("known").textContent="已识别 "+f.cells.length+" 个位置";
+ el("count").textContent=(index+1)+" / "+frames.length;
+ let goal=f.cargo===4?"已完成归还":f.cargo>1?"返回归还点":f.goal?"前往备用站":"前往主站";
+ el("msg").textContent=(names[f.event]||purposes[f.action]||"任务完成")+"　·　"+goal;
+ const p=(x,y)=>[210+(x-1)*44,210+(y+3.5)*44];
+ const [cx,cy]=p(x,y), line=(a,b,c,d)=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="#617998" stroke-width="4"/>';
+ let roads="",nodes="";
+ for(const [i,j,k,...open] of f.cells){
+  const [u,v]=p(i,j);
+  for(const [d,[dx,dy]] of [[0,-1],[1,0],[0,1],[-1,0]].entries()){
+   if(open[d]) roads+=line(u,v,u+22*dx,v+22*dy);
+  }
+  nodes+='<g transform="translate('+u+' '+v+')">'+['','<circle r="5" fill="#8ba3ba"/>','<rect x="-8" y="-8" width="16" height="16" rx="3" fill="#35a3fe"/>','<path d="M0 -11L11 0L0 11L-11 0Z" fill="#fba335"/>','<path d="M-10 0L0 -10L10 0V9H-10Z" fill="#3ed798"/>'][k]+'</g>';
+ }
+ let overlay='<circle cx="'+cx+'" cy="'+cy+'" r="14" fill="none" stroke="white" stroke-width="2"/>';
+ if(f.xy)overlay+='<circle cx="'+(cx+(f.xy[0]-120)*44/48)+'" cy="'+(cy+(f.xy[1]-120)*44/48)+'" r="18" fill="none" stroke="#fd92bf" stroke-dasharray="4 3" stroke-width="2"/>';
+ el("map").innerHTML='<rect x="'+(cx-110)+'" y="'+(cy-110)+'" width="220" height="220" fill="#182d39" stroke="#5bc3b8" stroke-dasharray="5 5"/>'+roads+nodes+overlay;
+}
+function stop(){clearInterval(timer);timer=null;el("play").textContent="播放"}
+function go(i){stop();show(i)}
+el("prev").onclick=()=>go(index-1); el("next").onclick=()=>go(index+1);seek.oninput=()=>go(+seek.value);
+el("play").onclick=()=>{if(timer)return stop();if(index===frames.length-1)show(0);el("play").textContent="暂停";timer=setInterval(()=>{show(index+1);if(index===frames.length-1)stop()},750)};
+frames.forEach((f,i)=>{if(f.event){let b=document.createElement("button");b.textContent=names[f.event];b.onclick=()=>go(i);el("jump").append(b)}});
+show(0);
+</script></html>

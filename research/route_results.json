@@ -1,0 +1,645 @@
+{
+  "pairs": 512,
+  "train_nodes": 16,
+  "test_nodes": 49,
+  "online": {
+    "episodes": 1024,
+    "reasons": {
+      "complete": 1024
+    },
+    "ready_without_more_rounds": 1018,
+    "mean_revision_rounds": 0.0068359375,
+    "first_correct": 1024,
+    "picked": 1024,
+    "returned": 1024,
+    "optimal": 1024,
+    "extra_commits": 0,
+    "old_edge_attempts": 0,
+    "drops": 2048,
+    "discarded_states": 0,
+    "mean_steps": 15.30078125,
+    "max_steps": 25,
+    "mean_rounds": 28.1328125,
+    "both_arms_optimal": 512,
+    "switch_only": {
+      "episodes": 512,
+      "reasons": {
+        "complete": 512
+      },
+      "ready_without_more_rounds": 506,
+      "mean_revision_rounds": 0.013671875,
+      "first_correct": 512,
+      "picked": 512,
+      "returned": 512,
+      "optimal": 512,
+      "extra_commits": 0,
+      "old_edge_attempts": 0,
+      "drops": 1024,
+      "discarded_states": 0,
+      "mean_steps": 15.625,
+      "max_steps": 25,
+      "mean_rounds": 28.3125
+    }
+  },
+  "last_only": {
+    "episodes": 1024,
+    "reasons": {
+      "lost_binding": 1024
+    },
+    "ready_without_more_rounds": 0,
+    "mean_revision_rounds": null,
+    "first_correct": 0,
+    "picked": 0,
+    "returned": 0,
+    "optimal": 0,
+    "extra_commits": 0,
+    "old_edge_attempts": 0,
+    "drops": 1024,
+    "discarded_states": 0,
+    "mean_steps": 2.76953125,
+    "max_steps": 5,
+    "mean_rounds": 8.28125,
+    "both_arms_optimal": 0,
+    "switch_only": {
+      "episodes": 512,
+      "reasons": {
+        "lost_binding": 512
+      },
+      "ready_without_more_rounds": 0,
+      "mean_revision_rounds": null,
+      "first_correct": 0,
+      "picked": 0,
+      "returned": 0,
+      "optimal": 0,
+      "extra_commits": 0,
+      "old_edge_attempts": 0,
+      "drops": 512,
+      "discarded_states": 0,
+      "mean_steps": 2.76953125,
+      "max_steps": 5,
+      "mean_rounds": 8.28125
+    }
+  },
+  "one_round": {
+    "episodes": 1024,
+    "reasons": {
+      "prefix_failed": 1024
+    },
+    "ready_without_more_rounds": 0,
+    "mean_revision_rounds": null,
+    "first_correct": 0,
+    "picked": 0,
+    "returned": 0,
+    "optimal": 0,
+    "extra_commits": 0,
+    "old_edge_attempts": 0,
+    "drops": 0,
+    "discarded_states": 0,
+    "mean_steps": 0,
+    "max_steps": 0,
+    "mean_rounds": 1,
+    "both_arms_optimal": 0,
+    "switch_only": {
+      "episodes": 512,
+      "reasons": {
+        "prefix_failed": 512
+      },
+      "ready_without_more_rounds": 0,
+      "mean_revision_rounds": null,
+      "first_correct": 0,
+      "picked": 0,
+      "returned": 0,
+      "optimal": 0,
+      "extra_commits": 0,
+      "old_edge_attempts": 0,
+      "drops": 0,
+      "discarded_states": 0,
+      "mean_steps": 0,
+      "max_steps": 0,
+      "mean_rounds": 1
+    }
+  },
+  "late_input": {
+    "episodes": 1024,
+    "reasons": {
+      "complete": 1024
+    },
+    "ready_without_more_rounds": 0,
+    "mean_revision_rounds": null,
+    "first_correct": 512,
+    "picked": 1024,
+    "returned": 1024,
+    "optimal": 512,
+    "extra_commits": 512,
+    "old_edge_attempts": 0,
+    "drops": 1024,
+    "discarded_states": 0,
+    "mean_steps": 16.30078125,
+    "max_steps": 27,
+    "mean_rounds": 29.1328125,
+    "both_arms_optimal": 0,
+    "switch_only": {
+      "episodes": 512,
+      "reasons": {
+        "complete": 512
+      },
+      "ready_without_more_rounds": 0,
+      "mean_revision_rounds": null,
+      "first_correct": 0,
+      "picked": 512,
+      "returned": 512,
+      "optimal": 0,
+      "extra_commits": 512,
+      "old_edge_attempts": 0,
+      "drops": 512,
+      "discarded_states": 0,
+      "mean_steps": 17.625,
+      "max_steps": 27,
+      "mean_rounds": 30.3125
+    }
+  },
+  "ignore_screen": {
+    "episodes": 1024,
+    "reasons": {
+      "ignored_closure": 1024
+    },
+    "ready_without_more_rounds": 1018,
+    "mean_revision_rounds": 0.0068359375,
+    "first_correct": 1024,
+    "picked": 1024,
+    "returned": 0,
+    "optimal": 0,
+    "extra_commits": 0,
+    "old_edge_attempts": 1024,
+    "drops": 1024,
+    "discarded_states": 0,
+    "mean_steps": 6.9873046875,
+    "max_steps": 14,
+    "mean_rounds": 12.505859375,
+    "both_arms_optimal": 0,
+    "switch_only": {
+      "episodes": 512,
+      "reasons": {
+        "ignored_closure": 512
+      },
+      "ready_without_more_rounds": 506,
+      "mean_revision_rounds": 0.013671875,
+      "first_correct": 512,
+      "picked": 512,
+      "returned": 0,
+      "optimal": 0,
+      "extra_commits": 0,
+      "old_edge_attempts": 512,
+      "drops": 512,
+      "discarded_states": 0,
+      "mean_steps": 7.462890625,
+      "max_steps": 14,
+      "mean_rounds": 12.98828125
+    }
+  },
+  "recompute": {
+    "episodes": 1024,
+    "reasons": {
+      "complete": 1024
+    },
+    "ready_without_more_rounds": 0,
+    "mean_revision_rounds": 3.2177734375,
+    "first_correct": 1024,
+    "picked": 1024,
+    "returned": 1024,
+    "optimal": 1024,
+    "extra_commits": 0,
+    "old_edge_attempts": 0,
+    "drops": 2048,
+    "discarded_states": 0,
+    "mean_steps": 15.30078125,
+    "max_steps": 25,
+    "mean_rounds": 77.947265625,
+    "both_arms_optimal": 512,
+    "switch_only": {
+      "episodes": 512,
+      "reasons": {
+        "complete": 512
+      },
+      "ready_without_more_rounds": 0,
+      "mean_revision_rounds": 3.693359375,
+      "first_correct": 512,
+      "picked": 512,
+      "returned": 512,
+      "optimal": 512,
+      "extra_commits": 0,
+      "old_edge_attempts": 0,
+      "drops": 1024,
+      "discarded_states": 0,
+      "mean_steps": 15.625,
+      "max_steps": 25,
+      "mean_rounds": 78.775390625
+    }
+  },
+  "untrained_messages": {
+    "episodes": 1024,
+    "reasons": {
+      "prefix_failed": 1024
+    },
+    "ready_without_more_rounds": 0,
+    "mean_revision_rounds": null,
+    "first_correct": 0,
+    "picked": 0,
+    "returned": 0,
+    "optimal": 0,
+    "extra_commits": 0,
+    "old_edge_attempts": 0,
+    "drops": 0,
+    "discarded_states": 0,
+    "mean_steps": 0.240234375,
+    "max_steps": 1,
+    "mean_rounds": 49,
+    "both_arms_optimal": 0,
+    "switch_only": {
+      "episodes": 512,
+      "reasons": {
+        "prefix_failed": 512
+      },
+      "ready_without_more_rounds": 0,
+      "mean_revision_rounds": null,
+      "first_correct": 0,
+      "picked": 0,
+      "returned": 0,
+      "optimal": 0,
+      "extra_commits": 0,
+      "old_edge_attempts": 0,
+      "drops": 0,
+      "discarded_states": 0,
+      "mean_steps": 0.240234375,
+      "max_steps": 1,
+      "mean_rounds": 49
+    }
+  },
+  "active_only": {
+    "episodes": 1024,
+    "reasons": {
+      "complete": 1024
+    },
+    "ready_without_more_rounds": 512,
+    "mean_revision_rounds": 1.8466796875,
+    "first_correct": 1024,
+    "picked": 1024,
+    "returned": 1024,
+    "optimal": 1024,
+    "extra_commits": 0,
+    "old_edge_attempts": 0,
+    "drops": 2048,
+    "discarded_states": 0,
+    "mean_steps": 15.30078125,
+    "max_steps": 25,
+    "mean_rounds": 34.8994140625,
+    "both_arms_optimal": 512,
+    "switch_only": {
+      "episodes": 512,
+      "reasons": {
+        "complete": 512
+      },
+      "ready_without_more_rounds": 0,
+      "mean_revision_rounds": 3.693359375,
+      "first_correct": 512,
+      "picked": 512,
+      "returned": 512,
+      "optimal": 512,
+      "extra_commits": 0,
+      "old_edge_attempts": 0,
+      "drops": 1024,
+      "discarded_states": 0,
+      "mean_steps": 15.625,
+      "max_steps": 25,
+      "mean_rounds": 36.767578125
+    }
+  },
+  "threaded": {
+    "episodes": 64,
+    "reasons": {
+      "complete": 64
+    },
+    "ready_without_more_rounds": 63,
+    "mean_revision_rounds": 0.015625,
+    "first_correct": 64,
+    "picked": 64,
+    "returned": 64,
+    "optimal": 64,
+    "extra_commits": 0,
+    "old_edge_attempts": 0,
+    "drops": 128,
+    "discarded_states": 64,
+    "mean_steps": 15.65625,
+    "max_steps": 24,
+    "mean_rounds": 28.28125
+  },
+  "live": {
+    "trials": 10,
+    "frames": 183,
+    "stale_committed": 0,
+    "min_median_max": {
+      "invalidated_ms": [
+        0.01,
+        0.016,
+        0.199
+      ],
+      "stopped_ms": [
+        0.847,
+        2.41,
+        5.475
+      ],
+      "decoded_ms": [
+        143.477,
+        153.032,
+        172.298
+      ],
+      "first_new_commit_ms": [
+        186.916,
+        197.889,
+        216.222
+      ],
+      "overlapping_rounds": [
+        6,
+        14.0,
+        19
+      ]
+    }
+  },
+  "example": [
+    {
+      "event": "instruction",
+      "version": 1,
+      "frame": 0,
+      "node": 9,
+      "goal": null,
+      "depth": 0,
+      "kind": 0,
+      "selection": 35
+    },
+    {
+      "event": "instruction",
+      "version": 2,
+      "frame": 0,
+      "node": 9,
+      "goal": null,
+      "depth": 0,
+      "kind": 2,
+      "selection": 27
+    },
+    {
+      "event": "instruction",
+      "version": 3,
+      "frame": 0,
+      "node": 9,
+      "goal": null,
+      "depth": 0,
+      "kind": 1,
+      "selection": 41
+    },
+    {
+      "event": "instruction",
+      "version": 4,
+      "frame": 0,
+      "node": 9,
+      "goal": 35,
+      "depth": 0,
+      "kind": 3,
+      "selection": null
+    },
+    {
+      "event": "commit",
+      "version": 4,
+      "frame": 1,
+      "node": 46,
+      "goal": 35,
+      "depth": 9,
+      "source": 9,
+      "slot": 3,
+      "color": 3
+    },
+    {
+      "event": "commit",
+      "version": 4,
+      "frame": 2,
+      "node": 12,
+      "goal": 35,
+      "depth": 10,
+      "source": 46,
+      "slot": 0,
+      "color": 1
+    },
+    {
+      "event": "commit",
+      "version": 4,
+      "frame": 3,
+      "node": 28,
+      "goal": 35,
+      "depth": 11,
+      "source": 12,
+      "slot": 1,
+      "color": 3
+    },
+    {
+      "event": "interrupt",
+      "version": 5,
+      "frame": 3,
+      "node": 28,
+      "goal": 35,
+      "depth": 17
+    },
+    {
+      "event": "drop_move",
+      "version": 5,
+      "frame": 3,
+      "node": 28,
+      "goal": 35,
+      "depth": 17,
+      "old_version": 4
+    },
+    {
+      "event": "reuse",
+      "version": 6,
+      "frame": 3,
+      "node": 28,
+      "goal": 41,
+      "depth": 17,
+      "branches": 3
+    },
+    {
+      "event": "instruction",
+      "version": 6,
+      "frame": 3,
+      "node": 28,
+      "goal": 41,
+      "depth": 17,
+      "kind": 4,
+      "selection": null
+    },
+    {
+      "event": "commit",
+      "version": 6,
+      "frame": 4,
+      "node": 12,
+      "goal": 41,
+      "depth": 18,
+      "source": 28,
+      "slot": 2,
+      "color": 1
+    },
+    {
+      "event": "commit",
+      "version": 6,
+      "frame": 5,
+      "node": 44,
+      "goal": 41,
+      "depth": 19,
+      "source": 12,
+      "slot": 1,
+      "color": 1
+    },
+    {
+      "event": "commit",
+      "version": 6,
+      "frame": 6,
+      "node": 43,
+      "goal": 41,
+      "depth": 20,
+      "source": 44,
+      "slot": 0,
+      "color": 1
+    },
+    {
+      "event": "commit",
+      "version": 6,
+      "frame": 7,
+      "node": 41,
+      "goal": 41,
+      "depth": 21,
+      "source": 43,
+      "slot": 2,
+      "color": 0
+    },
+    {
+      "event": "reuse",
+      "version": 7,
+      "frame": 7,
+      "node": 41,
+      "goal": 27,
+      "depth": 21,
+      "branches": 3
+    },
+    {
+      "event": "pickup",
+      "version": 7,
+      "frame": 7,
+      "node": 41,
+      "goal": 27,
+      "depth": 21
+    },
+    {
+      "event": "map_changed",
+      "version": 8,
+      "frame": 7,
+      "node": 41,
+      "goal": 27,
+      "depth": 0
+    },
+    {
+      "event": "drop_move",
+      "version": 8,
+      "frame": 7,
+      "node": 41,
+      "goal": 27,
+      "depth": 0,
+      "old_version": 7
+    },
+    {
+      "event": "commit",
+      "version": 8,
+      "frame": 8,
+      "node": 29,
+      "goal": 27,
+      "depth": 8,
+      "source": 41,
+      "slot": 3,
+      "color": 2
+    },
+    {
+      "event": "commit",
+      "version": 8,
+      "frame": 9,
+      "node": 44,
+      "goal": 27,
+      "depth": 9,
+      "source": 29,
+      "slot": 2,
+      "color": 2
+    },
+    {
+      "event": "commit",
+      "version": 8,
+      "frame": 10,
+      "node": 24,
+      "goal": 27,
+      "depth": 10,
+      "source": 44,
+      "slot": 3,
+      "color": 0
+    },
+    {
+      "event": "commit",
+      "version": 8,
+      "frame": 11,
+      "node": 28,
+      "goal": 27,
+      "depth": 11,
+      "source": 24,
+      "slot": 2,
+      "color": 0
+    },
+    {
+      "event": "commit",
+      "version": 8,
+      "frame": 12,
+      "node": 39,
+      "goal": 27,
+      "depth": 12,
+      "source": 28,
+      "slot": 1,
+      "color": 0
+    },
+    {
+      "event": "commit",
+      "version": 8,
+      "frame": 13,
+      "node": 37,
+      "goal": 27,
+      "depth": 13,
+      "source": 39,
+      "slot": 3,
+      "color": 3
+    },
+    {
+      "event": "commit",
+      "version": 8,
+      "frame": 14,
+      "node": 4,
+      "goal": 27,
+      "depth": 14,
+      "source": 37,
+      "slot": 2,
+      "color": 3
+    },
+    {
+      "event": "commit",
+      "version": 8,
+      "frame": 15,
+      "node": 27,
+      "goal": 27,
+      "depth": 15,
+      "source": 4,
+      "slot": 3,
+      "color": 1
+    }
+  ]
+}

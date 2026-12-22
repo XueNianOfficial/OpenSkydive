@@ -1,0 +1,922 @@
+[
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "transfer",
+    "variant": "local",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "transfer",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "transfer",
+    "variant": "no_gru",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "transfer",
+    "variant": "no_attention",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "transfer",
+    "variant": "no_objects",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "reroute",
+    "variant": "local",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "reroute",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "reroute",
+    "variant": "no_gru",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "reroute",
+    "variant": "no_attention",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "reroute",
+    "variant": "no_objects",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "recall",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "recall",
+    "variant": "no_gru",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "recall",
+    "variant": "no_attention",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "recall",
+    "variant": "local",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "recall",
+    "variant": "no_objects",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "split",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "split",
+    "variant": "no_gru",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "split",
+    "variant": "no_attention",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "split",
+    "variant": "no_objects",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "split",
+    "variant": "local",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "transfer",
+    "variant": "local",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "transfer",
+    "variant": "full",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "transfer",
+    "variant": "no_gru",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "transfer",
+    "variant": "no_attention",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 38473,
+    "task": "transfer",
+    "variant": "no_objects",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "transfer",
+    "variant": "local",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "transfer",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "transfer",
+    "variant": "no_gru",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "transfer",
+    "variant": "no_attention",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "transfer",
+    "variant": "no_objects",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "reroute",
+    "variant": "local",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "reroute",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "reroute",
+    "variant": "no_gru",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "reroute",
+    "variant": "no_attention",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "reroute",
+    "variant": "no_objects",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "recall",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "recall",
+    "variant": "no_gru",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "recall",
+    "variant": "no_attention",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "recall",
+    "variant": "local",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "recall",
+    "variant": "no_objects",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "split",
+    "variant": "local",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "split",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "split",
+    "variant": "no_gru",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "split",
+    "variant": "no_attention",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "split",
+    "variant": "no_objects",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "transfer",
+    "variant": "local",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "transfer",
+    "variant": "full",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "transfer",
+    "variant": "no_gru",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "transfer",
+    "variant": "no_attention",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 72486,
+    "task": "transfer",
+    "variant": "no_objects",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "transfer",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "transfer",
+    "variant": "no_gru",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "transfer",
+    "variant": "no_attention",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "transfer",
+    "variant": "no_objects",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "transfer",
+    "variant": "local",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "reroute",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "reroute",
+    "variant": "no_gru",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "reroute",
+    "variant": "no_attention",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "reroute",
+    "variant": "no_objects",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "reroute",
+    "variant": "local",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "recall",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "recall",
+    "variant": "no_gru",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "recall",
+    "variant": "no_attention",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "recall",
+    "variant": "local",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "recall",
+    "variant": "no_objects",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "split",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "split",
+    "variant": "no_gru",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "split",
+    "variant": "no_attention",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "split",
+    "variant": "no_objects",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "split",
+    "variant": "local",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "transfer",
+    "variant": "full",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "transfer",
+    "variant": "no_gru",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "transfer",
+    "variant": "no_attention",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "transfer",
+    "variant": "no_objects",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_results",
+    "seed": 14809,
+    "task": "transfer",
+    "variant": "local",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "transfer",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "transfer",
+    "variant": "no_order",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "transfer",
+    "variant": "no_inventory",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "transfer",
+    "variant": "no_seal",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "reroute",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "reroute",
+    "variant": "no_order",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "reroute",
+    "variant": "no_inventory",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "reroute",
+    "variant": "no_seal",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "recall",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "recall",
+    "variant": "no_order",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "recall",
+    "variant": "no_inventory",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "recall",
+    "variant": "no_seal",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "split",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "split",
+    "variant": "no_order",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "split",
+    "variant": "no_inventory",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "split",
+    "variant": "no_seal",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "transfer",
+    "variant": "full",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "transfer",
+    "variant": "no_order",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "transfer",
+    "variant": "no_inventory",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 31184,
+    "task": "transfer",
+    "variant": "no_seal",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "transfer",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "transfer",
+    "variant": "no_inventory",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "transfer",
+    "variant": "no_seal",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "transfer",
+    "variant": "no_order",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "reroute",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "reroute",
+    "variant": "no_inventory",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "reroute",
+    "variant": "no_seal",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "reroute",
+    "variant": "no_order",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "recall",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "recall",
+    "variant": "no_inventory",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "recall",
+    "variant": "no_seal",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "recall",
+    "variant": "no_order",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "split",
+    "variant": "full",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "split",
+    "variant": "no_inventory",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "split",
+    "variant": "no_seal",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "split",
+    "variant": "no_order",
+    "external": false,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "transfer",
+    "variant": "full",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "transfer",
+    "variant": "no_inventory",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "transfer",
+    "variant": "no_seal",
+    "external": true,
+    "match": true
+  },
+  {
+    "source": "motor_joint",
+    "seed": 68215,
+    "task": "transfer",
+    "variant": "no_order",
+    "external": true,
+    "match": true
+  }
+]

@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下一帧预测 · OpenSkydive</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#0b1220;color:#e8f0f9;font:16px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}main{width:min(1080px,95%);margin:auto;padding:4vh 0}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;font:600 13px/2 Consolas,monospace;letter-spacing:.14em;color:#66dab7}h1{font-size:clamp(25px,4vw,38px);margin:12px 0 4px}p{margin:0 0 20px;color:#aebed3}button{color:#cbd8eb;background:#142238;border:1px solid #30415d;border-radius:7px;padding:9px 14px;cursor:pointer;font:inherit}button[aria-current=true],button:hover{background:#54dfba;color:#0c2331}section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}figure{background:#131f33;border-radius:14px;margin:0;padding:clamp(6px,1.5vw,18px)}figcaption{font-weight:600;margin:0 0 10px}img,canvas{width:100%;display:block;aspect-ratio:1;border-radius:6px}small{display:block;color:#aec5dc;margin-top:10px}aside{background:#16263b;padding:18px 20px;border-left:3px solid #64dabb;border-radius:6px;margin:16px 0}b{color:#70e2c3}input{accent-color:#64dabb;flex:1;min-width:100px}output{font-family:Consolas,monospace}footer{color:#a7b7cc;font-size:14px}@media(max-width:650px){figure{font-size:12px}section{gap:5px}button{font-size:14px;padding:7px}small{font-size:11px}}
+</style>
+<main><header><span>OPENSKYDIVE　/　06</span><span>SIM　16000</span></header>
+<h1>下一帧，动作生效了吗？</h1>
+<p>同一条配送轨迹中的四次意外。选择事件，查看模型在收到新画面后如何纠正判断。</p>
+<nav id="events"></nav>
+<section>
+<figure><figcaption>操作前</figcaption><img id="prev" alt="上一帧"><small id="act"></small></figure>
+<figure><figcaption>预测的地点与出口</figcaption><canvas width="400" height="400" id="board" aria-label="语义预测图"></canvas><small id="guess"></small></figure>
+<figure><figcaption>实际下一帧</figcaption><img id="next" alt="实际下一帧"><small id="truth"></small></figure>
+</section>
+<div class="line"><button id="back" aria-label="上一帧">←</button><input type="range" min="1" id="step" aria-label="选择转场"><button id="forward" aria-label="下一帧">→</button><output id="count"></output></div>
+<aside aria-live="polite"><b id="title"></b>　<span id="reason"></span></aside>
+<footer>中图为模型语义预测。问号表示新进入视野的未知区域，红框表示预测与下一帧的视觉分类不一致。蓝色为主站，橙色为备用站，绿色为归还点。可用方向键逐帧查看。</footer></main>
+<script>
+const frames=/*TRACE*/;
+const $=id=>document.getElementById(id),slider=$("step"),ctx=$("board").getContext("2d");
+const labels={drop:["点击丢失","预期移动，但画面没有改变。模型保持位置，重新选择下一步。"],slip:["意外位移","实际方向与点击目标不同。模型按观测到的方向更新空间记忆。"],pickup:["领取未生效","地点正确，但物品状态没有改变。模型没有提前进入返程。"],closure:["途中封路","动作尚未提交，出口已改变。模型取消旧点击并重算路线。"],ok:["观测确认","画面符合预期，继续执行计划。"]};
+const action=["向上","向右","向下","向左","原地交互","等待点击提交"],load=["无","空手","主站物品","备用站物品","已交付"];
+const spots=new Map();
+for(const k of ["drop","slip","pickup","closure"]){
+ const btn=document.createElement("button"), idx=frames.findIndex(f=>f.kind===k);
+ btn.textContent=labels[k][0];btn.onclick=()=>show(idx);$("events").append(btn);spots.set(btn,idx);
+}
+function draw(rows){
+ ctx.fillStyle="#111825";ctx.fillRect(0,0,400,400);
+ rows.forEach((r,i)=>{
+ const x=(i%5)*80+40,y=Math.floor(i/5)*80+40;
+ ctx.fillStyle=r&&r[0]?"#29394c":"#172133";ctx.fillRect(x-38,y-38,76,76);
+ if(!r){ctx.fillStyle="#8498b2";ctx.font="24px sans-serif";ctx.fillText("?",x-7,y+8);return;}
+ r[1].forEach((open,j)=>{if(open){ctx.strokeStyle="#8aa9c4";ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+[0,40,0,-40][j],y+[-40,0,40,0][j]);ctx.stroke()}});
+ if(r[0]){ctx.beginPath();ctx.arc(x,y,r[0]===1?10:15,0,Math.PI*2);ctx.fillStyle=["","#8ba3ba","#35a3fe","#fba335","#3ed798"][r[0]];ctx.fill()}
+ if(i===12){ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,24,0,Math.PI*2);ctx.stroke()}
+ if(r[2]){ctx.strokeStyle="#ff7b77";ctx.lineWidth=3;ctx.strokeRect(x-37,y-37,74,74)}
+ })}
+slider.max=frames.length;
+function show(n){
+ n=Math.min(frames.length-1,Math.max(n,0));slider.value=n+1;
+ const f=frames[n];$("prev").src="data:image/png;base64,"+f.previous;$("next").src="data:image/png;base64,"+f.screen;
+ draw(f.prediction);$("count").textContent=(n+1)+" / "+frames.length;
+ $("act").textContent=action[f.command];$("guess").textContent="预计 · "+load[f.cargo];
+ $("truth").textContent=(f.motion===4?"位置未变":action[f.motion])+" · "+load[f.actual];
+ $("title").textContent=labels[f.kind][0];$("reason").textContent=labels[f.kind][1];
+ spots.forEach((i,b)=>b.setAttribute("aria-current",n===i));
+}
+$("back").onclick=()=>show(+slider.value-2);$("forward").onclick=()=>show(+slider.value);
+slider.oninput=()=>show(+slider.value-1);
+document.onkeydown=e=>{if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();show(+slider.value-1+(e.key==="ArrowLeft"?-1:1))}};
+show(frames.findIndex(f=>f.kind==="slip"));
+</script></html>

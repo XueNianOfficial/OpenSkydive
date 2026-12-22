@@ -1,0 +1,1367 @@
+{
+  "training": {
+    "8": {
+      "train": 720,
+      "val": 90,
+      "correct": 81,
+      "threshold": 0.98,
+      "confidence_sweep": [
+        [
+          0.8,
+          71,
+          6
+        ],
+        [
+          0.9,
+          53,
+          5
+        ],
+        [
+          0.95,
+          37,
+          2
+        ],
+        [
+          0.98,
+          23,
+          0
+        ],
+        [
+          0.99,
+          21,
+          0
+        ],
+        [
+          0.995,
+          11,
+          0
+        ],
+        [
+          0.999,
+          1,
+          0
+        ]
+      ]
+    },
+    "16": {
+      "train": 720,
+      "val": 90,
+      "correct": 85,
+      "threshold": 0.95,
+      "confidence_sweep": [
+        [
+          0.8,
+          81,
+          4
+        ],
+        [
+          0.9,
+          72,
+          2
+        ],
+        [
+          0.95,
+          61,
+          0
+        ],
+        [
+          0.98,
+          43,
+          0
+        ],
+        [
+          0.99,
+          29,
+          0
+        ],
+        [
+          0.995,
+          10,
+          0
+        ],
+        [
+          0.999,
+          0,
+          0
+        ]
+      ]
+    },
+    "32": {
+      "train": 720,
+      "val": 90,
+      "correct": 87,
+      "threshold": 0.95,
+      "confidence_sweep": [
+        [
+          0.8,
+          73,
+          0
+        ],
+        [
+          0.9,
+          64,
+          0
+        ],
+        [
+          0.95,
+          55,
+          0
+        ],
+        [
+          0.98,
+          35,
+          0
+        ],
+        [
+          0.99,
+          19,
+          0
+        ],
+        [
+          0.995,
+          8,
+          0
+        ],
+        [
+          0.999,
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "bench": {
+    "eager": [
+      {
+        "n": 36,
+        "correct": 35,
+        "argmax_correct": 35,
+        "hold_as_move": 1,
+        "wrong_station": 0,
+        "tokens": [
+          47,
+          60
+        ],
+        "chars": [
+          3,
+          19
+        ],
+        "depths": {
+          "32": 36
+        },
+        "final_ms": {
+          "p50": 175.63945000074455,
+          "p95": 191.69350000083796
+        },
+        "total_ms": {
+          "p50": 347.4939500010805,
+          "p95": 372.7913000002445
+        },
+        "mean_reused": 0.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 36,
+        "argmax_correct": 36,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          70,
+          91
+        ],
+        "chars": [
+          41,
+          75
+        ],
+        "depths": {
+          "32": 36
+        },
+        "final_ms": {
+          "p50": 188.25010000000475,
+          "p95": 211.81910000086646
+        },
+        "total_ms": {
+          "p50": 376.84054999772343,
+          "p95": 400.89369999986957
+        },
+        "mean_reused": 0.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 34,
+        "argmax_correct": 35,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          122,
+          165
+        ],
+        "chars": [
+          128,
+          191
+        ],
+        "depths": {
+          "32": 36
+        },
+        "final_ms": {
+          "p50": 200.6736000003002,
+          "p95": 214.0694000008807
+        },
+        "total_ms": {
+          "p50": 398.56730000065,
+          "p95": 418.3158999985608
+        },
+        "mean_reused": 0.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      }
+    ],
+    "graph": [
+      {
+        "n": 36,
+        "correct": 35,
+        "argmax_correct": 35,
+        "hold_as_move": 1,
+        "wrong_station": 0,
+        "tokens": [
+          47,
+          60
+        ],
+        "chars": [
+          3,
+          19
+        ],
+        "depths": {
+          "32": 36
+        },
+        "final_ms": {
+          "p50": 15.399550000438467,
+          "p95": 16.513599999598227
+        },
+        "total_ms": {
+          "p50": 30.349650000061956,
+          "p95": 32.509000000572996
+        },
+        "mean_reused": 0.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 36,
+        "argmax_correct": 36,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          70,
+          91
+        ],
+        "chars": [
+          41,
+          75
+        ],
+        "depths": {
+          "32": 36
+        },
+        "final_ms": {
+          "p50": 18.7496500020643,
+          "p95": 20.62160000059521
+        },
+        "total_ms": {
+          "p50": 37.28334999868821,
+          "p95": 39.39380000156234
+        },
+        "mean_reused": 0.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 34,
+        "argmax_correct": 35,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          122,
+          165
+        ],
+        "chars": [
+          128,
+          191
+        ],
+        "depths": {
+          "32": 36
+        },
+        "final_ms": {
+          "p50": 25.001100000736187,
+          "p95": 26.513999997405335
+        },
+        "total_ms": {
+          "p50": 49.79339999954391,
+          "p95": 52.51059999864083
+        },
+        "mean_reused": 0.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      }
+    ],
+    "exit": [
+      {
+        "n": 36,
+        "correct": 35,
+        "argmax_correct": 35,
+        "hold_as_move": 1,
+        "wrong_station": 0,
+        "tokens": [
+          47,
+          60
+        ],
+        "chars": [
+          3,
+          19
+        ],
+        "depths": {
+          "8": 14,
+          "16": 19,
+          "32": 3
+        },
+        "final_ms": {
+          "p50": 7.723650000116322,
+          "p95": 16.160400002263486
+        },
+        "total_ms": {
+          "p50": 19.738750001124572,
+          "p95": 31.480699999519857
+        },
+        "mean_reused": 0.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 36,
+        "argmax_correct": 36,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          70,
+          91
+        ],
+        "chars": [
+          41,
+          75
+        ],
+        "depths": {
+          "16": 15,
+          "32": 6,
+          "8": 15
+        },
+        "final_ms": {
+          "p50": 9.53635000041686,
+          "p95": 20.620300001610303
+        },
+        "total_ms": {
+          "p50": 25.464199999987613,
+          "p95": 39.77820000000065
+        },
+        "mean_reused": 0.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 36,
+        "argmax_correct": 36,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          122,
+          165
+        ],
+        "chars": [
+          128,
+          191
+        ],
+        "depths": {
+          "32": 8,
+          "16": 15,
+          "8": 13
+        },
+        "final_ms": {
+          "p50": 12.789750000592903,
+          "p95": 26.2992000025406
+        },
+        "total_ms": {
+          "p50": 32.886999997572275,
+          "p95": 51.153700002032565
+        },
+        "mean_reused": 0.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      }
+    ],
+    "reuse": [
+      {
+        "n": 36,
+        "correct": 35,
+        "argmax_correct": 35,
+        "hold_as_move": 1,
+        "wrong_station": 0,
+        "tokens": [
+          47,
+          60
+        ],
+        "chars": [
+          3,
+          19
+        ],
+        "depths": {
+          "32": 36
+        },
+        "final_ms": {
+          "p50": 15.610099999321392,
+          "p95": 16.87840000158758
+        },
+        "total_ms": {
+          "p50": 30.916449999494944,
+          "p95": 32.38680000140448
+        },
+        "mean_reused": 28.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 36,
+        "argmax_correct": 36,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          70,
+          91
+        ],
+        "chars": [
+          41,
+          75
+        ],
+        "depths": {
+          "32": 36
+        },
+        "final_ms": {
+          "p50": 15.633200002412195,
+          "p95": 16.367100000934443
+        },
+        "total_ms": {
+          "p50": 30.888600000253064,
+          "p95": 32.27410000181408
+        },
+        "mean_reused": 28.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 34,
+        "argmax_correct": 35,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          122,
+          165
+        ],
+        "chars": [
+          128,
+          191
+        ],
+        "depths": {
+          "32": 36
+        },
+        "final_ms": {
+          "p50": 15.627849999873433,
+          "p95": 29.771099998470163
+        },
+        "total_ms": {
+          "p50": 58.057550000739866,
+          "p95": 61.89090000043507
+        },
+        "mean_reused": 102.66666666666667,
+        "reused_user_blocks": 36,
+        "extra_full_blocks": 2
+      }
+    ],
+    "reuse_single": [
+      {
+        "n": 36,
+        "correct": 35,
+        "argmax_correct": 35,
+        "hold_as_move": 1,
+        "wrong_station": 0,
+        "tokens": [
+          47,
+          60
+        ],
+        "chars": [
+          3,
+          19
+        ],
+        "depths": {
+          "32": 36
+        },
+        "final_ms": {
+          "p50": 15.614200001436984,
+          "p95": 16.303100001096027
+        },
+        "total_ms": {
+          "p50": 15.614200001436984,
+          "p95": 16.303100001096027
+        },
+        "mean_reused": 28.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 36,
+        "argmax_correct": 36,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          70,
+          91
+        ],
+        "chars": [
+          41,
+          75
+        ],
+        "depths": {
+          "32": 36
+        },
+        "final_ms": {
+          "p50": 15.639100000043982,
+          "p95": 16.833599998790305
+        },
+        "total_ms": {
+          "p50": 15.639100000043982,
+          "p95": 16.833599998790305
+        },
+        "mean_reused": 28.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 34,
+        "argmax_correct": 35,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          122,
+          165
+        ],
+        "chars": [
+          128,
+          191
+        ],
+        "depths": {
+          "32": 36
+        },
+        "final_ms": {
+          "p50": 43.86979999981122,
+          "p95": 46.26759999882779
+        },
+        "total_ms": {
+          "p50": 43.86979999981122,
+          "p95": 46.26759999882779
+        },
+        "mean_reused": 28.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 58
+      }
+    ],
+    "stream": [
+      {
+        "n": 36,
+        "correct": 35,
+        "argmax_correct": 35,
+        "hold_as_move": 1,
+        "wrong_station": 0,
+        "tokens": [
+          47,
+          60
+        ],
+        "chars": [
+          3,
+          19
+        ],
+        "depths": {
+          "8": 14,
+          "16": 18,
+          "32": 4
+        },
+        "final_ms": {
+          "p50": 7.891899998867302,
+          "p95": 15.628500001184875
+        },
+        "total_ms": {
+          "p50": 20.86550000058196,
+          "p95": 31.306699998822296
+        },
+        "mean_reused": 28.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 36,
+        "argmax_correct": 36,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          70,
+          91
+        ],
+        "chars": [
+          41,
+          75
+        ],
+        "depths": {
+          "16": 15,
+          "32": 6,
+          "8": 15
+        },
+        "final_ms": {
+          "p50": 8.068150000326568,
+          "p95": 15.922100003081141
+        },
+        "total_ms": {
+          "p50": 21.389700001236633,
+          "p95": 31.786200001079123
+        },
+        "mean_reused": 28.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 36,
+        "argmax_correct": 36,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          122,
+          165
+        ],
+        "chars": [
+          128,
+          191
+        ],
+        "depths": {
+          "32": 9,
+          "16": 14,
+          "8": 13
+        },
+        "final_ms": {
+          "p50": 8.662799999001436,
+          "p95": 21.83819999845582
+        },
+        "total_ms": {
+          "p50": 46.15284999999858,
+          "p95": 61.7978000009316
+        },
+        "mean_reused": 102.66666666666667,
+        "reused_user_blocks": 36,
+        "extra_full_blocks": 2
+      }
+    ],
+    "stream_single": [
+      {
+        "n": 36,
+        "correct": 35,
+        "argmax_correct": 35,
+        "hold_as_move": 1,
+        "wrong_station": 0,
+        "tokens": [
+          47,
+          60
+        ],
+        "chars": [
+          3,
+          19
+        ],
+        "depths": {
+          "8": 14,
+          "16": 18,
+          "32": 4
+        },
+        "final_ms": {
+          "p50": 7.912650000434951,
+          "p95": 16.146400001161965
+        },
+        "total_ms": {
+          "p50": 7.912650000434951,
+          "p95": 16.146400001161965
+        },
+        "mean_reused": 28.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 36,
+        "argmax_correct": 36,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          70,
+          91
+        ],
+        "chars": [
+          41,
+          75
+        ],
+        "depths": {
+          "16": 15,
+          "32": 6,
+          "8": 15
+        },
+        "final_ms": {
+          "p50": 7.638749999387073,
+          "p95": 17.861700001958525
+        },
+        "total_ms": {
+          "p50": 7.638749999387073,
+          "p95": 17.861700001958525
+        },
+        "mean_reused": 28.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 0
+      },
+      {
+        "n": 36,
+        "correct": 36,
+        "argmax_correct": 36,
+        "hold_as_move": 0,
+        "wrong_station": 0,
+        "tokens": [
+          122,
+          165
+        ],
+        "chars": [
+          128,
+          191
+        ],
+        "depths": {
+          "32": 9,
+          "16": 14,
+          "8": 13
+        },
+        "final_ms": {
+          "p50": 33.91534999900614,
+          "p95": 45.642100001714425
+        },
+        "total_ms": {
+          "p50": 33.91534999900614,
+          "p95": 45.642100001714425
+        },
+        "mean_reused": 28.0,
+        "reused_user_blocks": 0,
+        "extra_full_blocks": 58
+      }
+    ],
+    "replace": {
+      "n": 36,
+      "matches": 36,
+      "ms": {
+        "p50": 33.69770000062999,
+        "p95": 45.59010000230046
+      }
+    },
+    "cold_ms": {
+      "(64, False)": 541.4944999974978,
+      "(128, False)": 587.5283000023046,
+      "(192, False)": 632.630700001755,
+      "(256, False)": 622.0259000001533,
+      "(48, True)": 532.3418000007223,
+      "(64, True)": 552.5099000005866
+    },
+    "device": "NVIDIA GeForce RTX 5090"
+  },
+  "live": {
+    "eager": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 61.5,
+      "mean_moves": 43.833333333333336,
+      "reasons": {
+        "done": 12
+      },
+      "correct": 36,
+      "timed": 36,
+      "correct_timed": 36,
+      "stop_ms": {
+        "p50": 1.6063000002759509,
+        "p95": 3.6027999994985294
+      },
+      "commit_ms": {
+        "p50": 181.36514999969222,
+        "p95": 208.39689999775146
+      },
+      "from_first_ms": {
+        "p50": 363.33689999810304,
+        "p95": 407.2459000017261
+      },
+      "bands": [
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 172.1540999988065,
+            "p95": 191.76169999991544
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 173.74390000077256,
+            "p95": 208.39689999775146
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 192.76970000100846,
+            "p95": 215.4846000012185
+          }
+        }
+      ]
+    },
+    "graph": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 61.5,
+      "mean_moves": 43.833333333333336,
+      "reasons": {
+        "done": 12
+      },
+      "correct": 36,
+      "timed": 36,
+      "correct_timed": 36,
+      "stop_ms": {
+        "p50": 2.0445999998628395,
+        "p95": 3.477299997030059
+      },
+      "commit_ms": {
+        "p50": 19.95225000064238,
+        "p95": 27.060099997470388
+      },
+      "from_first_ms": {
+        "p50": 43.84759999993548,
+        "p95": 55.644699998083524
+      },
+      "bands": [
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 16.260300000794814,
+            "p95": 20.720900000014808
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 19.91519999864977,
+            "p95": 22.473100001661805
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 26.017149999461253,
+            "p95": 27.539400001842296
+          }
+        }
+      ]
+    },
+    "exit": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 61.5,
+      "mean_moves": 43.833333333333336,
+      "reasons": {
+        "done": 12
+      },
+      "correct": 36,
+      "timed": 36,
+      "correct_timed": 36,
+      "stop_ms": {
+        "p50": 1.6586000001552748,
+        "p95": 3.6103000020375475
+      },
+      "commit_ms": {
+        "p50": 8.034299999053474,
+        "p95": 19.258200001786463
+      },
+      "from_first_ms": {
+        "p50": 30.518200002916274,
+        "p95": 44.07250000076601
+      },
+      "bands": [
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 6.860949999463628,
+            "p95": 9.711100003187312
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 8.297300000776886,
+            "p95": 19.258200001786463
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 8.760599999732221,
+            "p95": 26.860399997531204
+          }
+        }
+      ]
+    },
+    "reuse": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 61.5,
+      "mean_moves": 43.833333333333336,
+      "reasons": {
+        "done": 12
+      },
+      "correct": 36,
+      "timed": 36,
+      "correct_timed": 36,
+      "stop_ms": {
+        "p50": 2.001150000069174,
+        "p95": 4.559799999697134
+      },
+      "commit_ms": {
+        "p50": 16.560100000788225,
+        "p95": 18.125099999451777
+      },
+      "from_first_ms": {
+        "p50": 38.251850000960985,
+        "p95": 54.68810000093072
+      },
+      "bands": [
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 16.577950000282726,
+            "p95": 18.793700000969693
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 16.309000000546803,
+            "p95": 18.125099999451777
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 16.599950000454555,
+            "p95": 17.082700000173645
+          }
+        }
+      ]
+    },
+    "stream": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 61.5,
+      "mean_moves": 43.833333333333336,
+      "reasons": {
+        "done": 12
+      },
+      "correct": 36,
+      "timed": 36,
+      "correct_timed": 36,
+      "stop_ms": {
+        "p50": 2.127449999534292,
+        "p95": 3.4658000004128553
+      },
+      "commit_ms": {
+        "p50": 7.5499999984458555,
+        "p95": 15.925699997751508
+      },
+      "from_first_ms": {
+        "p50": 30.66249999938009,
+        "p95": 47.57009999957518
+      },
+      "bands": [
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 9.281999999075197,
+            "p95": 11.617899999691872
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 7.5499999984458555,
+            "p95": 15.925699997751508
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 6.153549998998642,
+            "p95": 17.818899999838322
+          }
+        }
+      ]
+    }
+  },
+  "guarded": {
+    "auto": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 61.5,
+      "mean_moves": 43.833333333333336,
+      "reasons": {
+        "done": 12
+      },
+      "correct": 36,
+      "timed": 36,
+      "correct_timed": 36,
+      "stop_ms": {
+        "p50": 2.5428999999803636,
+        "p95": 3.495499999985441
+      },
+      "commit_ms": {
+        "p50": 5.206750000013471,
+        "p95": 14.970700000048964
+      },
+      "from_first_ms": {
+        "p50": 27.37624999997479,
+        "p95": 42.47650000002068
+      },
+      "bands": [
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 6.508199999984754,
+            "p95": 9.98149999998077
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 6.381900000008045,
+            "p95": 14.970700000048964
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 5.206750000013471,
+            "p95": 15.212799999972049
+          }
+        }
+      ]
+    }
+  },
+  "example": [
+    {
+      "t": 7,
+      "new": 1,
+      "band": 2,
+      "text": "请注意沿途的通行状况，取件后记得返回归还点。如果出口临时关闭，请换条路走。现在路上有一些情况需要留意。不要重复领取，完成操作后需要重新核对画面。刚才提到的路线只是之前的安排，如果中途有新的要求，就以最新的通知为准。出发前仔细核对取件地点和行进方向，途中的临时变化也需要处理。换到备用站领取",
+      "tokens": 129,
+      "reused": 76,
+      "depth": 8,
+      "prediction": 1,
+      "accepted": true,
+      "stop_ms": 2.5243000000045868,
+      "draft_to_final_ms": 25.991999999973814,
+      "decode_ms": 4.51579999992191,
+      "frames": 4,
+      "precomputed": 2,
+      "extra": 0,
+      "changed": true,
+      "commit_ms": 4.8581999999441905,
+      "from_first_ms": 30.850199999918004
+    },
+    {
+      "t": 23,
+      "new": 0,
+      "band": 0,
+      "text": "这次就选主站吧",
+      "tokens": 51,
+      "reused": 28,
+      "depth": 8,
+      "prediction": 0,
+      "accepted": true,
+      "stop_ms": 0.18130000000837754,
+      "draft_to_final_ms": 19.168400000012298,
+      "decode_ms": 4.247599999985141,
+      "frames": 4,
+      "precomputed": 8,
+      "extra": 0,
+      "changed": true,
+      "commit_ms": 4.48889999995572,
+      "from_first_ms": 23.657299999968018
+    },
+    {
+      "t": 33,
+      "new": 1,
+      "band": 1,
+      "text": "请注意沿途的通行状况，取件后记得返回归还点。如果出口临时关闭，请换条路走。请把取件地点换到备用站",
+      "tokens": 78,
+      "reused": 28,
+      "depth": 8,
+      "prediction": 1,
+      "accepted": true,
+      "stop_ms": 3.00789999994322,
+      "draft_to_final_ms": 19.67760000002272,
+      "decode_ms": 4.391800000007606,
+      "frames": 4,
+      "precomputed": 4,
+      "extra": 0,
+      "changed": true,
+      "commit_ms": 4.636399999981222,
+      "from_first_ms": 24.314000000003944
+    }
+  ],
+  "stress": {
+    "edits": {
+      "updates": 120,
+      "matched": 120,
+      "max_delta": 0.0,
+      "max_reused": 76
+    },
+    "extra": {
+      "n": 72,
+      "ms": {
+        "p50": 7.205150000004323,
+        "p95": 15.01419999999598
+      },
+      "pred": {
+        "correct": 71,
+        "hold_as_move": 0,
+        "move_as_hold": 1,
+        "wrong_station": 0
+      },
+      "issued": {
+        "correct": 64,
+        "hold_as_move": 0,
+        "move_as_hold": 8,
+        "wrong_station": 0
+      }
+    },
+    "original": {
+      "n": 108,
+      "ms": {
+        "p50": 7.323299999939081,
+        "p95": 14.767900000038026
+      },
+      "pred": {
+        "correct": 107,
+        "hold_as_move": 1,
+        "move_as_hold": 0,
+        "wrong_station": 0
+      },
+      "issued": {
+        "correct": 107,
+        "hold_as_move": 0,
+        "move_as_hold": 1,
+        "wrong_station": 0
+      }
+    },
+    "audit": {
+      "n": 36,
+      "ms": {
+        "p50": 7.59910000004993,
+        "p95": 14.664700000025732
+      },
+      "pred": {
+        "correct": 36,
+        "hold_as_move": 0,
+        "move_as_hold": 0,
+        "wrong_station": 0
+      },
+      "issued": {
+        "correct": 34,
+        "hold_as_move": 0,
+        "move_as_hold": 2,
+        "wrong_station": 0
+      }
+    }
+  },
+  "held_back": [
+    {
+      "band": 0,
+      "text": "麻烦把东西从备用站拿回来",
+      "truth": 1,
+      "pred": 2,
+      "issued": 2,
+      "confidence": 0.59405118227005,
+      "ms": 14.64659999999185
+    },
+    {
+      "band": 0,
+      "text": "我现在确定选择的是备用站",
+      "truth": 1,
+      "pred": 1,
+      "issued": 2,
+      "confidence": 0.9213876724243164,
+      "ms": 15.06070000004911
+    },
+    {
+      "band": 0,
+      "text": "我说的是主站，跟备用站无关",
+      "truth": 0,
+      "pred": 0,
+      "issued": 2,
+      "confidence": 0.9156810641288757,
+      "ms": 13.902000000030057
+    },
+    {
+      "band": 1,
+      "text": "请确认刚刚的动作已经完成。如果尚未领取，不用再沿用一开始的安排。麻烦把东西从主站拿回来",
+      "truth": 0,
+      "pred": 0,
+      "issued": 2,
+      "confidence": 0.842989444732666,
+      "ms": 14.50339999996686
+    },
+    {
+      "band": 1,
+      "text": "请确认刚刚的动作已经完成。如果尚未领取，不用再沿用一开始的安排。麻烦把东西从备用站拿回来",
+      "truth": 1,
+      "pred": 1,
+      "issued": 2,
+      "confidence": 0.63145512342453,
+      "ms": 13.84619999998904
+    },
+    {
+      "band": 1,
+      "text": "请确认刚刚的动作已经完成。如果尚未领取，不用再沿用一开始的安排。我说的是备用站，跟主站无关",
+      "truth": 1,
+      "pred": 1,
+      "issued": 2,
+      "confidence": 0.7278699278831482,
+      "ms": 14.203300000076524
+    },
+    {
+      "band": 2,
+      "text": "这次行程比较复杂，我们需要在路上留意指示。刚才谈到主站和备用站，需要等我说完再决定。画面里也许有一处出口会关闭，遇到这种情况可以按新的路况绕行。请核实按钮是否生效，领取完成后还要把物品送回指定的位置。接下来是本次的要求。麻烦把东西从主站拿回来",
+      "truth": 0,
+      "pred": 0,
+      "issued": 2,
+      "confidence": 0.9122880101203918,
+      "ms": 15.339799999992465
+    },
+    {
+      "band": 2,
+      "text": "这次行程比较复杂，我们需要在路上留意指示。刚才谈到主站和备用站，需要等我说完再决定。画面里也许有一处出口会关闭，遇到这种情况可以按新的路况绕行。请核实按钮是否生效，领取完成后还要把物品送回指定的位置。接下来是本次的要求。我说的是备用站，跟主站无关",
+      "truth": 1,
+      "pred": 1,
+      "issued": 2,
+      "confidence": 0.6542766690254211,
+      "ms": 15.106200000104764
+    },
+    {
+      "band": 0,
+      "text": "要选的是备用站，不要选主站",
+      "truth": 1,
+      "pred": 1,
+      "issued": 2,
+      "confidence": 0.9471127390861511,
+      "ms": 13.670799999999872
+    },
+    {
+      "band": 0,
+      "text": "取货就定备用站了",
+      "truth": 1,
+      "pred": 1,
+      "issued": 2,
+      "confidence": 0.9448230862617493,
+      "ms": 13.666199999988748
+    },
+    {
+      "band": 1,
+      "text": "屏幕上的光标已经就位，请注意后面的指示。上次的操作没有完成。取货就定备用站了",
+      "truth": 1,
+      "pred": 1,
+      "issued": 2,
+      "confidence": 0.8797459602355957,
+      "ms": 14.664700000025732
+    }
+  ]
+}

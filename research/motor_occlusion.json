@@ -1,0 +1,170 @@
+[
+  {
+    "name": "reroute-66901",
+    "step": 7,
+    "expected": "8",
+    "visible_all": [
+      "type_text",
+      "8"
+    ],
+    "visible_current": [
+      "type_text",
+      "8"
+    ],
+    "hidden_all": [
+      "type_text",
+      "8"
+    ],
+    "hidden_current": [
+      "type_text",
+      "3"
+    ]
+  },
+  {
+    "name": "reroute-9057",
+    "step": 7,
+    "expected": "10",
+    "visible_all": [
+      "type_text",
+      "10"
+    ],
+    "visible_current": [
+      "type_text",
+      "10"
+    ],
+    "hidden_all": [
+      "type_text",
+      "10"
+    ],
+    "hidden_current": [
+      "type_text",
+      "3"
+    ]
+  },
+  {
+    "name": "split-66901",
+    "step": 7,
+    "expected": "5",
+    "visible_all": [
+      "type_text",
+      "5"
+    ],
+    "visible_current": [
+      "type_text",
+      "5"
+    ],
+    "hidden_all": [
+      "type_text",
+      "5"
+    ],
+    "hidden_current": [
+      "type_text",
+      "3"
+    ]
+  },
+  {
+    "name": "split-66901",
+    "step": 16,
+    "expected": "3",
+    "visible_all": [
+      "type_text",
+      "3"
+    ],
+    "visible_current": [
+      "type_text",
+      "3"
+    ],
+    "hidden_all": [
+      "type_text",
+      "3"
+    ],
+    "hidden_current": [
+      "type_text",
+      "3"
+    ]
+  },
+  {
+    "name": "split-9057",
+    "step": 7,
+    "expected": "7",
+    "visible_all": [
+      "type_text",
+      "7"
+    ],
+    "visible_current": [
+      "type_text",
+      "7"
+    ],
+    "hidden_all": [
+      "type_text",
+      "7"
+    ],
+    "hidden_current": [
+      "type_text",
+      "3"
+    ]
+  },
+  {
+    "name": "split-9057",
+    "step": 16,
+    "expected": "3",
+    "visible_all": [
+      "type_text",
+      "3"
+    ],
+    "visible_current": [
+      "type_text",
+      "3"
+    ],
+    "hidden_all": [
+      "type_text",
+      "3"
+    ],
+    "hidden_current": [
+      "type_text",
+      "3"
+    ]
+  },
+  {
+    "name": "transfer-66901",
+    "step": 7,
+    "expected": "8",
+    "visible_all": [
+      "type_text",
+      "8"
+    ],
+    "visible_current": [
+      "type_text",
+      "8"
+    ],
+    "hidden_all": [
+      "type_text",
+      "8"
+    ],
+    "hidden_current": [
+      "type_text",
+      "3"
+    ]
+  },
+  {
+    "name": "transfer-9057",
+    "step": 7,
+    "expected": "10",
+    "visible_all": [
+      "type_text",
+      "10"
+    ],
+    "visible_current": [
+      "type_text",
+      "10"
+    ],
+    "hidden_all": [
+      "type_text",
+      "10"
+    ],
+    "hidden_current": [
+      "type_text",
+      "3"
+    ]
+  }
+]

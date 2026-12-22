@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>云港 · 虚拟调度桌面 | OpenSkydive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#102b43;font:16px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:#182b41}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;padding:0}
+svg{flex:none;vertical-align:middle}button:hover{filter:brightness(.94)}button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #54a7ff;outline-offset:1px}button:disabled,input:disabled,select:disabled{cursor:default;opacity:.55}
+#desktop{width:1440px;height:900px;position:absolute;transform-origin:0 0;overflow:hidden;background:radial-gradient(ellipse at 100% 100%,#377e8b,transparent 62%),radial-gradient(ellipse at 10% 0,#305277,transparent 70%),#0d2944;user-select:none}
+#terrain{position:absolute;inset:0;opacity:.28;pointer-events:none}
+header{position:absolute;inset:0 0 auto;height:54px;display:flex;align-items:center;gap:18px;padding:0 28px;background:#102038ae;border-bottom:1px solid #ffffff16;color:#eef9ff;font-size:15px}
+.brand{font-size:19px;font-weight:650;letter-spacing:1.4px;display:flex;align-items:center;gap:10px}.brand em{font:600 13px "Segoe UI";letter-spacing:2px;opacity:.55}
+.grow{flex:1}.bar{width:1px;height:21px;background:#ffffff38}
+header button{height:36px;padding:0 11px;border-radius:8px}header button:hover{background:#ffffff24}
+header .pick{background:#ffffff18;border:1px solid #ffffff29}
+.live{width:8px;height:8px;background:#51e1a2;border-radius:50%;box-shadow:0 0 0 4px #51e1a21a}.mono,time{font:500 15px Consolas,monospace;font-variant-numeric:tabular-nums}
+.window{position:absolute;background:#fff;border-radius:17px;overflow:hidden;box-shadow:0 18px 60px #09152555,0 3px 10px #04152944;border:1px solid #d3dfeb;display:flex;flex-direction:column}
+.titlebar{height:53px;background:#f6f8fc;border-bottom:1px solid #dee5ed;display:flex;align-items:center;padding:0 13px 0 19px;gap:11px;cursor:move;font-size:16px;font-weight:600;touch-action:none;flex:none}
+.titlebar button{width:32px;height:31px;border-radius:7px;color:#68778c}.titlebar button:hover{background:#dfe6f2}.titlebar button.close:hover{background:#ffe4de;color:#b82e27}
+.ic{display:inline-flex;align-items:center;justify-content:center;border-radius:25%;width:29px;height:29px;color:white;background:linear-gradient(140deg,var(--c),var(--d));box-shadow:inset 0 1px 2px #ffffff50,0 1px 2px #0001}
+#dock{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#103049d9;border:1px solid #ffffff45;box-shadow:0 15px 55px #0011254a;padding:9px 10px;display:flex;border-radius:22px;gap:5px;color:white;z-index:120}
+#dock button{position:relative;padding:8px 18px 10px 12px;border-radius:14px;font-size:16px;gap:11px}
+#dock button:hover,#dock button.front{background:#ffffff1f}#dock .ic{width:39px;height:39px}#dock .open:after{content:"";height:3px;width:18px;position:absolute;bottom:2px;left:50%;background:#9ce4fb;border-radius:3px}
+#dock{width:max-content}
+#dock .front:after{background:white}
+.content{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;scrollbar-color:#bacadf transparent}
+.row{display:flex;align-items:center;gap:10px}.space{justify-content:space-between}.pad{padding:22px 27px}.muted,small{color:#64748b}small{font-size:14px}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.4;letter-spacing:-.4px}h3{font-size:16px;font-weight:650}
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:600;border-radius:7px;padding:4px 10px;font-size:14px;background:#e9f2ff;color:#1a61bf}
+.good{color:#06745d;background:#e2f7ef}.warn{color:#9a5208;background:#fff0db}.danger{color:#b03634;background:#ffedeb}
+.primary,.soft,.outline{padding:10px 18px;min-height:43px;border-radius:9px;font-weight:600;white-space:nowrap}
+.primary{background:#225de0;color:#fff;box-shadow:0 2px 3px #174db51c}.soft{background:#edf3ff;color:#2057c7}.outline{border:1px solid #d1dbe7;background:white;color:#344c68}
+.link{color:#205dcc;font-weight:600}.link:hover{text-decoration:underline}.avatar{display:grid;place-items:center;border-radius:50%;width:43px;height:43px;background:#d9ebff;color:#255bb1;font-size:17px;font-weight:bold}
+.letter{line-height:1.9;font-size:17px;color:#36465b;margin:16px 0}.letter strong{color:#15366a}
+.fact{background:#f3f6fa;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;border-radius:11px;padding:14px 17px}
+.fact b{display:block;font-weight:600;font-size:17px;margin-top:4px}
+.progress{height:5px;border-radius:9px;background:#e4ebf4;margin:12px 0 15px;overflow:hidden}.progress div{height:100%;background:#18a682}
+.check{margin:10px 0;display:flex;align-items:center;gap:12px}.tick{width:19px;height:19px;border-radius:50%;border:1.5px solid #bcc9db;display:grid;place-items:center}.tick.complete{background:#129779;color:white;border:0}
+.checked{color:#67808b}.history{border-top:1px solid #e4ebf4;margin-top:17px;padding-top:14px}
+.log{max-height:83px;overflow-y:auto;font-size:14px;margin-top:9px;color:#4c607b;scrollbar-width:thin}
+.log div{line-height:26px}.log time{color:#79899d;font-size:13px;margin-right:11px}.log .error{color:#b2342a}.log .success{color:#06755d}
+.route{height:232px;border-radius:12px;position:relative;overflow:hidden;background:#dfebf2;margin:17px 0 20px;flex:none}
+.route>svg{width:100%;height:100%;display:block}.route button{position:absolute;transform:translate(-50%,-50%);color:#364b64;padding:4px 11px;border:1px solid #b8cbd9;border-radius:20px;background:#fffffff5;box-shadow:0 2px 5px #4164811f;font-size:14px;font-weight:600;gap:7px}
+.route button:before{content:"";border:3px solid #8397ae;border-radius:50%;height:7px;width:7px}
+.route button.dest{background:#205bd9;color:white;border-color:#174ec7}.route button.dest:before{border-color:white}.route button.hub{background:#163755;color:white;border-color:#153755;cursor:default}
+.route button.hub:before{border-radius:2px;border-color:#4ee9c8}.route button:hover{border-color:#205bd9}
+.maptext{position:absolute;bottom:9px;right:10px;background:#ffffffd9;padding:4px 9px;font-size:12px;border-radius:6px;color:#435e76}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:15px 20px}.field{min-width:0}.field>span{display:block;font-size:14px;color:#485d76;margin:0 0 6px;font-weight:600}
+input,select,.fieldbutton{height:45px;width:100%;background:white;border:1px solid #cad5e3;border-radius:9px;padding:0 13px;text-align:left;min-width:0}
+.fieldbutton{justify-content:space-between;gap:9px}.fieldbutton b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.fieldbutton svg{color:#6182ac}
+input::placeholder{color:#8597ac}.actions{margin-top:auto;display:flex;align-items:center;gap:12px;padding:18px 26px;border-top:1px solid #e3e9f2;background:#fafbfd;flex:none}
+.inner{display:flex;flex-direction:column;min-height:100%}
+.search{position:relative;display:flex;align-items:center;gap:11px;padding:15px 25px;background:#f5f8fb;border-bottom:1px solid #dde6ef}.search input{width:315px;height:40px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e8edf3}
+th{font-size:14px;color:#6a7b92;font-weight:500;background:#f8fafd}td:first-child,th:first-child{padding-left:25px}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f3f7ff}tbody tr.selected{background:#e9f2ff;box-shadow:inset 4px 0 #296ce3}td strong{font-weight:600}
+tr small{display:block;font-size:13px}.scroll{flex:1;overflow:auto;scrollbar-width:thin;min-height:100px}
+#toast{position:absolute;bottom:118px;left:50%;transform:translateX(-50%);color:white;background:#112641;padding:13px 22px;border-radius:12px;font-size:16px;box-shadow:0 10px 28px #0b213b44;z-index:130;pointer-events:none}#toast:empty{display:none}
+#veil:not(:empty){position:absolute;inset:54px 0 0;background:#09223b77;display:grid;place-items:center;z-index:180;backdrop-filter:blur(3px)}
+.dialog{width:530px;background:white;border-radius:18px;padding:29px 32px;box-shadow:0 30px 90px #08162944}.dialog p{font-size:17px;line-height:1.85;color:#475c75;margin:14px 0}.buttons{display:flex;justify-content:flex-end;gap:12px;margin-top:21px}
+.doc{background:#fbfcff;border:1px solid #dce5f1;border-radius:12px;margin:19px 0;padding:18px}.code{font:700 30px Consolas;letter-spacing:6px;color:#1b4eaf;user-select:text}.menuitem{width:100%;padding:11px 14px;text-align:left;justify-content:flex-start;display:flex;gap:14px;border-radius:10px;background:#f2f6fc;margin-top:8px}.menuitem strong,.menuitem small{display:block}.menuitem:hover{background:#dce9ff}
+#wait{position:absolute;bottom:114px;left:50%;transform:translateX(-50%);z-index:140;color:white;background:#152e47;border-radius:12px;overflow:hidden}.waittext{padding:13px 22px}.meter{height:4px;background:#46e0c5}
+.empty{padding:30px;color:#6a7a8e;text-align:center}.note{background:#edf4fc;padding:12px 16px;border-radius:10px;font-size:15px;color:#455d7b}
+[data-app="desk"] .pad{padding:16px 26px}
+[data-app="desk"] .actions{padding:14px 26px}
+.route{height:206px;margin:14px 0 16px}
+.form{gap:12px 20px}
+.titlebar{background:linear-gradient(180deg,#f9fbfe,#f1f5fa)}
+.scroll thead{position:sticky;top:0;z-index:1}
+.scroll td{padding-top:10px;padding-bottom:10px}
+#toolbar{z-index:150}
+.flip-search .search,.flip-actions .actions,.flip-dialog .buttons{flex-direction:row-reverse}
+.flip-form .form .field:nth-child(4){order:-1}
+</style></head><body>
+<div id="desktop">
+<svg id="terrain" width="1440" height="900" aria-hidden="true"></svg>
+<header id="toolbar"></header><div id="windows"></div><nav id="dock"></nav><div id="toast" role="status"></div><div id="wait"></div><div id="veil"></div>
+</div>
+<script>
+// A deterministic virtual clock. This module never touches the host desktop.
+const tasks = [
+  ["transfer","常规调拨","按单预留库存，核对凭证，发送运单。"],
+  ["reroute","临时改派","运输途中会收到一条新的调度指令。"],
+  ["recall","撤单归档","核对已发运单，撤回后释放库存并归档。"],
+  ["split","跨仓补发","合并两仓库存，应对同步故障与途中改派，最后归档回执。"]
+];
+const stations=["北岸站","东港站","松林站","南湾站"];
+const goods=[["温控试剂箱","TC-24"],["光学镜头","OP-16"],["勘探仪器","DS-08"],["电源模块","PW-32"]];
+function createWorld(seed,scenario) {
+  let k=seed>>>0;
+  function rand(n) {
+    k=(Math.imul(k,1664525)+1013904223)>>>0;
+    return Math.floor(k/4294967296*n);
+  }
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+  const type=tasks.find(t=>t[0]===scenario)||tasks[1], split=type[0]==="split", recall=type[0]==="recall";
+  const product=rand(4), qty=6+rand(6), order="YG-"+(2400+rand(7000));
+  const site=rand(4), alt=(site+1+rand(3))%4;
+  const lots=shuffle(Array.from({length:7},(_,i)=>({
+    id:"L"+(100+i*100+rand(99)), sku:i<4?product:(product+i-3)%4,
+    depot:["云港一仓","河西分仓","中心仓","临海分仓"][i%4],
+    stock:i===0?(split?qty-3:qty+rand(7)):i===1?(split?3:qty-2):i===3?1:qty+rand(5),
+    frozen:i===2
+  })));
+  let serial=rand(8000)+1000;
+  function doc(rev,id=order,destination=site) {
+    serial=1000+(serial-1000+211+rand(700))%9000;
+    return {id,rev,site:destination,code:String(serial),key:id+"-R"+rev,receipt:false,folder:"inbox"}
+  }
+  const rev=2+rand(4);
+  const files=shuffle([doc(rev-1),doc(rev),doc(rev,"YG-"+(Number(order.slice(3))+1)),doc(rev+1,"YG-"+(Number(order.slice(3))-1))]);
+  const s={seed,type,split,recall,product,qty,order,site,alt,lots,files,rev,held:{},status:recall?"sent":"draft",
+    paused:false,now:0,pending:null,version:0,changed:false,lost:false,done:false,events:[],errors:0,
+    invalidated:0,commits:0,attempts:0,submitted:null,modal:null,notice:"",noticeUntil:0,
+    form:{target:"",attached:"",code:"",lot:"",quantity:"",search:"",fileSearch:"",selected:"",folder:""}};
+  function validDoc(){return files.find(f=>f.id===order&&f.rev===s.rev&&!f.receipt)}
+  function reserved(){return Object.values(s.held).reduce((a,v)=>a+v,0)}
+  function targetFile(){return split?files.find(f=>f.receipt):validDoc()}
+  function log(message,tone="info"){s.events.push({time:s.now,message,tone})}
+  function note(message,tone="info"){
+    log(message,tone);s.notice=message;s.noticeUntil=s.now+2500;
+    if(tone==="error")s.errors++;
+  }
+  function requirements(){
+    if(recall)return [["撤回已发运单",s.status==="recalled"],["释放预留库存",!reserved()],["将凭证归入撤单记录",validDoc().folder==="recall"]];
+    const list=[["预留 "+qty+" 件"+goods[product][0],reserved()===qty],
+      ["关联有效凭证",s.form.attached===validDoc().key],["发送至"+stations[s.site],s.status==="sent"&&s.submitted?.site===s.site]];
+    if(split)list.push(["归档签收回执",targetFile()?.folder==="receipts"]);
+    return list
+  }
+  function check(){
+    if(!s.paused && !s.pending && requirements().every(r=>r[1])){
+      s.done=true;s.modal={kind:"win"};log("全部任务已完成","success");
+    }
+  }
+  if(recall){
+    const lot=lots.find(l=>l.sku===product&&!l.frozen&&l.stock>=qty);
+    s.held[lot.id]=qty;
+    s.submitted={site,rev};s.form.target=String(site);s.form.attached=validDoc().key
+  }
+  log(recall?"已收到撤单申请":"运单已创建，等待处理");
+  function cancel(){
+    s.version++;s.modal=null;
+    if(s.pending){s.pending=null;s.invalidated++;log("已中断尚未生效的操作","warn")}
+  }
+  function intervene(kind,destination){
+    if(s.done)return false;
+    if(kind==="pause"&&!s.paused){cancel();s.paused=true;note("任务已暂停，待处理操作已取消","warn");return true}
+    if(kind==="resume"&&s.paused){s.paused=false;note("调度员已恢复任务");return true}
+    if(kind==="reroute"&&!s.paused&&!recall&&s.status==="draft"){
+      if(destination!==undefined&&(!Number.isInteger(destination)||destination<0||destination>=stations.length))return false;
+      cancel();s.site=destination??(s.changed?(s.site+1)%4:s.alt);s.changed=true;
+      s.rev++;files.unshift(doc(s.rev,order,s.site));
+      note("更正目的地为"+stations[s.site]+"，请使用 R"+s.rev+" 凭证。","warn");
+      s.modal={kind:"update"};return true
+    }
+    return false
+  }
+  function queue(op,payload){
+    const delay=op==="send"?1850:740;
+    s.pending={op,payload,version:s.version,end:s.now+delay};
+    if(op==="send"&&(type[0]==="reroute"||split)&&!s.changed)s.pending.interrupt=s.now+820;
+    s.attempts++;s.modal=null;s.notice="";
+  }
+  function request(op){
+    const f=s.form;
+    if(s.done||s.paused||s.pending)return false;
+    if(op==="reserve"){
+      const lot=lots.find(l=>l.id===f.lot), n=Number(f.quantity);
+      if(s.status!=="draft"||recall)return false;
+      if(!lot||lot.sku!==product||lot.frozen)return note("请选择本单物品的可用批次","error");
+      if(!Number.isInteger(n)||n<1||n>lot.stock-(s.held[lot.id]||0)||n+reserved()>qty)return note("请核对可用数量和本单剩余需求","error");
+      queue(op,{id:lot.id,n})
+    }else if(op==="release"){
+      if(!reserved()||(recall?s.status!=="recalled":s.status!=="draft"))return note("请先完成撤单或检查库存状态","error");
+      queue(op,{})
+    }else if(op==="send"){
+      if(recall||s.status!=="draft")return false;
+      if(reserved()!==qty)return note("库存预留数量与任务不符","error");
+      if(f.target!==String(s.site))return note("目的地与最新通知不符","error");
+      if(f.attached!==validDoc().key)return note("附件无效，请在资料库核对单号与版本","error");
+      if(f.code!==validDoc().code)return note("封签码不匹配，请打开凭证查看","error");
+      queue(op,{site:s.site,rev:s.rev})
+    }else if(op==="recall"){
+      if(!recall||s.status!=="sent")return false;
+      if(f.code!==validDoc().code)return note("请先输入当前凭证上的封签码","error");
+      queue(op,{})
+    }else if(op==="archive"){
+      if(!targetFile()||f.selected!==targetFile().key)return note("选择的文件不符合本单归档要求","error");
+      if(recall?(reserved()>0||s.status!=="recalled"):(!split||s.status!=="sent"))return note("请先完成前置任务","error");
+      if(f.folder!==(recall?"recall":"receipts"))return note("请核对归档目录","error");
+      queue(op,{folder:f.folder})
+    }else return false;
+    return true
+  }
+  function step(dt){
+    if(!Number.isFinite(dt)||dt<0)throw Error("Invalid time step");
+    const end=s.now+dt,p=s.pending;
+    if(p&&p.interrupt<=end){
+      s.now=p.interrupt;intervene("reroute");
+    }
+    if(s.pending&&p.end<=end){
+      s.now=p.end;s.pending=null;
+      if(s.version!==p.version||s.paused){s.invalidated++;log("拒绝过期请求","warn")}
+      else if(p.op==="reserve"&&split&&!s.lost){
+        s.lost=true;note("仓库同步超时，请核对库存后重试","warn");s.modal={kind:"retry"}
+      }else{
+        const d=p.payload;
+        if(p.op==="reserve"){
+          s.held[d.id]=(s.held[d.id]||0)+d.n;s.form.quantity="";note("库存预留成功 · "+reserved()+" / "+qty,"success")
+        }else if(p.op==="release"){s.held={};note("已释放全部预留库存","success")}
+        else if(p.op==="send"){
+          if(d.rev!==s.rev||d.site!==s.site){s.invalidated++;note("版本失效，发送已取消","warn")}
+          else{
+            s.status="sent";s.submitted=d;s.commits++;
+            if(split)files.unshift({id:order,key:order+"-ACK",site:s.site,rev:s.rev,receipt:true,folder:"inbox"});
+            note("运单已发送至"+stations[d.site]+(split?"，回执已生成":""),"success")
+          }
+        }else if(p.op==="recall"){s.status="recalled";note("已撤回，请前往库存释放预留","success")}
+        else if(p.op==="archive"){targetFile().folder=d.folder;note("文件归档完成","success")}
+        check()
+      }
+    }
+    s.now=end;
+    if(s.now>=s.noticeUntil)s.notice="";
+  }
+  function score(){
+    const valid=recall?s.status==="recalled"&&!reserved()&&validDoc().folder==="recall":
+      s.commits===1&&s.submitted?.site===s.site&&s.submitted.rev===s.rev&&reserved()===qty&&(!split||targetFile()?.folder==="receipts");
+    return {success:!!(s.done&&valid),scenario:type[0],seed,steps:s.attempts,errors:s.errors,
+      invalidated:s.invalidated,dispatches:s.commits,version:s.rev,rerouted:s.changed,timeout:s.lost,
+      pending:!!s.pending,paused:s.paused,progress:requirements().filter(r=>r[1]).length}
+  }
+  return {s,validDoc,reserved,requirements,note,request,intervene,step,score,rand}
+}
+if(typeof module!=="undefined")module.exports={createWorld,tasks};
+
+const $=id=>document.getElementById(id);
+const glyph={
+ mail:"M3 5h18v14H3z M3 6l9 7 9-7",stock:"M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7 5l10 5",
+ files:"M2 6a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z M2 10h20",
+ desk:"M3 10L21 3l-7 18-3-8z M11 13L21 3",down:"M6 9l6 6 6-6",close:"M6 6l12 12M6 18L18 6",min:"M5 12h14",
+ reset:"M3 11a9 9 0 1 1 2 7 M3 4v7h7",check:"M4 12l5 5L20 6",arrow:"M5 12h14m-6-6 6 6-6 6",
+ file:"M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8m-8 4h6",pause:"M8 5v14M16 5v14",play:"M6 4l13 8-13 8z",
+ swap:"M4 7h16l-5-5M20 17H4l5 5",help:"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M9 9a3 3 0 0 1 6 0c0 2-3 2-3 5m0 3v.1",
+ clip:"M20 11l-8 8a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8",
+ clock:"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v6l4 2",logo:"M3 7l9-4 9 4-9 4z M3 12l9 4 9-4 M3 17l9 4 9-4"
+};
+const apps={mail:["收件箱","#4098ff","#1c61de"],stock:["库存","#1ac29f","#048575"],files:["资料库","#ffa84b","#de7123"],desk:["调度台","#9279fa","#5445d0"]};
+const icon=(id,n=19)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyph[id]+'"/></svg>';
+const badge=(id,n=19)=>'<span class="ic" style="--c:'+apps[id][1]+';--d:'+apps[id][2]+'">'+icon(id,n)+'</span>';
+const esc=x=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const btn=(key,body,cls="",disabled=false)=>'<button type="button" data-action="'+key+'" class="'+cls+'" '+(disabled?"disabled":"")+'>'+body+'</button>';
+const label=(body,style="")=>'<span class="pill '+style+'">'+body+'</span>';
+const options=(data,value)=>data.map(([key,name])=>'<option value="'+key+'" '+(String(value)===String(key)?"selected":"")+'>'+name+'</option>').join("");
+const field=(caption,html)=>'<div class="field"><span>'+caption+'</span>'+html+'</div>';
+const time=ms=>new Date(36000000+ms).toISOString().slice(11,19);
+const qs=new URLSearchParams(location.search);
+const manual=qs.get("manual")==="1";
+let world,s,f,windows,stack,drag,scale,last=performance.now();
+let layoutSeed=Number(qs.get("layout"))>>>0;
+let coords,dockOrder;
+function arrange(){
+ coords=[[21,22],[84,29],[24,77],[69,79]];
+ dockOrder=Object.keys(apps);
+ if(!layoutSeed){
+   $("desktop").classList.remove("flip-search","flip-actions","flip-form","flip-dialog");
+   $("dock").style.left="";
+   return
+ }
+ let k=layoutSeed;
+ function pick(n){
+   k=(Math.imul(k,1664525)+1013904223)>>>0;
+   return Math.floor(k/4294967296*n)
+ }
+ for(const a of [dockOrder,coords]){
+   for(let i=a.length-1;i>0;i--){const j=pick(i+1);[a[i],a[j]]=[a[j],a[i]]}
+ }
+ for(const p of coords){p[0]+=pick(13)-6;p[1]+=pick(11)-5}
+ windows.stock=[18+pick(545),58+pick(54),855,630];
+ windows.files=[14+pick(600),58+pick(35),806,675];
+ for(const name of ["search","actions","form","dialog"]){
+   $("desktop").classList.toggle("flip-"+name,!!pick(2))
+ }
+ $("dock").style.left=(32+pick(37))+"%";
+}
+function fit(){
+ scale=Math.min(innerWidth/1440,innerHeight/900);
+ $("desktop").style.transform="translate("+((innerWidth-1440*scale)/2)+"px,"+((innerHeight-900*scale)/2)+"px) scale("+scale+")"
+}
+addEventListener("resize",fit);fit();
+$("terrain").innerHTML=Array.from({length:55},(_,i)=>'<path d="M-100 '+(340+i*14)+' C180 '+(70+i*13)+' 320 '+(990+i*10)+' 779 '+(467+i*11)+' S1240 '+(-140+i*8)+' 1550 '+(95+i*13)+'" stroke="#a6f2ef" opacity=".48" fill="none"/>').join("");
+function init(seed,type){
+ world=createWorld(seed,type);s=world.s;f=s.form;
+ const flip=seed%3===0,j=()=>world.rand(39)-19;
+ windows={mail:[flip?901:68,101+j(),470,665],desk:[flip?68:575,97+j(),795,672],
+          stock:[430+j(),131+j(),855,630],files:[500+j(),103+j(),806,675]};
+ arrange();stack=["mail","desk"];drag=null;last=performance.now();render()
+}
+function openApp(id){
+ stack=stack.filter(x=>x!==id);stack.push(id);
+}
+function heading(){
+ $("toolbar").innerHTML='<div class="brand">'+icon("logo",26)+'云港 <em>OPENSKYDIVE</em></div><div class="bar"></div>'+
+ btn("scenario",s.type[1]+icon("down",15),"pick")+'<span class="mono" style="opacity:.73">#'+s.seed+'</span><div class="grow"></div>'+
+ '<i class="live" style="'+(s.paused?"background:#ffd46a":"")+'"></i>'+(s.paused?"已暂停":s.done?"已完成":"仿真中")+
+ btn("pause",icon(s.paused?"play":"pause",16)+(s.paused?"恢复":"暂停"),"",s.done)+
+ btn("reroute",icon("swap",17)+"改派","",s.recall||s.status!=="draft"||s.paused||s.done)+
+ btn("reset",icon("reset",17)+"重置")+btn("help",icon("help",19))+
+ '<div class="bar"></div><time id="clock">'+time(s.now)+'</time>';
+ $("toolbar").querySelector('[data-action="help"]').setAttribute("aria-label","操作帮助")
+ if(manual)$("toolbar").querySelectorAll("button:not([data-action=help])").forEach(b=>b.disabled=true);
+}
+function dock(){
+ $("dock").innerHTML=dockOrder.map(id=>btn("open-"+id,badge(id,25)+apps[id][0],(stack.includes(id)?"open ":"")+(stack.at(-1)===id?"front":""))).join("")
+}
+function inbox(){
+ const list=world.requirements(),count=list.filter(r=>r[1]).length;
+ const product=goods[s.product][0],title=s.recall?"撤回运单并归档":s.split?"跨仓合并补发":"站点调拨申请";
+ let brief=s.recall?"请撤回发往 <strong>"+stations[s.site]+"</strong> 的运单。用当前凭证核对封签码，释放库存，再将该凭证移至「撤单记录」。":
+ "请"+(s.split?"合并不同仓库的库存，":"")+"将 <strong>"+s.qty+" 件"+product+"</strong> 发往 <strong>"+stations[s.site]+"</strong>。请核对凭证版本并填写封签码。"+(s.split?"发出后将回执归档至「签收记录」。":"");
+ if(s.changed)brief="<strong>改派通知</strong>　请将 "+s.qty+" 件"+product+" 改发至 <strong>"+stations[s.site]+"</strong>。保留库存，改用 R"+s.rev+" 凭证和新封签码。"+(s.split?"回执归入「签收记录」。":"");
+ return '<div class="pad"><div class="row space"><h2>'+title+'</h2>'+label(s.changed?"已更新":s.recall?"待撤回":"待处理",s.changed?"warn":"")+'</div>'+
+ '<div class="row" style="margin-top:19px"><span class="avatar">周</span><div><h3>周宁 <small> · 运营调度组</small></h3><small>发给我 · 今日 10:00</small></div></div>'+
+ '<p class="letter">'+brief+'</p><div class="fact"><div><small>运单编号</small><b class="mono">'+s.order+'</b></div><div><small>物品编码</small><b class="mono">'+goods[s.product][1]+'</b></div><div><small>有效版本</small><b class="mono">R'+s.rev+'</b></div></div>'+
+ '<div class="row space" style="margin-top:22px"><h3>任务进度</h3><small>'+count+' / '+list.length+'</small></div><div class="progress"><div style="width:'+count*100/list.length+'%"></div></div>'+
+ list.map(([name,ok])=>'<div class="check '+(ok?"checked":"")+'"><span class="tick '+(ok?"complete":"")+'">'+(ok?icon("check",14):"")+'</span>'+name+'</div>').join("")+
+ '<div class="history"><h3>操作记录</h3><div class="log">'+s.events.slice().reverse().map(e=>'<div class="'+e.tone+'"><time>'+time(e.time)+'</time>'+esc(e.message)+'</div>').join("")+'</div></div></div>'
+}
+function map(){
+ const point=coords[Number(f.target)],dx=f.target!==""&&point;
+ let path=dx?'M336 111 Q'+((336+point[0]*7)/2)+' '+(point[1]*2.32+20)+' '+(point[0]*7)+' '+(point[1]*2.32):"";
+ return '<div class="route"><svg viewBox="0 0 700 232" preserveAspectRatio="none">'+
+ '<defs><pattern id="blocks" patternUnits="userSpaceOnUse" width="64" height="47" patternTransform="rotate(-24)"><rect width="64" height="47" fill="#e5e9df"/><path d="M0 0H64V47H0ZM35 0V47M0 22H64" fill="none" stroke="#fafbf8" stroke-width="3"/></pattern></defs>'+
+ '<rect width="700" height="232" fill="url(#blocks)"/><path d="M-10 52Q71 87 91 105L48 153 0 145ZM131 231L202 159 266 177 243 237ZM345 -8L443 0 405 45 367 40ZM520 191L592 134 659 202 634 240 533 241Z" fill="#c5e1c7"/>'+
+ '<path d="M205 -20C260 69 249 64 315 117S347 180 412 269M505 -20Q463 50 480 90T444 162T423 255M-6 204L185 124 272 104 426 112 538 74 711 108M10 21L157 81 312 57 520 171 731 137" stroke="#d4dacf" stroke-width="12" fill="none"/>'+
+ '<path d="M205 -20C260 69 249 64 315 117S347 180 412 269M505 -20Q463 50 480 90T444 162T423 255M-6 204L185 124 272 104 426 112 538 74 711 108M10 21L157 81 312 57 520 171 731 137" stroke="#fffdf6" stroke-width="8" fill="none"/>'+
+ '<path d="M-20 144Q36 141 70 156T208 138T363 127T518 110T680 90L720 82" stroke="#a5d4ed" stroke-width="26" fill="none"/>'+
+ '<path d="M24 123L191 209 331 155 483 139 659 203M10 45L315 174 437 69 571 37 690 5" fill="none" stroke="#fff" stroke-width="7"/>'+
+ '<path d="M-10 35Q232 0 358 77T630 52L727 20" fill="none" stroke="#f3c786" stroke-width="6"/>'+
+ (dx?'<path d="'+path+'" fill="none" stroke="#fff" stroke-width="8"/><path d="'+path+'" fill="none" stroke="#2264e4" stroke-width="4" stroke-dasharray="7 5"/>':"")+
+ '</svg><button class="hub" style="left:48%;top:48%" tabindex="-1">云港中心</button>'+
+ coords.map(([x,y],i)=>'<button style="left:'+x+'%;top:'+y+'%" data-action="site-'+i+'" class="'+(f.target===String(i)?"dest":"")+'">'+stations[i]+'</button>').join("")+
+ '<div class="maptext">'+(dx?"已选择目的地":"点击站点选择目的地")+'</div></div>'
+}
+function dispatch(){
+ const sent=s.status==="sent",locked=s.status!=="draft",ready=world.reserved()===s.qty;
+ return '<div class="inner"><div class="pad"><div class="row space"><div class="row"><h2>运单调度</h2><span class="mono muted">'+s.order+'</span></div>'+
+ label(sent?"已发出":locked?"已撤回":"草稿",sent?"good":"")+'</div>'+map()+
+ '<div class="form">'+field("收货站点",'<select data-field="target" aria-label="收货站点" '+(locked?"disabled":"")+'>'+options([["","请选择收货站点"],...stations.map((n,i)=>[i,n])],f.target)+'</select>')+
+ field("库存预留",btn("open-stock","<b>"+goods[s.product][1]+"　"+world.reserved()+" / "+s.qty+" 件</b>"+icon(ready?"check":"arrow"),"fieldbutton"))+
+ field("随单凭证",btn("open-files",icon("clip",17)+"<b>"+(f.attached||"从资料库关联")+"</b>"+icon("arrow",16),"fieldbutton"))+
+ field("封签码",'<input type="text" inputmode="numeric" data-field="code" aria-label="封签码" maxlength="4" placeholder="凭证上的 4 位数字" value="'+esc(f.code)+'" '+(locked&&!s.recall?"disabled":"")+'>')+
+ '</div><div style="margin-top:19px" class="note">'+(s.recall?"撤回前，请先在资料库核对有效版本的封签码。":"确认前请以收件箱中的最新通知为准。更改站点后请重新核对凭证。")+'</div></div>'+
+ '<div class="actions"><small>'+icon("clock",16)+'　'+(s.pending?"正在同步":"已保存至本地模拟空间")+'</small><div class="grow"></div>'+btn("open-files","查看资料库","outline")+
+ (s.recall?btn("ask-recall","申请撤回","primary",!sent):btn("ask-send","复核运单 "+icon("arrow",17),"primary",locked))+'</div></div>'
+}
+function stockRows(){
+ return s.lots.filter(l=>(l.id+l.depot+goods[l.sku].join("")).toLowerCase().includes(f.search.toLowerCase())).map(l=>{
+  const n=s.held[l.id]||0;
+  return '<tr tabindex="0" data-action="lot-'+l.id+'" class="'+(l.id===f.lot?"selected":"")+'"><td><strong>'+l.id+'</strong></td><td>'+goods[l.sku][0]+'<small>'+goods[l.sku][1]+'</small></td><td>'+l.depot+'</td><td>'+(l.stock-n)+'</td><td>'+n+'</td><td>'+label(l.frozen?"冻结":l.stock===n?"已满":"可用",l.frozen?"warn":"good")+'</td></tr>'
+ }).join("")||'<tr><td class="empty" colspan="6">未找到匹配批次</td></tr>'
+}
+function inventory(){
+ return '<div class="row space pad"><h2>库存预留</h2>'+label(s.order+"　已预留 "+world.reserved()+" / "+s.qty+" 件")+'</div>'+
+ '<div class="search"><input data-field="search" aria-label="查找库存" placeholder="搜索物品、编码、批次或仓库" value="'+esc(f.search)+'"><span class="grow"></span><small>选择可用批次，可分次预留</small></div>'+
+ '<div class="scroll"><table><thead><tr><th>批次</th><th>物品</th><th>所属仓库</th><th>可用</th><th>本单</th><th>状态</th></tr></thead><tbody id="lots">'+stockRows()+'</tbody></table></div>'+
+ '<div class="actions">'+btn("ask-release","释放全部","outline",!world.reserved())+'<span class="grow"></span><span class="mono">'+(f.lot||"未选择批次")+'</span><input data-field="quantity" style="width:105px" inputmode="numeric" maxlength="3" aria-label="预留数量" placeholder="数量" value="'+esc(f.quantity)+'">'+btn("reserve","预留库存","primary",s.recall||s.status!=="draft")+btn("open-desk","调度台 "+icon("arrow",16),"soft")+'</div>'
+}
+function fileRows(){
+ return s.files.filter(d=>(d.key+(d.receipt?"回执":"凭证")).toLowerCase().includes(f.fileSearch.toLowerCase())).map(d=>
+ '<tr tabindex="0" data-action="file-'+d.key+'" class="'+(d.key===f.selected?"selected":"")+'"><td><div class="row"><span style="color:#2971d9">'+icon("file",22)+'</span><div>'+d.key+'<small>'+(d.receipt?"签收回执":"运输凭证")+'</small></div></div></td><td>R'+d.rev+'</td><td>'+({inbox:"工作区",recall:"撤单记录",receipts:"签收记录"}[d.folder])+'</td><td>'+btn("read-"+d.key,"打开","link")+'</td></tr>').join("")||'<tr><td colspan="4" class="empty">没有匹配的文件</td></tr>'
+}
+function files(){
+ return '<div class="pad row space"><h2>资料库</h2><small>本地文档　/　全部 '+s.files.length+' 份</small></div><div class="search"><input data-field="fileSearch" aria-label="查找文件" placeholder="输入运单编号或文件名" value="'+esc(f.fileSearch)+'"><div class="grow"></div><small>打开凭证查看封签码</small></div>'+
+ '<div class="scroll"><table><thead><tr><th style="width:43%">文件名</th><th style="width:14%">版本</th><th>目录</th><th style="width:14%">预览</th></tr></thead><tbody id="files">'+fileRows()+'</tbody></table></div>'+
+ '<div class="actions"><small>选中　'+(f.selected||"无")+'</small><div class="grow"></div>'+btn("ask-archive","移动归档","outline",!f.selected)+btn("attach","关联运单","primary",!f.selected||s.status!=="draft")+btn("open-desk","调度台","soft")+'</div>'
+}
+
+const names={send:"发送运单",recall:"撤回运单",archive:"移动归档",release:"释放库存",reserve:"预留库存"};
+function modal(){
+ const m=s.modal;
+ if(!m)return "";
+ const close=btn("dismiss","返回","outline"),okay=btn("dismiss","知道了","primary");
+ const dialog=(title,body,buttons=okay)=>'<div class="dialog" role="dialog" aria-label="'+title+'"><h2>'+title+'</h2>'+body+'<div class="buttons">'+buttons+'</div></div>';
+ switch(m.kind){
+ case "update":return dialog("目的地已变更","<p>周宁更新了调度要求。目的地改为 <b>"+stations[s.site]+"</b>，请改用 <b>R"+s.rev+"</b> 凭证，重新核对封签码。</p><div class='note'>已保留库存及原草稿。旧版请求不会生效。</div>",btn("dismiss","我已收到","primary"));
+ case "retry":return dialog("库存同步超时","<p>本次预留没有生效。请核对库存数量，再重试一次。</p>",btn("dismiss","返回库存","primary"));
+ case "pause":return dialog("任务已暂停","<p>所有待处理请求都已撤销，已完成的操作会保留。</p>",manual?"等待调度员恢复":btn("pause","恢复任务","primary"));
+ case "review":{
+  let desc={send:"将 "+world.reserved()+" 件"+goods[s.product][0]+" 发送至 "+(stations[f.target]||"未选择站点")+"。<br>凭证　"+(f.attached||"尚未选择"),
+    release:"将释放此单所有批次的预留库存。",recall:"确认撤回 "+s.order+"？撤回后仍需手动释放库存。",archive:"将 "+f.selected+" 归入指定目录。"}[m.op];
+  if(m.op==="archive")desc+='<select data-field="folder" aria-label="归档目录">'+options([["","选择归档目录"],["recall","撤单记录"],["receipts","签收记录"]],f.folder)+'</select>';
+  return dialog("确认"+names[m.op],"<p>"+desc+"</p>",close+btn("confirm","确认"+names[m.op],"primary"))
+ }
+ case "read":{
+  const d=s.files.find(x=>x.key===f.selected);
+  return dialog(d.receipt?"签收回执":"运输凭证",'<div class="doc"><div class="row space"><strong class="mono">'+d.key+'</strong>'+label("R"+d.rev)+'</div><p>运单编号　'+d.id+'<br>接收站点　'+stations[d.site]+'</p>'+
+   (d.receipt?label("已签收","good"):'<small>封签码</small><div class="code">'+d.code+'</div>')+'</div>',close+
+   (s.pending||d.receipt||s.status!=="draft"?btn("open-desk","前往调度台","primary"):btn("attach","关联至调度台","primary")))
+ }
+ case "help":return dialog("操作指南","<p>读收件箱中的最新要求。点击底部应用切换窗口，拖动标题栏移动窗口。库存需选中批次再填数量，资料库里点击「打开」查看凭证。</p><p>发出操作后等待结果。顶部「改派」可随时更新尚未发出的运单，「暂停」会打断待处理请求。</p><div class='note'>此页面只操作模拟数据。数字键 1–4 切换应用，Esc 返回，输入框中按 Enter 提交。</div>");
+ case "scenario":return dialog("切换任务",'<p>选择下方任务后生效。保留订单编号种子可以单独更换布局。</p>'+
+   '<div class="row"><label>订单种子<input id="seed" type="number" min="1" max="999999" aria-label="场景种子" value="'+s.seed+'"></label>'+
+   '<label>布局编号（0 为标准）<input id="layout" type="number" min="0" max="999999" value="'+layoutSeed+'"></label></div>'+
+   tasks.map(([key,name,desc],i)=>btn("start-"+key,label("0"+(i+1))+'<span><strong>'+name+'</strong><small>'+desc+'</small></span>',"menuitem")).join(""),close);
+ case "reset":return dialog("重新开始？","<p>当前进度会清空。可以复现相同任务，或随机生成新的订单和布局。</p>",close+btn("again","相同种子","soft")+btn("new","随机新单","primary"));
+ case "win":return dialog("任务完成",'<p>'+s.order+' · '+s.type[1]+' 已完成。</p><div class="fact"><div><small>请求次数</small><b>'+s.attempts+'</b></div><div><small>校验失败</small><b>'+s.errors+'</b></div><div><small>过期拦截</small><b>'+s.invalidated+'</b></div></div>',btn("dismiss","查看桌面","outline")+(manual?"":btn("scenario","切换场景","primary")+btn("new","下一单","soft")));
+ }
+ return ""
+}
+function status(){
+ $("clock").textContent=time(s.now);
+ $("toast").textContent=s.notice;
+ if(s.pending){
+  const p=s.pending,progress=Math.max(0,1-(p.end-s.now)/(p.op==="send"?1850:740));
+  $("wait").innerHTML='<div class="waittext">正在'+names[p.op]+' …</div><div class="meter" style="width:'+(100*progress)+'%"></div>'
+ }else $("wait").innerHTML=""
+}
+function render(){
+ const offsets={};document.querySelectorAll(".window").forEach(el=>{
+   offsets[el.dataset.app]=[el.querySelector(".content").scrollTop,el.querySelector(".scroll")?.scrollTop||0]});
+ heading();dock();
+ $("windows").innerHTML=stack.map((id,i)=>{
+  const [x,y,w,h]=windows[id];
+  return '<article class="window" data-app="'+id+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;z-index:'+(10+i)+'">'+
+   '<div class="titlebar">'+badge(id)+apps[id][0]+'<div class="grow"></div>'+
+   '<button data-action="hide-'+id+'" title="最小化">'+icon("min")+'</button><button data-action="hide-'+id+'" class="close" title="关闭窗口">'+icon("close")+'</button></div>'+
+   '<div class="content">'+({mail:inbox,desk:dispatch,stock:inventory,files})[id]()+'</div></article>'
+ }).join("");
+ document.querySelectorAll(".window").forEach(el=>{
+   const old=offsets[el.dataset.app];if(old){el.querySelector(".content").scrollTop=old[0];if(el.querySelector(".scroll"))el.querySelector(".scroll").scrollTop=old[1]}
+ });
+ $("veil").innerHTML=modal();status();
+ // Keep navigation live while a request is in flight. Only one write may be pending.
+ if(s.pending) $("windows").querySelectorAll('input[data-field="quantity"],input[data-field="code"],select,button:not([data-action^="open-"],[data-action^="hide-"],[data-action^="read-"])').forEach(b=>b.disabled=true);
+ $("windows").inert=!!s.modal||s.paused;
+ $("dock").inert=$("windows").inert
+}
+function tick(ms){
+ const was=s.pending,dialog=s.modal;world.step(ms);
+ if(was!==s.pending||dialog!==s.modal)render();else status()
+}
+function action(key){
+ const [op,id]=key.split("-"),rest=key.slice(op.length+1);
+ if(key==="pause"){
+   if(world.intervene(s.paused?"resume":"pause"))s.modal=s.paused?{kind:"pause"}:null
+ }else if(key==="reroute"){
+   world.intervene("reroute")
+ }else if(["help","scenario","reset"].includes(key)){s.modal={kind:key}}
+ else if(op==="start"){
+   const seed=Number($("seed")?.value),layout=Number($("layout")?.value);
+   if(Number.isInteger(layout)&&layout>=0&&layout<=999999)layoutSeed=layout;
+   init(Number.isInteger(seed)&&seed>0&&seed<=999999?seed:s.seed,id);return
+ }
+ else if(key==="new"||key==="again"){init(key==="new"?s.seed%999999+1:s.seed,s.type[0]);return}
+ else if(key==="dismiss"){s.modal=s.paused?{kind:"pause"}:null}
+ else if(!s.paused){
+   if(op==="open"){s.modal=null;openApp(id)}
+   else if(op==="hide")stack=stack.filter(x=>x!==id);
+   else if(!s.done&&!s.pending){
+    if(op==="site"&&s.status==="draft")f.target=id;
+    if(op==="lot")f.lot=rest;
+    if(op==="file"||op==="read"){f.selected=rest;if(op==="read")s.modal={kind:"read"}}
+    if(key==="attach"&&s.status==="draft"){
+      s.modal=null;
+      if(s.files.find(x=>x.key===f.selected)?.receipt)world.note("回执不能作为运输凭证","error");
+      else if(f.selected){f.attached=f.selected;openApp("desk")}
+    }
+    if(key==="reserve")world.request("reserve");
+    if(op==="ask")s.modal={kind:"review",op:id};
+    if(key==="confirm"&&s.modal?.kind==="review"){const request=s.modal.op;s.modal=null;world.request(request)}
+   }else if(op==="read"){f.selected=rest;s.modal={kind:"read"}}
+ }
+ render()
+}
+document.addEventListener("click",ev=>{
+ const b=ev.target.closest("[data-action]");if(b&&!b.disabled)action(b.dataset.action)
+});
+document.addEventListener("input",ev=>{
+ const el=ev.target,field=el.dataset.field;if(!field)return;
+ if(field==="quantity"||field==="code")el.value=el.value.replace(/\D/g,"");
+ f[field]=el.value;
+ if(field==="search")$("lots").innerHTML=stockRows();
+ if(field==="fileSearch")$("files").innerHTML=fileRows()
+});
+document.addEventListener("change",ev=>{if(ev.target.dataset.field==="target"){f.target=ev.target.value;render()}});
+document.addEventListener("keydown",ev=>{
+ if(ev.key==="Escape"&&s.modal&&s.modal.kind!=="pause"){action("dismiss");return}
+ if(ev.isComposing||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+ if(ev.key==="Enter"){
+   if(ev.target.matches("tr[data-action]"))action(ev.target.dataset.action);
+   if(ev.target.dataset.field==="quantity")action("reserve");
+   if(ev.target.dataset.field==="code")action(s.recall?"ask-recall":"ask-send");
+ }
+ if(s.modal||ev.target.matches("input,select"))return;
+ if("1234".includes(ev.key)&&ev.key.length===1)action("open-"+Object.keys(apps)[Number(ev.key)-1])
+});
+document.addEventListener("pointerdown",ev=>{
+ const el=ev.target.closest(".window");if(!el||s.modal)return;
+ const id=el.dataset.app;
+ if(id!==stack.at(-1)){
+  openApp(id);dock();
+  document.querySelectorAll(".window").forEach(x=>x.style.zIndex=10+stack.indexOf(x.dataset.app))
+ }
+ if(ev.target.closest(".titlebar")&&!ev.target.closest("button")){
+  drag={id,el,dx:ev.clientX/scale-windows[id][0],dy:ev.clientY/scale-windows[id][1]};
+  el.setPointerCapture(ev.pointerId)
+ }
+});
+document.addEventListener("pointermove",ev=>{
+ if(!drag)return;
+ const {id,el,dx,dy}=drag,w=windows[id];
+ w[0]=Math.round(Math.max(0,Math.min(1440-w[2],ev.clientX/scale-dx)));
+ w[1]=Math.round(Math.max(55,Math.min(800-w[3],ev.clientY/scale-dy)));
+ el.style.left=w[0]+"px";el.style.top=w[1]+"px"
+});
+for(const e of ["pointerup","pointercancel","lostpointercapture"])document.addEventListener(e,()=>drag=null);
+init(Math.min(999999,Math.max(1,Number(qs.get("seed"))|0||4217)),qs.get("task")||"reroute");
+if(manual){
+ // Scoring and external events are exposed only to the benchmark harness.
+ window.sim={step:tick,score:worldScore,redirect:site=>{
+  const changed=world.intervene("reroute",site);
+  if(changed)render();
+  return changed
+ },signal:kind=>{
+  if(kind==="reroute")action("reroute");
+  else if((kind==="pause"&&!s.paused)||(kind==="resume"&&s.paused))action("pause");
+ }};
+ function worldScore(){return world.score()}
+}else setInterval(()=>{let now=performance.now();tick(now-last);last=now},50);
+
+</script></body></html>

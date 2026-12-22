@@ -1,0 +1,196 @@
+[
+  {
+    "instruction": "收件箱里的事等会儿再说，先去看一下收藏。",
+    "style": "rail",
+    "target": "C",
+    "raw": "收藏\n",
+    "code": "C",
+    "plan_exact": true,
+    "success": true,
+    "error": null,
+    "clicked": [
+      "C"
+    ],
+    "language_ms": 593.9842999941902,
+    "wall_ms": 615.1245000000927
+  },
+  {
+    "instruction": "打开搜索，再打开播放，然后回到搜索。",
+    "style": "bar",
+    "target": "AGA",
+    "raw": "搜索 | 播放 | 搜索\n",
+    "code": "AGA",
+    "plan_exact": true,
+    "success": false,
+    "error": "target not found after page search",
+    "clicked": [
+      ">",
+      "A",
+      ">"
+    ],
+    "language_ms": 1535.0200999964727,
+    "wall_ms": 1624.8061000005691
+  },
+  {
+    "instruction": "去一下首页，我还要接着查看日历。",
+    "style": "orbit",
+    "target": "BE",
+    "raw": "主页|日历\n",
+    "code": "BE",
+    "plan_exact": true,
+    "success": true,
+    "error": null,
+    "clicked": [
+      "B",
+      ">",
+      "E"
+    ],
+    "language_ms": 1083.8874999972177,
+    "wall_ms": 1242.5088999953005
+  },
+  {
+    "instruction": "麻烦打开两次相机，再切回首页。",
+    "style": "rail",
+    "target": "FFB",
+    "raw": "相机|相机|主页\n",
+    "code": "FFB",
+    "plan_exact": true,
+    "success": true,
+    "error": null,
+    "clicked": [
+      ">",
+      "F",
+      "F",
+      "B"
+    ],
+    "language_ms": 1571.1555000016233,
+    "wall_ms": 1841.9873000020743
+  },
+  {
+    "instruction": "我想看回收站，接下来进入云盘。",
+    "style": "bar",
+    "target": "LI",
+    "raw": "回收站|云盘\n",
+    "code": "LI",
+    "plan_exact": true,
+    "success": true,
+    "error": null,
+    "clicked": [
+      ">",
+      "L",
+      ">",
+      "I"
+    ],
+    "language_ms": 1837.9954000047292,
+    "wall_ms": 2016.4679000008618
+  },
+  {
+    "instruction": "先下载，等一下，改成打开邮件，不下载了。",
+    "style": "orbit",
+    "target": "D",
+    "raw": "邮件\n",
+    "code": "D",
+    "plan_exact": true,
+    "success": true,
+    "error": null,
+    "clicked": [
+      "D"
+    ],
+    "language_ms": 889.7053000036976,
+    "wall_ms": 914.6666000015102
+  },
+  {
+    "instruction": "锁定以前先把喜欢点一下。",
+    "style": "rail",
+    "target": "KJ",
+    "raw": "喜欢 | 锁定\n",
+    "code": "KJ",
+    "plan_exact": true,
+    "success": true,
+    "error": null,
+    "clicked": [
+      ">",
+      "K",
+      "J"
+    ],
+    "language_ms": 1687.476199993398,
+    "wall_ms": 1792.6114999936544
+  },
+  {
+    "instruction": "先按收藏键，再按喜欢，最后开始播放。",
+    "style": "bar",
+    "target": "CKG",
+    "raw": "收藏 | 喜欢 | 播放\n",
+    "code": "CKG",
+    "plan_exact": true,
+    "success": true,
+    "error": null,
+    "clicked": [
+      ">",
+      "C",
+      "K",
+      ">",
+      "G"
+    ],
+    "language_ms": 1807.984300001408,
+    "wall_ms": 2040.6887999997707
+  },
+  {
+    "instruction": "刚才说要去首页，现在不用去了，帮我搜索。",
+    "style": "orbit",
+    "target": "A",
+    "raw": "搜索\n",
+    "code": "A",
+    "plan_exact": true,
+    "success": true,
+    "error": null,
+    "clicked": [
+      "A"
+    ],
+    "language_ms": 1176.2008000005153,
+    "wall_ms": 1193.8985000015236
+  },
+  {
+    "instruction": "能把云盘打开吗？再帮我点下载。",
+    "style": "rail",
+    "target": "IH",
+    "raw": "云盘 | 下载\n",
+    "code": "IH",
+    "plan_exact": true,
+    "success": true,
+    "error": null,
+    "clicked": [
+      ">",
+      "I",
+      "H"
+    ],
+    "language_ms": 1485.976699994353,
+    "wall_ms": 1625.1237999967998
+  },
+  {
+    "instruction": "现在先不要做操作。",
+    "style": "bar",
+    "target": "-",
+    "raw": "-\n",
+    "code": "-",
+    "plan_exact": true,
+    "success": true,
+    "error": null,
+    "clicked": [],
+    "language_ms": 797.1520999999484,
+    "wall_ms": 797.1576999989338
+  },
+  {
+    "instruction": "请帮忙打开地图找路。",
+    "style": "orbit",
+    "target": "-",
+    "raw": "-\n",
+    "code": "-",
+    "plan_exact": true,
+    "success": true,
+    "error": null,
+    "clicked": [],
+    "language_ms": 726.9310000046971,
+    "wall_ms": 726.9373000017367
+  }
+]

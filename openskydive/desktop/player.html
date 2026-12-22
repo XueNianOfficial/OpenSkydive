@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>云港 · 操作回放</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1928;color:#eef5ff;font:15px "Microsoft YaHei",sans-serif}
+main{margin:auto;width:min(96vw,1440px,calc((100vh - 168px) * 1.6));min-width:min(96vw,620px)}
+header,footer{display:flex;align-items:center;gap:12px;height:66px}
+b{font-size:19px}small{font-size:13px;color:#99abc2;margin-right:auto}
+button,select{font:inherit;padding:8px 14px;border-radius:9px;color:inherit;background:#233951;border:1px solid #38516d;cursor:pointer}
+button:hover{background:#395571}button:disabled{opacity:.4;cursor:default}
+#toggle{background:#2968e5;min-width:88px}#screen{position:relative}img{display:block;width:100%;border-radius:10px;aspect-ratio:1.6}
+#point{position:absolute;transform:translate(-50%,-50%);border:3px solid #ff5e2a;box-shadow:0 0 0 2px white,0 0 0 7px #ff5e2a44;border-radius:50%;width:22px;height:22px;pointer-events:none}
+#next{margin-right:auto;color:#78e3ce;font-size:16px}
+input{width:100%;margin:12px 0 0;accent-color:#67decd}
+@media(max-width:720px){small{display:none}header,footer{gap:6px}button,select{padding:7px;font-size:13px}#next,b{font-size:14px}}
+</style>
+<main>
+<header><b>云港 · 操作回放</b><small>参考脚本　/　种子 4217</small>
+<select id="scene" aria-label="选择任务"><option value="split">跨仓补发</option><option value="reroute">临时改派</option><option value="recall">撤单归档</option><option value="transfer">常规调拨</option></select>
+<select id="speed" aria-label="播放速度"><option value="1400">0.5 ×</option><option value="700" selected>1 ×</option><option value="350">2 ×</option></select>
+</header>
+<div id="screen"><img id="frame" alt="当前操作画面"><span id="point"></span></div>
+<input type="range" min="0" value="0" id="bar" aria-label="回放进度">
+<footer><span id="counter"></span><span id="next"></span><button id="back">上一步</button><button id="toggle">播放</button><button id="forward">下一步</button></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+let timer=null,index=0;
+function stop(){clearInterval(timer);timer=null;el("toggle").textContent="播放"}
+function show(n){
+ const id=el("scene").value,steps=data[id],len=steps.length;
+ index=Math.max(0,Math.min(len,n));
+ const a=steps[index],pt=el("point");
+ el("back").disabled=!index;el("forward").disabled=!a;
+ el("bar").max=len;el("bar").value=index;
+ el("frame").src=id+"/"+String(index).padStart(3,"0")+".png";
+ el("counter").textContent=index+" / "+len;
+ pt.hidden=a?.[0]!=="click";
+ if(!pt.hidden){pt.style.left=a[1][0]/14.4+"%";pt.style.top=a[1][1]/9+"%"}
+ el("next").textContent=a?"下一步　"+({click:"点击",key:"按键",type_text:"输入",wait:"等待"}[a[0]])+" "+a[1]+(a[0]==="wait"?" ms":""):"任务完成";
+ if(!a){stop();el("toggle").textContent="重播"}
+}
+function jump(n){stop();show(n)}
+function play(){
+ if(timer){stop();return}
+ if(el("forward").disabled)show(0);
+ el("toggle").textContent="暂停";
+ timer=setInterval(()=>show(index+1),Number(el("speed").value))
+}
+el("toggle").onclick=play;
+el("scene").onchange=()=>jump(0);
+el("speed").onchange=()=>{if(timer){stop();play()}};
+el("bar").oninput=e=>jump(+e.target.value);
+el("back").onclick=()=>jump(index-1);
+el("forward").onclick=()=>jump(index+1);
+document.addEventListener("keydown",e=>{
+ if(e.target.matches("select,input"))return;
+ if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();jump(index+(e.key==="ArrowLeft"?-1:1))}
+});
+show(0);
+</script></html>

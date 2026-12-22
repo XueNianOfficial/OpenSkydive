@@ -1,0 +1,597 @@
+{
+  "training": {
+    "train": 3024,
+    "test": 648,
+    "parameters": 33151,
+    "device": "cuda",
+    "steps": 600,
+    "prediction": {
+      "patches": 13320,
+      "semantic_correct": 13320,
+      "texture_mae": 0.06432661414146423
+    },
+    "repeat": {
+      "patches": 13320,
+      "semantic_correct": 6104,
+      "texture_mae": 0.1537773758172989
+    },
+    "inventory_correct": 648,
+    "repeat_inventory": 576,
+    "coverage_errors": 0
+  },
+  "adaptation": {
+    "before": {
+      "0": {
+        "n": 4096,
+        "exact": 4096,
+        "bad_ports": 0,
+        "bad_role": 0,
+        "bad_inventory": 0
+      },
+      "16": {
+        "n": 4096,
+        "exact": 3951,
+        "bad_ports": 0,
+        "bad_role": 145,
+        "bad_inventory": 0
+      },
+      "-16": {
+        "n": 4096,
+        "exact": 3844,
+        "bad_ports": 0,
+        "bad_role": 235,
+        "bad_inventory": 20
+      },
+      "24": {
+        "n": 4096,
+        "exact": 3497,
+        "bad_ports": 16,
+        "bad_role": 583,
+        "bad_inventory": 1
+      }
+    },
+    "after": {
+      "0": {
+        "n": 4096,
+        "exact": 4096,
+        "bad_ports": 0,
+        "bad_role": 0,
+        "bad_inventory": 0
+      },
+      "16": {
+        "n": 4096,
+        "exact": 4096,
+        "bad_ports": 0,
+        "bad_role": 0,
+        "bad_inventory": 0
+      },
+      "-16": {
+        "n": 4096,
+        "exact": 4096,
+        "bad_ports": 0,
+        "bad_role": 0,
+        "bad_inventory": 0
+      },
+      "24": {
+        "n": 4096,
+        "exact": 4096,
+        "bad_ports": 0,
+        "bad_role": 0,
+        "bad_inventory": 0
+      }
+    },
+    "seed": 6252,
+    "steps": 550
+  },
+  "evaluation": {
+    "original_Panel": {
+      "n": 64,
+      "success": 64,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 64,
+      "messages": 192,
+      "closures": 64,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 39.25,
+      "mean_moves": 34.453125,
+      "reasons": {
+        "done": 64
+      },
+      "events": {}
+    },
+    "predict_Panel": {
+      "n": 64,
+      "success": 64,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 64,
+      "messages": 192,
+      "closures": 64,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 39.25,
+      "mean_moves": 34.453125,
+      "reasons": {
+        "done": 64
+      },
+      "events": {
+        "observed": 2397,
+        "prediction_miss": 64,
+        "no_effect": 64,
+        "verified_goal": 2333,
+        "road_change": 64
+      }
+    },
+    "original_Disturbed": {
+      "n": 64,
+      "success": 64,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 64,
+      "messages": 192,
+      "closures": 64,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 38.734375,
+      "mean_moves": 35.203125,
+      "reasons": {
+        "done": 64
+      },
+      "events": {
+        "slip_injected": 64,
+        "pickup_lost": 64
+      }
+    },
+    "predict_Disturbed": {
+      "n": 64,
+      "success": 64,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 64,
+      "messages": 192,
+      "closures": 64,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 38.734375,
+      "mean_moves": 35.203125,
+      "reasons": {
+        "done": 64
+      },
+      "events": {
+        "observed": 2509,
+        "prediction_miss": 192,
+        "no_effect": 128,
+        "unexpected_move": 64,
+        "verified_goal": 2317,
+        "road_change": 64,
+        "slip_injected": 64,
+        "pickup_lost": 64
+      }
+    },
+    "blind_Disturbed": {
+      "n": 64,
+      "success": 55,
+      "switched_ok": 55,
+      "switches": 64,
+      "reached_input": 59,
+      "messages": 175,
+      "closures": 58,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 43.421875,
+      "mean_moves": 34.015625,
+      "reasons": {
+        "done": 55,
+        "observation": 9
+      },
+      "events": {
+        "observed": 2403,
+        "road_change": 186,
+        "verified_goal": 2217,
+        "prediction_miss": 58,
+        "no_effect": 58,
+        "slip_injected": 64,
+        "pickup_lost": 58
+      }
+    },
+    "original_Pulse": {
+      "n": 64,
+      "success": 0,
+      "switched_ok": 0,
+      "switches": 64,
+      "reached_input": 0,
+      "messages": 0,
+      "closures": 0,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 2.109375,
+      "mean_moves": 1.0,
+      "reasons": {
+        "observation": 64
+      },
+      "events": {
+        "slip_injected": 63,
+        "pickup_lost": 0
+      }
+    },
+    "predict_Pulse": {
+      "n": 64,
+      "success": 57,
+      "switched_ok": 57,
+      "switches": 64,
+      "reached_input": 63,
+      "messages": 189,
+      "closures": 63,
+      "stale": 0,
+      "rejected": 153,
+      "mean_rounds": 61.953125,
+      "mean_moves": 46.65625,
+      "reasons": {
+        "done": 57,
+        "timeout": 7
+      },
+      "events": {
+        "observed": 3387,
+        "prediction_miss": 556,
+        "no_effect": 291,
+        "unexpected_move": 265,
+        "verified_goal": 2687,
+        "road_change": 63,
+        "slip_injected": 64,
+        "pickup_lost": 64
+      }
+    },
+    "centered_Pulse": {
+      "n": 64,
+      "success": 57,
+      "switched_ok": 57,
+      "switches": 64,
+      "reached_input": 63,
+      "messages": 189,
+      "closures": 63,
+      "stale": 0,
+      "rejected": 153,
+      "mean_rounds": 61.953125,
+      "mean_moves": 46.65625,
+      "reasons": {
+        "done": 57,
+        "timeout": 7
+      },
+      "events": {
+        "slip_injected": 64,
+        "pickup_lost": 64
+      }
+    },
+    "motion": {
+      "moves": 389,
+      "correct": 389,
+      "jumps": 128,
+      "jump_accepted": 0
+    }
+  },
+  "adapted": {
+    "new_centered_Pulse": {
+      "n": 64,
+      "success": 64,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 64,
+      "messages": 192,
+      "closures": 64,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 38.734375,
+      "mean_moves": 35.203125,
+      "reasons": {
+        "done": 64
+      },
+      "events": {
+        "slip_injected": 64,
+        "pickup_lost": 64
+      }
+    },
+    "new_sparse_Pulse": {
+      "n": 64,
+      "success": 64,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 64,
+      "messages": 192,
+      "closures": 64,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 38.734375,
+      "mean_moves": 35.203125,
+      "reasons": {
+        "done": 64
+      },
+      "events": {
+        "possible_tiles": 65925,
+        "observed": 2509,
+        "prediction_miss": 192,
+        "no_effect": 128,
+        "unexpected_move": 64,
+        "verified_goal": 2317,
+        "reused_tiles": 6144,
+        "road_change": 64,
+        "slip_injected": 64,
+        "pickup_lost": 64
+      }
+    },
+    "new_dense_Disturbed": {
+      "n": 64,
+      "success": 64,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 64,
+      "messages": 192,
+      "closures": 64,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 39.515625,
+      "mean_moves": 36.578125,
+      "reasons": {
+        "done": 64
+      },
+      "events": {
+        "observed": 2597,
+        "prediction_miss": 192,
+        "no_effect": 128,
+        "unexpected_move": 64,
+        "verified_goal": 2405,
+        "road_change": 64,
+        "slip_injected": 64,
+        "pickup_lost": 64
+      }
+    },
+    "new_sparse_Disturbed": {
+      "n": 64,
+      "success": 64,
+      "switched_ok": 64,
+      "switches": 64,
+      "reached_input": 64,
+      "messages": 192,
+      "closures": 64,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 39.515625,
+      "mean_moves": 36.578125,
+      "reasons": {
+        "done": 64
+      },
+      "events": {
+        "possible_tiles": 68125,
+        "observed": 2597,
+        "prediction_miss": 192,
+        "no_effect": 128,
+        "unexpected_move": 64,
+        "reused_tiles": 47130,
+        "verified_goal": 2405,
+        "road_change": 64,
+        "slip_injected": 64,
+        "pickup_lost": 64
+      }
+    }
+  },
+  "live": {
+    "v5": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 61.5,
+      "mean_moves": 43.833333333333336,
+      "reasons": {
+        "done": 12
+      },
+      "correct": 36,
+      "timed": 36,
+      "correct_timed": 36,
+      "stop_ms": {
+        "p50": 1.00940000004357,
+        "p95": 3.0758000000332686
+      },
+      "commit_ms": {
+        "p50": 5.198950000021796,
+        "p95": 14.900300000135758
+      },
+      "from_first_ms": {
+        "p50": 27.460450000035053,
+        "p95": 41.788699999870005
+      },
+      "bands": [
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 6.4238499999191845,
+            "p95": 9.061500000143496
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 6.211000000121203,
+            "p95": 14.900300000135758
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 5.190949999928307,
+            "p95": 15.308700000105091
+          }
+        }
+      ],
+      "see_ms": {
+        "p50": 2.1621000000777713,
+        "p95": 2.581200000122408
+      },
+      "read_frames": 586,
+      "forecast": {},
+      "equal_trace": 12
+    },
+    "dense": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 61.5,
+      "mean_moves": 43.833333333333336,
+      "reasons": {
+        "done": 12
+      },
+      "correct": 36,
+      "timed": 36,
+      "correct_timed": 36,
+      "stop_ms": {
+        "p50": 0.9693999999171865,
+        "p95": 3.3917999999175663
+      },
+      "commit_ms": {
+        "p50": 5.28844999996636,
+        "p95": 15.237200000001394
+      },
+      "from_first_ms": {
+        "p50": 27.679799999987154,
+        "p95": 42.26309999990008
+      },
+      "bands": [
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 6.301750000147877,
+            "p95": 9.877500000129658
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 6.452749999880325,
+            "p95": 15.361400000074354
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 4.96639999994386,
+            "p95": 15.237200000001394
+          }
+        }
+      ],
+      "see_ms": {
+        "p50": 2.4015999999846827,
+        "p95": 2.89399999996931
+      },
+      "read_frames": 586,
+      "forecast": {
+        "observed": 562,
+        "prediction_miss": 12,
+        "no_effect": 12,
+        "verified_goal": 550,
+        "road_change": 12
+      },
+      "equal_trace": 12
+    },
+    "sparse": {
+      "n": 12,
+      "success": 12,
+      "switched_ok": 12,
+      "switches": 12,
+      "reached_input": 12,
+      "messages": 36,
+      "closures": 12,
+      "stale": 0,
+      "rejected": 0,
+      "mean_rounds": 61.5,
+      "mean_moves": 43.833333333333336,
+      "reasons": {
+        "done": 12
+      },
+      "correct": 36,
+      "timed": 36,
+      "correct_timed": 36,
+      "stop_ms": {
+        "p50": 1.51095000001078,
+        "p95": 3.5662000000229455
+      },
+      "commit_ms": {
+        "p50": 4.9914999999600695,
+        "p95": 14.829199999894627
+      },
+      "from_first_ms": {
+        "p50": 27.35684999993282,
+        "p95": 41.875899999922694
+      },
+      "bands": [
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 6.319399999938469,
+            "p95": 9.2034000001604
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 6.381199999964338,
+            "p95": 15.623799999957555
+          }
+        },
+        {
+          "attempted": 12,
+          "correct_commits": 12,
+          "ms": {
+            "p50": 4.897600000049351,
+            "p95": 14.829199999894627
+          }
+        }
+      ],
+      "see_ms": {
+        "p50": 2.0914500000799308,
+        "p95": 2.533300000095551
+      },
+      "read_frames": 586,
+      "forecast": {
+        "possible_tiles": 14650,
+        "observed": 562,
+        "prediction_miss": 12,
+        "no_effect": 12,
+        "reused_tiles": 10320,
+        "verified_goal": 550,
+        "road_change": 12
+      },
+      "equal_trace": 12
+    }
+  },
+  "equal_traces": 64,
+  "replay": {
+    "seed": 16000,
+    "frames": 36,
+    "faults": [
+      1,
+      2,
+      27,
+      29
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>云港 · 模型决策回放</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#dce8f8;background:#0a1929;font:15px 'Microsoft YaHei',sans-serif}
+main{width:min(97vw,1440px,calc(160vh - 272px));min-width:min(96vw,700px);margin:auto}
+header,footer{display:flex;align-items:center;gap:10px;min-height:62px}
+b{font-size:19px}
+button,select{border:1px solid #3c546c;color:#fff;background:#1f354c;padding:8px 14px;border-radius:9px;font:inherit;cursor:pointer}
+button:hover{background:#385877}
+button:disabled{opacity:.4}
+img{display:block;width:100%;aspect-ratio:1.6;border-radius:12px}
+#screen{position:relative}
+#cursor{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;border:3px solid #ff5725;box-shadow:0 0 0 2px #fff,0 0 0 7px #ff57253d;pointer-events:none}
+input{width:100%;accent-color:#4bdfd6;margin:12px 0 0}
+#title{margin-right:auto}
+#action{color:#7deedb;margin-right:auto;font-weight:600}
+#state,#info{color:#abc3da;font-size:14px}
+#play{background:#2969d7}
+@media(max-width:820px){header,footer{flex-wrap:wrap;padding:6px 0}b{font-size:16px}#info{width:100%}}
+</style>
+<main>
+<header><b id="title">云港 · Qwen 视觉与循环策略</b><span id="state"></span><select aria-label="切换任务" id="task"></select></header>
+<div id="screen"><img id="frame" alt="模型作出本次决策时所见的原始画面"><span id="cursor" hidden></span></div>
+<input type="range" id="bar" min="0" aria-label="决策进度">
+<footer><span id="count"></span><span id="action"></span><span id="info"></span>
+<button id="prev">上一步</button><button id="play">播放</button><button id="next">下一步</button></footer>
+</main>
+<script>
+const data=/*EPISODES*/,labels=/*LABELS*/;
+const names={transfer:"常规调拨",reroute:"临时改派",split:"跨仓补发",recall:"撤单归档"};
+const $=id=>document.getElementById(id);
+let pos=0,timer;
+for(const [key,row] of Object.entries(data)){
+ const option=new Option(names[row.scenario]+" · "+row.seed,key);
+ $("task").add(option);
+ if(row.scenario==="split")$("task").value=key;
+}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="播放"}
+function step(n){
+ const id=$("task").value,row=data[id],len=row.trace.length;
+ pos=Math.max(0,Math.min(n,len-1));
+ const item=row.trace[pos];
+ $("frame").src=id+"/"+String(pos).padStart(2,"0")+".png";
+ $("state").textContent=row.success?"本次任务已完成":"本次任务未完成";
+ $("bar").max=len-1;$("bar").value=pos;
+ $("count").textContent=(pos+1)+" / "+len;
+ $("action").textContent=labels[item.skill]+(item.skill==="poll"?" "+row.stride+" ms":"");
+ $("cursor").hidden=!item.point;
+ if(item.point){
+  $("title").textContent="云港 · 视觉点击定位";
+  $("cursor").style.left=item.point[0]/14.4+"%";
+  $("cursor").style.top=item.point[1]/9+"%";
+  $("info").textContent="位置 ("+item.point.join(", ")+")　定位耗时 "+item.ms+" ms";
+ }else $("info").textContent="决策耗时 "+item.ms+" ms";
+ $("prev").disabled=pos===0;$("next").disabled=pos===len-1;
+ if(pos===len-1){stop();$("play").textContent="重播"}
+}
+$("play").onclick=()=>{
+ if(timer){stop();return}
+ if($("next").disabled)step(0);
+ $("play").textContent="暂停";timer=setInterval(()=>step(pos+1),1100);
+};
+$("next").onclick=()=>{stop();step(pos+1)};
+$("prev").onclick=()=>{stop();step(pos-1)};
+$("task").onchange=()=>{stop();step(0)};
+$("bar").oninput=()=>{stop();step(Number($("bar").value))};
+step(0);
+</script></html>

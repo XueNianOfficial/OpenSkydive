@@ -21,6 +21,9 @@ desktop = [
     "playwright==1.66.1",
 ]
 
+[tool.setuptools.packages.find]
+include = ["openskydive*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

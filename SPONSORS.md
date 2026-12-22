@@ -1,6 +1,6 @@
 # 支持 OpenSkydive
 
-如果你也希望用一台普通电脑跑起能看屏幕、听懂改口的本地助手，欢迎赞助 OpenSkydive。
+如果你也希望用一台普通电脑跑起能看屏幕、听懂改口的本地助手，欢迎**[通过爱发电赞助 OpenSkydive](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)**。直接赞助无需创建 GitHub Issue。
 
 我们最想解决的问题是，**在一张显存更小的显卡上，模型能否及时听懂“算了”，同时避免点错？** 现有测试大多来自一张 RTX 5090。要回答这个问题，我们需要更多硬件、更多不同说法和更多失败记录。
 
@@ -10,6 +10,6 @@
 | 不同显卡的测试时间 | 对比不同显存、分辨率和采集路径 | 同一任务集的延迟分布和失败类型 |
 | 中文指令与界面难例 | 测试反悔、否定、重复次数、遮挡和布局变化 | 脱敏用例、回归结果和失败回放 |
 
-**[发起赞助或资源合作意向](https://github.com/XueNianOfficial/OpenSkydive/issues/new?template=sponsorship.md)**。说明支持方向和希望验证的问题即可。这里用于接洽，暂未设置直接付款渠道。请勿在公开 Issue 中发送支付信息、密钥、远程访问凭据或个人隐私。
+如果你愿意提供算力、设备或参与联合实验，请[提交资源合作意向](https://github.com/XueNianOfficial/OpenSkydive/issues/new?template=sponsorship.md)，说明支持方向和希望验证的问题即可。请勿在公开 Issue 中发送支付信息、密钥、远程访问凭据或个人隐私。
 
 也欢迎给项目点 Star、提交复现结果，或指出实验方法中的问题。展示支持者名称前会先征得同意。

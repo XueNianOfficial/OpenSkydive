@@ -2,7 +2,7 @@
 
 **用中文给出目标，让本地模型看着屏幕一步步操作。** OpenSkydive 是一个独立的桌面智能体研究项目。它研究模型怎样在操作过程中接收新指令、记住跨窗口信息，以及在点错之前停下来。
 
-[下载离线演示](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip) · [底层原理](./docs/INTERNALS.md) · [本地复现](./docs/REPRODUCE.md) · [实验数据](./research/ATLAS.md) · **[赞助项目](./SPONSORS.md)**
+[下载离线演示](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip) · [底层原理](./docs/INTERNALS.md) · [本地复现](./docs/REPRODUCE.md) · [实验数据](./research/ATLAS.md) · **[在爱发电赞助项目](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)**
 
 ![Atlas 的回放界面。左侧是随操作重排的无文字图标，右侧是语言计划、写入权重与单步耗时。](./docs/atlas.png)
 
@@ -55,4 +55,6 @@ Atlas 支持 12 种已知工具和两页模拟面板。它可以处理未见过�
 
 ## 支持 OpenSkydive
 
-如果这些实验对你有用，欢迎点一个 **Star**，也欢迎[赞助算力、测试设备或研究经费](./SPONSORS.md)。尤其希望找到愿意在较小显存的 GPU 上复现实验的伙伴。你也可以直接[提交赞助或合作意向](https://github.com/XueNianOfficial/OpenSkydive/issues/new?template=sponsorship.md)，或报告一条模型听错的中文指令。
+如果这些实验对你有用，欢迎点一个 **Star**，或[通过爱发电赞助 OpenSkydive](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)，帮助我们在显存更小的显卡上训练和测试模型。
+
+如果你能提供 GPU 时长、测试设备或复现结果，欢迎查看[实验计划与支持方式](./SPONSORS.md)，或[提交合作意向](https://github.com/XueNianOfficial/OpenSkydive/issues/new?template=sponsorship.md)。

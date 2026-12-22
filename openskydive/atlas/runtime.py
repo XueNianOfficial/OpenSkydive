@@ -40,7 +40,8 @@ class Session:
         epoch = self.agent.interrupt()
         cancel = getattr(self.env, "cancel_active", None)
         if cancel is not None:
-            await cancel()
+            async with self._lock:
+                await cancel()
         ms = (now() - t0) * 1000
         self.events.append(
             {

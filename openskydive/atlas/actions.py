@@ -93,11 +93,8 @@ class ActionExecutor:
             if "Control" in self.held_keys:
                 await self.page.keyboard.up("Control")
                 self.held_keys.remove("Control")
-        for ch in text:
-            await self.page.keyboard.down(ch)
-            self.held_keys.add(ch)
-            await self.page.keyboard.up(ch)
-            self.held_keys.discard(ch)
+        if text:
+            await self.page.keyboard.insert_text(text)
         if submit:
             await self.page.keyboard.press("Enter")
 
@@ -114,6 +111,58 @@ class ActionExecutor:
                     await self.page.keyboard.up(key)
                 finally:
                     self.held_keys.discard(key)
+
+
+def frame_delta(before_rgb, after_rgb, threshold: float = 1.5) -> dict:
+    """Compute global pixel L1 delta and changed-pixel ratio between two RGB frames."""
+    if before_rgb is None or after_rgb is None or before_rgb.shape != after_rgb.shape:
+        return {"changed": True, "global_l1": 0.0, "changed_ratio": 0.0, "skipped": True}
+    diff = np.abs(after_rgb.astype(np.float32) - before_rgb.astype(np.float32))
+    global_l1 = float(diff.mean())
+    changed_ratio = float((diff.mean(axis=-1) > 8.0).mean())
+    return {
+        "changed": global_l1 >= threshold or changed_ratio >= 0.002,
+        "global_l1": round(global_l1, 3),
+        "changed_ratio": round(changed_ratio, 4),
+    }
+
+
+class StagnationTracker:
+    """Detects repeated no-op actions to prevent infinite blind loops."""
+
+    def __init__(self, limit: int = 2) -> None:
+        self.limit = max(1, int(limit))
+        self.recent: list[tuple[str, bool]] = []
+
+    def reset(self) -> None:
+        self.recent.clear()
+
+    def record(self, action_sig: str, changed: bool) -> bool:
+        """Record an action outcome; returns True if the same action is stagnating."""
+        self.recent.append((action_sig, bool(changed)))
+        if len(self.recent) > 12:
+            self.recent = self.recent[-12:]
+        return self.is_blocked(action_sig)
+
+    def is_blocked(self, action_sig: str) -> bool:
+        """Count failures of action_sig since the last effective frame change (blocks A-B-A-B loops)."""
+        fails = 0
+        for sig, changed in reversed(self.recent):
+            if changed:
+                break
+            if sig == action_sig:
+                fails += 1
+        return fails >= self.limit
+
+    def blocked_actions(self) -> list[str]:
+        """Return action signatures that failed to change the screen since the last effective move."""
+        failed: list[str] = []
+        for sig, changed in reversed(self.recent):
+            if changed:
+                break
+            if sig not in failed:
+                failed.append(sig)
+        return failed
 
 
 def verify_transition(before_rgb, after_rgb, xy, radius=36, threshold=1.5):

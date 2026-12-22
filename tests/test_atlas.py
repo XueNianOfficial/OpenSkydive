@@ -43,7 +43,12 @@ def test_update_is_soft_and_scoped_to_alias():
 def test_fast_interrupt_and_transition_verification():
     import numpy as np
 
-    from openskydive.atlas.actions import FastInterrupt, verify_transition
+    from openskydive.atlas.actions import (
+        FastInterrupt,
+        StagnationTracker,
+        frame_delta,
+        verify_transition,
+    )
 
     assert FastInterrupt.is_hard_stop("算了")
     assert FastInterrupt.is_hard_stop("停下！")
@@ -55,9 +60,20 @@ def test_fast_interrupt_and_transition_verification():
     frame_b = frame_a.copy()
     ok_same, stats_same = verify_transition(frame_a, frame_b, [50, 50])
     assert not ok_same and stats_same["local_l1"] == 0.0
+    assert frame_delta(frame_a, frame_b)["changed"] is False
     frame_b[40:60, 40:60] = 200
     ok_diff, stats_diff = verify_transition(frame_a, frame_b, [50, 50])
     assert ok_diff and stats_diff["local_l1"] > 10.0
+    assert frame_delta(frame_a, frame_b)["changed"] is True
+
+    tracker = StagnationTracker(limit=2)
+    assert not tracker.record("key_press:up", False)
+    assert not tracker.record("key_press:left", False)
+    # A-B-A oscillation must still be caught after the second failure of 'up'.
+    assert tracker.record("key_press:up", False)
+    assert set(tracker.blocked_actions()) == {"key_press:up", "key_press:left"}
+    tracker.record("key_press:right", True)
+    assert tracker.blocked_actions() == []
 
 
 def test_session_preempt_and_verify_retry(monkeypatch):

@@ -10,14 +10,22 @@ from playwright.async_api import async_playwright
 
 from ..studio.capture import browser_feed
 from . import CODES, HEIGHT, WIDTH
+from .actions import ActionExecutor
 from .screens import NEXT, render
 
 HTML = """<!doctype html><meta charset=utf-8><title>云港 · 工具面板</title>
 <style>body{margin:0;overflow:hidden}img{display:block;user-select:none}</style>
 <img draggable=false><script>
 let point=null;
+let state={moves:[],drags:[],keys:[],cancelled:false,down:null};
 document.onclick=e=>point=[e.clientX,e.clientY];
+document.onmousemove=e=>state.moves.push([e.clientX,e.clientY]);
+document.onmousedown=e=>state.down=[e.clientX,e.clientY];
+document.onmouseup=e=>{if(state.down){state.drags.push([state.down,[e.clientX,e.clientY]]);state.down=null}};
+document.onkeydown=e=>{state.keys.push(e.key);if(e.key==='Escape'){state.cancelled=true;state.down=null}};
 window.openImage=async src=>{const img=document.querySelector('img');img.src=src;await img.decode();point=null};
+window.resetState=()=>{state={moves:[],drags:[],keys:[],cancelled:false,down:null}};
+window.readState=()=>state;
 </script>"""
 
 
@@ -25,6 +33,7 @@ class Panel:
     def __init__(self, page, feed):
         self.page = page
         self.feed = feed
+        self.executor = ActionExecutor(page)
 
     async def reset(self, seed, style):
         self.seed = seed
@@ -33,6 +42,7 @@ class Panel:
         self.hits = []
         self.misses = 0
         self.actions = []
+        await self.page.evaluate("window.resetState()")
         await self.draw()
 
     async def draw(self):
@@ -54,8 +64,23 @@ class Panel:
     async def observe(self):
         return await self.feed.get(after=self.boundary)
 
+    async def cancel_active(self):
+        await self.executor.cancel_active()
+
+    async def hover(self, xy):
+        await self.executor.hover(xy)
+
+    async def shift_click(self, xy):
+        await self.executor.shift_click(xy)
+
+    async def drag(self, start_xy, end_xy, steps=3):
+        await self.executor.drag(start_xy, end_xy, steps=steps)
+
+    async def type_text(self, xy, text, submit=True):
+        await self.executor.type_text(xy, text, submit=submit)
+
     async def click(self, xy):
-        await self.page.mouse.click(*xy)
+        await self.executor.click(xy)
         point = await self.page.evaluate("point")
         if not point:
             raise RuntimeError("missing click")

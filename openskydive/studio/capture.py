@@ -79,7 +79,7 @@ class Latest:
                 f = self.latest
                 if f and f.seq > seq and f.start >= after:
                     return f
-                if self.worker.done():
+                if self.worker is not None and self.worker.done():
                     self.worker.result()
                     raise EOFError("capture stopped")
                 self.event.clear()
@@ -91,15 +91,54 @@ def decode(data):
     return cv2.cvtColor(cv2.imdecode(a, cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
 
 
-def browser_feed(session):
+def browser_feed(session, quality=92):
     async def grab():
         data = await session.send(
             "Page.captureScreenshot",
-            {"format": "jpeg", "quality": 95, "optimizeForSpeed": True},
+            {"format": "jpeg", "quality": quality, "optimizeForSpeed": True},
         )
         return await asyncio.to_thread(decode, data["data"])
 
     return Latest(grab)
+
+
+@asynccontextmanager
+async def screencast_feed(session, quality=92):
+    """Push-based CDP screencast feed with latest-frame retention."""
+    feed = Latest(None)
+
+    def on_frame(params):
+        sid = params["sessionId"]
+        raw = params["data"]
+        t0 = now()
+
+        async def handle():
+            try:
+                rgb = await asyncio.to_thread(decode, raw)
+                rgb.setflags(write=False)
+                feed.count += 1
+                feed.latest = Frame(feed.count, t0, now(), rgb)
+                feed.event.set()
+            finally:
+                try:
+                    await session.send("Page.screencastFrameAck", {"sessionId": sid})
+                except Exception:
+                    pass
+
+        asyncio.create_task(handle())
+
+    session.on("Page.screencastFrame", on_frame)
+    await session.send(
+        "Page.startScreencast",
+        {"format": "jpeg", "quality": quality, "everyNthFrame": 1},
+    )
+    try:
+        yield feed
+    finally:
+        try:
+            await session.send("Page.stopScreencast")
+        except Exception:
+            pass
 
 
 @asynccontextmanager

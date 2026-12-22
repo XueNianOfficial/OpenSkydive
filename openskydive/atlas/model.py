@@ -15,6 +15,7 @@ class Pointer(nn.Module):
         self.register_buffer("names", names)
         self.language = nn.Linear(names.shape[1], D, bias=False)
         self.arrow = nn.Parameter(torch.randn(1, D))
+        self.null_score = nn.Parameter(torch.tensor(8.0))
         self.teacher = nn.Sequential(
             nn.LayerNorm(2560), nn.Linear(2560, 192), nn.GELU(), nn.Linear(192, D)
         )
@@ -56,11 +57,41 @@ class Pointer(nn.Module):
     def load(cls, device="cuda"):
         data = torch.load(OUT / "pointer.pt", map_location="cpu", weights_only=True)
         m = cls(data["names"])
-        m.load_state_dict(data)
+        # Backward compatible with checkpoints trained before learnable null_score.
+        m.load_state_dict(data, strict=False)
         return m.to(device).eval()
 
 
 class Update(nn.Module):
+    def __init__(self, mean, hidden=64, dropout=0.25):
+        super().__init__()
+        self.register_buffer("mean", mean)
+        self.net = nn.Sequential(
+            nn.Linear(mean.numel(), hidden),
+            nn.LayerNorm(hidden),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden, 1),
+        )
+
+    def forward(self, x):
+        return self.net(F.normalize(x - self.mean, dim=-1)).squeeze(-1)
+
+    @classmethod
+    def load(cls):
+        data = torch.load(OUT / "update.pt", weights_only=True, map_location="cpu")
+        if "net.0.weight" in data:
+            hidden = data["net.0.weight"].shape[0]
+            m = cls(data["mean"], hidden=hidden)
+            m.load_state_dict(data)
+            return m.eval()
+        # Legacy single-layer linear probe fallback.
+        m = _LegacyUpdate(data["mean"])
+        m.load_state_dict(data)
+        return m.eval()
+
+
+class _LegacyUpdate(nn.Module):
     def __init__(self, mean):
         super().__init__()
         self.register_buffer("mean", mean)
@@ -69,24 +100,21 @@ class Update(nn.Module):
     def forward(self, x):
         return self.readout(F.normalize(x - self.mean, dim=-1)).squeeze(-1)
 
-    @classmethod
-    def load(cls):
-        data = torch.load(OUT / "update.pt", weights_only=True, map_location="cpu")
-        m = cls(data["mean"])
-        m.load_state_dict(data)
-        return m.eval()
-
 
 class Archive:
-    def __init__(self, mode="learned"):
+    def __init__(self, mode="learned", deadzone=0.05):
         self.items = {}
         self.mode = mode
+        self.deadzone = deadzone
 
     def write(self, key, value, gate):
         if self.mode == "always":
             gate = 1.0
-        if self.mode == "first":
+        elif self.mode == "first":
             gate = float(key not in self.items)
+        elif self.mode == "learned" and gate < self.deadzone:
+            # Deadzone prevents tiny near-zero gates from slowly decaying stored memory.
+            return
         old, weight = self.items.get(key, (torch.zeros_like(value), 0.0))
         # Evidence is accumulated continuously; a mention need not erase the past.
         self.items[key] = (torch.lerp(old, value, gate), (1 - gate) * weight + gate)

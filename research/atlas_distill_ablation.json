@@ -1,0 +1,32 @@
+{
+  "no_distill": {
+    "distill_weight": 0.0,
+    "teacher": {
+      "loss": 0.0547,
+      "null_score": 8.3371,
+      "dev_cell_errors": 14,
+      "dev_visibility_errors": 0
+    },
+    "student": {
+      "loss": 0.0502,
+      "null_score": 8.3371,
+      "dev_cell_errors": 14,
+      "dev_visibility_errors": 0
+    }
+  },
+  "with_distill": {
+    "distill_weight": 0.3,
+    "teacher": {
+      "loss": 0.0455,
+      "null_score": 8.3555,
+      "dev_cell_errors": 12,
+      "dev_visibility_errors": 0
+    },
+    "student": {
+      "loss": 0.0486,
+      "null_score": 8.3555,
+      "dev_cell_errors": 11,
+      "dev_visibility_errors": 0
+    }
+  }
+}

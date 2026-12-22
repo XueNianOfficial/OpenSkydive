@@ -3,10 +3,11 @@
 from dataclasses import dataclass
 from time import perf_counter as now
 
+import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import CODES, HEIGHT, NAMES, RECALL, WIDTH
+from . import CODES, HEIGHT, MEMORIZE, NAMES, RECALL, WIDTH
 from .model import Archive, Pointer, Update
 from .semantic import parse
 from .train import NULL
@@ -35,6 +36,8 @@ class Eye:
     def __init__(self):
         self.model = Pointer.load().to(memory_format=torch.channels_last)
         self.queries = self.model.queries().cpu()
+        self.null_score = float(self.model.null_score)
+        self.host = torch.empty((HEIGHT, WIDTH, 3), dtype=torch.uint8, pin_memory=True)
         self.buffer = torch.zeros(
             (1, HEIGHT, WIDTH, 3), dtype=torch.uint8, device="cuda"
         )
@@ -51,7 +54,8 @@ class Eye:
     def see(self, frame):
         if frame.shape != (HEIGHT, WIDTH, 3):
             raise ValueError(frame.shape)
-        self.buffer[0].copy_(torch.from_numpy(frame.copy()))
+        np.copyto(self.host.numpy(), frame)
+        self.buffer[0].copy_(self.host, non_blocking=True)
         self.graph.replay()
         return self.result.cpu()
 
@@ -122,14 +126,15 @@ class Agent:
         def evidence(scores):
             return float(scores.amax(-1).mean())
 
+        null = float(getattr(self.eye, "null_score", NULL))
         confidence = evidence(heat)
         peak = keys.flatten(0, 1)[heat.argmax()]
         # A strong response to a different icon at the same patch is not
         # positive evidence. Look on the other page before committing.
         rival = 28 * (queries @ peak)
-        travel = confidence < NULL or float(rival.max()) > float(heat.max()) + 0.1
+        travel = confidence < null or float(rival.max()) > float(heat.max()) + 0.1
         scores = 28 * (keys @ queries[-1]) if travel else heat
-        if evidence(scores) < NULL or (
+        if evidence(scores) < null or (
             travel and self.turns >= (2 if teacher is not None else 1)
         ):
             raise Unresolved("target not found after page search")
@@ -179,4 +184,11 @@ class Agent:
 
 
 def describe(code):
-    return " → ".join("常用" if c == RECALL else NAMES[CODES.index(c)] for c in code)
+    def label(c):
+        if c == RECALL:
+            return "常用"
+        if c == MEMORIZE:
+            return "记住"
+        return NAMES[CODES.index(c)]
+
+    return " → ".join(label(c) for c in code)

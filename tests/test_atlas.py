@@ -13,6 +13,7 @@ from openskydive.atlas.semantic import parse
 
 def test_plan_parser_preserves_order_and_multiplicity():
     assert parse("邮件 | 主页 | 邮件 | 常用\n") == "DBDX"
+    assert parse("相机 | 记住 | 主页 | 常用") == "FMBX"
     assert parse("-") == ""
     for raw in ("", "邮件|", "天气", "邮件\n点击相机", "|".join(["主页"] * 9)):
         with pytest.raises(ValueError):
@@ -28,11 +29,86 @@ def test_update_is_soft_and_scoped_to_alias():
     bank.write("B", a, 0.01)
     with pytest.raises(LookupError):
         bank.read("B")
+    # Repeated sub-deadzone writes must not decay stored memory.
+    for _ in range(500):
+        bank.write("A", b, 0.003)
+    assert float(bank.read("A")[0]) > 0.999
     bank.write("A", b, 0.1)
     assert 0 < float(bank.read("A")[1]) < 0.2
     bank.write("B", b, 0.98)
     assert int(bank.read("B").argmax()) == 1
     assert int(bank.read("A").argmax()) == 0
+
+
+def test_fast_interrupt_and_transition_verification():
+    import numpy as np
+
+    from openskydive.atlas.actions import FastInterrupt, verify_transition
+
+    assert FastInterrupt.is_hard_stop("算了")
+    assert FastInterrupt.is_hard_stop("停下！")
+    assert FastInterrupt.is_hard_stop("-")
+    assert not FastInterrupt.is_hard_stop("打开相机")
+    assert FastInterrupt.is_preempt_cue("等一下，改成打开邮件")
+
+    frame_a = np.zeros((100, 100, 3), dtype=np.uint8)
+    frame_b = frame_a.copy()
+    ok_same, stats_same = verify_transition(frame_a, frame_b, [50, 50])
+    assert not ok_same and stats_same["local_l1"] == 0.0
+    frame_b[40:60, 40:60] = 200
+    ok_diff, stats_diff = verify_transition(frame_a, frame_b, [50, 50])
+    assert ok_diff and stats_diff["local_l1"] > 10.0
+
+
+def test_session_preempt_and_verify_retry(monkeypatch):
+    import numpy as np
+
+    from openskydive.atlas.model import Update
+    from openskydive.atlas.runtime import Session
+
+    monkeypatch.setattr(Update, "load", lambda: None)
+    cancelled = []
+    clicks = []
+    frames = [
+        np.zeros((100, 100, 3), dtype=np.uint8),
+        np.zeros((100, 100, 3), dtype=np.uint8),  # unchanged -> triggers retry
+        np.zeros((100, 100, 3), dtype=np.uint8),
+        np.full((100, 100, 3), 255, dtype=np.uint8),  # changed -> commits
+    ]
+
+    class Env:
+        def __init__(self):
+            self.idx = 0
+
+        async def observe(self):
+            rgb = frames[min(self.idx, len(frames) - 1)]
+            self.idx += 1
+            return SimpleNamespace(rgb=rgb, seq=self.idx, ms=1.0)
+
+        async def click(self, xy):
+            clicks.append(xy)
+
+        async def cancel_active(self):
+            cancelled.append(True)
+
+    run = Session(Env(), None, verify=True)
+    run.install("打开邮件", "邮件")
+    run.agent.propose = lambda frame, source=None: Proposal(
+        run.agent.epoch, "D", False, [50, 50], torch.ones(96), {}
+    )
+    asyncio.run(run.one())
+    assert len(clicks) == 1
+    assert run.agent.pending == "D"
+    assert run.events[-1]["type"] == "verify_retry"
+    asyncio.run(run.one())
+    assert len(clicks) == 2
+    assert run.agent.pending == ""
+    assert run.history[-1]["verified"] is True
+
+    epoch, ms = asyncio.run(run.preempt("算了"))
+    assert cancelled == [True]
+    assert ms < 50.0
+    assert run.events[-1]["type"] == "preempt" and run.events[-1]["hard_stop"] is True
 
 
 def test_superseded_plan_and_device_event_are_discarded(monkeypatch):

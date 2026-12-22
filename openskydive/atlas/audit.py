@@ -26,14 +26,14 @@ NOTES = [
 ]
 
 
-def count(keys, queries, points, offsets):
+def count(keys, queries, points, offsets, null_score=NULL):
     maps = 28 * (keys @ queries.T).transpose(1, 2)
     hi, idx = maps.max(-1)
     peak = hi.mean(0)
     v = hi.argmax(0)
     pos = idx[v, torch.arange(len(queries))]
     rivals = maps[v, :, pos].amax(1)
-    valid = (peak >= NULL) & (rivals <= hi.amax(0) + 0.1)
+    valid = (peak >= null_score) & (rivals <= hi.amax(0) + 0.1)
     xy = torch.stack([pos % 20, pos // 20], 1) * 32 + 16 - torch.tensor(offsets)[v]
     loc = torch.where(valid[:-1, None], xy[:-1], xy[-1])
     target = torch.tensor([points.get(k, points[">"]) for k in CODES])
@@ -74,17 +74,20 @@ def main():
             for frame, teacher, points in zip(frames, frozen, labels):
                 keys = eye.see(frame)
                 result["teacher"] += count(
-                    teacher[None], eye.queries, points, OFFSETS[:1]
+                    teacher[None], eye.queries, points, OFFSETS[:1], eye.null_score
                 )
                 result["student_one"] += count(
-                    keys[:1], eye.queries, points, OFFSETS[:1]
+                    keys[:1], eye.queries, points, OFFSETS[:1], eye.null_score
                 )
-                result["student_four"] += count(keys, eye.queries, points, OFFSETS)
+                result["student_four"] += count(
+                    keys, eye.queries, points, OFFSETS, eye.null_score
+                )
                 result["wrong_language"] += count(
                     keys,
                     torch.cat([eye.queries[:-1].roll(1, 0), eye.queries[-1:]]),
                     points,
                     OFFSETS,
+                    eye.null_score,
                 )
                 result["total"] += 12
                 candidates = []

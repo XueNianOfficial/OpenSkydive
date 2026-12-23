@@ -2,8 +2,11 @@
 
 import copy
 import os
+from pathlib import Path
+from typing import Callable
 
 import torch
+import torch.nn.functional as F
 
 from . import CODES, MEMORIZE, NAMES, RECALL, ROOT
 
@@ -75,7 +78,17 @@ class Qwen:
     def __init__(self):
         from transformers import AutoProcessor, Qwen3_5ForConditionalGeneration
 
-        path = ROOT / "models" / "Qwen3.5-4B"
+        env_dir = os.environ.get("OPENSKYDIVE_MODEL_DIR", "").strip()
+        if env_dir and Path(env_dir).is_dir():
+            path = Path(env_dir).resolve()
+        else:
+            path = ROOT / "models" / "Qwen3.5-4B"
+        if not path.is_dir():
+            raise FileNotFoundError(
+                f"Qwen3.5-4B model directory not found at '{path}'. "
+                "Place the Qwen3.5-4B weights there or set the OPENSKYDIVE_MODEL_DIR environment variable."
+            )
+        self.model_path = path
         self.processor = AutoProcessor.from_pretrained(path, local_files_only=True)
         self.net = (
             Qwen3_5ForConditionalGeneration.from_pretrained(
@@ -100,6 +113,18 @@ class Qwen:
             self._eos_ids.add(self.net.generation_config.eos_token_id)
         self._nl_ids = set(self.tok.encode("\n", add_special_tokens=False))
         self._init_allowed_tokens()
+        self._goal_cache: dict[str, torch.Tensor] = {}
+
+    def _device(self) -> torch.device:
+        for mod in (getattr(self, "_head", None), getattr(self, "_lm", None)):
+            if mod is not None and hasattr(mod, "parameters"):
+                try:
+                    return next(mod.parameters()).device
+                except StopIteration:
+                    pass
+        return torch.device(
+            "cuda" if torch.cuda.is_available() and hasattr(self, "net") else "cpu"
+        )
 
     def _init_allowed_tokens(self):
         allowed = set(self._eos_ids) | set(self._nl_ids)
@@ -177,6 +202,76 @@ class Qwen:
             cache = out.past_key_values
             cur += 1
         return self.tok.decode(generated, skip_special_tokens=True)
+
+    def encode_goal(self, text: str) -> torch.Tensor:
+        """Return an L2-normalized goal embedding vector on CPU with caching."""
+        cache = getattr(self, "_goal_cache", None)
+        if cache is None:
+            cache = {}
+            self._goal_cache = cache
+        key = text.strip()
+        cached = cache.get(key)
+        if cached is not None:
+            return cached.clone()
+        with torch.inference_mode():
+            raw = self.text([key])
+        vec = F.normalize(
+            raw[0].detach().to(device="cpu", dtype=torch.float32).clone(), p=2, dim=-1
+        )
+        if len(cache) >= 256:
+            cache.pop(next(iter(cache)))
+        cache[key] = vec
+        return vec.clone()
+
+    @torch.inference_mode()
+    def generate_stream_json(
+        self,
+        prompt: str,
+        max_new_tokens: int = 128,
+        stop_fn: Callable[[str], bool] | None = None,
+        cancel_check: Callable[[], bool] | None = None,
+    ) -> tuple[str, int]:
+        """Fast greedy decode loop with optional early-stop and cancellation checks."""
+        if max_new_tokens <= 0 or (cancel_check is not None and cancel_check()):
+            return "", 0
+        device = self._device()
+        u = self.tok(prompt, return_tensors="pt", add_special_tokens=False)
+        input_ids = u["input_ids"].to(device)
+        att = u["attention_mask"].to(device)
+        out = self._lm(
+            input_ids=input_ids,
+            attention_mask=att,
+            use_cache=True,
+        )
+        tok = int(self._head(out.last_hidden_state[:, -1:])[0, 0].argmax())
+        generated: list[int] = []
+        cur = int(input_ids.shape[1])
+        cache = out.past_key_values
+        while tok not in self._eos_ids and len(generated) < max_new_tokens:
+            if cancel_check is not None and cancel_check():
+                break
+            generated.append(tok)
+            if stop_fn is not None:
+                decoded = self.tok.decode(generated, skip_special_tokens=True)
+                if stop_fn(decoded):
+                    return decoded, len(generated)
+            if len(generated) >= max_new_tokens:
+                break
+            nt = torch.tensor([[tok]], dtype=input_ids.dtype, device=device)
+            att = torch.cat(
+                [att, torch.ones((1, 1), dtype=att.dtype, device=device)], dim=1
+            )
+            out = self._lm(
+                input_ids=nt,
+                attention_mask=att,
+                cache_position=torch.tensor([cur], dtype=torch.long, device=device),
+                past_key_values=cache,
+                use_cache=True,
+            )
+            tok = int(self._head(out.last_hidden_state[:, -1:])[0, 0].argmax())
+            cache = out.past_key_values
+            cur += 1
+        return self.tok.decode(generated, skip_special_tokens=True), len(generated)
 
     @torch.inference_mode()
     def generate(self, messages, constrained=False):

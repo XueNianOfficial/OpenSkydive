@@ -8,7 +8,7 @@ from openskydive.atlas import CODES, HEIGHT, WIDTH
 from openskydive.atlas.agent import Agent, Proposal, Unresolved
 from openskydive.atlas.model import Archive, Pointer
 from openskydive.atlas.screens import render
-from openskydive.atlas.semantic import parse
+from openskydive.atlas.semantic import Qwen, parse
 
 
 def test_plan_parser_preserves_order_and_multiplicity():
@@ -203,3 +203,123 @@ def test_screen_matches_physical_hit_area(style):
             for b, (p, q) in points.items()
             if b != a
         )
+
+
+def test_qwen_encode_goal_normalizes_and_caches():
+    q = Qwen.__new__(Qwen)
+    calls = []
+
+    def fake_text(strings, prefix=None):
+        calls.append(list(strings))
+        if strings[0] == "打开邮件":
+            return torch.tensor([[3.0, 4.0, 0.0]], dtype=torch.float32)
+        return torch.tensor([[0.0, 5.0, 12.0]], dtype=torch.float32)
+
+    q.text = fake_text
+
+    v1 = q.encode_goal("打开邮件")
+    assert v1.device.type == "cpu"
+    assert v1.shape == (3,)
+    assert torch.allclose(v1.norm(), torch.tensor(1.0), atol=1e-6)
+    assert torch.allclose(v1, torch.tensor([0.6, 0.8, 0.0]), atol=1e-6)
+    assert calls == [["打开邮件"]]
+
+    # Repeated goal (even with surrounding whitespace) hits cache.
+    v2 = q.encode_goal("  打开邮件  ")
+    assert calls == [["打开邮件"]]
+    assert torch.allclose(v2, v1)
+
+    # Mutating returned tensor must not corrupt cached embedding.
+    v1[0] = 99.0
+    v3 = q.encode_goal("打开邮件")
+    assert torch.allclose(v3, v2)
+
+    # New goal triggers a fresh encode.
+    v4 = q.encode_goal("切回2048")
+    assert len(calls) == 2 and calls[-1] == ["切回2048"]
+    assert torch.allclose(v4, torch.tensor([0.0, 5.0 / 13.0, 12.0 / 13.0]), atol=1e-6)
+
+
+def test_qwen_generate_stream_json_eos_stop_cancel_and_cap():
+    vocab = {
+        1: "{",
+        2: '"a":',
+        3: "1",
+        4: "}",
+        5: "extra",
+        6: "tail",
+        99: "<eos>",
+    }
+
+    class FakeTok:
+        def __call__(self, prompt, return_tensors="pt", add_special_tokens=False):
+            return {
+                "input_ids": torch.tensor([[10, 11]], dtype=torch.long),
+                "attention_mask": torch.tensor([[1, 1]], dtype=torch.long),
+            }
+
+        def decode(self, ids, skip_special_tokens=True):
+            return "".join(vocab[i] for i in ids if not (skip_special_tokens and i == 99))
+
+    def make_qwen(token_stream):
+        q = Qwen.__new__(Qwen)
+        q.tok = FakeTok()
+        q._eos_ids = {99}
+        state = {"step": 0, "lm_calls": 0}
+
+        def fake_lm(**kwargs):
+            idx = state["step"]
+            state["step"] += 1
+            state["lm_calls"] += 1
+            tok_id = token_stream[min(idx, len(token_stream) - 1)]
+            hidden = torch.zeros((1, 1, 100), dtype=torch.float32)
+            hidden[0, 0, tok_id] = 10.0
+            return SimpleNamespace(last_hidden_state=hidden, past_key_values=("kv", idx))
+
+        q._lm = fake_lm
+        q._head = lambda h: h
+        return q, state
+
+    # 1. Normal EOS stop.
+    q, state = make_qwen([1, 2, 3, 4, 99])
+    text, count = q.generate_stream_json("prompt", max_new_tokens=16)
+    assert text == '{"a":1}'
+    assert count == 4
+
+    # 2. Early stop via stop_fn before trailing tokens.
+    q, state = make_qwen([1, 2, 3, 4, 5, 6, 99])
+    text, count = q.generate_stream_json(
+        "prompt", max_new_tokens=16, stop_fn=lambda s: s.endswith("}")
+    )
+    assert text == '{"a":1}'
+    assert count == 4
+    assert state["lm_calls"] == 4
+
+    # 3. Mid-generation cancel_check.
+    q, state = make_qwen([1, 2, 3, 4, 5, 6, 99])
+    checks = {"n": 0}
+
+    def cancel_after_two():
+        checks["n"] += 1
+        # Check #1 is pre-prefill, #2 is before tok 1, #3 is before tok 2, #4 is before tok 3.
+        return checks["n"] >= 4
+
+    text, count = q.generate_stream_json(
+        "prompt", max_new_tokens=16, cancel_check=cancel_after_two
+    )
+    assert text == '{"a":'
+    assert count == 2
+
+    # 4. Pre-prefill cancel_check avoids any LM call.
+    q, state = make_qwen([1, 2, 3, 4, 99])
+    text, count = q.generate_stream_json(
+        "prompt", max_new_tokens=16, cancel_check=lambda: True
+    )
+    assert text == "" and count == 0 and state["lm_calls"] == 0
+
+    # 5. max_new_tokens cap stops cleanly without extra decode pass.
+    q, state = make_qwen([1, 2, 3, 4, 5, 6])
+    text, count = q.generate_stream_json("prompt", max_new_tokens=3)
+    assert text == '{"a":1'
+    assert count == 3
+    assert state["lm_calls"] == 3

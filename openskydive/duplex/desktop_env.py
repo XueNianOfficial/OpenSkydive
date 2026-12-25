@@ -33,6 +33,8 @@ import cv2
 import numpy as np
 from .native_guard import (OwnedDesktopGuard, SafetyViolationError, root_of, window_identity,
                            session_input_idle_ms, session_last_input_tick, external_held_input)
+from .workbench_ipc import (RpcEnvelope, RpcDeadlineExceeded, recv_json_line,
+                           MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES)
 
 from . import (
     ACTION_INDEX,
@@ -491,6 +493,7 @@ class RealDesktopEnv:
         self._driver: Win32Driver | None = None
         self._evaluator = RealDesktopEvaluator(self)
         self._rpc_lock = threading.Lock()
+        self._rpc_poisoned: str | None = None
         self._started = False
         self._initial_reset_done = False
 
@@ -521,6 +524,7 @@ class RealDesktopEnv:
     def start(self) -> RealDesktopEnv:
         if self._started:
             return self
+        self._rpc_poisoned=None
         if self.manual_focus_timeout:
             idle_deadline = time.perf_counter() + 10.
             while session_input_idle_ms() < 5000 or external_held_input():
@@ -594,27 +598,38 @@ class RealDesktopEnv:
             raise
 
     def _rpc(self, payload: dict[str, Any], timeout: float = 8.5) -> dict[str, Any]:
+        command = str(payload.get("cmd",""))
         if not self._worker_port:
             raise RuntimeError("Workbench worker is not running")
-        raw_req = (json.dumps({**payload, "token": self._rpc_token}, ensure_ascii=False) + "\n").encode("utf-8")
-        with self._rpc_lock:
-            with socket.create_connection(
-                ("127.0.0.1", self._worker_port), timeout=timeout
-            ) as sock:
-                sock.sendall(raw_req)
-                chunks: list[bytes] = []
-                while True:
-                    buf = sock.recv(65536)
-                    if not buf:
-                        break
-                    chunks.append(buf)
-                    if b"\n" in buf:
-                        break
-        line = b"".join(chunks).split(b"\n", 1)[0].decode("utf-8")
-        resp = json.loads(line)
-        if not resp.get("ok", False):
-            raise RuntimeError(f"Workbench RPC error: {resp.get('error')}")
-        return resp
+        if self._rpc_poisoned is not None and command != "shutdown":
+            raise SafetyViolationError("Workbench RPC session poisoned: "+self._rpc_poisoned)
+        # Server budget is shorter than the socket receive deadline, and is
+        # propagated to the GUI queue. No queued reset may execute after expiry.
+        budget=max(.1,min(8.,float(timeout)-.5))
+        raw_req=(json.dumps({**payload,"token":self._rpc_token,"rpc_timeout_s":budget},
+                            ensure_ascii=False)+"\n").encode("utf8")
+        if len(raw_req)>MAX_REQUEST_BYTES:
+            raise ValueError("Workbench RPC request exceeds size limit")
+        t0=time.perf_counter()
+        try:
+            with self._rpc_lock:
+                with socket.create_connection(("127.0.0.1",self._worker_port),
+                                              timeout=min(2.,timeout)) as sock:
+                    sock.settimeout(timeout)
+                    sock.sendall(raw_req)
+                    resp=recv_json_line(sock,MAX_RESPONSE_BYTES)
+            if not resp.get("ok",False):
+                raise RuntimeError(f"Workbench RPC error: {resp.get('error') or 'unspecified worker failure'}")
+            return resp
+        except (OSError, ValueError, EOFError, RuntimeError) as exc:
+            # Unknown worker state is not a recoverable action outcome. Trip
+            # guard and prevent further captures/dispatches; close may still
+            # request a bounded shutdown of only this owned child.
+            reason=f"{command} failed after {time.perf_counter()-t0:.3f}s ({type(exc).__name__}: {exc})"
+            self._rpc_poisoned=reason
+            if self._capture_guard is not None:
+                self._capture_guard.trip(reason)
+            raise SafetyViolationError(reason) from exc
 
     def reset(
         self,
@@ -782,9 +797,7 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
     def owned_session_unchanged() -> bool:
         return not targeted_only or (session_last_input_tick() == input_tick and not external_held_input())
     notepad_file = Path(notepad_file_str) if notepad_file_str else None
-    cmd_queue: queue.Queue[tuple[dict[str, Any], queue.Queue[dict[str, Any]]]] = (
-        queue.Queue()
-    )
+    cmd_queue: queue.Queue[RpcEnvelope] = queue.Queue()
 
     server_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -797,40 +810,41 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
     def _accept_loop() -> None:
         while not stop_flag.is_set():
             try:
-                conn, _ = server_sock.accept()
+                conn,_=server_sock.accept()
             except OSError:
                 break
+            envelope: RpcEnvelope | None = None
             try:
-                data = b""
-                while b"\n" not in data:
-                    chunk = conn.recv(65536)
-                    if not chunk:
-                        break
-                    data += chunk
-                if data:
-                    req = json.loads(data.split(b"\n", 1)[0].decode("utf-8"))
-                    if not secrets.compare_digest(str(req.pop("token", "")), token):
-                        raise SafetyViolationError("Unauthorized workbench command")
-                    reply_q: queue.Queue[dict[str, Any]] = queue.Queue(maxsize=1)
-                    cmd_queue.put((req, reply_q))
-                    resp = reply_q.get(timeout=8.0)
-                    conn.sendall(
-                        (json.dumps(resp, ensure_ascii=False) + "\n").encode("utf-8")
-                    )
-            except Exception as exc:
+                conn.settimeout(2.0)  # unauthenticated reader cannot monopolize server
+                req=recv_json_line(conn,MAX_REQUEST_BYTES)
+                if not secrets.compare_digest(str(req.pop("token","")),token):
+                    raise SafetyViolationError("Unauthorized workbench command")
+                budget=float(req.pop("rpc_timeout_s",8.0))
+                if not (.1<=budget<=8.0):
+                    raise ValueError("Invalid workbench RPC deadline")
+                envelope=RpcEnvelope.create(req,budget)
+                cmd_queue.put(envelope)
+                resp=envelope.wait()
+                encoded=(json.dumps(resp,ensure_ascii=False)+"\n").encode("utf8")
+                if len(encoded)>MAX_RESPONSE_BYTES:
+                    raise ValueError("Workbench RPC response exceeds size limit")
+                conn.sendall(encoded)
+            except RpcDeadlineExceeded as exc:
                 try:
-                    conn.sendall(
-                        (
-                            json.dumps({"ok": False, "error": str(exc)}) + "\n"
-                        ).encode("utf-8")
-                    )
-                except Exception:
+                    conn.sendall((json.dumps({"ok":False,"error":str(exc),
+                                                "timeout_started":exc.started})+"\n").encode("utf8"))
+                except OSError:
+                    pass
+            except Exception as exc:
+                if envelope is not None:
+                    envelope.cancel()
+                try:
+                    conn.sendall((json.dumps({"ok":False,"error":f"{type(exc).__name__}: {exc}"})+"\n").encode("utf8"))
+                except OSError:
                     pass
             finally:
-                try:
-                    conn.close()
-                except Exception:
-                    pass
+                try:conn.close()
+                except OSError:pass
 
     threading.Thread(target=_accept_loop, daemon=True, name="WorkbenchRPC").start()
 
@@ -1664,8 +1678,9 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
         _render_note_windows()
         _render_modal()
         _sync_window_z_and_visibility(focus_active=focus_active)
+        # Never enter a nested Tk event loop from the RPC callback. Normal
+        # mainloop processes pending input/timers after this handler returns.
         root.update_idletasks()
-        root.update()
 
     # --- Event Handlers (Invoked ONLY by Real Win32 OS Mouse & Keyboard Events) ---
 
@@ -2226,13 +2241,10 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
     def _drain_rpc() -> None:
         while True:
             try:
-                req, reply_q = cmd_queue.get_nowait()
+                envelope = cmd_queue.get_nowait()
             except queue.Empty:
                 break
-            try:
-                reply_q.put(_handle_rpc(req))
-            except Exception as exc:
-                reply_q.put({"ok": False, "error": str(exc)})
+            envelope.run(_handle_rpc)
         if not stop_flag.is_set():
             root.after(8, _drain_rpc)
 

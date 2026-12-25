@@ -1,0 +1,216 @@
+{
+  "scope": "synthetic CPU fixtures; labels from actual project functions; no checkpoint, desktop or action trace",
+  "provenance": {
+    "train_frames_fixture": 640,
+    "val_frames_fixture": 140,
+    "train_corpus_combinatorial": 24000,
+    "train_supplement": 24000,
+    "val_corpus_combinatorial": 4000,
+    "val_supplement": 4000,
+    "observed_causal_transitions": 0
+  },
+  "source_symbols": [
+    "desktop_env._capture_split (staged reset images / construct transition pairs)",
+    "desktop_env._build_transition_pairs (paired combinatorial labels)",
+    "train._unpack_transitions (additional pair augmentation in train and validation)",
+    "train.train_vision_stage nested _assemble_tv_features (GRU reset at each before)",
+    "model.DuplexVision.judge (kind/target, no requested scalar or text payload)",
+    "runtime.DuplexPipeline._dispatch_and_verify_one (accepted input and verification trace)",
+    "desktop_env.RealDesktopEvaluator.snapshot (external oracle only)"
+  ],
+  "recommended_causal_record": {
+    "split_key": [
+      "run_id",
+      "layout_family",
+      "font_family",
+      "seed_family"
+    ],
+    "group_constraint": "No near-duplicate source episode, layout or paraphrased duplicate crosses train/holdout; preserve episode order; paired ablations reuse identical seeds.",
+    "input": [
+      "owned-window frame id",
+      "capture_start",
+      "capture_end",
+      "prediction_source_seq",
+      "prediction_source_start",
+      "command epoch",
+      "kind/target",
+      "expected effect/payload for synthetic task only"
+    ],
+    "actuation": [
+      "issued_at",
+      "accepted_at",
+      "accepted count",
+      "release-only/noop flag",
+      "driver return time",
+      "interruption/safety-block"
+    ],
+    "outcome": [
+      "post-frame ids captured strictly after dispatch return",
+      "fresh encoded frame id",
+      "app-owned event id",
+      "separate before/after app oracle",
+      "success, delayed, ignored, wrong-target, partial input or unknown/censored"
+    ],
+    "policy_separation": "Use app-owned plain test data only. No desktop screenshots, unrelated text or oracle labels in runtime input. Paused/blocked actions are not success or clean retry labels.",
+    "validation": "Separate native observed labels from mixup and paired-reset receipts. Report strict false-accept per event, false retry, count per action and per verdict, plus conditional receipt exact-payload failures; compare reset-2 vs full episode/skip-cache context on real heldout labels."
+  },
+  "temporal_horizon_probe": {
+    "kind": "random-weight structural sanity check, NOT a trained accuracy result",
+    "results": {
+      "2": {
+        "mean_hidden_element_rms": 0.0,
+        "state_head_disagreements": 0,
+        "total_synthetic_sequences": 128
+      },
+      "4": {
+        "mean_hidden_element_rms": 0.08622381091117859,
+        "state_head_disagreements": 21,
+        "total_synthetic_sequences": 128
+      },
+      "8": {
+        "mean_hidden_element_rms": 0.09052979946136475,
+        "state_head_disagreements": 24,
+        "total_synthetic_sequences": 128
+      }
+    }
+  },
+  "val_all": {
+    "n": 8000,
+    "accuracy_after_only_vs_generated_labels": 0.99175,
+    "by_action": {
+      "click": {
+        "rows": 6073,
+        "correct": 6054,
+        "nonaccept_labels": 4749,
+        "false_accept_vs_generated_labels": 19
+      },
+      "type": {
+        "rows": 1082,
+        "correct": 1048,
+        "nonaccept_labels": 339,
+        "false_accept_vs_generated_labels": 34
+      },
+      "cancel_modal": {
+        "rows": 460,
+        "correct": 460,
+        "nonaccept_labels": 0,
+        "false_accept_vs_generated_labels": 0
+      },
+      "flip_page": {
+        "rows": 181,
+        "correct": 175,
+        "nonaccept_labels": 75,
+        "false_accept_vs_generated_labels": 6
+      },
+      "drag": {
+        "rows": 204,
+        "correct": 197,
+        "nonaccept_labels": 72,
+        "false_accept_vs_generated_labels": 7
+      }
+    },
+    "label_sanity_counts": {
+      "accept_with_blocking_modal_before": 143,
+      "accept_unchanged_frame": 19,
+      "accept_notepad_editor_but_other_app_saved": 198
+    }
+  },
+  "val_corpus_combinatorial": {
+    "n": 4000,
+    "accuracy_after_only_vs_generated_labels": 0.98375,
+    "by_action": {
+      "click": {
+        "rows": 2616,
+        "correct": 2598,
+        "nonaccept_labels": 1777,
+        "false_accept_vs_generated_labels": 18
+      },
+      "type": {
+        "rows": 822,
+        "correct": 788,
+        "nonaccept_labels": 339,
+        "false_accept_vs_generated_labels": 34
+      },
+      "cancel_modal": {
+        "rows": 177,
+        "correct": 177,
+        "nonaccept_labels": 0,
+        "false_accept_vs_generated_labels": 0
+      },
+      "flip_page": {
+        "rows": 181,
+        "correct": 175,
+        "nonaccept_labels": 75,
+        "false_accept_vs_generated_labels": 6
+      },
+      "drag": {
+        "rows": 204,
+        "correct": 197,
+        "nonaccept_labels": 72,
+        "false_accept_vs_generated_labels": 7
+      }
+    },
+    "label_sanity_counts": {
+      "accept_with_blocking_modal_before": 94,
+      "accept_unchanged_frame": 14
+    }
+  },
+  "val_supplement_only": {
+    "n": 4000,
+    "accuracy_after_only_vs_generated_labels": 0.99975,
+    "by_action": {
+      "click": {
+        "rows": 3457,
+        "correct": 3456,
+        "nonaccept_labels": 2972,
+        "false_accept_vs_generated_labels": 1
+      },
+      "cancel_modal": {
+        "rows": 283,
+        "correct": 283,
+        "nonaccept_labels": 0,
+        "false_accept_vs_generated_labels": 0
+      },
+      "type": {
+        "rows": 260,
+        "correct": 260,
+        "nonaccept_labels": 0,
+        "false_accept_vs_generated_labels": 0
+      }
+    },
+    "label_sanity_counts": {
+      "accept_with_blocking_modal_before": 49,
+      "accept_notepad_editor_but_other_app_saved": 198,
+      "accept_unchanged_frame": 5
+    }
+  },
+  "effect_alias_probes": {
+    "toggle": {
+      "key_seen_in_train": true,
+      "shortcut_prediction_on_both": "accept",
+      "distinct_ground_truth": [
+        "accept",
+        "retry"
+      ],
+      "false_accept_on_failed_case": true
+    },
+    "drag": {
+      "key_seen_in_train": true,
+      "shortcut_prediction_on_both": "accept",
+      "distinct_ground_truth": [
+        "accept",
+        "retry"
+      ],
+      "false_accept_on_failed_case": true
+    },
+    "truncated_text": {
+      "key_seen_in_train": true,
+      "shortcut_prediction_on_both": "accept",
+      "distinct_ground_truth": [
+        "accept",
+        "retry"
+      ],
+      "false_accept_on_failed_case": true
+    }
+  }
+}

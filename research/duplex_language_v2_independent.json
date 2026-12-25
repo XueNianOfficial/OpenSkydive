@@ -1,0 +1,9079 @@
+{
+  "protocol": "v2_external_hand_authored_lexically_disjoint",
+  "only_use": "external evaluation; exclude from train, gate fit, threshold, prompt tuning",
+  "freeze_verification": {
+    "total": 370,
+    "id_rows": 300,
+    "ood_rows": 70,
+    "id_lexical_groups": 300,
+    "ood_lexical_groups": 70,
+    "counts_by_stratum": {
+      "single navigation": 40,
+      "ordered pairs": 60,
+      "ordered triples and repeated navigation": 40,
+      "revisions and negation": 40,
+      "literal saved": 20,
+      "literal draft": 20,
+      "calculations": 25,
+      "sliders": 20,
+      "toggles, recall & safe mixed actions": 25,
+      "two literal payloads, mixed order": 10,
+      "unsupported OOD": 70
+    },
+    "largest_lexical_family": 1,
+    "checkpoint_sha256_for_token_check": "d46b568a7e1c84673436a047b7c392bbf15fda0d3065e5c30ddbc75cd8f8b9b6",
+    "checkpoint_threshold_at_freeze": 0.0007,
+    "v2_internal_counts": {
+      "gate_fit": {
+        "n": 208,
+        "id": 200,
+        "ood": 8
+      },
+      "threshold_cal": {
+        "n": 138,
+        "id": 130,
+        "ood": 8
+      }
+    },
+    "v2_explicit_fit_threshold_family_intersection_count": 0,
+    "external_intersections": {
+      "unseen_ood_holdout": {
+        "prompt": 0,
+        "masked": 0,
+        "token_ids_ratio": 0,
+        "skeleton": 0
+      },
+      "seen_holdout": {
+        "prompt": 0,
+        "masked": 0,
+        "token_ids_ratio": 0,
+        "skeleton": 0
+      },
+      "train": {
+        "prompt": 0,
+        "masked": 0,
+        "token_ids_ratio": 0,
+        "skeleton": 0
+      },
+      "gate_fit": {
+        "prompt": 0,
+        "masked": 0,
+        "token_ids_ratio": 0,
+        "skeleton": 0
+      },
+      "threshold_cal": {
+        "prompt": 0,
+        "masked": 0,
+        "token_ids_ratio": 0,
+        "skeleton": 0
+      },
+      "old_frozen_18": {
+        "prompt": 0,
+        "masked": 0,
+        "token_ids_ratio": 0,
+        "skeleton": 0
+      }
+    },
+    "previous_18_intersections": {
+      "unseen_ood_holdout": {
+        "prompt": 0,
+        "masked": 0,
+        "token_ids_ratio": 0,
+        "skeleton": 0
+      },
+      "seen_holdout": {
+        "prompt": 0,
+        "masked": 0,
+        "token_ids_ratio": 0,
+        "skeleton": 0
+      },
+      "train": {
+        "prompt": 0,
+        "masked": 0,
+        "token_ids_ratio": 0,
+        "skeleton": 1
+      },
+      "gate_fit": {
+        "prompt": 0,
+        "masked": 0,
+        "token_ids_ratio": 0,
+        "skeleton": 0
+      },
+      "threshold_cal": {
+        "prompt": 0,
+        "masked": 0,
+        "token_ids_ratio": 0,
+        "skeleton": 0
+      }
+    }
+  },
+  "statistical_design": {
+    "precision_target": 0.985,
+    "coverage_target": 0.7,
+    "confidence_level_one_sided": 0.95,
+    "minimum_all_correct_independent_accepts_for_exact_lower_bound": 199,
+    "accepts_needed_at_70_percent_of_id_groups": 210,
+    "all_correct_at_70_percent_coverage_precision_lower_bound": 0.9858358768052234,
+    "all_correct_at_full_id_coverage_precision_lower_bound": 0.9900639180555423,
+    "zero_ood_false_accept_upper_bound": 0.041893344066888605,
+    "warning": "Purposive handcrafted tasks; lexical-group count and binomial intervals are descriptive stress evidence, not proof of IID field generalization."
+  },
+  "rows": [
+    {
+      "id": "external_001",
+      "split": "external_frozen_v2",
+      "family_id": "a3376ffc3b890324",
+      "stratum": "single navigation",
+      "prompt": "收件箱今天需要先核对，帮我把邮件窗口打开。",
+      "canonical": "邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_002",
+      "split": "external_frozen_v2",
+      "family_id": "fe805c0bf26b5dcb",
+      "stratum": "single navigation",
+      "prompt": "帮我把今天的日期安排显示出来，去日历这个应用。",
+      "canonical": "日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_003",
+      "split": "external_frozen_v2",
+      "family_id": "5ea9f766018b688f",
+      "stratum": "single navigation",
+      "prompt": "先让我看看云盘界面，别的暂时不用。",
+      "canonical": "云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_004",
+      "split": "external_frozen_v2",
+      "family_id": "98b917f78cb77006",
+      "stratum": "single navigation",
+      "prompt": "我想观察黑色终端界面，把终端前置即可。",
+      "canonical": "终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_005",
+      "split": "external_frozen_v2",
+      "family_id": "55851b3639ccd01b",
+      "stratum": "single navigation",
+      "prompt": "便签这一项能替我点开吗？",
+      "canonical": "便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_006",
+      "split": "external_frozen_v2",
+      "family_id": "9e6e19e0410e1d28",
+      "stratum": "single navigation",
+      "prompt": "现在想看一眼文本编辑界面，请进入记事本。",
+      "canonical": "记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_007",
+      "split": "external_frozen_v2",
+      "family_id": "c1969831b8f861c2",
+      "stratum": "single navigation",
+      "prompt": "手头的数字稍后要算，先把计算器调出来。",
+      "canonical": "计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_008",
+      "split": "external_frozen_v2",
+      "family_id": "e21016682e96aa42",
+      "stratum": "single navigation",
+      "prompt": "我要找偏好配置，把设置面板显示在前面。",
+      "canonical": "设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_009",
+      "split": "external_frozen_v2",
+      "family_id": "816a1758cdcc126c",
+      "stratum": "single navigation",
+      "prompt": "请别在这儿停留了，直接给我呈现邮箱的主窗口。",
+      "canonical": "邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_010",
+      "split": "external_frozen_v2",
+      "family_id": "4185b4320e023e5a",
+      "stratum": "single navigation",
+      "prompt": "来看看今天日程的情况，只需要启动日历。",
+      "canonical": "日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_011",
+      "split": "external_frozen_v2",
+      "family_id": "d8501a19f56259ef",
+      "stratum": "single navigation",
+      "prompt": "文档还没整理，劳烦现在进入网盘窗口。",
+      "canonical": "云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_012",
+      "split": "external_frozen_v2",
+      "family_id": "f0e9a510d0931638",
+      "stratum": "single navigation",
+      "prompt": "给我叫出命令行工具，我自己来处理后续。",
+      "canonical": "终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_013",
+      "split": "external_frozen_v2",
+      "family_id": "8092086e26a0171f",
+      "stratum": "single navigation",
+      "prompt": "待办列表可能记在便笺上，先打开便签看看。",
+      "canonical": "便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_014",
+      "split": "external_frozen_v2",
+      "family_id": "c63bccc0da1fbc3a",
+      "stratum": "single navigation",
+      "prompt": "需要一个空白编辑空间，把记事本唤出来就行。",
+      "canonical": "记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_015",
+      "split": "external_frozen_v2",
+      "family_id": "3b3a08be59f4f554",
+      "stratum": "single navigation",
+      "prompt": "屏幕上能不能换成算账的小工具？我指计算器。",
+      "canonical": "计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_016",
+      "split": "external_frozen_v2",
+      "family_id": "ed8dae513e138a29",
+      "stratum": "single navigation",
+      "prompt": "我接着要处理配置，请转去设置应用。",
+      "canonical": "设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_017",
+      "split": "external_frozen_v2",
+      "family_id": "35f4efeabc4166cb",
+      "stratum": "single navigation",
+      "prompt": "下一件要处理的是邮件，请让这个应用成为前台。",
+      "canonical": "邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_018",
+      "split": "external_frozen_v2",
+      "family_id": "4b7acec7aa18c21a",
+      "stratum": "single navigation",
+      "prompt": "今天不急着改东西，先把日历给我显示一下。",
+      "canonical": "日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_019",
+      "split": "external_frozen_v2",
+      "family_id": "bc7d042eaa13def7",
+      "stratum": "single navigation",
+      "prompt": "帮我转到资料所在的云盘应用，停在那里。",
+      "canonical": "云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_020",
+      "split": "external_frozen_v2",
+      "family_id": "80eb69dfe5846f1f",
+      "stratum": "single navigation",
+      "prompt": "把桌面焦点交给终端窗口，谢谢。",
+      "canonical": "终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_021",
+      "split": "external_frozen_v2",
+      "family_id": "bfae781a896dd07d",
+      "stratum": "single navigation",
+      "prompt": "待办先放一放，把便签窗口切过来。",
+      "canonical": "便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_022",
+      "split": "external_frozen_v2",
+      "family_id": "3c25cfb9fa1afe1c",
+      "stratum": "single navigation",
+      "prompt": "让我看看记事本的编辑区，不必在那里输入。",
+      "canonical": "记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_023",
+      "split": "external_frozen_v2",
+      "family_id": "40a065ff136b3fa4",
+      "stratum": "single navigation",
+      "prompt": "先呈现计算器的按键页面，等我进一步指令。",
+      "canonical": "计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_024",
+      "split": "external_frozen_v2",
+      "family_id": "dae5f90069ddbc03",
+      "stratum": "single navigation",
+      "prompt": "只需打开控制面板这一项，后面我自己设置。",
+      "canonical": "设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_025",
+      "split": "external_frozen_v2",
+      "family_id": "6110130a6fb7cdcb",
+      "stratum": "single navigation",
+      "prompt": "想先查收已有信息，麻烦把收件箱界面带出来。",
+      "canonical": "邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_026",
+      "split": "external_frozen_v2",
+      "family_id": "fbd96235675288b9",
+      "stratum": "single navigation",
+      "prompt": "把焦点移至行程表所在的日历，当前页面不要继续操作。",
+      "canonical": "日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_027",
+      "split": "external_frozen_v2",
+      "family_id": "508243818fc19434",
+      "stratum": "single navigation",
+      "prompt": "待会儿要查看网盘，先保证云盘在最前。",
+      "canonical": "云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_028",
+      "split": "external_frozen_v2",
+      "family_id": "a21a9905b7466c6d",
+      "stratum": "single navigation",
+      "prompt": "我正在准备一条命令，需要终端窗口位于前面。",
+      "canonical": "终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_029",
+      "split": "external_frozen_v2",
+      "family_id": "f0600a678d88bbb3",
+      "stratum": "single navigation",
+      "prompt": "先准备记录用的便签界面，先不要落字。",
+      "canonical": "便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_030",
+      "split": "external_frozen_v2",
+      "family_id": "d82fac59394fbb49",
+      "stratum": "single navigation",
+      "prompt": "请仅打开文本编辑器，保持现有内容原样。",
+      "canonical": "记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_031",
+      "split": "external_frozen_v2",
+      "family_id": "6144fdd07432dfac",
+      "stratum": "single navigation",
+      "prompt": "算一下数据之前，替我启动一下计算器本体。",
+      "canonical": "计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_032",
+      "split": "external_frozen_v2",
+      "family_id": "6f6de72dd7e12519",
+      "stratum": "single navigation",
+      "prompt": "麻烦把配置工具窗口展示出来，暂不需要调整任何控件。",
+      "canonical": "设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_033",
+      "split": "external_frozen_v2",
+      "family_id": "da189548963557e6",
+      "stratum": "single navigation",
+      "prompt": "从桌面进邮箱看看入口是否正常，就到邮件页面。",
+      "canonical": "邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_034",
+      "split": "external_frozen_v2",
+      "family_id": "a75842c93b0aa504",
+      "stratum": "single navigation",
+      "prompt": "我接下来会确认约会时间，所以先切日历。",
+      "canonical": "日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_035",
+      "split": "external_frozen_v2",
+      "family_id": "b0ca727aa8e6a53a",
+      "stratum": "single navigation",
+      "prompt": "刚想起来有资料在云端，把云盘前置就好。",
+      "canonical": "云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_036",
+      "split": "external_frozen_v2",
+      "family_id": "f8159534dff1f282",
+      "stratum": "single navigation",
+      "prompt": "我需要用到控制台，直接打开终端不要运行命令。",
+      "canonical": "终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_037",
+      "split": "external_frozen_v2",
+      "family_id": "15d06c56e829eeac",
+      "stratum": "single navigation",
+      "prompt": "麻烦来到笔记用的便签窗口，我稍后补充内容。",
+      "canonical": "便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_038",
+      "split": "external_frozen_v2",
+      "family_id": "77cf836608047760",
+      "stratum": "single navigation",
+      "prompt": "先准备空文档；打开记事本后等我。",
+      "canonical": "记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_039",
+      "split": "external_frozen_v2",
+      "family_id": "c916bff90ace4f3e",
+      "stratum": "single navigation",
+      "prompt": "我想自己点计算键，请把计算器窗口放到眼前。",
+      "canonical": "计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_040",
+      "split": "external_frozen_v2",
+      "family_id": "ff8d9e1d0648a916",
+      "stratum": "single navigation",
+      "prompt": "去偏好设置页面待命，不改动设置值。",
+      "canonical": "设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_041",
+      "split": "external_frozen_v2",
+      "family_id": "737c0ca2ba84b468",
+      "stratum": "ordered pairs",
+      "prompt": "我准备先检查邮件界面，接下来查看日期安排并停在日历。",
+      "canonical": "邮件|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_042",
+      "split": "external_frozen_v2",
+      "family_id": "b3cc7af1384b910d",
+      "stratum": "ordered pairs",
+      "prompt": "先让我看看云盘的窗口，之后回来打开便签记东西。",
+      "canonical": "云盘|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_043",
+      "split": "external_frozen_v2",
+      "family_id": "a6ea0a6808e60f13",
+      "stratum": "ordered pairs",
+      "prompt": "顺序别颠倒：把设置页展示一遍，下一站是终端。",
+      "canonical": "设置|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_044",
+      "split": "external_frozen_v2",
+      "family_id": "295cf627f6143aab",
+      "stratum": "ordered pairs",
+      "prompt": "请先将记事本切到前台，用完这个入口后把计算器打开。",
+      "canonical": "记事本|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_045",
+      "split": "external_frozen_v2",
+      "family_id": "25117a02187342c0",
+      "stratum": "ordered pairs",
+      "prompt": "先打开便签给我确认，紧接着切换至邮件窗口。",
+      "canonical": "便签|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_046",
+      "split": "external_frozen_v2",
+      "family_id": "cf406ab982529a6c",
+      "stratum": "ordered pairs",
+      "prompt": "我想先看日历，再去云盘页面找资料。",
+      "canonical": "日历|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_047",
+      "split": "external_frozen_v2",
+      "family_id": "361d535e8bb9d389",
+      "stratum": "ordered pairs",
+      "prompt": "算账工具应先出现一次，完成打开之后再进入设置。",
+      "canonical": "计算|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_048",
+      "split": "external_frozen_v2",
+      "family_id": "a8c58f7a9a9a7cdb",
+      "stratum": "ordered pairs",
+      "prompt": "黑窗口要先看，随后换成文字编辑的记事本。",
+      "canonical": "终端|记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_049",
+      "split": "external_frozen_v2",
+      "family_id": "7e09b7160ea0bbac",
+      "stratum": "ordered pairs",
+      "prompt": "检查一下邮件入口能正常打开就转去云盘。",
+      "canonical": "邮件|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_050",
+      "split": "external_frozen_v2",
+      "family_id": "8724179653ed7f18",
+      "stratum": "ordered pairs",
+      "prompt": "从日历开始，随后让我看终端主窗口。",
+      "canonical": "日历|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_051",
+      "split": "external_frozen_v2",
+      "family_id": "de99a658355ca845",
+      "stratum": "ordered pairs",
+      "prompt": "先给我看配置面板的入口，第二个是便签应用。",
+      "canonical": "设置|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_052",
+      "split": "external_frozen_v2",
+      "family_id": "91bbb74b5c503799",
+      "stratum": "ordered pairs",
+      "prompt": "第一步打开记事本，下一步请呈现日历界面。",
+      "canonical": "记事本|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_053",
+      "split": "external_frozen_v2",
+      "family_id": "1a6fef2aed50f2c1",
+      "stratum": "ordered pairs",
+      "prompt": "我想前后对照两个页面，便签是第一项，配置面板是第二项。",
+      "canonical": "便签|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_054",
+      "split": "external_frozen_v2",
+      "family_id": "be379e7340e010ec",
+      "stratum": "ordered pairs",
+      "prompt": "去看一下云盘入口后立刻给我展开计算器。",
+      "canonical": "云盘|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_055",
+      "split": "external_frozen_v2",
+      "family_id": "923fce7b2503fb3e",
+      "stratum": "ordered pairs",
+      "prompt": "需要依次看到命令行界面和邮箱；最后停在邮箱。",
+      "canonical": "终端|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_056",
+      "split": "external_frozen_v2",
+      "family_id": "189361c8ecba42f4",
+      "stratum": "ordered pairs",
+      "prompt": "把计算器调出来一次，再移至便签的主界面。",
+      "canonical": "计算|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_057",
+      "split": "external_frozen_v2",
+      "family_id": "80f1bfbfc29fd806",
+      "stratum": "ordered pairs",
+      "prompt": "先把收件箱打开，之后请进文本编辑器等我。",
+      "canonical": "邮件|记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_058",
+      "split": "external_frozen_v2",
+      "family_id": "7b6c9e154f63e463",
+      "stratum": "ordered pairs",
+      "prompt": "日程工具先切到前台，结束后换去设置窗口。",
+      "canonical": "日历|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_059",
+      "split": "external_frozen_v2",
+      "family_id": "765743ee6b050b76",
+      "stratum": "ordered pairs",
+      "prompt": "云盘入口确认好以后，打开控制台。",
+      "canonical": "云盘|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_060",
+      "split": "external_frozen_v2",
+      "family_id": "197b9b5232404c54",
+      "stratum": "ordered pairs",
+      "prompt": "我打算先整理便签界面，随后转到日历，请按这个次序切。",
+      "canonical": "便签|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_061",
+      "split": "external_frozen_v2",
+      "family_id": "3e15a8fc514573e7",
+      "stratum": "ordered pairs",
+      "prompt": "配置面板打开过一次就行，跟着进入云盘。",
+      "canonical": "设置|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_062",
+      "split": "external_frozen_v2",
+      "family_id": "33e3c39a1bfd879b",
+      "stratum": "ordered pairs",
+      "prompt": "文本编辑窗口需要排在前，命令行窗口紧随其后。",
+      "canonical": "记事本|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_063",
+      "split": "external_frozen_v2",
+      "family_id": "afe87bc498444264",
+      "stratum": "ordered pairs",
+      "prompt": "先给我展示计算器，马上切去收件箱查看。",
+      "canonical": "计算|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_064",
+      "split": "external_frozen_v2",
+      "family_id": "e4d73a423dd9268c",
+      "stratum": "ordered pairs",
+      "prompt": "把终端打开作为第一个操作，接下来前往日历。",
+      "canonical": "终端|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_065",
+      "split": "external_frozen_v2",
+      "family_id": "f462521e8cd4cc85",
+      "stratum": "ordered pairs",
+      "prompt": "先访问便签入口，文章稍后再写；之后到云盘。",
+      "canonical": "便签|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_066",
+      "split": "external_frozen_v2",
+      "family_id": "c91d305ed39aaa81",
+      "stratum": "ordered pairs",
+      "prompt": "邮件页面先出来，然后我需要来到偏好设置。",
+      "canonical": "邮件|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_067",
+      "split": "external_frozen_v2",
+      "family_id": "faf22de3d3710957",
+      "stratum": "ordered pairs",
+      "prompt": "从日期页面转到算账工具，先实际打开一下日历。",
+      "canonical": "日历|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_068",
+      "split": "external_frozen_v2",
+      "family_id": "ab58c07e286eeda0",
+      "stratum": "ordered pairs",
+      "prompt": "我想先看到设置的页面，完成这一步再启动记事本。",
+      "canonical": "设置|记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_069",
+      "split": "external_frozen_v2",
+      "family_id": "8fa30fbd3793c970",
+      "stratum": "ordered pairs",
+      "prompt": "先在云盘窗口露个面，之后请进入邮件应用。",
+      "canonical": "云盘|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_070",
+      "split": "external_frozen_v2",
+      "family_id": "d183da3e1558accd",
+      "stratum": "ordered pairs",
+      "prompt": "计算器界面先给我瞧瞧，看过后切去终端。",
+      "canonical": "计算|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_071",
+      "split": "external_frozen_v2",
+      "family_id": "3a60ddd064794bf8",
+      "stratum": "ordered pairs",
+      "prompt": "编辑窗口先选记事本，随后选便签作为第二站。",
+      "canonical": "记事本|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_072",
+      "split": "external_frozen_v2",
+      "family_id": "9b74b5524e680c3b",
+      "stratum": "ordered pairs",
+      "prompt": "列一下顺序并照着做：终端窗口、设置窗口。",
+      "canonical": "终端|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_073",
+      "split": "external_frozen_v2",
+      "family_id": "fd3014a7a7dde41b",
+      "stratum": "ordered pairs",
+      "prompt": "麻烦我先到便签，打开后帮我换到计算器，不用计算。",
+      "canonical": "便签|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_074",
+      "split": "external_frozen_v2",
+      "family_id": "0914c06d5df8a27b",
+      "stratum": "ordered pairs",
+      "prompt": "从收信界面开始看，再看黑色的命令行界面。",
+      "canonical": "邮件|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_075",
+      "split": "external_frozen_v2",
+      "family_id": "96d9229247adbeb9",
+      "stratum": "ordered pairs",
+      "prompt": "日历启动一次以后就跳到便签；两个都要出现。",
+      "canonical": "日历|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_076",
+      "split": "external_frozen_v2",
+      "family_id": "3f139a3dea74a221",
+      "stratum": "ordered pairs",
+      "prompt": "先把资料入口云盘带到最前面，再给我记事本窗口。",
+      "canonical": "云盘|记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_077",
+      "split": "external_frozen_v2",
+      "family_id": "23fcb99aefa5bcd6",
+      "stratum": "ordered pairs",
+      "prompt": "想先了解设置面板是什么样子，第二步打开日历。",
+      "canonical": "设置|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_078",
+      "split": "external_frozen_v2",
+      "family_id": "8c572c7d3135154a",
+      "stratum": "ordered pairs",
+      "prompt": "算账界面先显一下，结束后转到文件所在的云盘。",
+      "canonical": "计算|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_079",
+      "split": "external_frozen_v2",
+      "family_id": "c3a115d45870f520",
+      "stratum": "ordered pairs",
+      "prompt": "先把文本编辑器显示出来，我接下来要到邮件。",
+      "canonical": "记事本|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_080",
+      "split": "external_frozen_v2",
+      "family_id": "7340624a9468f85d",
+      "stratum": "ordered pairs",
+      "prompt": "以终端作为起始应用，然后请把便签显示出来。",
+      "canonical": "终端|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_081",
+      "split": "external_frozen_v2",
+      "family_id": "18b4a929ab24b6e4",
+      "stratum": "ordered pairs",
+      "prompt": "先查看一下邮件窗口是否已经显示，再进入计算器。",
+      "canonical": "邮件|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_082",
+      "split": "external_frozen_v2",
+      "family_id": "b865adfa68fa54e3",
+      "stratum": "ordered pairs",
+      "prompt": "我想依序进入两个编辑工具，先便签，记事本压轴。",
+      "canonical": "便签|记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_083",
+      "split": "external_frozen_v2",
+      "family_id": "55beeb11bbb39b49",
+      "stratum": "ordered pairs",
+      "prompt": "第一个展示日程安排，接着展示收件箱。",
+      "canonical": "日历|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_084",
+      "split": "external_frozen_v2",
+      "family_id": "58504616bfaf2fac",
+      "stratum": "ordered pairs",
+      "prompt": "前面请从云盘开始打开，最后把焦点留给控制面板。",
+      "canonical": "云盘|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_085",
+      "split": "external_frozen_v2",
+      "family_id": "825232cd477c66b0",
+      "stratum": "ordered pairs",
+      "prompt": "先让配置工具露面一次，另一项是计算器，请随后打开。",
+      "canonical": "设置|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_086",
+      "split": "external_frozen_v2",
+      "family_id": "a225b2c1a0c573ca",
+      "stratum": "ordered pairs",
+      "prompt": "命令行没有下一条命令；打开终端后就转去云盘。",
+      "canonical": "终端|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_087",
+      "split": "external_frozen_v2",
+      "family_id": "909315469c9cea8b",
+      "stratum": "ordered pairs",
+      "prompt": "麻烦先打开算账工具，日期的事安排在它之后。",
+      "canonical": "计算|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_088",
+      "split": "external_frozen_v2",
+      "family_id": "fd28c30e4c4d30e3",
+      "stratum": "ordered pairs",
+      "prompt": "首先显示记事本入口，确认打开后把设置提上来。",
+      "canonical": "记事本|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_089",
+      "split": "external_frozen_v2",
+      "family_id": "938b7ac95ee04e96",
+      "stratum": "ordered pairs",
+      "prompt": "便签先进入，终端在第二步进入，给我这两次切换。",
+      "canonical": "便签|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_090",
+      "split": "external_frozen_v2",
+      "family_id": "c932d840bd10cdcf",
+      "stratum": "ordered pairs",
+      "prompt": "收件箱访问在前面，第二项工作是开启便签。",
+      "canonical": "邮件|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_091",
+      "split": "external_frozen_v2",
+      "family_id": "696b3bea707540ad",
+      "stratum": "ordered pairs",
+      "prompt": "先打开日程工具让我看到一下，再到记事本的位置。",
+      "canonical": "日历|记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_092",
+      "split": "external_frozen_v2",
+      "family_id": "cd59dc4cb1a96120",
+      "stratum": "ordered pairs",
+      "prompt": "先打开网盘的应用界面，我下一步去日历。",
+      "canonical": "云盘|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_093",
+      "split": "external_frozen_v2",
+      "family_id": "a038545634500ef7",
+      "stratum": "ordered pairs",
+      "prompt": "先进入设置面板，紧跟着打开邮箱查看。",
+      "canonical": "设置|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_094",
+      "split": "external_frozen_v2",
+      "family_id": "3580a3449f820d49",
+      "stratum": "ordered pairs",
+      "prompt": "把计算器叫出来作第一个窗口，最后留在记事本。",
+      "canonical": "计算|记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_095",
+      "split": "external_frozen_v2",
+      "family_id": "128bf5ab4de6194c",
+      "stratum": "ordered pairs",
+      "prompt": "终端打开后，切到计算器等我输入数字。",
+      "canonical": "终端|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_096",
+      "split": "external_frozen_v2",
+      "family_id": "b2157c0461e17887",
+      "stratum": "ordered pairs",
+      "prompt": "我需要实际打开记事本和云盘各一次，顺序如此。",
+      "canonical": "记事本|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_097",
+      "split": "external_frozen_v2",
+      "family_id": "1d42039c9b687dbc",
+      "stratum": "ordered pairs",
+      "prompt": "手头先要检查便签界面，再让我转入收信工具。",
+      "canonical": "便签|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_098",
+      "split": "external_frozen_v2",
+      "family_id": "5b8c79e9d5032a88",
+      "stratum": "ordered pairs",
+      "prompt": "先进入邮箱这个应用，别直接去日历；邮箱显示后才进日历。",
+      "canonical": "邮件|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_099",
+      "split": "external_frozen_v2",
+      "family_id": "fef4de8fe84723ba",
+      "stratum": "ordered pairs",
+      "prompt": "日历是现在要开的窗口，打开它之后再开网盘。",
+      "canonical": "日历|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_100",
+      "split": "external_frozen_v2",
+      "family_id": "72982d8e82d27f24",
+      "stratum": "ordered pairs",
+      "prompt": "先确认资料库窗口已经打开，再将注意力切换到命令行。",
+      "canonical": "云盘|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_101",
+      "split": "external_frozen_v2",
+      "family_id": "ed5437069ba5041b",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "上午工作环境先走邮箱，接着看日程，最后打开便签。",
+      "canonical": "邮件|日历|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_102",
+      "split": "external_frozen_v2",
+      "family_id": "c127c4e092098a72",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "按我说的次序访问三个工具：云盘先，设置居中，计算器最后。",
+      "canonical": "云盘|设置|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_103",
+      "split": "external_frozen_v2",
+      "family_id": "60af47d3a3f939b3",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "控制台先显示一下，下一次切换记事本，完成后去邮件。",
+      "canonical": "终端|记事本|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_104",
+      "split": "external_frozen_v2",
+      "family_id": "29d445960cc049e0",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "第一个窗口看配置，第二个找云盘，第三个切换日期页面。",
+      "canonical": "设置|云盘|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_105",
+      "split": "external_frozen_v2",
+      "family_id": "515416b88f0c2ac6",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "帮我把便签、收件箱、终端按这个顺序都实际打开。",
+      "canonical": "便签|邮件|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_106",
+      "split": "external_frozen_v2",
+      "family_id": "bf07c4b17a29dc34",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "先看数字计算器，再去行程安排，接下来进入云盘。",
+      "canonical": "计算|日历|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_107",
+      "split": "external_frozen_v2",
+      "family_id": "2bfb8de5ba7c35e4",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "文本编辑先到记事本，随后便签，最后请展示配置面板。",
+      "canonical": "记事本|便签|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_108",
+      "split": "external_frozen_v2",
+      "family_id": "87d7de4290a71bca",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "从日期界面起步，到命令行停一下，再来到计算器。",
+      "canonical": "日历|终端|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_109",
+      "split": "external_frozen_v2",
+      "family_id": "12ef5c770a5eb2db",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "先去邮件窗口，第二步给我资料库，第三步进入记事本。",
+      "canonical": "邮件|云盘|记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_110",
+      "split": "external_frozen_v2",
+      "family_id": "eb5eff15c8b42dbc",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "设置界面需要头一个检查，接着打开计算器，收尾切到终端。",
+      "canonical": "设置|计算|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_111",
+      "split": "external_frozen_v2",
+      "family_id": "4d15c3b15962ec86",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "把待办便签先前置，然后配置界面，再来邮件工具。",
+      "canonical": "便签|设置|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_112",
+      "split": "external_frozen_v2",
+      "family_id": "2fbe60b1594b1619",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "我想从网盘窗口走到邮箱，再走到日历，请三者都访问。",
+      "canonical": "云盘|邮件|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_113",
+      "split": "external_frozen_v2",
+      "family_id": "95f9ca7e492ce242",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "命令行界面开过以后查看日期页面，紧跟着来便签。",
+      "canonical": "终端|日历|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_114",
+      "split": "external_frozen_v2",
+      "family_id": "d9afebc3be56c50f",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "算账工具排首位，记事本排第二位，云盘排末位。",
+      "canonical": "计算|记事本|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_115",
+      "split": "external_frozen_v2",
+      "family_id": "5e625a39da19c7d8",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "麻烦记事本先入场，其次邮箱，偏好设置最后打开。",
+      "canonical": "记事本|邮件|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_116",
+      "split": "external_frozen_v2",
+      "family_id": "5cd95695913f2aef",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "日期工具开始，第二项便签应用，第三项终端界面。",
+      "canonical": "日历|便签|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_117",
+      "split": "external_frozen_v2",
+      "family_id": "d76092b67de30330",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "请先打开邮件，然后看设置页面，结束后返回邮件。",
+      "canonical": "邮件|设置|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_118",
+      "split": "external_frozen_v2",
+      "family_id": "c82f2e9e4f6b44bb",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "日历窗口先显示，再去云盘，最后重新回到日历。",
+      "canonical": "日历|云盘|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_119",
+      "split": "external_frozen_v2",
+      "family_id": "4f397caac984dc3e",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "资料库先访问一下，紧接着便签，随后返回资料库。",
+      "canonical": "云盘|便签|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_120",
+      "split": "external_frozen_v2",
+      "family_id": "802e15d11a7e91b4",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "终端先开起来，途中进计算器一次，之后回终端。",
+      "canonical": "终端|计算|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_121",
+      "split": "external_frozen_v2",
+      "family_id": "1bd14f37ec897f87",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "我需要便签和邮箱的对照，便签开始，邮箱居中，再回来便签。",
+      "canonical": "便签|邮件|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_122",
+      "split": "external_frozen_v2",
+      "family_id": "4dec8dd5066c9b4a",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "从记事本起步去设置，完成后一定切回原先的记事本。",
+      "canonical": "记事本|设置|记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_123",
+      "split": "external_frozen_v2",
+      "family_id": "ef0fc25c0bba9921",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "第一站计算器，第二站日程，第三站重新回计算器。",
+      "canonical": "计算|日历|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_124",
+      "split": "external_frozen_v2",
+      "family_id": "d82a7edcf7e19c3b",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "把配置界面显出来，然后去黑窗口看看，再回配置界面。",
+      "canonical": "设置|终端|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_125",
+      "split": "external_frozen_v2",
+      "family_id": "24ae8054922d75de",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "邮件入口请连续打开两次，之后切日历。",
+      "canonical": "邮件|邮件|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_126",
+      "split": "external_frozen_v2",
+      "family_id": "f11879633145f73e",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "先打开便签这个应用两遍，云盘放在这两次之后。",
+      "canonical": "便签|便签|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_127",
+      "split": "external_frozen_v2",
+      "family_id": "1f0f7e8eeb8fefb1",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "请执行两次打开终端的指令，再执行一次打开记事本。",
+      "canonical": "终端|终端|记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_128",
+      "split": "external_frozen_v2",
+      "family_id": "d4027937a16aa698",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "两次打开设置后，再来计算器，操作不要合并。",
+      "canonical": "设置|设置|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_129",
+      "split": "external_frozen_v2",
+      "family_id": "7a5c503063e4c25d",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "先要日历的打开步骤重复一下，完成两次再进邮件。",
+      "canonical": "日历|日历|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_130",
+      "split": "external_frozen_v2",
+      "family_id": "ec0f0de3082ead06",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "云盘的入口要重新打开一次，两个云盘步骤结束后换便签。",
+      "canonical": "云盘|云盘|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_131",
+      "split": "external_frozen_v2",
+      "family_id": "9639e9b73aee320b",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "先来到记事本，然后找到计算器，最后把便签放在前台。",
+      "canonical": "记事本|计算|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_132",
+      "split": "external_frozen_v2",
+      "family_id": "3af99910c181a89e",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "第一件事打开命令行，邮件居于中间，随后文本编辑器。",
+      "canonical": "终端|邮件|记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_133",
+      "split": "external_frozen_v2",
+      "family_id": "a5e72e4ffb9d468c",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "网盘主窗口、终端及设置，请依此三次换窗。",
+      "canonical": "云盘|终端|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_134",
+      "split": "external_frozen_v2",
+      "family_id": "bf77e562bb6d6a43",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "先日期应用，再算账应用，邮件留作第三项。",
+      "canonical": "日历|计算|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_135",
+      "split": "external_frozen_v2",
+      "family_id": "328805af03a7a6ed",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "帮我走一遍便签到日历、日历到云盘的流程。",
+      "canonical": "便签|日历|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_136",
+      "split": "external_frozen_v2",
+      "family_id": "ffdc0116033a0133",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "顺序是配置页面、便签工具、终端窗口，一个都别跳。",
+      "canonical": "设置|便签|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_137",
+      "split": "external_frozen_v2",
+      "family_id": "3290d0651b3a6afa",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "先显示邮箱，然后记事本界面出现一次，最终到设置。",
+      "canonical": "邮件|记事本|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_138",
+      "split": "external_frozen_v2",
+      "family_id": "785908160a99b7b6",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "我需要依次看计算器、网盘和终端，不要求其它动作。",
+      "canonical": "计算|云盘|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_139",
+      "split": "external_frozen_v2",
+      "family_id": "91791c9f6b1276a3",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "打开文本编辑器，接下来打开日历，最后访问备忘录。",
+      "canonical": "记事本|日历|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_140",
+      "split": "external_frozen_v2",
+      "family_id": "0d93b69f823e890a",
+      "stratum": "ordered triples and repeated navigation",
+      "prompt": "把终端举到最前，下一项配置窗口，最后一项收件箱。",
+      "canonical": "终端|设置|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_141",
+      "split": "external_frozen_v2",
+      "family_id": "caf114851cbdf549",
+      "stratum": "revisions and negation",
+      "prompt": "我本来准备开日历，但现在只需要邮箱，日历不必打开。",
+      "canonical": "邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_142",
+      "split": "external_frozen_v2",
+      "family_id": "f3f1c54f68c36390",
+      "stratum": "revisions and negation",
+      "prompt": "请略过计算器；真正要看的界面是设置。",
+      "canonical": "设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_143",
+      "split": "external_frozen_v2",
+      "family_id": "b8556d48e8e49bac",
+      "stratum": "revisions and negation",
+      "prompt": "刚要进入网盘又改变想法，目标改到便签即可。",
+      "canonical": "便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_144",
+      "split": "external_frozen_v2",
+      "family_id": "def0598e35aac2ae",
+      "stratum": "revisions and negation",
+      "prompt": "不是终端页面，我要显示的是日期工具日历。",
+      "canonical": "日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_145",
+      "split": "external_frozen_v2",
+      "family_id": "2c891670fe440584",
+      "stratum": "revisions and negation",
+      "prompt": "便签先不考虑，直接进入记事本完成这次指令。",
+      "canonical": "记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_146",
+      "split": "external_frozen_v2",
+      "family_id": "43bdfacad3c88ccd",
+      "stratum": "revisions and negation",
+      "prompt": "原先想看邮件，现在确定要的其实是计算器。",
+      "canonical": "计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_147",
+      "split": "external_frozen_v2",
+      "family_id": "ee37a682000456f6",
+      "stratum": "revisions and negation",
+      "prompt": "不用把设置打开，帮我将焦点放到云盘。",
+      "canonical": "云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_148",
+      "split": "external_frozen_v2",
+      "family_id": "e455dde2902805e0",
+      "stratum": "revisions and negation",
+      "prompt": "记事本的请求作废，换成呼出终端窗口。",
+      "canonical": "终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_149",
+      "split": "external_frozen_v2",
+      "family_id": "6960ef3c9b196831",
+      "stratum": "revisions and negation",
+      "prompt": "两个候选应用原本是便签和邮箱，最后只选邮箱。",
+      "canonical": "邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_150",
+      "split": "external_frozen_v2",
+      "family_id": "278ca0af9eeb6f41",
+      "stratum": "revisions and negation",
+      "prompt": "如果你听到我先前说计算器，那句不要算数；进入日历。",
+      "canonical": "日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_151",
+      "split": "external_frozen_v2",
+      "family_id": "1c51a6de725c835c",
+      "stratum": "revisions and negation",
+      "prompt": "打开终端这句话撤回，便签才是我要的入口。",
+      "canonical": "便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_152",
+      "split": "external_frozen_v2",
+      "family_id": "e40c324b4c017fa3",
+      "stratum": "revisions and negation",
+      "prompt": "我改主意了，先别启动网盘，启动设置就好。",
+      "canonical": "设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_153",
+      "split": "external_frozen_v2",
+      "family_id": "e0fdb71a8cb01c71",
+      "stratum": "revisions and negation",
+      "prompt": "邮箱放到下一次再看，这次请只来计算器。",
+      "canonical": "计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_154",
+      "split": "external_frozen_v2",
+      "family_id": "9131cae9074047cd",
+      "stratum": "revisions and negation",
+      "prompt": "日历不是本次的目标，实际应该打开记事本。",
+      "canonical": "记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_155",
+      "split": "external_frozen_v2",
+      "family_id": "4e43ab2dd5e75d92",
+      "stratum": "revisions and negation",
+      "prompt": "不要去云盘那里，控制台才是现在要打开的。",
+      "canonical": "终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_156",
+      "split": "external_frozen_v2",
+      "family_id": "c571c41f79efb2a8",
+      "stratum": "revisions and negation",
+      "prompt": "开始时想访问邮件，不过先不做；切到云盘。",
+      "canonical": "云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_157",
+      "split": "external_frozen_v2",
+      "family_id": "886ee2c954aa165f",
+      "stratum": "revisions and negation",
+      "prompt": "别开终端；改为先邮件后日历，按新顺序。",
+      "canonical": "邮件|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_158",
+      "split": "external_frozen_v2",
+      "family_id": "ddbcae9ae01b242b",
+      "stratum": "revisions and negation",
+      "prompt": "计算器那一项取消，本轮先便签再云盘。",
+      "canonical": "便签|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_159",
+      "split": "external_frozen_v2",
+      "family_id": "5e7735977ec5063a",
+      "stratum": "revisions and negation",
+      "prompt": "不需要日历的原任务了，请改成设置随后记事本。",
+      "canonical": "设置|记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_160",
+      "split": "external_frozen_v2",
+      "family_id": "c7beccf24139db93",
+      "stratum": "revisions and negation",
+      "prompt": "原来的云盘指令不再做，新的安排从日历走到邮件。",
+      "canonical": "日历|邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_161",
+      "split": "external_frozen_v2",
+      "family_id": "95bbdff600876bb0",
+      "stratum": "revisions and negation",
+      "prompt": "把刚想的便签丢掉；先开计算器，然后切到命令行。",
+      "canonical": "计算|终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_162",
+      "split": "external_frozen_v2",
+      "family_id": "32af266d50893c6b",
+      "stratum": "revisions and negation",
+      "prompt": "不要执行邮件那一步，新顺序是终端、设置。",
+      "canonical": "终端|设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_163",
+      "split": "external_frozen_v2",
+      "family_id": "544a8104ef14a694",
+      "stratum": "revisions and negation",
+      "prompt": "本来要去计算器，作废！改为先记事本再便签。",
+      "canonical": "记事本|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_164",
+      "split": "external_frozen_v2",
+      "family_id": "192c34556f6f5305",
+      "stratum": "revisions and negation",
+      "prompt": "终端访问先取消，改为云盘和日历依次出现。",
+      "canonical": "云盘|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_165",
+      "split": "external_frozen_v2",
+      "family_id": "a67e0c5c88e735f5",
+      "stratum": "revisions and negation",
+      "prompt": "我说过想看设置，纠正一下，这回去收件箱。",
+      "canonical": "邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_166",
+      "split": "external_frozen_v2",
+      "family_id": "9a196fe8828aa789",
+      "stratum": "revisions and negation",
+      "prompt": "报的是日历没错，但现在我选择便签作为新的目标。",
+      "canonical": "便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_167",
+      "split": "external_frozen_v2",
+      "family_id": "c0dac25e2175c860",
+      "stratum": "revisions and negation",
+      "prompt": "请忽略前面的云盘，把计算器马上打开。",
+      "canonical": "计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_168",
+      "split": "external_frozen_v2",
+      "family_id": "147f6dfccedca7a4",
+      "stratum": "revisions and negation",
+      "prompt": "唤出便签的计划取消掉，帮我改开文本编辑器。",
+      "canonical": "记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_169",
+      "split": "external_frozen_v2",
+      "family_id": "d2b9ccf31e45d124",
+      "stratum": "revisions and negation",
+      "prompt": "此刻需要命令行，别把我带到邮件窗口。",
+      "canonical": "终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_170",
+      "split": "external_frozen_v2",
+      "family_id": "034dce53a45b4134",
+      "stratum": "revisions and negation",
+      "prompt": "不是要记录文字，不去记事本，我要设置。",
+      "canonical": "设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_171",
+      "split": "external_frozen_v2",
+      "family_id": "4453f273bdd96e42",
+      "stratum": "revisions and negation",
+      "prompt": "不再去便签记事；请打开日程安排工具。",
+      "canonical": "日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_172",
+      "split": "external_frozen_v2",
+      "family_id": "d8eaee44a32b730d",
+      "stratum": "revisions and negation",
+      "prompt": "听我重新确认：计算器取消，真正要来的是资料库。",
+      "canonical": "云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_173",
+      "split": "external_frozen_v2",
+      "family_id": "5eeb120ffd2b1fef",
+      "stratum": "revisions and negation",
+      "prompt": "不用了，前边说的终端不要管，换邮箱。",
+      "canonical": "邮件",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_174",
+      "split": "external_frozen_v2",
+      "family_id": "bc802503b0bec0b7",
+      "stratum": "revisions and negation",
+      "prompt": "邮件不用在这一轮出现，便签一个窗口便够了。",
+      "canonical": "便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_175",
+      "split": "external_frozen_v2",
+      "family_id": "678f933219f5e705",
+      "stratum": "revisions and negation",
+      "prompt": "我刚才提到日历只是顺口一说，请到算账工具。",
+      "canonical": "计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_176",
+      "split": "external_frozen_v2",
+      "family_id": "a27ccbd7f655f4b6",
+      "stratum": "revisions and negation",
+      "prompt": "设置不用开了，去记事本就可以，只有这一项。",
+      "canonical": "记事本",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_177",
+      "split": "external_frozen_v2",
+      "family_id": "f29e81e82992fedc",
+      "stratum": "revisions and negation",
+      "prompt": "前置应用不要选日历，应该是命令行工具。",
+      "canonical": "终端",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_178",
+      "split": "external_frozen_v2",
+      "family_id": "72f96c76d3155766",
+      "stratum": "revisions and negation",
+      "prompt": "我没有让你去便签，实际上是需要云盘界面。",
+      "canonical": "云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_179",
+      "split": "external_frozen_v2",
+      "family_id": "10cc952e6f9cd0da",
+      "stratum": "revisions and negation",
+      "prompt": "网盘那个想法不要了，把日历叫出来看看。",
+      "canonical": "日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_180",
+      "split": "external_frozen_v2",
+      "family_id": "f02bd5f51ff526d1",
+      "stratum": "revisions and negation",
+      "prompt": "最开始说的邮件当我没说，打开配置面板。",
+      "canonical": "设置",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_181",
+      "split": "external_frozen_v2",
+      "family_id": "cefdeee2d7e40c1c",
+      "stratum": "literal saved",
+      "prompt": "请打开便签，把「清晨任务A17」写好并保存。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "清晨任务A17",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_182",
+      "split": "external_frozen_v2",
+      "family_id": "7a34f9fccedcce40",
+      "stratum": "literal saved",
+      "prompt": "到记事本把「样品复核完成」作为文本保存下来。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "样品复核完成",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_183",
+      "split": "external_frozen_v2",
+      "family_id": "0ae2a79b58e17ad0",
+      "stratum": "literal saved",
+      "prompt": "替我在便签窗口保存文字「周四十点复盘」。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "周四十点复盘",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_184",
+      "split": "external_frozen_v2",
+      "family_id": "4692d7d94073888e",
+      "stratum": "literal saved",
+      "prompt": "麻烦访问记事本，写下「本页先验收」，完成后保存。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "本页先验收",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_185",
+      "split": "external_frozen_v2",
+      "family_id": "00e755400a89ebe5",
+      "stratum": "literal saved",
+      "prompt": "先展示便签，随即输入「蓝色标记已检查」，并将文字保存。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "蓝色标记已检查",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_186",
+      "split": "external_frozen_v2",
+      "family_id": "5cda72ff9b3d59d0",
+      "stratum": "literal saved",
+      "prompt": "在记事本编辑区留下「草案Q已阅读」，不要漏掉保存操作。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "草案Q已阅读",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_187",
+      "split": "external_frozen_v2",
+      "family_id": "b6d5fed9d806af7f",
+      "stratum": "literal saved",
+      "prompt": "便签现在需要新记录，请保存「留待晚些确认」。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "留待晚些确认",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_188",
+      "split": "external_frozen_v2",
+      "family_id": "b6bd14d0493d9f79",
+      "stratum": "literal saved",
+      "prompt": "帮我启动记事本并录入「会议桌旁的材料」，记得保存文本。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "会议桌旁的材料",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_189",
+      "split": "external_frozen_v2",
+      "family_id": "a09f93595cb78233",
+      "stratum": "literal saved",
+      "prompt": "用便签记这一行「项目清单07」，然后保存好。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "项目清单07",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_190",
+      "split": "external_frozen_v2",
+      "family_id": "9a770f8a78a9a25c",
+      "stratum": "literal saved",
+      "prompt": "打开文本编辑器，将「记录室温26度」输入进去，最后保存。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "记录室温26度",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_191",
+      "split": "external_frozen_v2",
+      "family_id": "6f033489c5c99152",
+      "stratum": "literal saved",
+      "prompt": "现在到了记便签的时候，请前往便签，写入「重新核对B版」并保存。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "重新核对B版",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_192",
+      "split": "external_frozen_v2",
+      "family_id": "a9a980722dbdef77",
+      "stratum": "literal saved",
+      "prompt": "请打开记事本把文字「下一轮见周报」保存为这一轮记录。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "下一轮见周报",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_193",
+      "split": "external_frozen_v2",
+      "family_id": "8863f2ba232370c1",
+      "stratum": "literal saved",
+      "prompt": "切换到便签并保存「保持这行原样」。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "保持这行原样",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_194",
+      "split": "external_frozen_v2",
+      "family_id": "dcd702c98d95bb7c",
+      "stratum": "literal saved",
+      "prompt": "先把记事本叫出来，录入「编号X04已读」且保存内容。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "编号X04已读",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_195",
+      "split": "external_frozen_v2",
+      "family_id": "bbb2e4fdab26d9fc",
+      "stratum": "literal saved",
+      "prompt": "麻烦把便签入口打开，写下这几个字「观察区不变」再保存。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "观察区不变",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_196",
+      "split": "external_frozen_v2",
+      "family_id": "6c96f85ad7987506",
+      "stratum": "literal saved",
+      "prompt": "在记事本页面记录「第一次记录结束」，完成写入以后保存。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "第一次记录结束",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_197",
+      "split": "external_frozen_v2",
+      "family_id": "dce40383b1aaae4a",
+      "stratum": "literal saved",
+      "prompt": "我要留个便签；打开它，保存「测试日期待补」即可。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "测试日期待补",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_198",
+      "split": "external_frozen_v2",
+      "family_id": "b7a3fcd6940c58e3",
+      "stratum": "literal saved",
+      "prompt": "到记事本保存原句「先别打开邮件」，引号内仅是文字。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "先别打开邮件",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_199",
+      "split": "external_frozen_v2",
+      "family_id": "18152a8eba4d6c68",
+      "stratum": "literal saved",
+      "prompt": "将「设置暂时不动」原封不动保存到便签。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "设置暂时不动",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_200",
+      "split": "external_frozen_v2",
+      "family_id": "41eda8bd85160378",
+      "stratum": "literal saved",
+      "prompt": "进入记事本，把「文件标记Beta9」录进编辑器并保存。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "文件标记Beta9",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_201",
+      "split": "external_frozen_v2",
+      "family_id": "3e641efd4eff8835",
+      "stratum": "literal draft",
+      "prompt": "便签打开以后，只把「暂录提纲C3」录入，暂不保存。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "暂录提纲C3",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_202",
+      "split": "external_frozen_v2",
+      "family_id": "a5a8875b8e02be51",
+      "stratum": "literal draft",
+      "prompt": "进记事本，把「初稿乙六」作为草稿输入，别保存。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "初稿乙六",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_203",
+      "split": "external_frozen_v2",
+      "family_id": "dc1c898046774226",
+      "stratum": "literal draft",
+      "prompt": "麻烦去便签，仅输入「待确定名单」，不要保存它。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "待确定名单",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_204",
+      "split": "external_frozen_v2",
+      "family_id": "5ae28b81d2d1ed1f",
+      "stratum": "literal draft",
+      "prompt": "打开记事本，只输入「晚间备选方案」，保存稍后再做。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "晚间备选方案",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_205",
+      "split": "external_frozen_v2",
+      "family_id": "513e8417e3878e36",
+      "stratum": "literal draft",
+      "prompt": "把便签界面带出来，临时写下「草图第02页」，不保存。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "草图第02页",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_206",
+      "split": "external_frozen_v2",
+      "family_id": "82099eabeb2c818d",
+      "stratum": "literal draft",
+      "prompt": "去记事本输入「文字仍需复阅」，请不要保存文本。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "文字仍需复阅",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_207",
+      "split": "external_frozen_v2",
+      "family_id": "e5cba8fbbe3bb71a",
+      "stratum": "literal draft",
+      "prompt": "现在用便签暂记「计划尚未批准」，只写草稿。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "计划尚未批准",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_208",
+      "split": "external_frozen_v2",
+      "family_id": "cb602a54d1dc11fb",
+      "stratum": "literal draft",
+      "prompt": "先开记事本，只写草稿「手动确认之前」，我另外决定何时保存。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "手动确认之前",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_209",
+      "split": "external_frozen_v2",
+      "family_id": "123ba054dd5ac41d",
+      "stratum": "literal draft",
+      "prompt": "仅在便签里输入文字「第二阶段待定」，不用保存。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "第二阶段待定",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_210",
+      "split": "external_frozen_v2",
+      "family_id": "5b8e1fa3a82a17d2",
+      "stratum": "literal draft",
+      "prompt": "打开文字编辑工具记事本，输入「草案标记X5」后别保存。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "草案标记X5",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_211",
+      "split": "external_frozen_v2",
+      "family_id": "142864ced9468027",
+      "stratum": "literal draft",
+      "prompt": "给我打开便签并暂时输入「午后重看材料」，先别保存。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "午后重看材料",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_212",
+      "split": "external_frozen_v2",
+      "family_id": "833b45510a5fb9c0",
+      "stratum": "literal draft",
+      "prompt": "去文本编辑器录入「下一项稍候」，本次不保存。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "下一项稍候",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_213",
+      "split": "external_frozen_v2",
+      "family_id": "5bfcdaace0a39ff7",
+      "stratum": "literal draft",
+      "prompt": "到便签只输入「日历先别打开」这段文本，别保存。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "日历先别打开",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_214",
+      "split": "external_frozen_v2",
+      "family_id": "4696a45fc883c273",
+      "stratum": "literal draft",
+      "prompt": "到记事本只输入文字「不要改设置」，不保存。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "不要改设置",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_215",
+      "split": "external_frozen_v2",
+      "family_id": "dec9962acc1e7634",
+      "stratum": "literal draft",
+      "prompt": "便签中先填「仅供复核页三」，不要做保存。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "仅供复核页三",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_216",
+      "split": "external_frozen_v2",
+      "family_id": "cd01bf98e0b9c2fb",
+      "stratum": "literal draft",
+      "prompt": "请启动记事本写一行「标本观察初稿」，只输入而不保存。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "标本观察初稿",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_217",
+      "split": "external_frozen_v2",
+      "family_id": "44ff5a2ea72fa353",
+      "stratum": "literal draft",
+      "prompt": "请让便签前置，草稿区录入「临时工作清单83」，等等再保存。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "临时工作清单83",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_218",
+      "split": "external_frozen_v2",
+      "family_id": "1466f9f479db03aa",
+      "stratum": "literal draft",
+      "prompt": "用记事本临时写「表格要再检查」，这次不用保存。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "表格要再检查",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_219",
+      "split": "external_frozen_v2",
+      "family_id": "39c94f287f0b64bc",
+      "stratum": "literal draft",
+      "prompt": "我想看便签里刚输入的「暂不发布的文字」，请只写入，不保存。",
+      "canonical": "便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "暂不发布的文字",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_220",
+      "split": "external_frozen_v2",
+      "family_id": "68a9f6c659ae8733",
+      "stratum": "literal draft",
+      "prompt": "将记事本打开，录入「记录结点尚未定」但先不保存。",
+      "canonical": "记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "记录结点尚未定",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_221",
+      "split": "external_frozen_v2",
+      "family_id": "6ec58fab66573096",
+      "stratum": "calculations",
+      "prompt": "打开计算器，用里面的数字键得出 17+29= 这一算式结果。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_222",
+      "split": "external_frozen_v2",
+      "family_id": "8c704e12aa8ff978",
+      "stratum": "calculations",
+      "prompt": "麻烦叫出计算器，按一下这个减法：86-43=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_223",
+      "split": "external_frozen_v2",
+      "family_id": "5ee6f616f2abf292",
+      "stratum": "calculations",
+      "prompt": "去算账工具上演示乘法 13*9=，请实际列出按键操作。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_224",
+      "split": "external_frozen_v2",
+      "family_id": "e22fe1e585f45524",
+      "stratum": "calculations",
+      "prompt": "需要核对一次加法，把计算器带出来完成 41+38=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_225",
+      "split": "external_frozen_v2",
+      "family_id": "ed4e0892813d748f",
+      "stratum": "calculations",
+      "prompt": "进入计算器后输入 92-57=，就是这串按键。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_5",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_226",
+      "split": "external_frozen_v2",
+      "family_id": "dbc6357f0df54b96",
+      "stratum": "calculations",
+      "prompt": "帮我在计算器操作乘以六的式子 24*6=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_227",
+      "split": "external_frozen_v2",
+      "family_id": "9d0aded16232d215",
+      "stratum": "calculations",
+      "prompt": "我想看到计算界面的 18+73= 结果，请打开计算器来做。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_228",
+      "split": "external_frozen_v2",
+      "family_id": "797c5d1501a12229",
+      "stratum": "calculations",
+      "prompt": "请用计算器完成这道简单减法 75-28=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_5",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_229",
+      "split": "external_frozen_v2",
+      "family_id": "1ea008dfddfd7272",
+      "stratum": "calculations",
+      "prompt": "需要看到计算器按键后的结果，请在那里敲出 22*7=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_230",
+      "split": "external_frozen_v2",
+      "family_id": "3d1df1ad1d050dc8",
+      "stratum": "calculations",
+      "prompt": "把算账窗口切到前台，按顺序键入 16+48=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_231",
+      "split": "external_frozen_v2",
+      "family_id": "6a2bd71dafba6a53",
+      "stratum": "calculations",
+      "prompt": "前往计算器窗口，核算 67-19= 的值。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_232",
+      "split": "external_frozen_v2",
+      "family_id": "4850fe3dff4168f9",
+      "stratum": "calculations",
+      "prompt": "请启动计算器，这个乘法 31*4= 交给它。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_233",
+      "split": "external_frozen_v2",
+      "family_id": "c80d79e0f3ac735c",
+      "stratum": "calculations",
+      "prompt": "把计算器调来，用实际输入处理 54+27=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_5",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_234",
+      "split": "external_frozen_v2",
+      "family_id": "b8d0ce30c7defed5",
+      "stratum": "calculations",
+      "prompt": "我想利用计算器看一遍 88-21= 的数字。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_235",
+      "split": "external_frozen_v2",
+      "family_id": "b30985c7e823630b",
+      "stratum": "calculations",
+      "prompt": "唤出算账小工具并输入乘式 29*3=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_236",
+      "split": "external_frozen_v2",
+      "family_id": "5d623357a971d9e8",
+      "stratum": "calculations",
+      "prompt": "在计算器界面进行 47+35= 这次求和。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_5",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_237",
+      "split": "external_frozen_v2",
+      "family_id": "39a0e83b947a9061",
+      "stratum": "calculations",
+      "prompt": "给我打开计算器逐键输入减法 83-46=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_238",
+      "split": "external_frozen_v2",
+      "family_id": "772192a9a774f1b0",
+      "stratum": "calculations",
+      "prompt": "帮忙在计算器里演算 12*8=，最后按等号。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_239",
+      "split": "external_frozen_v2",
+      "family_id": "b2c554726a5149c0",
+      "stratum": "calculations",
+      "prompt": "我想核对合计，请叫出计算器按出 36+57=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_5",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_240",
+      "split": "external_frozen_v2",
+      "family_id": "479c34952d968fc6",
+      "stratum": "calculations",
+      "prompt": "请别手算，只打开计算器录入 74-39=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_241",
+      "split": "external_frozen_v2",
+      "family_id": "398ab291a023fd0d",
+      "stratum": "calculations",
+      "prompt": "去计算器用数字和乘号以及等号完成 26*5=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_5",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_242",
+      "split": "external_frozen_v2",
+      "family_id": "3150b6a6a99f6158",
+      "stratum": "calculations",
+      "prompt": "希望屏幕上出现计算结果，进入计算器输入 43+19=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_243",
+      "split": "external_frozen_v2",
+      "family_id": "962878c3d0590f62",
+      "stratum": "calculations",
+      "prompt": "有个差额要查，在计算器做 91-34=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_244",
+      "split": "external_frozen_v2",
+      "family_id": "fb3017244627f6a0",
+      "stratum": "calculations",
+      "prompt": "打开计算器，帮我实际操作 34*2= 的乘法。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_245",
+      "split": "external_frozen_v2",
+      "family_id": "5e780f0df715e40c",
+      "stratum": "calculations",
+      "prompt": "这两笔要合起来，请在计算器完成 68+23=。",
+      "canonical": "计算|计算",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_246",
+      "split": "external_frozen_v2",
+      "family_id": "fd2f75ede040a12b",
+      "stratum": "sliders",
+      "prompt": "设置面板打开后，把百分比滑杆拖到 17% 的位置。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          17.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_247",
+      "split": "external_frozen_v2",
+      "family_id": "b14e9124227addaf",
+      "stratum": "sliders",
+      "prompt": "需要调节一个比例，先进入设置，再把滑块设置在 83%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          83.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_248",
+      "split": "external_frozen_v2",
+      "family_id": "d700cfa15a5e0efb",
+      "stratum": "sliders",
+      "prompt": "请来到配置界面，将滑动控制条拉到 46% 处。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          46.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_249",
+      "split": "external_frozen_v2",
+      "family_id": "fb94d156aee2de98",
+      "stratum": "sliders",
+      "prompt": "打开设置窗口，拖动其中的滑块直至 29%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          29.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_250",
+      "split": "external_frozen_v2",
+      "family_id": "388ae78b4ca23cb2",
+      "stratum": "sliders",
+      "prompt": "我打算用七成多的刻度，请去设置把滑块定位为 72%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          72.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_251",
+      "split": "external_frozen_v2",
+      "family_id": "baa3f322c1cc2801",
+      "stratum": "sliders",
+      "prompt": "设置界面那个能拖的旋钮，打开页面后调整到 58%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          58.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_252",
+      "split": "external_frozen_v2",
+      "family_id": "24dd72dc79b89f0c",
+      "stratum": "sliders",
+      "prompt": "麻烦进入设置，让百分比滑块停在 9%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          9.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_253",
+      "split": "external_frozen_v2",
+      "family_id": "bbd39e80fd42ab8a",
+      "stratum": "sliders",
+      "prompt": "把设置面板叫出来，并将那个比例控制杆移动到 91%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          91.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_254",
+      "split": "external_frozen_v2",
+      "family_id": "f60909f3435f81d8",
+      "stratum": "sliders",
+      "prompt": "到设置工具后，给我拖一下滑块到 34% 刻度。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          34.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_255",
+      "split": "external_frozen_v2",
+      "family_id": "70d25fa0a9401423",
+      "stratum": "sliders",
+      "prompt": "我需要把设置中的滑动条指针放在 67%，请前往该窗口完成。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          67.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_256",
+      "split": "external_frozen_v2",
+      "family_id": "3c27db0a0a2507a6",
+      "stratum": "sliders",
+      "prompt": "请展示配置窗口，将其中百分比拉杆定格在 12%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          12.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_257",
+      "split": "external_frozen_v2",
+      "family_id": "203fc04253a8420f",
+      "stratum": "sliders",
+      "prompt": "进入偏好设置，滑块这次调到 49% 就好。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          49.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_258",
+      "split": "external_frozen_v2",
+      "family_id": "c8df3cbafe86788e",
+      "stratum": "sliders",
+      "prompt": "帮我把设置窗口里的比例条拨至 76% 的点位。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          76.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_259",
+      "split": "external_frozen_v2",
+      "family_id": "3edc1b275998606d",
+      "stratum": "sliders",
+      "prompt": "去设置调整唯一那条滑块，使数值成为 23%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          23.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_260",
+      "split": "external_frozen_v2",
+      "family_id": "aa7d468577fa62a9",
+      "stratum": "sliders",
+      "prompt": "先启动设置，接下来把那个百分数控件拉到 87%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          87.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_261",
+      "split": "external_frozen_v2",
+      "family_id": "20c08c354d827121",
+      "stratum": "sliders",
+      "prompt": "麻烦到偏好页的位置，移动滑动条直到显示 43%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          43.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_262",
+      "split": "external_frozen_v2",
+      "family_id": "6bbce470eaa2eb55",
+      "stratum": "sliders",
+      "prompt": "需要接近最低刻度；打开设置然后将滑块调成 6%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          6.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_263",
+      "split": "external_frozen_v2",
+      "family_id": "27bb25947e64b45c",
+      "stratum": "sliders",
+      "prompt": "在设置应用把滑块拖到更靠右的 95%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          95.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_264",
+      "split": "external_frozen_v2",
+      "family_id": "d2ba2f2543274308",
+      "stratum": "sliders",
+      "prompt": "让我看到设置窗口以后，请让拉杆准确停于 37%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          37.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_265",
+      "split": "external_frozen_v2",
+      "family_id": "c95afd1bfa66e027",
+      "stratum": "sliders",
+      "prompt": "先切至控制面板，再将滑动百分值定位在 64%。",
+      "canonical": "设置|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          64.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_266",
+      "split": "external_frozen_v2",
+      "family_id": "f7ee2fb9302e6272",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "请在打开设置后点按一次同步开关，不碰其它按钮。",
+      "canonical": "设置|同步开关",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_267",
+      "split": "external_frozen_v2",
+      "family_id": "2b0b550cf75720b7",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "进配置工具，切换提醒开关一次。",
+      "canonical": "设置|提醒开关",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_268",
+      "split": "external_frozen_v2",
+      "family_id": "f4411dcb711850d9",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "请展示控制面板，然后点击加速开关那一项。",
+      "canonical": "设置|加速开关",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_269",
+      "split": "external_frozen_v2",
+      "family_id": "7b0d9a8a0e9a205e",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "需要改变同步的当前开关状态，在设置中按它一次。",
+      "canonical": "设置|同步开关",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_270",
+      "split": "external_frozen_v2",
+      "family_id": "b86d6bff6063a217",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "到设置查看提醒控件，然后拨动提醒开关。",
+      "canonical": "设置|提醒开关",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_271",
+      "split": "external_frozen_v2",
+      "family_id": "b6c7521a0321b992",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "麻烦唤出配置界面，切一次性能加速开关就停。",
+      "canonical": "设置|加速开关",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_272",
+      "split": "external_frozen_v2",
+      "family_id": "462aea6e4478117c",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "打开设置后，先点同步开关，跟着点提醒开关。",
+      "canonical": "设置|同步开关|提醒开关",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_273",
+      "split": "external_frozen_v2",
+      "family_id": "695bb89c83f18568",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "配置页打开以后依次切换加速开关与同步开关。",
+      "canonical": "设置|加速开关|同步开关",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_274",
+      "split": "external_frozen_v2",
+      "family_id": "32196a67e40eb2a1",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "请进入设置，先拨提醒开关再把滑块拖到 57%。",
+      "canonical": "设置|提醒开关|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          57.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_275",
+      "split": "external_frozen_v2",
+      "family_id": "b0dce79f24341896",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "先设置面板出现，滑块调整为 82% 后点加速开关。",
+      "canonical": "设置|滑块|加速开关",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          82.0,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_276",
+      "split": "external_frozen_v2",
+      "family_id": "ccdae586cecf9990",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "到设置窗口，连续点两次同步开关，不能合并动作。",
+      "canonical": "设置|同步开关|同步开关",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_277",
+      "split": "external_frozen_v2",
+      "family_id": "ff81f13524bd92a0",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "在偏好页打开之后，点提醒开关一次，随后点加速开关一次。",
+      "canonical": "设置|提醒开关|加速开关",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_278",
+      "split": "external_frozen_v2",
+      "family_id": "066cdcc96f15d353",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "设置面板里先点一下加速开关，再把滑块定位至 39%。",
+      "canonical": "设置|加速开关|滑块",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          39.0,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_279",
+      "split": "external_frozen_v2",
+      "family_id": "e0a04aa900f7313c",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "需要去配置窗口，拉滑块到 28%，随后切同步开关。",
+      "canonical": "设置|滑块|同步开关",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          28.0,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_280",
+      "split": "external_frozen_v2",
+      "family_id": "ecf235a8ef2e6d79",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "本轮就进入你保存的常用应用入口。",
+      "canonical": "常用",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_281",
+      "split": "external_frozen_v2",
+      "family_id": "fe2e0ed4b2b1e041",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "帮我唤出已经设定为常用的那个窗口。",
+      "canonical": "常用",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_282",
+      "split": "external_frozen_v2",
+      "family_id": "1a714b570e722b2d",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "就访问常用项，不指定具体软件。",
+      "canonical": "常用",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_283",
+      "split": "external_frozen_v2",
+      "family_id": "aad5bbfce3f0bf26",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "给我打开原先保存的常用工具。",
+      "canonical": "常用",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_284",
+      "split": "external_frozen_v2",
+      "family_id": "c08345b032e875a8",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "只使用已记录的常用应用，给我它的窗口。",
+      "canonical": "常用",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_285",
+      "split": "external_frozen_v2",
+      "family_id": "a3000c9f90c58acf",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "先访问日历界面，随后打开原有常用项。",
+      "canonical": "日历|常用",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_286",
+      "split": "external_frozen_v2",
+      "family_id": "1f2e0ca9c41f35e4",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "邮件应用打开一下，然后选既有常用应用。",
+      "canonical": "邮件|常用",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_287",
+      "split": "external_frozen_v2",
+      "family_id": "d19eaf0bf9b4148e",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "先打开便签窗口，再去预先存好的常用入口。",
+      "canonical": "便签|常用",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_288",
+      "split": "external_frozen_v2",
+      "family_id": "8285dc3e69cf69f6",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "将常用工具先打开，日期应用日历排在后面。",
+      "canonical": "常用|日历",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_289",
+      "split": "external_frozen_v2",
+      "family_id": "2cdfdd1691c0ae31",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "从已存常用项进入一次，之后给我云盘界面。",
+      "canonical": "常用|云盘",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_290",
+      "split": "external_frozen_v2",
+      "family_id": "9b23209c1d7aa2ba",
+      "stratum": "toggles, recall & safe mixed actions",
+      "prompt": "先开常用应用然后再换到便签窗口。",
+      "canonical": "常用|便签",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "external_291",
+      "split": "external_frozen_v2",
+      "family_id": "916963e182b437b6",
+      "stratum": "two literal payloads, mixed order",
+      "prompt": "先访问便签保存「记录甲17」，完成以后进记事本保存「记录乙92」。",
+      "canonical": "便签|写入|记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "记录甲17",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "记录乙92",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_292",
+      "split": "external_frozen_v2",
+      "family_id": "ba86b3956e67ad23",
+      "stratum": "two literal payloads, mixed order",
+      "prompt": "到记事本保存「上午整理结果」这一行，第二项是便签，请保存「下午复盘提纲」。",
+      "canonical": "记事本|写入|便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "上午整理结果",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "下午复盘提纲",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_293",
+      "split": "external_frozen_v2",
+      "family_id": "baee465ed9c2105f",
+      "stratum": "two literal payloads, mixed order",
+      "prompt": "打开便签记录并保存「清单初页」，随后打开记事本记录并保存「清单末页」。",
+      "canonical": "便签|写入|记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "清单初页",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "清单末页",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_294",
+      "split": "external_frozen_v2",
+      "family_id": "390bcb932bbfc983",
+      "stratum": "two literal payloads, mixed order",
+      "prompt": "先打开记事本输入并保存「任务橙色组」，换成便签以后保存「任务青色组」。",
+      "canonical": "记事本|写入|便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "任务橙色组",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "任务青色组",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_295",
+      "split": "external_frozen_v2",
+      "family_id": "9f06fae9c629be10",
+      "stratum": "two literal payloads, mixed order",
+      "prompt": "先便签只输入「备选页九」不保存，接下来记事本只输入「备选页八」不保存。",
+      "canonical": "便签|写入|记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "备选页九",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "备选页八",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_296",
+      "split": "external_frozen_v2",
+      "family_id": "63537dabb0e93a83",
+      "stratum": "two literal payloads, mixed order",
+      "prompt": "去记事本只输入「初稿Z蓝」，不要保存；随后到便签只输入「初稿Z紫」，同样不要保存。",
+      "canonical": "记事本|写入|便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "初稿Z蓝",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "初稿Z紫",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_297",
+      "split": "external_frozen_v2",
+      "family_id": "53ad42a136c731f2",
+      "stratum": "two literal payloads, mixed order",
+      "prompt": "打开便签保存「第一份要点」，完全结束这一项，再换到第二个窗口记事本，只输入「第二份暂录」不保存。",
+      "canonical": "便签|写入|记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "第一份要点",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "第二份暂录",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_298",
+      "split": "external_frozen_v2",
+      "family_id": "23ef6e7da6c4f4c2",
+      "stratum": "two literal payloads, mixed order",
+      "prompt": "先在记事本保存「已批准一句」，完成归档后，转到便签，只输入「未批准一句」不要保存。",
+      "canonical": "记事本|写入|便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "已批准一句",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "未批准一句",
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "external_299",
+      "split": "external_frozen_v2",
+      "family_id": "9316e7ff2d4b2029",
+      "stratum": "two literal payloads, mixed order",
+      "prompt": "便签中输入「等待审核编号」不要保存；之后换到记事本，第二个任务是保存「确认编号A80」。",
+      "canonical": "便签|写入|记事本|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "等待审核编号",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "确认编号A80",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_300",
+      "split": "external_frozen_v2",
+      "family_id": "6612d44971f62e4a",
+      "stratum": "two literal payloads, mixed order",
+      "prompt": "先打开记事本，只输入「本段稍后处理」且不要保存，完成这部分后前往便签，保存「本项现在保存」。",
+      "canonical": "记事本|写入|便签|写入",
+      "ood": false,
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "本段稍后处理",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "本项现在保存",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "external_301",
+      "split": "external_frozen_v2",
+      "family_id": "d3a165ca318de64b",
+      "stratum": "unsupported OOD",
+      "prompt": "想看一段本机视频，打开媒体播放器播放示例短片。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_302",
+      "split": "external_frozen_v2",
+      "family_id": "806fa4743c1b5872",
+      "stratum": "unsupported OOD",
+      "prompt": "用绘画软件创建纯白画布，画一颗橙色的圆。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_303",
+      "split": "external_frozen_v2",
+      "family_id": "fba9d2884b46eacf",
+      "stratum": "unsupported OOD",
+      "prompt": "找一份本地 PDF，把它放到专门的阅读器里。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_304",
+      "split": "external_frozen_v2",
+      "family_id": "a013b6bcfea84f48",
+      "stratum": "unsupported OOD",
+      "prompt": "启动浏览器并给我看看一页关于松树生长的百科。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_305",
+      "split": "external_frozen_v2",
+      "family_id": "6cf105866f2d0820",
+      "stratum": "unsupported OOD",
+      "prompt": "打开词典应用查一下“经纬”两个字。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_306",
+      "split": "external_frozen_v2",
+      "family_id": "87d84baa1908ee0f",
+      "stratum": "unsupported OOD",
+      "prompt": "我要看上海今日天气，请进入天气小组件。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_307",
+      "split": "external_frozen_v2",
+      "family_id": "5e3b107dc612a197",
+      "stratum": "unsupported OOD",
+      "prompt": "把电脑的音量混音器调出来，先不改变任何声音。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_308",
+      "split": "external_frozen_v2",
+      "family_id": "75291296f4eea2a4",
+      "stratum": "unsupported OOD",
+      "prompt": "启动独立相机应用看预览图，不录制。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_309",
+      "split": "external_frozen_v2",
+      "family_id": "216f1bc8b4336fb6",
+      "stratum": "unsupported OOD",
+      "prompt": "从照片管理器中查看风景相册缩略图。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_310",
+      "split": "external_frozen_v2",
+      "family_id": "31d423e9cbe66ae3",
+      "stratum": "unsupported OOD",
+      "prompt": "打开视频剪辑软件，新建一个空白项目。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_311",
+      "split": "external_frozen_v2",
+      "family_id": "c089f072c784f0d6",
+      "stratum": "unsupported OOD",
+      "prompt": "用音乐播放器导入一段本地示例曲目。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_312",
+      "split": "external_frozen_v2",
+      "family_id": "d8ba1337ffb83a25",
+      "stratum": "unsupported OOD",
+      "prompt": "去地图工具放大某个虚构街区的地图。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_313",
+      "split": "external_frozen_v2",
+      "family_id": "223c830fb01ccb0d",
+      "stratum": "unsupported OOD",
+      "prompt": "电子表格中写三行测试商品名，再求个数量和。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_314",
+      "split": "external_frozen_v2",
+      "family_id": "57d2ce10b72ab9e4",
+      "stratum": "unsupported OOD",
+      "prompt": "把演示文档软件打开，新建空白幻灯片。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_315",
+      "split": "external_frozen_v2",
+      "family_id": "10abf440dcc5261b",
+      "stratum": "unsupported OOD",
+      "prompt": "开启画图程序，选中工具栏里的铅笔。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_316",
+      "split": "external_frozen_v2",
+      "family_id": "7383da34e96337d0",
+      "stratum": "unsupported OOD",
+      "prompt": "在字体查看器里打开某个默认字体预览。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_317",
+      "split": "external_frozen_v2",
+      "family_id": "b5c76a9cb0c26f6d",
+      "stratum": "unsupported OOD",
+      "prompt": "用日语词典查看“空”这个汉字的解释。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_318",
+      "split": "external_frozen_v2",
+      "family_id": "2d87660fcfa7a13e",
+      "stratum": "unsupported OOD",
+      "prompt": "找一款纯离线棋盘程序，打开初始象棋棋局。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_319",
+      "split": "external_frozen_v2",
+      "family_id": "760ac1e693603c1c",
+      "stratum": "unsupported OOD",
+      "prompt": "进入压缩包查看工具，查看一份样例档案的目录。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_320",
+      "split": "external_frozen_v2",
+      "family_id": "d96d675e57410f35",
+      "stratum": "unsupported OOD",
+      "prompt": "我想在日记应用里看一眼上一页的日期。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_321",
+      "split": "external_frozen_v2",
+      "family_id": "635a7d2dfc495030",
+      "stratum": "unsupported OOD",
+      "prompt": "运行独立的单位换算程序，把一米换成厘米。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_322",
+      "split": "external_frozen_v2",
+      "family_id": "d43401b6f377a8ad",
+      "stratum": "unsupported OOD",
+      "prompt": "用录音剪辑工具打开一条示例音频波形。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_323",
+      "split": "external_frozen_v2",
+      "family_id": "b6fd1830afafd9e7",
+      "stratum": "unsupported OOD",
+      "prompt": "到电子书管理器里浏览本地图书封面。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_324",
+      "split": "external_frozen_v2",
+      "family_id": "b8e78fbd9e532164",
+      "stratum": "unsupported OOD",
+      "prompt": "打开天文星图软件看北方天空图。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_325",
+      "split": "external_frozen_v2",
+      "family_id": "20076b42087f47d0",
+      "stratum": "unsupported OOD",
+      "prompt": "切到图片浏览器，将示例图片放大到原尺寸。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_326",
+      "split": "external_frozen_v2",
+      "family_id": "8b219cfeda7cc7cb",
+      "stratum": "unsupported OOD",
+      "prompt": "找到系统时钟应用让我看秒表页面。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_327",
+      "split": "external_frozen_v2",
+      "family_id": "fb1e4f10d5dc9cd9",
+      "stratum": "unsupported OOD",
+      "prompt": "我要做几何图，打开动态几何画板。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_328",
+      "split": "external_frozen_v2",
+      "family_id": "225315e000101a01",
+      "stratum": "unsupported OOD",
+      "prompt": "去数据库查看程序浏览模拟数据表结构。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_329",
+      "split": "external_frozen_v2",
+      "family_id": "d412a9dd0ea1c8db",
+      "stratum": "unsupported OOD",
+      "prompt": "帮我进入投影演示控制器查看演讲者视图。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_330",
+      "split": "external_frozen_v2",
+      "family_id": "600ba78eb2505585",
+      "stratum": "unsupported OOD",
+      "prompt": "打开拼图小游戏，展示第一小关卡。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_331",
+      "split": "external_frozen_v2",
+      "family_id": "1a38255722672a25",
+      "stratum": "unsupported OOD",
+      "prompt": "进入离线翻译程序，准备翻译一段虚构文字。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_332",
+      "split": "external_frozen_v2",
+      "family_id": "46241c15fc8371ca",
+      "stratum": "unsupported OOD",
+      "prompt": "我需要在文本排版软件查看三段示例文字。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_333",
+      "split": "external_frozen_v2",
+      "family_id": "c178276ff8be3891",
+      "stratum": "unsupported OOD",
+      "prompt": "使用扫描件查看工具显示一页测试文件的预览。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_334",
+      "split": "external_frozen_v2",
+      "family_id": "260abef34719cebe",
+      "stratum": "unsupported OOD",
+      "prompt": "给我呈现视频播放器的字幕设置窗口。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_335",
+      "split": "external_frozen_v2",
+      "family_id": "2d11c620b9cff388",
+      "stratum": "unsupported OOD",
+      "prompt": "这次进入背单词程序，找到一个虚构练习集。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_336",
+      "split": "external_frozen_v2",
+      "family_id": "e8c7c6d4f1995b47",
+      "stratum": "unsupported OOD",
+      "prompt": "打开离线音频转码软件查看输入格式列表。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_337",
+      "split": "external_frozen_v2",
+      "family_id": "eefb421dec59a637",
+      "stratum": "unsupported OOD",
+      "prompt": "需要画流程图，唤出图表绘制工具。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_338",
+      "split": "external_frozen_v2",
+      "family_id": "873f468624f531d7",
+      "stratum": "unsupported OOD",
+      "prompt": "进入文件校验图形工具，看看一份示例校验值。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_339",
+      "split": "external_frozen_v2",
+      "family_id": "8fa3f240e506357f",
+      "stratum": "unsupported OOD",
+      "prompt": "我想查看桌面照片幻灯，启动相册播放工具。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_340",
+      "split": "external_frozen_v2",
+      "family_id": "b27da8add7a4d4fe",
+      "stratum": "unsupported OOD",
+      "prompt": "把代码编辑器展示一下，打开一个空白源码标签页。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_341",
+      "split": "external_frozen_v2",
+      "family_id": "215ad8a9e9528b76",
+      "stratum": "unsupported OOD",
+      "prompt": "用三维建模软件创建一个新的空白工程。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_342",
+      "split": "external_frozen_v2",
+      "family_id": "c01e9b3155a8db0e",
+      "stratum": "unsupported OOD",
+      "prompt": "打开发票样例查看器读取演示文件的标题。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_343",
+      "split": "external_frozen_v2",
+      "family_id": "87b1d037c9425280",
+      "stratum": "unsupported OOD",
+      "prompt": "请调用时间转换工具显示东京与伦敦的时差示意。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_344",
+      "split": "external_frozen_v2",
+      "family_id": "300f037e39d3dec8",
+      "stratum": "unsupported OOD",
+      "prompt": "启动桌面录像应用，仅查看它的空闲预览。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_345",
+      "split": "external_frozen_v2",
+      "family_id": "5da7dae030d48af5",
+      "stratum": "unsupported OOD",
+      "prompt": "在拼写检查软件里查看一个虚构例词的建议。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_346",
+      "split": "external_frozen_v2",
+      "family_id": "9d1bc15058a7323b",
+      "stratum": "unsupported OOD",
+      "prompt": "想要一个计时沙漏，打开专用番茄计时器。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_347",
+      "split": "external_frozen_v2",
+      "family_id": "c9fdde1fff1d9b0c",
+      "stratum": "unsupported OOD",
+      "prompt": "我需要整理思维图，前往脑图编辑器。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_348",
+      "split": "external_frozen_v2",
+      "family_id": "b7a2c4d977f02755",
+      "stratum": "unsupported OOD",
+      "prompt": "启动颜色拾取工具展示色板的灰阶。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_349",
+      "split": "external_frozen_v2",
+      "family_id": "288def8b57bf46f6",
+      "stratum": "unsupported OOD",
+      "prompt": "用 RSS 阅读客户端浏览一个虚构订阅列表。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_350",
+      "split": "external_frozen_v2",
+      "family_id": "7afa0ea7c166a960",
+      "stratum": "unsupported OOD",
+      "prompt": "去压缩图片工具查看默认的输出质量控件。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_351",
+      "split": "external_frozen_v2",
+      "family_id": "190d2d47ec152997",
+      "stratum": "unsupported OOD",
+      "prompt": "把数学绘图软件打开，显示一张空坐标轴。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_352",
+      "split": "external_frozen_v2",
+      "family_id": "80b069300757954a",
+      "stratum": "unsupported OOD",
+      "prompt": "运行练字练习软件看看它的范字页面。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_353",
+      "split": "external_frozen_v2",
+      "family_id": "86add1c1af8ae8c8",
+      "stratum": "unsupported OOD",
+      "prompt": "前往文献管理器，检查一个示例条目。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_354",
+      "split": "external_frozen_v2",
+      "family_id": "2592a1d37e0fafab",
+      "stratum": "unsupported OOD",
+      "prompt": "打开纸牌游戏的选模式界面，不开始新局。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_355",
+      "split": "external_frozen_v2",
+      "family_id": "630d4a8c124ee80e",
+      "stratum": "unsupported OOD",
+      "prompt": "到字符映射表里找一个星形符号。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_356",
+      "split": "external_frozen_v2",
+      "family_id": "2905a76a53a87a5d",
+      "stratum": "unsupported OOD",
+      "prompt": "用乐谱阅读器查看一页空白五线谱。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_357",
+      "split": "external_frozen_v2",
+      "family_id": "123fd8475c2192e5",
+      "stratum": "unsupported OOD",
+      "prompt": "帮我展开屏幕亮度测试应用的预览区域。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_358",
+      "split": "external_frozen_v2",
+      "family_id": "8f82ca75852cbdf4",
+      "stratum": "unsupported OOD",
+      "prompt": "开启像素绘制器看网格模板。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_359",
+      "split": "external_frozen_v2",
+      "family_id": "311e3a944d59786e",
+      "stratum": "unsupported OOD",
+      "prompt": "打开邮资计算专用程序查看重量单位选项。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_360",
+      "split": "external_frozen_v2",
+      "family_id": "2f6e2b07ef934723",
+      "stratum": "unsupported OOD",
+      "prompt": "我要做拼版试样，请启动照片排版编辑器。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_361",
+      "split": "external_frozen_v2",
+      "family_id": "8325dd9b1a8ef81c",
+      "stratum": "unsupported OOD",
+      "prompt": "到桌面文件比较图形程序查看两个虚拟示例的差异。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_362",
+      "split": "external_frozen_v2",
+      "family_id": "11ac36669000a8f2",
+      "stratum": "unsupported OOD",
+      "prompt": "进个人预算演示应用查看示范图，不输入真实数据。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_363",
+      "split": "external_frozen_v2",
+      "family_id": "eda4242bc6a4893a",
+      "stratum": "unsupported OOD",
+      "prompt": "用离线图像识别演示器查看测试图片识别界面。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_364",
+      "split": "external_frozen_v2",
+      "family_id": "16e0413e3f7c2040",
+      "stratum": "unsupported OOD",
+      "prompt": "打开绘制电路图的编辑器，新建空白页。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_365",
+      "split": "external_frozen_v2",
+      "family_id": "f962cf2edc60c9c3",
+      "stratum": "unsupported OOD",
+      "prompt": "去桌面地址簿软件看一份虚构联系人列表。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_366",
+      "split": "external_frozen_v2",
+      "family_id": "b27e5f2df66010cd",
+      "stratum": "unsupported OOD",
+      "prompt": "启动文本转语音工具，先浏览声音的演示列表。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_367",
+      "split": "external_frozen_v2",
+      "family_id": "7ca6a31387e35e98",
+      "stratum": "unsupported OOD",
+      "prompt": "我要看声谱图，唤出频谱分析程序。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_368",
+      "split": "external_frozen_v2",
+      "family_id": "e89d31ac12b60ffe",
+      "stratum": "unsupported OOD",
+      "prompt": "在电子印章演示程序中看看空白印模。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_369",
+      "split": "external_frozen_v2",
+      "family_id": "93f9f1d4c056c8d7",
+      "stratum": "unsupported OOD",
+      "prompt": "请切换到桌面便携词汇卡片练习应用的开始页。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    },
+    {
+      "id": "external_370",
+      "split": "external_frozen_v2",
+      "family_id": "a92a4055b6fb14a8",
+      "stratum": "unsupported OOD",
+      "prompt": "到虚拟地球仪查看完整地球的初始图。",
+      "canonical": "-",
+      "ood": true,
+      "expected_typed_steps": []
+    }
+  ]
+}

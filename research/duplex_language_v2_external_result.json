@@ -1,0 +1,80 @@
+{
+  "rows": 370,
+  "accepted": 130,
+  "accepted_typed_correct": 65,
+  "accepted_precision": 0.5,
+  "id_coverage": 0.4033333333333333,
+  "ood_false_accepted": 9,
+  "ood_total": 70,
+  "group_accepts": 130,
+  "group_correct": 65,
+  "group_id_coverage": 0.4033333333333333,
+  "group_precision_lower95_conditional": 0.4245973162152763,
+  "group_ood_false_accept_upper95_conditional": 0.21363652131934474,
+  "checkpoint_sha256": "d46b568a7e1c84673436a047b7c392bbf15fda0d3065e5c30ddbc75cd8f8b9b6",
+  "fixed_policy_threshold": 0.0007,
+  "warning": "External test only; report once for preregistered candidate, never train or tune on these results.",
+  "frozen_dataset_sha256": "c5aa7e9aad4bcbbad35a618622552fec9cfc2c0c79edd0b8d8cc66fd81eb4c50",
+  "strata": {
+    "single navigation": {
+      "n": 40,
+      "accept": 18,
+      "correct": 9
+    },
+    "ordered pairs": {
+      "n": 60,
+      "accept": 22,
+      "correct": 8
+    },
+    "ordered triples and repeated navigation": {
+      "n": 40,
+      "accept": 11,
+      "correct": 4
+    },
+    "revisions and negation": {
+      "n": 40,
+      "accept": 25,
+      "correct": 13
+    },
+    "literal saved": {
+      "n": 20,
+      "accept": 7,
+      "correct": 6
+    },
+    "literal draft": {
+      "n": 20,
+      "accept": 10,
+      "correct": 8
+    },
+    "calculations": {
+      "n": 25,
+      "accept": 3,
+      "correct": 3
+    },
+    "sliders": {
+      "n": 20,
+      "accept": 11,
+      "correct": 9
+    },
+    "toggles, recall & safe mixed actions": {
+      "n": 25,
+      "accept": 14,
+      "correct": 5
+    },
+    "two literal payloads, mixed order": {
+      "n": 10,
+      "accept": 0,
+      "correct": 0
+    },
+    "unsupported OOD": {
+      "n": 70,
+      "accept": 9,
+      "correct": 0
+    }
+  },
+  "scenario_results_in_frozen_json_order": {
+    "encoding": "one character per row; 1 true, 0 false; typed_exact_if_accepted is false for abstention",
+    "accepted": "0011101101001000001000011110101010100011010001010110010001100010111110001000000001100011000110000010000011010110001010001100000000000011000011110101001110101011101110010101101100111011001010101000000010101110001000100111000000000000010000000010100111110100101010110001010101000000111111111100000000000000100000000000100000000100100000000010100100000001000000000000001000",
+    "typed_exact_if_accepted": "0011001101000000000000000100001000000011010001000000000000000010000000001000000001000001000110000000000001000000001010000100000000000000000001110001000010000010100000010001101000111011000010101000000010100110001000000111000000000000010000000010100111010100101000110001000001000000000011000100000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

@@ -117,5 +117,133 @@
       "Pure policy enumeration and API metadata probe are not a real native WGC reliability test."
     ],
     "conditional_verdict": "PASS for future separately authorized one bounded diagnostic only under stable postrepair PC and verified user idle: exact original 2+2 frozen scenes, <=14s, no retries/replay, non-training. Live HOLD remains in effect without renewed root authorization; no later health claim was sampled."
+  },
+  "actual_diagnostic_comparison": {
+    "scope": "Independent read-only verification of the two explicitly bounded owned-window diagnostic runs after repair; neither run started by this reviewer. Read metadata only, no image pixels, no additional capture or GPU workload.",
+    "frozen_selection": {
+      "source_plan_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+      "one_based_indices": [
+        1,
+        2,
+        11,
+        12
+      ],
+      "seeds": [
+        82000,
+        82001,
+        128000,
+        128001
+      ],
+      "training_admissible": false
+    },
+    "old_comparison": {
+      "artifact_relpath": "artifacts/duplex/native_singlewindow_wgc_qpc_diagnostic_old_20261226_v1",
+      "run_id": "ca43e58649cc40f089d3d55308050b97",
+      "helper_sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+      "manifest_sha256": "ec2870ba60b98b389c9d682c74769e99f93c64fec831609c2535078e70f1e69f",
+      "planned_manifest_sha256": "cd72ef57d9c9e7c1d0e11530b26ca774bb66cfff0bec2f48cd9431f4ffff24ac",
+      "provider_trace_sha256": "3624748fc70a9756b9f7d56d0208e737d123a9ab64a80441d090656e948e7c08",
+      "complete": false,
+      "accepted_count": 0,
+      "frame_count": 0,
+      "journal_count": 0,
+      "worker_still_live_at_shutdown": false,
+      "generation": 1,
+      "reason_codes": [
+        "frame_after_capture_end"
+      ],
+      "ready_qpc_100ns": 8465723301,
+      "frame_qpc_100ns": 8467622567,
+      "begin_qpc_100ns": 8467528591,
+      "end_qpc_100ns": 8467609444,
+      "parent_receive_qpc_100ns": 8467632889,
+      "frame_after_end_100ns": 13123,
+      "frame_after_end_ms": 1.3123,
+      "training_admissible": false
+    },
+    "pre_strict_health": {
+      "sample_local": "2026-12-26 07:46:10 +08:00",
+      "boot_local": "2026-12-26 07:31:23 +08:00",
+      "uptime_minutes": 14.8,
+      "relevant_new_errors_since_boot_except_prior_shutdown_records": 0,
+      "input_idle_ms": 22047,
+      "gpu_temperature_C": 45.23,
+      "gpu_utilization_percent": 4,
+      "gpu_memory_used_MiB": 1251
+    },
+    "strict_comparison": {
+      "artifact_relpath": "artifacts/duplex/native_singlewindow_wgc_qpc_diagnostic_strict_20261226_v1",
+      "run_id": "cc1fabe7389b467d9c75a103f13342a0",
+      "helper_sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+      "manifest_sha256": "0db387ca38867673eb7fb6b8f83f37cb46e7e66a498daa969cade92c98f820fa",
+      "planned_manifest_sha256": "846c9e31f9a3a95bc69a6cc23c7b93f850437b2c08ff39980b1ac2ac6cfc81c8",
+      "provider_trace_sha256": "62e443789fa27de9169f62f9327f31fabab9be34935afc67b8323480ff87262d",
+      "complete": true,
+      "accepted_count": 4,
+      "frame_count": 4,
+      "journal_count": 4,
+      "train_split_count": 2,
+      "validation_split_count": 2,
+      "worker_still_live_at_shutdown": false,
+      "training_admissible": false,
+      "diagnostic_failed": false,
+      "event_span_ms": 1411.266,
+      "independently_verified_qpc": {
+        "all_ready_begin_frame_end_receive_gates": true,
+        "all_frame_timestamps_strictly_increasing": true,
+        "all_ACKs_before_deadline": true,
+        "frame_minus_READY_ms": [
+          180.0189,
+          122.0917,
+          121.2818,
+          127.8592
+        ],
+        "begin_minus_READY_ms": [
+          171.4187,
+          115.6586,
+          115.0982,
+          119.1539
+        ],
+        "end_minus_frame_ms": [
+          8.986,
+          2.8298,
+          4.6223,
+          13.7912
+        ],
+        "end_minus_begin_ms": [
+          17.5862,
+          9.2629,
+          10.8059,
+          22.4965
+        ],
+        "parent_receive_minus_end_ms": [
+          2.4394,
+          1.9674,
+          1.856,
+          1.728
+        ],
+        "deadline_minus_ACK_ms": [
+          2766.9059,
+          2846.2929,
+          2844.8435,
+          2829.7216
+        ]
+      }
+    },
+    "actual_strict_postflight_health": {
+      "sample_local": "2026-12-26 07:48:26 +08:00",
+      "boot_local": "2026-12-26 07:31:23 +08:00",
+      "uptime_minutes": 17.1,
+      "relevant_new_errors_since_boot_except_prior_shutdown_records": 0,
+      "gpu_temperature_C": 46.37,
+      "gpu_utilization_percent": 2,
+      "gpu_memory_used_MiB": 1250,
+      "gpu_memory_total_MiB": 32607,
+      "processes": {
+        "openskydive_wgc_owned_exe_count": 0,
+        "python_worker_with_exact_strict_output_marker_count": 0
+      }
+    },
+    "verdict": "One frozen non-training diagnostic comparison passed under the strict candidate (old b65 0/4, strict f43 4/4). The old diagnostic reproduced the precise frame-after-capture-end mismatch the strict helper is designed to reject; the earlier gen2 predicate is still undetermined. Four frames do not establish reliability or infer whether any future candidate was discarded during the successful run. No additional run, training admission, system-wide stability claim, or authorization."
   }
 }

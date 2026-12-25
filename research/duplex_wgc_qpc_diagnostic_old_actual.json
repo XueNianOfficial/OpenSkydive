@@ -1,0 +1,172 @@
+{
+  "scope": "One exact original-helper instrumented four-scene diagnostic, no training/input or retry; failed closed before any accepted native data.",
+  "pre_run_commit": "e750f6d",
+  "run_id": "ca43e58649cc40f089d3d55308050b97",
+  "helper_sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+  "diagnostic": {
+    "purpose": "qpc_rejection_diagnostic_only",
+    "source_plan_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+    "source_scene_indices_1based": [
+      1,
+      2,
+      11,
+      12
+    ],
+    "source_scene_ids": [
+      "wgc-balanced-train-82000",
+      "wgc-balanced-train-82001",
+      "wgc-balanced-val-128000",
+      "wgc-balanced-val-128001"
+    ],
+    "source_seeds": [
+      82000,
+      82001,
+      128000,
+      128001
+    ],
+    "training_admissible": false
+  },
+  "planned_manifest_sha256": "cd72ef57d9c9e7c1d0e11530b26ca774bb66cfff0bec2f48cd9431f4ffff24ac",
+  "final_manifest_sha256": "ec2870ba60b98b389c9d682c74769e99f93c64fec831609c2535078e70f1e69f",
+  "planned_count": 4,
+  "exit_code": 2,
+  "outer_timeout": false,
+  "complete": false,
+  "accepted_count": 0,
+  "ack_journal_count": 0,
+  "candidate_files": 0,
+  "journal_files": 0,
+  "training_admissible": false,
+  "worker_still_live_at_shutdown": false,
+  "diagnostic_failed": false,
+  "abort_reason": "RuntimeError: Capture writer failed generation 1: WgcQpcRejection: WGC frame stale or QPC causality invalid [frame_after_capture_end] ready=8465723301 frame=8467622567 begin=8467528591 end=8467609444 recv=8467632889 tol=100000; Incomplete durable accepted record set",
+  "structured_qpc_rejection": {
+    "schema_version": 1,
+    "reason_codes": [
+      "frame_after_capture_end"
+    ],
+    "ready_qpc_100ns": 8465723301,
+    "frame_qpc_100ns": 8467622567,
+    "capture_begin_qpc_100ns": 8467528591,
+    "capture_end_qpc_100ns": 8467609444,
+    "parent_receive_qpc_100ns": 8467632889,
+    "receive_tolerance_100ns": 100000,
+    "previous_frame_qpc_100ns": null
+  },
+  "recomputed_failed_predicates": {
+    "frame_before_ready": false,
+    "frame_after_capture_end": true,
+    "capture_begin_before_ready": false,
+    "capture_end_before_begin": false,
+    "capture_end_after_receive_tolerance": false
+  },
+  "frame_after_capture_end_ticks_100ns": 13123,
+  "frame_after_capture_end_ms": 1.3123,
+  "old_helper_positive_stamp_tolerance_ms": 10.0,
+  "parent_receive_after_frame_ms": 1.0322,
+  "capture_span_ms": 8.0853,
+  "gui_duration_ms": 373.152,
+  "gui_events": [
+    {
+      "kind": "schedule_start",
+      "generation": 1,
+      "at": 846.4321036,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 1,
+      "at": 846.4501689,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 1,
+      "at": 846.5119521,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 1,
+      "at": 846.5723631,
+      "detail": ""
+    },
+    {
+      "kind": "abort",
+      "generation": 1,
+      "at": 846.8052559,
+      "detail": "RuntimeError: Capture writer failed generation 1: WgcQpcRejection: WGC frame stale or QPC causality invalid [frame_after_capture_end] ready=8465723301 frame=8467622567 begin=8467528591 end=8467609444 recv=8467632889 tol=100000"
+    }
+  ],
+  "provider_events": [
+    {
+      "stage": "provider_arm_start",
+      "generation": 0,
+      "at": 846.3862664,
+      "detail": ""
+    },
+    {
+      "stage": "provider_armed",
+      "generation": 0,
+      "at": 846.4260188,
+      "detail": ""
+    },
+    {
+      "stage": "provider_capture_start",
+      "generation": 1,
+      "at": 846.5725774,
+      "detail": ""
+    },
+    {
+      "stage": "provider_qpc_rejection",
+      "generation": 1,
+      "at": 846.8029107,
+      "detail": "strict QPC rejection; numeric fields retained",
+      "qpc_rejection": {
+        "schema_version": 1,
+        "reason_codes": [
+          "frame_after_capture_end"
+        ],
+        "ready_qpc_100ns": 8465723301,
+        "frame_qpc_100ns": 8467622567,
+        "capture_begin_qpc_100ns": 8467528591,
+        "capture_end_qpc_100ns": 8467609444,
+        "parent_receive_qpc_100ns": 8467632889,
+        "receive_tolerance_100ns": 100000,
+        "previous_frame_qpc_100ns": null
+      }
+    },
+    {
+      "stage": "provider_failure",
+      "generation": 1,
+      "at": 846.8029334,
+      "detail": "WgcQpcRejection: WGC frame stale or QPC causality invalid [frame_after_capture_end] ready=8465723301 frame=8467622567 begin=8467528591 end=8467609444 recv=8467632889 tol=100000"
+    },
+    {
+      "stage": "ack_queued",
+      "generation": 1,
+      "at": 846.8030624,
+      "detail": "failure"
+    },
+    {
+      "stage": "provider_close_start",
+      "generation": 0,
+      "at": 846.8030647,
+      "detail": ""
+    },
+    {
+      "stage": "provider_closed",
+      "generation": 0,
+      "at": 846.8030672,
+      "detail": ""
+    }
+  ],
+  "postflight": {
+    "remaining_owned_capture_processes": 0,
+    "gpu_temperature_c": 45.14,
+    "gpu_memory_used_mib": 1251,
+    "gpu_util_percent": 4,
+    "post_boot_relevant_warning_events": 0
+  },
+  "interpretation": "This actual new gen1 FRAME violated only Python original strict frame<=capture_end while falling within the original helper +10ms tolerance. It establishes one concrete emission-boundary mismatch under the exact original helper; prior uninstrumented gen2 failure remains unknown. The separately built strict helper may be compared only under further explicit approval; a pass would not prove discard occurred unless a structured timeout/error logs it."
+}

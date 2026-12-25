@@ -1,0 +1,103 @@
+{
+  "scope": "One separately authorized strict-helper comparison against exact original-helper four-scene diagnostic, only after fresh health/idle approval; no training, input or expansion.",
+  "diagnostic": {
+    "purpose": "qpc_rejection_diagnostic_only",
+    "source_plan_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+    "source_scene_indices_1based": [
+      1,
+      2,
+      11,
+      12
+    ],
+    "source_scene_ids": [
+      "wgc-balanced-train-82000",
+      "wgc-balanced-train-82001",
+      "wgc-balanced-val-128000",
+      "wgc-balanced-val-128001"
+    ],
+    "source_seeds": [
+      82000,
+      82001,
+      128000,
+      128001
+    ],
+    "training_admissible": false
+  },
+  "selected_specs": [
+    {
+      "scene_id": "wgc-balanced-train-82000",
+      "split": "train",
+      "seed": 82000,
+      "layout_family": "left_narrow",
+      "font_family": "Tahoma",
+      "app": "none",
+      "state": "unfocused",
+      "page": 0,
+      "theme": 2,
+      "slider_value": 63,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-82001",
+      "split": "train",
+      "seed": 82001,
+      "layout_family": "left_narrow",
+      "font_family": "Segoe UI",
+      "app": "notepad",
+      "state": "saved",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 33,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-128000",
+      "split": "val",
+      "seed": 128000,
+      "layout_family": "right_narrow",
+      "font_family": "Calibri",
+      "app": "notepad",
+      "state": "ready",
+      "page": 1,
+      "theme": 0,
+      "slider_value": 62,
+      "toggles": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-128001",
+      "split": "val",
+      "seed": 128001,
+      "layout_family": "right_narrow",
+      "font_family": "Calibri",
+      "app": "notes",
+      "state": "busy",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 35,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "strict_candidate_helper_sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+  "old_helper_sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+  "old_instrumented_report_sha256": "414cffa306ca5340f3d3d5b1f6f5288ef674c26a2dddb67d00e7d71ba0661c11",
+  "max_seconds": 14,
+  "parent_qpc_gate": "unchanged strict frame<=end and all original predicates",
+  "success_interpretation": "Only measured four-scene acquisition; does not prove a discarded candidate or historical gen2 failure cause. Incomplete means no data admission; no retry.",
+  "training_admissible": false
+}

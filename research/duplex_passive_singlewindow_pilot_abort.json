@@ -1,0 +1,405 @@
+{
+  "scope": "Failed bounded owned native passive 24/12 pilot. Candidate/trace diagnostics only; no training and no recovered data split.",
+  "domain": "native_singlewindow_passive_v1",
+  "run_id": "a211294fe18f4238956c765d4d548996",
+  "planned_train": 24,
+  "planned_val": 12,
+  "child_exit_code": 70,
+  "outer_timeout": false,
+  "final_manifest_present": false,
+  "authorized_dataset_records": 0,
+  "trace_ack_generations": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "event_count": 40,
+  "last_event": {
+    "kind": "ready_published",
+    "generation": 10,
+    "at": 644.8410889,
+    "detail": ""
+  },
+  "trace_duration_ms": 1661.195,
+  "candidate_files": [
+    {
+      "generation": 1,
+      "app": "none",
+      "split": "train",
+      "candidate_ref": "frames/generation-00001.npz",
+      "file_sha256": "bc37904b21448c9946d40bad4b1a6ef376fdb5ec080484837e6486228ca9c000",
+      "witness_matches_candidate_meta": true,
+      "capture_start": 643.3041342,
+      "capture_end": 643.3141696,
+      "capture_ms": 10.035
+    },
+    {
+      "generation": 2,
+      "app": "notepad",
+      "split": "train",
+      "candidate_ref": "frames/generation-00002.npz",
+      "file_sha256": "cc15ec7138b5218687c4d4cb64f44221a5e26658f267a3addacf2938e731cae1",
+      "witness_matches_candidate_meta": true,
+      "capture_start": 643.4750826,
+      "capture_end": 643.4828262,
+      "capture_ms": 7.744
+    },
+    {
+      "generation": 3,
+      "app": "notes",
+      "split": "train",
+      "candidate_ref": "frames/generation-00003.npz",
+      "file_sha256": "67d3b91dbe7d8f3a28213a407daebf628fa37da0b1d28c692d402830b63873d8",
+      "witness_matches_candidate_meta": true,
+      "capture_start": 643.645268,
+      "capture_end": 643.6522943,
+      "capture_ms": 7.026
+    },
+    {
+      "generation": 4,
+      "app": "calc",
+      "split": "train",
+      "candidate_ref": "frames/generation-00004.npz",
+      "file_sha256": "bd622a535590ce5971ad9ff211f9fc708b1d7438039b8de490e513690d334d9d",
+      "witness_matches_candidate_meta": true,
+      "capture_start": 643.8172466,
+      "capture_end": 643.8283813,
+      "capture_ms": 11.135
+    },
+    {
+      "generation": 5,
+      "app": "settings",
+      "split": "train",
+      "candidate_ref": "frames/generation-00005.npz",
+      "file_sha256": "6957f765b34d96b5eae8a026535bf1eaf37db080ca8dbb1787033d9b7f6d5bfa",
+      "witness_matches_candidate_meta": true,
+      "capture_start": 643.9868667,
+      "capture_end": 643.9980684,
+      "capture_ms": 11.202
+    },
+    {
+      "generation": 6,
+      "app": "files",
+      "split": "train",
+      "candidate_ref": "frames/generation-00006.npz",
+      "file_sha256": "fab4ccf7563c6e0d8fd74c15102f73f99d8e6e6f6bad4e3a1bb1a79aa9f805dc",
+      "witness_matches_candidate_meta": true,
+      "capture_start": 644.1568431,
+      "capture_end": 644.1676004,
+      "capture_ms": 10.757
+    },
+    {
+      "generation": 7,
+      "app": "calendar",
+      "split": "train",
+      "candidate_ref": "frames/generation-00007.npz",
+      "file_sha256": "c018d058d882eda3305ea9994b6744d1543e47d776f8a8c452f682f956b75317",
+      "witness_matches_candidate_meta": true,
+      "capture_start": 644.3281585,
+      "capture_end": 644.3373702,
+      "capture_ms": 9.212
+    },
+    {
+      "generation": 8,
+      "app": "mail",
+      "split": "train",
+      "candidate_ref": "frames/generation-00008.npz",
+      "file_sha256": "f4400ec3dbc4a73feddcb7e492ad6a7befddb6329fd2a1c7dc00cbb77f56e8ca",
+      "witness_matches_candidate_meta": true,
+      "capture_start": 644.5000559,
+      "capture_end": 644.5070452,
+      "capture_ms": 6.989
+    },
+    {
+      "generation": 9,
+      "app": "terminal",
+      "split": "train",
+      "candidate_ref": "frames/generation-00009.npz",
+      "file_sha256": "fc23f65069b613176058b0cb1dad7c1c5b716c0de39276fad276e5b34e62c0f9",
+      "witness_matches_candidate_meta": true,
+      "capture_start": 644.6719139,
+      "capture_end": 644.6826997,
+      "capture_ms": 10.786
+    },
+    {
+      "generation": 10,
+      "app": "none",
+      "split": "train",
+      "candidate_ref": "frames/generation-00010.npz",
+      "file_sha256": "222853033b5ee36d075b4a60353a0fd3da945cfc9e77d72963757f8794f66cfb",
+      "witness_matches_candidate_meta": true,
+      "capture_start": 644.8412248,
+      "capture_end": 644.8523471,
+      "capture_ms": 11.122
+    }
+  ],
+  "events": [
+    {
+      "kind": "schedule_start",
+      "generation": 1,
+      "at": 643.1798944,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 1,
+      "at": 643.1812654,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 1,
+      "at": 643.2414399,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 1,
+      "at": 643.3039815,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 1,
+      "at": 643.3352311,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 2,
+      "at": 643.3557459,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 2,
+      "at": 643.4138736,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 2,
+      "at": 643.4749458,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 2,
+      "at": 643.5056274,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 3,
+      "at": 643.5243766,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 3,
+      "at": 643.5831801,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 3,
+      "at": 643.6451386,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 3,
+      "at": 643.674756,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 4,
+      "at": 643.6934004,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 4,
+      "at": 643.754284,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 4,
+      "at": 643.8170783,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 4,
+      "at": 643.8479526,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 5,
+      "at": 643.8660231,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 5,
+      "at": 643.9247986,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 5,
+      "at": 643.986709,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 5,
+      "at": 644.0173116,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 6,
+      "at": 644.0366923,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 6,
+      "at": 644.094845,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 6,
+      "at": 644.1566688,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 6,
+      "at": 644.1871923,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 7,
+      "at": 644.2036661,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 7,
+      "at": 644.2657892,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 7,
+      "at": 644.3280223,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 7,
+      "at": 644.3585892,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 8,
+      "at": 644.3753695,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 8,
+      "at": 644.4367103,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 8,
+      "at": 644.4999186,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 8,
+      "at": 644.5309035,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 9,
+      "at": 644.547301,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 9,
+      "at": 644.6091688,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 9,
+      "at": 644.6717619,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 9,
+      "at": 644.7020653,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 10,
+      "at": 644.7191679,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 10,
+      "at": 644.7793625,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 10,
+      "at": 644.8410889,
+      "detail": ""
+    }
+  ],
+  "observations": [
+    "10th native PrintWindow returned in 11.122ms and a matching-witness NPZ candidate persisted; no ACK acceptance or terminal GUI event followed.",
+    "The dedicated child exited 70 from self watchdog; the outer supervisor did not time out. Exact watchdog reason/last GUI callback not durably logged by this version.",
+    "This excludes a simple long blocking generation-10 PrintWindow call as the complete explanation; exact GUI callback or scheduling cause remains unknown.",
+    "No owned native worker remained after exit. No global input, new causal labels, or training."
+  ],
+  "wgc_feasibility_readonly": {
+    "os_build": 26300,
+    "local_python": "3.12.13",
+    "module_available": {
+      "winrt": false,
+      "winsdk": false,
+      "windows_capture": false,
+      "comtypes": false,
+      "win32gui": false,
+      "dxcam": false,
+      "mss": true,
+      "cv2": true
+    },
+    "notes": "No dependency install or live WGC capture. OS API theory only; exact-HWND interop, ownership, framepool, visual generation and safe independent timeout still need a dedicated provider validation. Do not use MSS desktop fallback."
+  }
+}

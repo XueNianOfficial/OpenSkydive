@@ -342,6 +342,30 @@ def _cleanup_all_envs() -> None:
 atexit.register(_cleanup_all_envs)
 
 
+def _read_worker_ready(proc: subprocess.Popen[str], timeout: float = 8.0) -> str:
+    """Bound child startup without waiting on its stderr or UI indefinitely."""
+    if proc.stdout is None:
+        raise SafetyViolationError("Owned worker has no READY stream")
+    completed = threading.Event()
+    result: list[str] = []
+    errors: list[BaseException] = []
+
+    def read() -> None:
+        try:
+            result.append(proc.stdout.readline().strip())
+        except BaseException as exc:
+            errors.append(exc)
+        finally:
+            completed.set()
+
+    threading.Thread(target=read, daemon=True, name="OwnedWorkbenchReady").start()
+    if not completed.wait(timeout):
+        raise SafetyViolationError("Owned workbench did not become ready before startup deadline")
+    if errors or not result or not result[0].startswith("READY "):
+        raise SafetyViolationError("Owned workbench did not return a valid READY handshake")
+    return result[0]
+
+
 class RealDesktopEnv:
     """Sandboxed real Windows 11 multi-window environment inside ARENA_RECT."""
 
@@ -424,18 +448,7 @@ class RealDesktopEnv:
                 text=True,
                 env=env_vars,
             )
-            assert self._worker_proc.stdout is not None
-            ready_line = self._worker_proc.stdout.readline().strip()
-            if not ready_line.startswith("READY "):
-                err_out = ""
-                if self._worker_proc.stderr is not None:
-                    try:
-                        err_out = self._worker_proc.stderr.read()
-                    except Exception:
-                        pass
-                raise RuntimeError(
-                    f"Workbench worker failed to initialize: line={ready_line!r} stderr={err_out}"
-                )
+            ready_line = _read_worker_ready(self._worker_proc)
             _, port_s, pid_s = ready_line.split()
             self._worker_port = int(port_s)
             self._worker_pid = int(pid_s)

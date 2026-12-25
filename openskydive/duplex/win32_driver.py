@@ -295,6 +295,34 @@ class MssArenaFeed:
             self._notify_async_waiters()
             raise
 
+    def _capture_bounded(self, timeout: float = 2.0) -> np.ndarray:
+        """Passive fresh captures must not hang the caller in PrintWindow."""
+        result: list[np.ndarray] = []
+        errors: list[BaseException] = []
+        completed = threading.Event()
+
+        def run() -> None:
+            try:
+                result.append(self._capture())
+            except BaseException as exc:
+                errors.append(exc)
+            finally:
+                completed.set()
+
+        threading.Thread(target=run, daemon=True, name="OwnedWindowCapture").start()
+        if not completed.wait(timeout):
+            if self._guard is not None:
+                self._guard.trip("Owned window capture deadline exceeded")
+            with self._cond:
+                self.latest = None
+                self._error = SafetyViolationError("Owned native capture deadline exceeded")
+                self._cond.notify_all()
+            self._notify_async_waiters()
+            raise self._error
+        if errors:
+            raise errors[0]
+        return result[0]
+
     def start(self) -> MssArenaFeed:
         if self._guard is None:
             raise SafetyViolationError("No owned HWND capture guard bound")
@@ -359,6 +387,7 @@ class MssArenaFeed:
         )
         self._thread.start()
         if not ready.wait(timeout=2.0):
+            self._guard.trip("Initial continuous native capture deadline exceeded")
             self.stop()
             raise SafetyViolationError("Owned capture did not become ready in time")
         if self._error is not None:
@@ -402,7 +431,7 @@ class MssArenaFeed:
             t0 = now()
             for attempt in range(3):
                 try:
-                    rgb = self._capture()
+                    rgb = self._capture_bounded()
                     break
                 except CaptureChanged:
                     if attempt == 2:
@@ -474,6 +503,11 @@ class MssArenaFeed:
                     if f is not None and f.seq > seq and f.start >= after:
                         return f
                     await ev.wait()
+        except TimeoutError:
+            if self._guard is not None:
+                self._guard.trip("Causal native capture deadline exceeded")
+            self._stop_event.set()
+            raise
         finally:
             with self._waiters_lock:
                 self._async_waiters.discard(key)

@@ -266,3 +266,35 @@ def test_unbound_capture_and_system_notepad_disabled():
     with pytest.raises(ng.SafetyViolationError):
         RealDesktopEnv(use_notepad=True)
 
+
+
+def test_ready_handshake_bounded_and_valid():
+    import io
+    import threading
+    from openskydive.duplex.desktop_env import _read_worker_ready
+    assert _read_worker_ready(SimpleNamespace(stdout=io.StringIO("READY 123 456\n"))) == "READY 123 456"
+    released = threading.Event()
+    class Slow:
+        def readline(self):
+            released.wait()
+            return ""
+    try:
+        with pytest.raises(ng.SafetyViolationError):
+            _read_worker_ready(SimpleNamespace(stdout=Slow()), timeout=.005)
+    finally:
+        released.set()
+
+
+def test_passive_capture_deadline_latches_session(monkeypatch):
+    import threading
+    feed = wd.MssArenaFeed(rect=(100, 100, 100, 100), continuous=False)
+    guard = FakeGuard()
+    feed.bind_guard(guard)
+    release = threading.Event()
+    monkeypatch.setattr(feed, "_capture", lambda: release.wait())
+    try:
+        with pytest.raises(ng.SafetyViolationError):
+            feed._capture_bounded(timeout=.005)
+        assert guard.fault and feed.latest is None and feed._error is not None
+    finally:
+        release.set()

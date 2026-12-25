@@ -305,3 +305,123 @@ def test_close_during_capture_never_returns_frame_after_close():
     thread.join(1)
     assert not thread.is_alive() and t.closed and not results and errors
 
+
+
+
+class _FakeKernelJob:
+    def __init__(self,assign_ok=True):
+        self.calls=[]
+        self.assign_ok=assign_ok
+        self.job_members={}
+        self.exited=set()
+    def CreateJobObjectW(self,security,name):
+        self.calls.append(("create",security,name));return 0x77
+    def SetHandleInformation(self,h,mask,flags):
+        self.calls.append(("inherit",h,mask,flags));return True
+    def SetInformationJobObject(self,h,cls,ptr,size):
+        import ctypes
+        from openskydive.duplex.wgc_owned_provider import _JobExtendedLimit
+        info=ctypes.cast(ptr,ctypes.POINTER(_JobExtendedLimit)).contents
+        self.calls.append(("limits",h,cls,info.BasicLimitInformation.LimitFlags,size))
+        return True
+    def AssignProcessToJobObject(self,h,child):
+        self.calls.append(("assign",h,child))
+        if self.assign_ok:self.job_members[h]={child}
+        return self.assign_ok
+    def CloseHandle(self,h):
+        self.calls.append(("close",h))
+        # Model the documented KILL_ON_JOB_CLOSE behavior.
+        self.exited.update(self.job_members.pop(h,set()))
+        return True
+
+
+class _FakePipe:
+    def __init__(self):
+        self.writes=[];self.closed=False
+    def write(self,data):self.writes.append(data)
+    def close(self):self.closed=True
+
+
+class _ExactFakePopen:
+    _handle=0x1234
+    def __init__(self):
+        self.exit=None
+        self.calls=[]
+        self.stdin=_FakePipe();self.stdout=_FakePipe()
+    def poll(self):return self.exit
+    def terminate(self):self.calls.append("terminate");self.exit=1
+    def kill(self):self.calls.append("kill");self.exit=1
+    def wait(self,timeout):
+        self.calls.append(("wait",timeout))
+        return self.exit
+
+
+def test_private_job_limit_noninherit_and_exact_popen_handle_only():
+    from openskydive.duplex.wgc_owned_provider import WindowsKillOnCloseJob
+    kernel=_FakeKernelJob()
+    child=_ExactFakePopen()
+    job=WindowsKillOnCloseJob(child,kernel=kernel)
+    assert kernel.calls[0]==("create",None,None)
+    assert kernel.calls[1]==("inherit",0x77,1,0)
+    assert kernel.calls[2][:4]==("limits",0x77,9,0x2000)
+    assert kernel.calls[3]==("assign",0x77,child._handle)
+    job.close();job.close()
+    assert kernel.calls.count(("close",0x77))==1
+    assert kernel.exited=={child._handle}
+
+
+def test_job_assignment_failure_closes_empty_job_and_fails_closed():
+    from openskydive.duplex.wgc_owned_provider import WindowsKillOnCloseJob
+    kernel=_FakeKernelJob(assign_ok=False)
+    with pytest.raises(WgcBoundaryError,match="assign exact helper"):
+        WindowsKillOnCloseJob(_ExactFakePopen(),kernel=kernel)
+    assert ("close",0x77) in kernel.calls and not kernel.exited
+
+
+def test_transport_assignment_denied_terminates_exact_child_before_arm(monkeypatch):
+    import openskydive.duplex.wgc_owned_provider as mod
+    child=_ExactFakePopen()
+    monkeypatch.setattr(mod,"_validate_helper",lambda path,digest:path)
+    launched=[]
+    def spawn(args,**kwargs):
+        launched.append((args,kwargs))
+        return child
+    def deny(process):
+        assert process is child
+        raise WgcBoundaryError("Job assignment denied")
+    with pytest.raises(WgcBoundaryError,match="assignment denied"):
+        mod.DirectHelperTransport(Path("openskydive_wgc_owned.exe"),"b"*64,"a"*64,
+                                  job_factory=deny,process_factory=spawn)
+    assert launched[0][0][-1]=="--owned-session" and launched[0][1]["close_fds"] is True
+    assert child.calls[0]=="terminate" and child.exit==1
+    assert not child.stdin.writes and child.stdin.closed and child.stdout.closed
+
+
+def test_transport_close_releases_job_before_wait(monkeypatch):
+    import openskydive.duplex.wgc_owned_provider as mod
+    child=_ExactFakePopen()
+    monkeypatch.setattr(mod,"_validate_helper",lambda path,digest:path)
+    order=[]
+    class Job:
+        def close(self):
+            order.append("job_close")
+            child.exit=70
+    transport=mod.DirectHelperTransport(Path("openskydive_wgc_owned.exe"),"b"*64,"a"*64,
+                                        job_factory=lambda p:Job(),process_factory=lambda *a,**k:child)
+    transport.close();transport.close()
+    assert order==["job_close"] and child.exit==70
+    assert not child.calls and not child.stdin.writes
+    assert child.stdin.closed and child.stdout.closed
+
+
+def test_modeled_parent_crash_job_handle_closure_kills_only_member():
+    from openskydive.duplex.wgc_owned_provider import WindowsKillOnCloseJob
+    kernel=_FakeKernelJob()
+    child=_ExactFakePopen()
+    job=WindowsKillOnCloseJob(child,kernel=kernel)
+    # Parent process exits without calling transport.close: OS closes its
+    # non-inheritable Job handle. Model only that documented kernel behavior.
+    kernel.CloseHandle(0x77)
+    assert kernel.exited=={child._handle}
+    assert 0x5678 not in kernel.exited
+

@@ -21,7 +21,7 @@
   },
   "mock_tests": {
     "command": "pytest -q -p no:cacheprovider tests/test_duplex_wgc_owned_provider.py",
-    "passed": 20,
+    "passed": 25,
     "failed": 0,
     "real_native_capture": false
   },
@@ -42,7 +42,8 @@
     "actual_visual_witness_crop": true,
     "one_shot_arm_concurrent_close_guard": true,
     "binary_sha_pin": true,
-    "run_session_helper_owner_digest_frame_hash_provenance": true
+    "run_session_helper_owner_digest_frame_hash_provenance": true,
+    "private_noninheritable_exact_helper_job_kill_on_close_before_ARM": true
   },
   "limitations": [
     "No actual WGC session or CreateForWindow invocation was run; no D3D11 device, frame pool, capture, GPU workload or model benchmark.",
@@ -50,5 +51,14 @@
     "Provider does not persist files; file_sha256 is None until a WGC-specific writer computes it. Do not relabel PrintWindow records.",
     "Prototype opens/closes a hardware WGC session per READY and does not establish continuous streaming latency or training improvement.",
     "User-space bounded helper cleanup cannot guarantee recovery from a kernel-level driver stall; prior unexpected BSOD warrants separately authorized low-load testing only."
-  ]
+  ],
+  "non_gui_job_api_smoke": {
+    "exact_owned_sleeping_direct_child_assigned": true,
+    "alive_before_close": true,
+    "kill_on_job_close_terminated": true,
+    "close_to_exit_ms": 0.239,
+    "exit_code": 0,
+    "wgc_or_gpu_used": false,
+    "scope": "single disposable sleeping direct child, exact Popen handle only"
+  }
 }

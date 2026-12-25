@@ -64,6 +64,8 @@ call CreateForWindow, create a D3D device, frame pool, or start a session.
 ## Verified offline status
 
 - All five API metadata/activation-factory checks true on the reviewed local binary, exit 0, no capture item/device created.
-- 20 mocked/source tests pass, including duplicate/out-of-order READY, strictly increasing frame QPC, concurrent ARM/close, exact child cleanup and actual witness crop.
+- 25 mocked/source tests pass, including duplicate/out-of-order READY, strictly increasing frame QPC, concurrent ARM/close, exact child cleanup and actual witness crop.
 - Provider metadata binds run/session, binary hash, owner attestation, READY generation/digest, QPC and actual full/content/witness hashes. No file hash is claimed until a separate WGC writer persists a file.
 - Evidence: `research/duplex_wgc_offline_probe.json`.
+
+The provider assigns the exact helper Popen process handle to a new unnamed non-inheritable Job Object with only KILL_ON_JOB_CLOSE before sending ARM. If the existing Windows sandbox refuses job assignment, the exact child exits without a capture session. Collector hard-exit closes its job handle at OS level. The single approved non-GUI Windows API smoke assigned an exact disposable sleeping direct child and job closure terminated it in 0.239 ms, with no WGC/GPU/UI. This does not demonstrate WGC capture stability.

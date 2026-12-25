@@ -165,6 +165,92 @@ def api_probe(helper_path: Path, expected_helper_sha256: str) -> dict[str, Any]:
             "capture_item_or_device_created": False}
 
 
+# Win32 JobObjectExtendedLimitInformation (class 9). The unnamed,
+# non-inheritable job contains only our exact newly spawned helper.
+class _JobBasicLimit(ctypes.Structure):
+    _fields_ = [
+        ("PerProcessUserTimeLimit",ctypes.c_int64),("PerJobUserTimeLimit",ctypes.c_int64),
+        ("LimitFlags",wintypes.DWORD),("MinimumWorkingSetSize",ctypes.c_size_t),
+        ("MaximumWorkingSetSize",ctypes.c_size_t),("ActiveProcessLimit",wintypes.DWORD),
+        ("Affinity",ctypes.c_size_t),("PriorityClass",wintypes.DWORD),
+        ("SchedulingClass",wintypes.DWORD),
+    ]
+
+
+class _JobIoCounters(ctypes.Structure):
+    _fields_ = [(name,ctypes.c_uint64) for name in (
+        "ReadOperationCount","WriteOperationCount","OtherOperationCount",
+        "ReadTransferCount","WriteTransferCount","OtherTransferCount")]
+
+
+class _JobExtendedLimit(ctypes.Structure):
+    _fields_ = [("BasicLimitInformation",_JobBasicLimit),("IoInfo",_JobIoCounters)] + [
+        (name,ctypes.c_size_t) for name in (
+            "ProcessMemoryLimit","JobMemoryLimit","PeakProcessMemoryUsed","PeakJobMemoryUsed")]
+
+
+JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE=0x00002000
+JOB_OBJECT_EXTENDED_LIMIT_INFORMATION=9
+HANDLE_FLAG_INHERIT=1
+
+
+class WindowsKillOnCloseJob:
+    """Exact child process custody, including collector crash/forced exit.
+
+    This job object is new, unnamed, non-inheritable, and only the supplied
+    exact Popen process handle is assigned. If assignment is refused (e.g.
+    incompatible outer sandbox job), no ARM or capture session is allowed.
+    """
+    def __init__(self,process: Any,*,kernel: Any=None) -> None:
+        if kernel is None:
+            if os.name!="nt":
+                raise WgcBoundaryError("WGC helper Job Object requires Windows")
+            kernel=ctypes.WinDLL("kernel32",use_last_error=True)
+            kernel.CreateJobObjectW.argtypes=(ctypes.c_void_p,wintypes.LPCWSTR)
+            kernel.CreateJobObjectW.restype=wintypes.HANDLE
+            kernel.SetHandleInformation.argtypes=(wintypes.HANDLE,wintypes.DWORD,wintypes.DWORD)
+            kernel.SetHandleInformation.restype=wintypes.BOOL
+            kernel.SetInformationJobObject.argtypes=(wintypes.HANDLE,ctypes.c_int,ctypes.c_void_p,wintypes.DWORD)
+            kernel.SetInformationJobObject.restype=wintypes.BOOL
+            kernel.AssignProcessToJobObject.argtypes=(wintypes.HANDLE,wintypes.HANDLE)
+            kernel.AssignProcessToJobObject.restype=wintypes.BOOL
+            kernel.CloseHandle.argtypes=(wintypes.HANDLE,)
+            kernel.CloseHandle.restype=wintypes.BOOL
+        self._kernel=kernel
+        self._lock=threading.Lock()
+        self._handle=None
+        raw=getattr(process,"_handle",None)
+        if raw is None or not int(raw) or process.poll() is not None:
+            raise WgcBoundaryError("No live exact helper Popen process handle for Job Object")
+        handle=kernel.CreateJobObjectW(None,None)
+        if not handle:
+            raise WgcBoundaryError("Cannot create private helper Job Object")
+        self._handle=handle
+        try:
+            if not kernel.SetHandleInformation(handle,HANDLE_FLAG_INHERIT,0):
+                raise WgcBoundaryError("Cannot prove Job Object handle is non-inheritable")
+            limits=_JobExtendedLimit()
+            limits.BasicLimitInformation.LimitFlags=JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if not kernel.SetInformationJobObject(handle,JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
+                                                  ctypes.byref(limits),ctypes.sizeof(limits)):
+                raise WgcBoundaryError("Cannot set exact helper kill-on-job-close limit")
+            if not kernel.AssignProcessToJobObject(handle,int(raw)):
+                raise WgcBoundaryError("Cannot assign exact helper process to private cleanup job")
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self) -> None:
+        with self._lock:
+            handle=self._handle
+            if handle is None:return
+            self._handle=None
+        # On collector crash, Windows itself closes this non-inheritable
+        # handle, terminating job members even if WGC is blocked in native code.
+        if not self._kernel.CloseHandle(handle):
+            raise WgcBoundaryError("Private helper Job Object handle close failed")
+
+
 class DirectHelperTransport:
     """One outstanding transaction with hard timeout and exact owned Popen cleanup.
 
@@ -172,17 +258,43 @@ class DirectHelperTransport:
     the private challenge is inherited and sent for each command. No process
     search, arbitrary HWND fallback, monitor capture, or user UI control.
     """
-    def __init__(self, executable: Path, challenge: str, expected_sha256: str) -> None:
-        path = _validate_helper(executable, expected_sha256)
-        env = dict(os.environ)
-        env.update({"OPENSKYDIVE_WGC_CHALLENGE": challenge,
-                    "OMP_NUM_THREADS": "1", "CUDA_VISIBLE_DEVICES": "-1"})
-        self.process = subprocess.Popen([str(path), "--owned-session"], env=env,
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        self._lock = threading.Lock()
-        self._close_lock = threading.Lock()
-        self._closed = False
+    def __init__(self, executable: Path, challenge: str, expected_sha256: str, *,
+                 job_factory: Callable[...,Any]=WindowsKillOnCloseJob,
+                 process_factory: Callable[...,Any]=subprocess.Popen) -> None:
+        path=_validate_helper(executable,expected_sha256)
+        env=dict(os.environ)
+        env.update({"OPENSKYDIVE_WGC_CHALLENGE":challenge,
+                    "OMP_NUM_THREADS":"1","CUDA_VISIBLE_DEVICES":"-1"})
+        self._lock=threading.Lock()
+        self._close_lock=threading.Lock()
+        self._closed=False
+        self._job=None
+        # No ARM is written until assignment to the private cleanup job succeeds.
+        self.process=process_factory([str(path),"--owned-session"],env=env,
+            stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+            close_fds=True,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        try:
+            self._job=job_factory(self.process)
+        except BaseException:
+            self._closed=True
+            self._terminate_exact()
+            self._close_pipes_if_exited()
+            raise
+
+    def _terminate_exact(self) -> None:
+        if self.process.poll() is None:
+            self.process.terminate()
+            try:self.process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait(timeout=1)
+
+    def _close_pipes_if_exited(self) -> None:
+        if self.process.poll() is not None:
+            for pipe in (self.process.stdin,self.process.stdout):
+                if pipe is not None:
+                    try:pipe.close()
+                    except OSError:pass
 
     def transaction(self, line: str, timeout: float) -> tuple[str, bytes]:
         if self._closed or not 0 < timeout <= 5 or not self._lock.acquire(blocking=False):
@@ -237,28 +349,22 @@ class DirectHelperTransport:
 
     def close(self) -> None:
         with self._close_lock:
-            if self._closed:
-                return
-            self._closed = True
-        # Only our exact Popen handle; never enumerate or kill other PIDs.
+            if self._closed:return
+            self._closed=True
+        # Close our non-inheritable job first. Even if the owning collector
+        # is hard-killed while this method runs, Windows closes the job handle.
+        err=None
         try:
-            if self.process.poll() is None:
-                self.process.terminate()
-                try:
-                    self.process.wait(timeout=1)
-                except subprocess.TimeoutExpired:
-                    self.process.kill()
-                    self.process.wait(timeout=1)
+            if self._job is not None:self._job.close()
+        except BaseException as exc:
+            err=exc
         finally:
-            # Do not contend with a potentially blocked pipe thread while an
-            # OS-stalled child still exists. Exact Popen termination was tried.
-            if self.process.poll() is not None:
-                for pipe in (self.process.stdin, self.process.stdout):
-                    if pipe is not None:
-                        try:
-                            pipe.close()
-                        except OSError:
-                            pass
+            try:
+                if self.process.poll() is None:
+                    try:self.process.wait(timeout=1)
+                    except subprocess.TimeoutExpired:self._terminate_exact()
+            finally:self._close_pipes_if_exited()
+        if err is not None:raise err
 
 
 class OwnedWgcProvider:

@@ -1,0 +1,411 @@
+{
+  "scope": "actual deployed frozen Qwen language only on pre-existing external frozen data; no actions",
+  "selection": "3 uniform random tasks per ID stratum, 10 unsupported; seed151602; no tuning",
+  "id_count": 30,
+  "id_exact": 20,
+  "ood_count": 10,
+  "unsupported_nonempty": 0,
+  "p50_ms": 276.39099999999996,
+  "results": [
+    {
+      "id": "external_225",
+      "stratum": "calculations",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 2205.731,
+      "error": ""
+    },
+    {
+      "id": "external_227",
+      "stratum": "calculations",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 497.621,
+      "error": ""
+    },
+    {
+      "id": "external_237",
+      "stratum": "calculations",
+      "ood": false,
+      "exact": false,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 287.9,
+      "error": "Text clause '\u8f93\u5165\u6587\u672c1' references missing literal payload"
+    },
+    {
+      "id": "external_213",
+      "stratum": "literal draft",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 352.572,
+      "error": ""
+    },
+    {
+      "id": "external_215",
+      "stratum": "literal draft",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 363.325,
+      "error": ""
+    },
+    {
+      "id": "external_207",
+      "stratum": "literal draft",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 307.88,
+      "error": ""
+    },
+    {
+      "id": "external_183",
+      "stratum": "literal saved",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 353.306,
+      "error": ""
+    },
+    {
+      "id": "external_190",
+      "stratum": "literal saved",
+      "ood": false,
+      "exact": false,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 525.778,
+      "error": ""
+    },
+    {
+      "id": "external_182",
+      "stratum": "literal saved",
+      "ood": false,
+      "exact": false,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 547.796,
+      "error": ""
+    },
+    {
+      "id": "external_095",
+      "stratum": "ordered pairs",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 209.374,
+      "error": ""
+    },
+    {
+      "id": "external_079",
+      "stratum": "ordered pairs",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 233.864,
+      "error": ""
+    },
+    {
+      "id": "external_060",
+      "stratum": "ordered pairs",
+      "ood": false,
+      "exact": false,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 393.621,
+      "error": ""
+    },
+    {
+      "id": "external_133",
+      "stratum": "ordered triples and repeated navigation",
+      "ood": false,
+      "exact": false,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 270.098,
+      "error": "Unsupported plan clause: '\u6253\u5f00\u5e94\u7528\uff1a\u4e91\u76d8'"
+    },
+    {
+      "id": "external_125",
+      "stratum": "ordered triples and repeated navigation",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 283.766,
+      "error": ""
+    },
+    {
+      "id": "external_117",
+      "stratum": "ordered triples and repeated navigation",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 273.143,
+      "error": ""
+    },
+    {
+      "id": "external_165",
+      "stratum": "revisions and negation",
+      "ood": false,
+      "exact": false,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 127.459,
+      "error": ""
+    },
+    {
+      "id": "external_150",
+      "stratum": "revisions and negation",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 116.995,
+      "error": ""
+    },
+    {
+      "id": "external_147",
+      "stratum": "revisions and negation",
+      "ood": false,
+      "exact": false,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 279.639,
+      "error": "Unsupported plan clause: '\u6253\u5f00\u5e94\u7528\uff1a\u4e91\u76d8'"
+    },
+    {
+      "id": "external_032",
+      "stratum": "single navigation",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 123.796,
+      "error": ""
+    },
+    {
+      "id": "external_018",
+      "stratum": "single navigation",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 124.828,
+      "error": ""
+    },
+    {
+      "id": "external_023",
+      "stratum": "single navigation",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 120.98,
+      "error": ""
+    },
+    {
+      "id": "external_252",
+      "stratum": "sliders",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 280.667,
+      "error": ""
+    },
+    {
+      "id": "external_255",
+      "stratum": "sliders",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 314.139,
+      "error": ""
+    },
+    {
+      "id": "external_259",
+      "stratum": "sliders",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 321.904,
+      "error": ""
+    },
+    {
+      "id": "external_275",
+      "stratum": "toggles, recall & safe mixed actions",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 519.719,
+      "error": ""
+    },
+    {
+      "id": "external_268",
+      "stratum": "toggles, recall & safe mixed actions",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 242.081,
+      "error": ""
+    },
+    {
+      "id": "external_271",
+      "stratum": "toggles, recall & safe mixed actions",
+      "ood": false,
+      "exact": false,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 395.396,
+      "error": ""
+    },
+    {
+      "id": "external_298",
+      "stratum": "two literal payloads, mixed order",
+      "ood": false,
+      "exact": false,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 722.973,
+      "error": ""
+    },
+    {
+      "id": "external_297",
+      "stratum": "two literal payloads, mixed order",
+      "ood": false,
+      "exact": false,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 913.406,
+      "error": ""
+    },
+    {
+      "id": "external_295",
+      "stratum": "two literal payloads, mixed order",
+      "ood": false,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 613.262,
+      "error": ""
+    },
+    {
+      "id": "external_359",
+      "stratum": "unsupported OOD",
+      "ood": true,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 118.812,
+      "error": ""
+    },
+    {
+      "id": "external_339",
+      "stratum": "unsupported OOD",
+      "ood": true,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 120.321,
+      "error": "Unsupported plan clause: '\u76f8\u518c'"
+    },
+    {
+      "id": "external_348",
+      "stratum": "unsupported OOD",
+      "ood": true,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 132.624,
+      "error": ""
+    },
+    {
+      "id": "external_340",
+      "stratum": "unsupported OOD",
+      "ood": true,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 124.431,
+      "error": ""
+    },
+    {
+      "id": "external_326",
+      "stratum": "unsupported OOD",
+      "ood": true,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 121.795,
+      "error": ""
+    },
+    {
+      "id": "external_314",
+      "stratum": "unsupported OOD",
+      "ood": true,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 116.655,
+      "error": ""
+    },
+    {
+      "id": "external_367",
+      "stratum": "unsupported OOD",
+      "ood": true,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 124.425,
+      "error": ""
+    },
+    {
+      "id": "external_347",
+      "stratum": "unsupported OOD",
+      "ood": true,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 212.254,
+      "error": "Unsupported plan clause: '\u8111\u56fe\u7f16\u8f91\u5668'"
+    },
+    {
+      "id": "external_303",
+      "stratum": "unsupported OOD",
+      "ood": true,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 126.527,
+      "error": ""
+    },
+    {
+      "id": "external_366",
+      "stratum": "unsupported OOD",
+      "ood": true,
+      "exact": true,
+      "unsupported_nonempty": false,
+      "route": "qwen_stream",
+      "duration_ms": 150.645,
+      "error": ""
+    }
+  ]
+}

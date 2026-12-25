@@ -1,0 +1,41 @@
+{
+  "scope": "2 actual owned HWND capture images, pretrained Qwen direct multimodal inference; no training, no action, no generalization claim",
+  "rows": [
+    {
+      "split": "train",
+      "seed": 41000,
+      "oracle_app": "calc",
+      "oracle_slider_xy": [
+        536.0399780273438,
+        467.0
+      ],
+      "model_output": "```json\n{\n    \"app\": \"calc\",\n    \"knob_x\": 500,\n    \"knob_y\": 750\n}\n```\n",
+      "parsed": {
+        "app": "calc",
+        "knob_x": 500,
+        "knob_y": 750
+      },
+      "app_match": true,
+      "coordinate_error_px": 285.28561130244793,
+      "elapsed_ms": 3927.277
+    },
+    {
+      "split": "val",
+      "seed": 91000,
+      "oracle_app": "calc",
+      "oracle_slider_xy": [
+        524.0399780273438,
+        467.0
+      ],
+      "model_output": "```json\n{\n    \"app\": \"calc\",\n    \"knob_x\": 576,\n    \"knob_y\": 780\n}\n```\n",
+      "parsed": {
+        "app": "calc",
+        "knob_x": 576,
+        "knob_y": 780
+      },
+      "app_match": true,
+      "coordinate_error_px": 317.2835386265712,
+      "elapsed_ms": 1692.338
+    }
+  ]
+}

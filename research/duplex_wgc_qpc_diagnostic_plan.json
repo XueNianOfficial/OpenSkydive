@@ -1,0 +1,124 @@
+{
+  "scope": "Frozen diagnostic-only four-scene selection from actual failed WGC run; no execution/training authorized by this file.",
+  "diagnostic": {
+    "purpose": "qpc_rejection_diagnostic_only",
+    "source_plan_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+    "source_scene_indices_1based": [
+      1,
+      2,
+      11,
+      12
+    ],
+    "source_scene_ids": [
+      "wgc-balanced-train-82000",
+      "wgc-balanced-train-82001",
+      "wgc-balanced-val-128000",
+      "wgc-balanced-val-128001"
+    ],
+    "source_seeds": [
+      82000,
+      82001,
+      128000,
+      128001
+    ],
+    "training_admissible": false
+  },
+  "helper_sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+  "max_seconds": 14,
+  "selected_specs": [
+    {
+      "scene_id": "wgc-balanced-train-82000",
+      "split": "train",
+      "seed": 82000,
+      "layout_family": "left_narrow",
+      "font_family": "Tahoma",
+      "app": "none",
+      "state": "unfocused",
+      "page": 0,
+      "theme": 2,
+      "slider_value": 63,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-82001",
+      "split": "train",
+      "seed": 82001,
+      "layout_family": "left_narrow",
+      "font_family": "Segoe UI",
+      "app": "notepad",
+      "state": "saved",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 33,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-128000",
+      "split": "val",
+      "seed": 128000,
+      "layout_family": "right_narrow",
+      "font_family": "Calibri",
+      "app": "notepad",
+      "state": "ready",
+      "page": 1,
+      "theme": 0,
+      "slider_value": 62,
+      "toggles": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-128001",
+      "split": "val",
+      "seed": 128001,
+      "layout_family": "right_narrow",
+      "font_family": "Calibri",
+      "app": "notes",
+      "state": "busy",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 35,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "runtime_original_planned_manifest_sha256": "4a75b6667ddf2bbb98626a4d37afe6506e56ed6a065d4091da7e72be271cc239",
+  "research_source_plan_raw_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+  "research_source_plan_normalized_lf_sha256": "1a37a9d4f5ff981945a03be35fbd3eb82a5ae5731f33a28bc71f6ad8dbae9e02",
+  "canonical_original_scene_array_sha256": "8ac4bee19ae03fcf6fe8fad3fc60e3e60ad5c42f2f11714e88ee2dbe8f22f35a",
+  "source_sha256": {
+    "openskydive/duplex/wgc_owned_provider.py": "4a9d91065fb2eaf870a287727e0495bc733c903bc9534e67bf37ec5fdddaa353",
+    "openskydive/duplex/passive_scene_wgc.py": "0c06d1841a0a057bbc3b8e4e1be3653ea691825a6ebd9677027b94b4ab87c569",
+    "openskydive/duplex/passive_scene_wgc_manifest.py": "1e4f1d78fb41ea991a88c985471a1897688ab426d77cc6eac3f9d5397db2b1b7",
+    "openskydive/duplex/passive_scene_wgc_tk.py": "681cde569e7bbd706a88175ee24047cbde87c8428324f61d53a6a046d6bb9041",
+    "tests/test_duplex_wgc_diagnostic_mode.py": "ea06dff17f6f9790114eaab2025528500620e871602454590f826ce8c551eb8f"
+  },
+  "execution": false,
+  "training_admissible": false,
+  "recovery": {
+    "confirmed_all_zero_paths_before_reconstruction": {
+      "openskydive/duplex/passive_scene_wgc.py": 17696,
+      "openskydive/duplex/passive_scene_wgc_manifest.py": 5335,
+      "openskydive/duplex/passive_scene_wgc_tk.py": 19280
+    },
+    "method": "Exact committed 73e4bdc blobs + preserved prior scoped edits, AST before atomically fsync writing; nonzero provider/other agent files preserved",
+    "read_only_source_docs_scanned": 407,
+    "python_ast_scanned": 249,
+    "nul_findings_after": 0,
+    "ast_errors_after": 0,
+    "git_fsck_connectivity_exit": 0
+  }
+}

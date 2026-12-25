@@ -27,7 +27,7 @@ from .passive_scene_runner import (
 )
 from .wgc_owned_provider import (
     BACKEND, INPUT_BACKEND, MAX_NATIVE_FRAMES, QPC_TICKS_PER_SECOND,
-    WgcOwnedFrame, WindowAttestation,
+    WgcOwnedFrame, WindowAttestation, WgcQpcRejection,
 )
 
 DOMAIN="native_singlewindow_wgc_passive_v1"
@@ -52,11 +52,20 @@ def context(run_id: str,helper_sha256: str) -> dict:
             "journal_policy":"Durable accepted-ACK files are diagnostic without a verified complete final manifest; incomplete runs are not training data"}
 
 
-def prepare_output(output: Path,run_id: str,helper_sha256: str,specs: tuple[SceneSpec,...]) -> None:
+def _validate_diagnostic(specs:tuple[SceneSpec,...],diagnostic:dict|None)->None:
+    if diagnostic is None:return
+    from .passive_scene_wgc_manifest import DIAGNOSTIC_SOURCE_PLAN_SHA256,choose_wgc_qpc_diagnostic
+    expected_specs,expected=choose_wgc_qpc_diagnostic(DIAGNOSTIC_SOURCE_PLAN_SHA256)
+    if specs!=expected_specs or diagnostic!=expected:raise ValueError('Malformed fixed WGC diagnostic provenance')
+
+
+def prepare_output(output: Path,run_id: str,helper_sha256: str,specs: tuple[SceneSpec,...],diagnostic:dict|None=None) -> None:
     if not 1<=len(specs)<=MAX_NATIVE_FRAMES:raise ValueError('WGC prototype frame cap')
-    ctx=context(run_id,helper_sha256)
+    ctx=context(run_id,helper_sha256);_validate_diagnostic(specs,diagnostic)
     output.mkdir(exist_ok=False);(output/'frames').mkdir();(output/'ack_journal').mkdir()
-    _json_new(output/'planned_manifest.json',{**ctx,"planned_count":len(specs),"scenes":[asdict(s) for s in specs]})
+    plan={**ctx,"planned_count":len(specs),"scenes":[asdict(s) for s in specs]}
+    if diagnostic is not None:plan['diagnostic']=diagnostic
+    _json_new(output/'planned_manifest.json',plan)
 
 
 @dataclass(frozen=True)
@@ -123,7 +132,7 @@ class WgcWriterSession:
     """Single worker-side arming, capture and persistence; never accessed by Tk."""
     def __init__(self,provider: Any,output: Path,run_id: str,helper_hash: str,
                  require_live: Callable[[],None],stopped: threading.Event,
-                 status: Callable[[str,int,str],None],now: Callable[[],float]=time.perf_counter):
+                 status: Callable[[str,int,str|dict],None],now: Callable[[],float]=time.perf_counter):
         self.provider,self.output,self.run_id,self.helper_hash=provider,output,run_id,helper_hash
         self.require_live,self.stopped,self.status,self.now=require_live,stopped,status,now
         self.armed=False;self.closed=False;self.poisoned=False;self.last_generation=0;self.last_qpc=-1
@@ -198,6 +207,7 @@ def writer_worker(session: WgcWriterSession,ready_queue: queue.Queue,ack_queue: 
             if not isinstance(ready,ReadyScene):raise ValueError('Unexpected WGC READY payload')
             try:ack=session.persist(ready)
             except Exception as exc:
+                if isinstance(exc,WgcQpcRejection):session.status('provider_qpc_rejection',ready.generation,exc.diagnostic_record())
                 session.status('provider_failure',ready.generation,f'{type(exc).__name__}: {exc}'[:240])
                 ack=CaptureFailure(ready.generation,f'{type(exc).__name__}: {exc}'[:240])
             if session.stopped.is_set():return
@@ -265,7 +275,8 @@ class AckJournal:
 
 
 def write_result(output: Path,run_id: str,helper_hash: str,specs: tuple[SceneSpec,...],result: CollectionResult,
-                 journal: AckJournal,worker_still_live: bool=False,diagnostic_failed: bool=False) -> dict:
+                 journal: AckJournal,worker_still_live: bool=False,diagnostic_failed: bool=False,diagnostic:dict|None=None) -> dict:
+    _validate_diagnostic(specs,diagnostic)
     reason=result.reason;error=''
     try:journal.flush(result.accepted)
     except Exception as exc:error=f'Accepted journal failure: {type(exc).__name__}: {exc}'
@@ -279,4 +290,5 @@ def write_result(output: Path,run_id: str,helper_hash: str,specs: tuple[SceneSpe
           "train_frames":sum(r['spec']['split']=='train' for r in rows),"val_frames":sum(r['spec']['split']=='val' for r in rows),
           "worker_still_live_at_shutdown":bool(worker_still_live),"diagnostic_failed":bool(diagnostic_failed),
           "events":[asdict(e) for e in result.events],"unacknowledged_artifact_policy":"Only final verified complete manifest; journal alone is diagnostic"}
+    if diagnostic is not None:data['diagnostic']=diagnostic
     _json_new(output/'manifest.json',data);return data

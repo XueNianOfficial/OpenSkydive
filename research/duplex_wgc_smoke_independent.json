@@ -1,0 +1,472 @@
+{
+  "artifact": "artifacts/duplex/native_singlewindow_wgc_smoke_20261226_v1",
+  "scope": "Independent offline verification of owned-window native WGC passive smoke; no native action, no additional capture, no training admission",
+  "auditor_original_commit": "1738cda",
+  "native_protocol_verified": true,
+  "provenance": {
+    "domain": "native_singlewindow_wgc_passive_v1",
+    "backend": "owned_hwnd_wgc_createforwindow",
+    "capture_backend_metadata_verified": true,
+    "scope": "offline WGC evidence integrity only; no OS ownership re-query, live capture proof, QPC calibration re-query or causal labels",
+    "pinned_helper_sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+    "planned_records": 4,
+    "manifest_complete": true,
+    "declared_accepted_records": 4,
+    "verified_acknowledged_records": 4,
+    "unique_rgb_records": 4,
+    "identical_same_split_removed": 0,
+    "orphan_frames": 0,
+    "orphan_journals": 0,
+    "faults": {},
+    "group_overlap": {
+      "seed": 0,
+      "scene_id": 0,
+      "layout_family": 0,
+      "font_family": 0
+    },
+    "run_disjoint_holdout": false,
+    "coverage": {
+      "train": {
+        "unique_records": 2,
+        "present_targets": {
+          "app_notepad": 1,
+          "app_notes": 1,
+          "app_calc": 1,
+          "app_settings": 1,
+          "app_files": 1,
+          "app_calendar": 1,
+          "app_mail": 1,
+          "app_terminal": 1,
+          "page_flip": 2,
+          "notepad_editor": 0,
+          "notes_input": 0,
+          "notes_save": 0,
+          "notes_clear": 0,
+          "calc_0": 1,
+          "calc_1": 1,
+          "calc_2": 1,
+          "calc_3": 1,
+          "calc_4": 1,
+          "calc_5": 1,
+          "calc_6": 1,
+          "calc_7": 1,
+          "calc_8": 1,
+          "calc_9": 1,
+          "calc_plus": 1,
+          "calc_minus": 1,
+          "calc_mul": 1,
+          "calc_eq": 1,
+          "calc_clear": 1,
+          "slider_start": 1,
+          "slider_end": 1,
+          "slider_knob": 1,
+          "toggle_sync": 0,
+          "toggle_notify": 0,
+          "toggle_turbo": 0,
+          "modal_dismiss": 0,
+          "modal_confirm": 0
+        },
+        "valid_target_boxes": {
+          "app_notepad": 1,
+          "app_notes": 1,
+          "app_calc": 1,
+          "app_settings": 1,
+          "app_files": 1,
+          "app_calendar": 1,
+          "app_mail": 1,
+          "app_terminal": 1,
+          "page_flip": 2,
+          "notepad_editor": 0,
+          "notes_input": 0,
+          "notes_save": 0,
+          "notes_clear": 0,
+          "calc_0": 1,
+          "calc_1": 1,
+          "calc_2": 1,
+          "calc_3": 1,
+          "calc_4": 1,
+          "calc_5": 1,
+          "calc_6": 1,
+          "calc_7": 1,
+          "calc_8": 1,
+          "calc_9": 1,
+          "calc_plus": 1,
+          "calc_minus": 1,
+          "calc_mul": 1,
+          "calc_eq": 1,
+          "calc_clear": 1,
+          "slider_start": 1,
+          "slider_end": 1,
+          "slider_knob": 1,
+          "toggle_sync": 0,
+          "toggle_notify": 0,
+          "toggle_turbo": 0,
+          "modal_dismiss": 0,
+          "modal_confirm": 0
+        },
+        "absent_targets": {
+          "app_notepad": 1,
+          "app_notes": 1,
+          "app_calc": 1,
+          "app_settings": 1,
+          "app_files": 1,
+          "app_calendar": 1,
+          "app_mail": 1,
+          "app_terminal": 1,
+          "page_flip": 0,
+          "notepad_editor": 2,
+          "notes_input": 2,
+          "notes_save": 2,
+          "notes_clear": 2,
+          "calc_0": 1,
+          "calc_1": 1,
+          "calc_2": 1,
+          "calc_3": 1,
+          "calc_4": 1,
+          "calc_5": 1,
+          "calc_6": 1,
+          "calc_7": 1,
+          "calc_8": 1,
+          "calc_9": 1,
+          "calc_plus": 1,
+          "calc_minus": 1,
+          "calc_mul": 1,
+          "calc_eq": 1,
+          "calc_clear": 1,
+          "slider_start": 1,
+          "slider_end": 1,
+          "slider_knob": 1,
+          "toggle_sync": 2,
+          "toggle_notify": 2,
+          "toggle_turbo": 2,
+          "modal_dismiss": 2,
+          "modal_confirm": 2
+        },
+        "active_app_counts": {
+          "none": 1,
+          "calc": 1
+        },
+        "state_counts": {
+          "ready": 1,
+          "saved": 1
+        },
+        "missing_apps": [
+          "notepad",
+          "notes",
+          "settings",
+          "files",
+          "calendar",
+          "mail",
+          "terminal"
+        ],
+        "missing_navigation_targets": [
+          "modal_dismiss"
+        ]
+      },
+      "val": {
+        "unique_records": 2,
+        "present_targets": {
+          "app_notepad": 1,
+          "app_notes": 1,
+          "app_calc": 1,
+          "app_settings": 1,
+          "app_files": 1,
+          "app_calendar": 1,
+          "app_mail": 1,
+          "app_terminal": 1,
+          "page_flip": 2,
+          "notepad_editor": 0,
+          "notes_input": 1,
+          "notes_save": 1,
+          "notes_clear": 1,
+          "calc_0": 0,
+          "calc_1": 0,
+          "calc_2": 0,
+          "calc_3": 0,
+          "calc_4": 0,
+          "calc_5": 0,
+          "calc_6": 0,
+          "calc_7": 0,
+          "calc_8": 0,
+          "calc_9": 0,
+          "calc_plus": 0,
+          "calc_minus": 0,
+          "calc_mul": 0,
+          "calc_eq": 0,
+          "calc_clear": 0,
+          "slider_start": 1,
+          "slider_end": 1,
+          "slider_knob": 1,
+          "toggle_sync": 1,
+          "toggle_notify": 1,
+          "toggle_turbo": 1,
+          "modal_dismiss": 0,
+          "modal_confirm": 0
+        },
+        "valid_target_boxes": {
+          "app_notepad": 1,
+          "app_notes": 1,
+          "app_calc": 1,
+          "app_settings": 1,
+          "app_files": 1,
+          "app_calendar": 1,
+          "app_mail": 1,
+          "app_terminal": 1,
+          "page_flip": 2,
+          "notepad_editor": 0,
+          "notes_input": 1,
+          "notes_save": 1,
+          "notes_clear": 1,
+          "calc_0": 0,
+          "calc_1": 0,
+          "calc_2": 0,
+          "calc_3": 0,
+          "calc_4": 0,
+          "calc_5": 0,
+          "calc_6": 0,
+          "calc_7": 0,
+          "calc_8": 0,
+          "calc_9": 0,
+          "calc_plus": 0,
+          "calc_minus": 0,
+          "calc_mul": 0,
+          "calc_eq": 0,
+          "calc_clear": 0,
+          "slider_start": 1,
+          "slider_end": 1,
+          "slider_knob": 1,
+          "toggle_sync": 1,
+          "toggle_notify": 1,
+          "toggle_turbo": 1,
+          "modal_dismiss": 0,
+          "modal_confirm": 0
+        },
+        "absent_targets": {
+          "app_notepad": 1,
+          "app_notes": 1,
+          "app_calc": 1,
+          "app_settings": 1,
+          "app_files": 1,
+          "app_calendar": 1,
+          "app_mail": 1,
+          "app_terminal": 1,
+          "page_flip": 0,
+          "notepad_editor": 2,
+          "notes_input": 1,
+          "notes_save": 1,
+          "notes_clear": 1,
+          "calc_0": 2,
+          "calc_1": 2,
+          "calc_2": 2,
+          "calc_3": 2,
+          "calc_4": 2,
+          "calc_5": 2,
+          "calc_6": 2,
+          "calc_7": 2,
+          "calc_8": 2,
+          "calc_9": 2,
+          "calc_plus": 2,
+          "calc_minus": 2,
+          "calc_mul": 2,
+          "calc_eq": 2,
+          "calc_clear": 2,
+          "slider_start": 1,
+          "slider_end": 1,
+          "slider_knob": 1,
+          "toggle_sync": 1,
+          "toggle_notify": 1,
+          "toggle_turbo": 1,
+          "modal_dismiss": 2,
+          "modal_confirm": 2
+        },
+        "active_app_counts": {
+          "settings": 1,
+          "notes": 1
+        },
+        "state_counts": {
+          "ready": 1,
+          "saved": 1
+        },
+        "missing_apps": [
+          "none",
+          "notepad",
+          "calc",
+          "files",
+          "calendar",
+          "mail",
+          "terminal"
+        ],
+        "missing_navigation_targets": [
+          "modal_dismiss"
+        ]
+      }
+    },
+    "complete_provenance_for_localization": true,
+    "provenance_verified_localization_records": 4,
+    "visual_training_eligible_records": 0,
+    "training_admitted_by_auditor": false,
+    "meets_minimum_candidate_training_coverage": false,
+    "causal_action_pairs": 0,
+    "causal_receipt_pairs": 0,
+    "helper_binary_hash_reverified": true
+  },
+  "pixel_and_qpc_statistics": {
+    "pairs": [
+      {
+        "generations": [
+          1,
+          2
+        ],
+        "fraction_changed_over8": 0.908687,
+        "mean_channel_abs": 16.9466
+      },
+      {
+        "generations": [
+          1,
+          3
+        ],
+        "fraction_changed_over8": 0.963288,
+        "mean_channel_abs": 19.6654
+      },
+      {
+        "generations": [
+          1,
+          4
+        ],
+        "fraction_changed_over8": 0.750217,
+        "mean_channel_abs": 17.1773
+      },
+      {
+        "generations": [
+          2,
+          3
+        ],
+        "fraction_changed_over8": 0.531378,
+        "mean_channel_abs": 19.6037
+      },
+      {
+        "generations": [
+          2,
+          4
+        ],
+        "fraction_changed_over8": 0.712729,
+        "mean_channel_abs": 22.4064
+      },
+      {
+        "generations": [
+          3,
+          4
+        ],
+        "fraction_changed_over8": 0.676852,
+        "mean_channel_abs": 18.5775
+      }
+    ],
+    "target_roi_count": 47,
+    "targets_nonuniform_over12": 47,
+    "targets_ringdiff_fraction_ge10pct": 47,
+    "min_range": 103,
+    "min_ringdiff_fraction": 0.1146,
+    "slider_rois": [
+      {
+        "target": "slider_start",
+        "range": 103,
+        "luma_p95_minus_p5": 79.1,
+        "ring_diff_frac": 0.8945
+      },
+      {
+        "target": "slider_end",
+        "range": 103,
+        "luma_p95_minus_p5": 79.1,
+        "ring_diff_frac": 0.8945
+      },
+      {
+        "target": "slider_knob",
+        "range": 212,
+        "luma_p95_minus_p5": 118.81,
+        "ring_diff_frac": 0.8433
+      },
+      {
+        "target": "slider_start",
+        "range": 103,
+        "luma_p95_minus_p5": 79.1,
+        "ring_diff_frac": 0.8945
+      },
+      {
+        "target": "slider_end",
+        "range": 103,
+        "luma_p95_minus_p5": 79.1,
+        "ring_diff_frac": 0.8945
+      },
+      {
+        "target": "slider_knob",
+        "range": 212,
+        "luma_p95_minus_p5": 118.81,
+        "ring_diff_frac": 0.8681
+      }
+    ],
+    "markers_in_crop": 0,
+    "owner_count": 1,
+    "owner_bounds": [
+      80,
+      56,
+      960,
+      624
+    ],
+    "session_count": 1,
+    "timing_ms": {
+      "frame_after_ready_ms": {
+        "min": 120.7335,
+        "max": 192.6511,
+        "median": 125.6585
+      },
+      "capture_duration_ms": {
+        "min": 11.4929,
+        "max": 23.3207,
+        "median": 15.8014
+      },
+      "receive_after_end_ms": {
+        "min": 1.8001,
+        "max": 2.2879,
+        "median": 2.0404
+      },
+      "ack_after_ready_ms": {
+        "min": 154.0296,
+        "max": 230.8163,
+        "median": 161.6562
+      },
+      "ready_margin_ms": {
+        "min": 2769.1837,
+        "max": 2845.9704,
+        "median": 2838.3438
+      }
+    },
+    "same_scene_printwindow_cross_backend_diffs": [
+      {
+        "generation": 1,
+        "identical": true,
+        "fraction_changed_over8": 0,
+        "mean_channel_abs": 0
+      },
+      {
+        "generation": 2,
+        "identical": true,
+        "fraction_changed_over8": 0,
+        "mean_channel_abs": 0
+      },
+      {
+        "generation": 3,
+        "identical": true,
+        "fraction_changed_over8": 0,
+        "mean_channel_abs": 0
+      },
+      {
+        "generation": 4,
+        "identical": true,
+        "fraction_changed_over8": 0,
+        "mean_channel_abs": 0
+      }
+    ]
+  },
+  "comparison_note": "All four matched scene crops are byte-identical to independently collected PrintWindow smoke artifacts/duplex/native_singlewindow_smoke_20261225_v1; transport replication, not four additional independent content samples or visual-domain shift. ROI contrast is pixel evidence, not model detection accuracy.",
+  "training_note": "Two train/two validation images in one run. Four unique within WGC but not new unique content across the matching PrintWindow dataset. No modal coverage; zero causal action or receipt pairs. No training admitted."
+}

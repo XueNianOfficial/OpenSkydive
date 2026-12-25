@@ -23,7 +23,8 @@ import zipfile
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+_ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(_ROOT), str(_ROOT / "tools")]
 from openskydive.duplex import TARGETS, ARENA_X, ARENA_Y
 from duplex_passive_audit import (
     canonical, digest, expected_arrays, finite, read_marker, safe_record_path,

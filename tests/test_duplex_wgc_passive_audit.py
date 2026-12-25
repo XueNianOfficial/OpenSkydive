@@ -310,3 +310,16 @@ def test_witness_leak_in_model_crop_fails_even_with_rehashed_pixels(tmp_path):
     rewrite_record(tmp_path,e,change,lambda arr:arr.update(rgb=rgb))
     r=audit(tmp_path,m,p,HELPER_SHA)
     assert r["faults"]["visual_witness_present_inside_model_crop"]==1
+
+
+def test_direct_cli_from_outside_repo_without_pythonpath(tmp_path):
+    import os
+    import subprocess
+    env=dict(os.environ)
+    env["PYTHONPATH"]=""
+    result=subprocess.run([sys.executable,"-B",str(ROOT/"tools"/"duplex_wgc_passive_audit.py"),
+                           "--dataset",str(tmp_path),"--expected-helper-sha256",HELPER_SHA],
+                          cwd=tmp_path,env=env,capture_output=True,text=True,timeout=10)
+    assert result.returncode==1
+    out=json.loads(result.stdout)
+    assert out["status"]=="missing_final_manifest" and out["visual_training_eligible_records"]==0

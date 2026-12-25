@@ -1,0 +1,268 @@
+"""Native safety regressions: all Windows input/capture calls mocked, no OS actions."""
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from openskydive.duplex import ActionCommand
+from openskydive.duplex import native_guard as ng
+from openskydive.duplex import win32_driver as wd
+from openskydive.duplex.desktop_env import RealDesktopEnv
+
+
+class FakeGuard:
+    bounds = (100, 100, 200, 200)
+
+    def __init__(self):
+        self.fg = 10
+        self.fault = None
+        self.bad_x = None
+        self.bad_focus = False
+
+    def trip(self, reason):
+        self.fault = reason
+
+    def require_live_session(self):
+        if self.fault:
+            raise ng.SafetyViolationError(self.fault)
+
+    def foreground(self, expected=None):
+        self.require_live_session()
+        if self.fg != 10 or expected not in (None, 10):
+            self.trip("foreign fg")
+            raise ng.SafetyViolationError("foreign fg")
+        return 10
+
+    def point(self, sx, sy, expected=None):
+        self.require_live_session()
+        if sx == self.bad_x or expected not in (None, 10):
+            self.trip("foreign hit")
+            raise ng.SafetyViolationError("foreign hit")
+        return 10
+
+    def keyboard(self, expected):
+        self.foreground(expected)
+        if self.bad_focus:
+            self.trip("foreign child")
+            raise ng.SafetyViolationError("foreign child")
+
+    def scene(self):
+        self.foreground()
+        return ()
+
+
+@pytest.fixture
+def motor(monkeypatch):
+    d = wd.Win32Driver(rect=(100, 100, 100, 100))
+    g = FakeGuard()
+    d.bind_guard(g)
+    cursor = [120, 120]
+    sent = []
+    hook = [None]
+    held = [False]
+
+    def send(items):
+        assert len(items) == 1
+        item = items[0]
+        if item.type == wd.INPUT_MOUSE:
+            flags = item.u.mi.dwFlags
+            if flags & wd.MOUSEEVENTF_MOVE:
+                cursor[:] = [item.u.mi.dx, item.u.mi.dy]
+            sent.append(("mouse", flags))
+        else:
+            sent.append(("key", item.u.ki.dwFlags, item.u.ki.wVk))
+        if hook[0]:
+            hook[0](item)
+        return 1
+
+    monkeypatch.setattr(wd, "_send_inputs", send)
+    monkeypatch.setattr(wd, "_screen_to_absolute", lambda x, y: (x, y))
+    monkeypatch.setattr(wd, "get_cursor_pos", lambda: tuple(cursor))
+    monkeypatch.setattr(wd, "external_held_input", lambda *_: held[0])
+    yield d, g, cursor, sent, hook, held
+    d.close()
+
+
+def test_unbound_driver_no_input(monkeypatch):
+    d = wd.Win32Driver(rect=(100, 100, 100, 100))
+    monkeypatch.setattr(wd, "_send_inputs", lambda _: pytest.fail("unexpected OS input"))
+    outcome = d.execute(ActionCommand(kind="click", xy=(20, 20)))
+    assert outcome.safety_blocked and not outcome.dispatched
+    d.close()
+
+
+def test_callback_is_effect_and_events_accepted(motor):
+    d, _, _, sent, _, _ = motor
+    callbacks = []
+    d.on_input_sent = callbacks.append
+    result = d.execute(ActionCommand(kind="click", xy=(30, 30)))
+    assert result.dispatched
+    assert [e["type"] for e in result.details["input_events"]] == [
+        "mouse_move", "mouse_down", "mouse_up"
+    ]
+    assert result.details["accepted_input_events"] == len(sent) == 3
+    assert callbacks[0]["type"] == "mouse_down"
+    assert result.details["first_input_at"] <= result.details["first_effect_input_at"]
+    assert result.details["first_effect_input_at"] == callbacks[0]["at"]
+    assert not d.held_state()["mouse_buttons"]
+
+
+def test_stale_before_dispatch_no_input(motor):
+    d, _, _, sent, _, _ = motor
+    outcome = d.execute(ActionCommand(kind="click", xy=(20, 20)), valid=lambda: False)
+    assert outcome.interrupted and not outcome.dispatched and not sent
+
+
+def test_epoch_change_after_move_prevents_down(motor):
+    d, _, _, sent, hook, _ = motor
+    hook[0] = lambda _: d.cancel_active()
+    outcome = d.execute(ActionCommand(kind="click", xy=(22, 22)))
+    assert outcome.interrupted and not outcome.dispatched
+    assert len(sent) == 1
+    assert sent[0][1] & wd.MOUSEEVENTF_MOVE
+    assert outcome.details["first_effect_input_at"] is None
+
+
+def test_focus_switch_after_move_prevents_down(motor):
+    d, g, _, sent, hook, _ = motor
+    hook[0] = lambda _: setattr(g, "fg", 99)
+    outcome = d.execute(ActionCommand(kind="click", xy=(20, 20)))
+    assert outcome.safety_blocked and not outcome.dispatched
+    assert len(sent) == 1 and sent[0][1] & wd.MOUSEEVENTF_MOVE
+    assert g.fault
+
+
+def test_cancel_after_down_cleanup_only(motor):
+    d, _, _, sent, _, _ = motor
+    d.on_input_sent = lambda _: d.cancel_active()
+    result = d.execute(ActionCommand(kind="double_click", xy=(30, 30)))
+    assert result.interrupted and not result.dispatched
+    assert [e["type"] for e in result.details["input_events"]] == [
+        "mouse_move", "mouse_down", "cleanup_mouse_up"
+    ]
+    assert result.details["accepted_input_events"] == 2
+    assert result.details["partial_input"]
+    assert not d.held_state()["mouse_buttons"]
+
+
+def test_external_modifier_fails_without_release(motor):
+    d, g, _, sent, _, held = motor
+    held[0] = True
+    result = d.execute(ActionCommand(kind="hotkey", keys=("ctrl", "a")))
+    assert result.paused_by_user and not sent
+    assert g.fault
+
+
+def test_inside_arena_cursor_takeover_is_sticky(motor):
+    d, g, cursor, sent, _, _ = motor
+    assert d.execute(ActionCommand(kind="click", xy=(30, 30))).dispatched
+    cursor[:] = [152, 155]  # still within permitted arena, but not our last cursor position
+    before = len(sent)
+    result = d.execute(ActionCommand(kind="click", xy=(36, 36)))
+    assert result.paused_by_user and len(sent) == before
+    assert g.fault
+    with pytest.raises(ng.SafetyViolationError):
+        d.reset_takeover()
+
+
+def test_foreign_focused_child_blocks_keyboard(motor):
+    d, g, _, sent, _, _ = motor
+    g.bad_focus = True
+    result = d.execute(ActionCommand(kind="hotkey", keys=("ctrl", "s")))
+    assert result.safety_blocked and not sent
+
+
+def test_drag_path_foreign_midpoint_preflight(motor):
+    d, g, _, sent, _, _ = motor
+    g.bad_x = 150
+    result = d.execute(ActionCommand(kind="drag", xy=(20, 20), end_xy=(80, 20),
+                                     meta={"steps": 6}))
+    assert result.safety_blocked and not sent
+
+
+def test_system_shortcut_rejected(motor):
+    d, _, _, sent, _, _ = motor
+    result = d.execute(ActionCommand(kind="hotkey", keys=("alt", "f4")))
+    assert result.safety_blocked and not sent
+
+
+@pytest.fixture
+def native(monkeypatch):
+    fg = [11]
+    top = [11, 10]
+    children = {10: [101], 11: [111]}
+    owners = {10: (7, 8), 11: (7, 8), 101: (7, 8), 111: (7, 8), 99: (9, 9)}
+    roots = {10: 10, 11: 11, 101: 10, 111: 11, 99: 99}
+    rects = {10: (100, 100, 200, 200), 11: (110, 110, 130, 130),
+             99: (115, 115, 125, 125)}
+    focused = [111]
+    captured = []
+
+    def ident(hwnd):
+        return ng.WindowIdentity(hwnd, *owners[hwnd]) if hwnd in owners else None
+
+    def print_window(hwnd, rect):
+        captured.append(hwnd)
+        return np.full((rect[3]-rect[1], rect[2]-rect[0], 3), hwnd, dtype=np.uint8)
+
+    monkeypatch.setattr(ng, "user32", SimpleNamespace(
+        GetForegroundWindow=lambda: fg[0], WindowFromPoint=lambda _: 111
+    ))
+    monkeypatch.setattr(ng, "window_identity", ident)
+    monkeypatch.setattr(ng, "root_of", lambda h: roots.get(h, 0))
+    monkeypatch.setattr(ng, "visible_window", lambda _: True)
+    monkeypatch.setattr(ng, "top_level_windows", lambda: list(top))
+    monkeypatch.setattr(ng, "window_rect", lambda h: rects[h])
+    monkeypatch.setattr(ng, "child_windows", lambda h: children[h])
+    monkeypatch.setattr(ng, "focused_window", lambda _: focused[0])
+    monkeypatch.setattr(ng, "print_owned_surface", print_window)
+    guard = ng.OwnedDesktopGuard([10, 11], 10, 7, (100, 100, 100, 100), lambda: True)
+    return guard, fg, top, children, owners, roots, focused, captured
+
+
+def test_owned_surfaces_only_composition(native):
+    guard, _, _, _, _, _, _, captured = native
+    image = guard.capture()
+    assert captured == [10, 11]
+    assert tuple(image.shape) == (100, 100, 3)
+    assert int(image[0, 0, 0]) == 10 and int(image[12, 12, 0]) == 11
+
+
+def test_foreign_overlay_aborts_before_pixels_and_latches(native):
+    guard, _, top, _, _, _, _, captured = native
+    top.insert(0, 99)
+    with pytest.raises(ng.SafetyViolationError):
+        guard.capture()
+    assert not captured
+    top.remove(99)
+    with pytest.raises(ng.SafetyViolationError):
+        guard.capture()
+
+
+def test_foreign_descendant_aborts_before_foreign_parent_pixels(native):
+    guard, _, _, children, _, roots, _, captured = native
+    children[11].append(99)
+    roots[99] = 11
+    with pytest.raises(ng.SafetyViolationError):
+        guard.capture()
+    assert 11 not in captured and 99 not in captured
+
+
+def test_keyboard_focus_identity_exact(native):
+    guard, _, _, _, owners, roots, focused, _ = native
+    guard.keyboard(11)
+    owners[199] = (9, 9)
+    roots[199] = 11
+    focused[0] = 199
+    with pytest.raises(ng.SafetyViolationError):
+        guard.keyboard(11)
+
+
+def test_unbound_capture_and_system_notepad_disabled():
+    with pytest.raises(ng.SafetyViolationError):
+        wd.MssArenaFeed().start()
+    with pytest.raises(ng.SafetyViolationError):
+        RealDesktopEnv(use_notepad=True)
+

@@ -1,7 +1,7 @@
-"""Real Windows 11 multi-window desktop workbench, private oracle evaluator, and mss corpus generator.
+"""Owned Windows multi-window Tk test workbench, private oracle evaluator, and native HWND surface corpus generator.
 
 Policy blindness invariant:
-- Runtime policies ONLY receive mss RGB frames (600, 960, 3) from MssArenaFeed and dispatch OS inputs via Win32Driver.
+- Runtime policies ONLY receive owned HWND RGB frames (600, 960, 3) from MssArenaFeed and dispatch OS inputs via Win32Driver.
 - All window coordinates, widget hitboxes, Notepad temp file paths, and UI states live inside an isolated child worker
   process and are accessible exclusively through RealDesktopEvaluator for blind scoring and offline dataset capture.
 """
@@ -15,6 +15,7 @@ import ctypes
 import json
 import os
 import random
+import secrets
 import shutil
 import socket
 import subprocess
@@ -30,7 +31,8 @@ from typing import Any
 
 import cv2
 import numpy as np
-from mss import MSS
+from .native_guard import (OwnedDesktopGuard, SafetyViolationError, root_of, window_identity,
+                           session_input_idle_ms, session_last_input_tick, external_held_input)
 
 from . import (
     ACTION_INDEX,
@@ -54,6 +56,8 @@ from .win32_driver import (
     Win32Driver,
     enable_dpi_awareness,
     foreground_window_pid,
+    get_cursor_pos,
+    MssArenaFeed,
 )
 
 user32 = ctypes.windll.user32
@@ -157,86 +161,16 @@ def dwm_flush(cycles: int = 1) -> None:
             time.sleep(0.012)
 
 
-def force_foreground_hwnd(hwnd: int) -> None:
-    """Bring an allowlisted sandbox HWND to the front even from a background console process."""
-    if not hwnd or not user32.IsWindow(wintypes.HWND(hwnd)):
-        return
-    fg = int(user32.GetForegroundWindow() or 0)
-    fg_tid = (
-        int(user32.GetWindowThreadProcessId(wintypes.HWND(fg), None)) if fg else 0
-    )
-    cur_tid = int(kernel32.GetCurrentThreadId())
-    attached = False
-    if fg_tid and fg_tid != cur_tid:
-        attached = bool(user32.AttachThreadInput(cur_tid, fg_tid, True))
-    try:
-        user32.BringWindowToTop(wintypes.HWND(hwnd))
-        user32.SetForegroundWindow(wintypes.HWND(hwnd))
-    finally:
-        if attached:
-            user32.AttachThreadInput(cur_tid, fg_tid, False)
-
-
-def _list_notepad_windows() -> list[tuple[int, int]]:
-    """Return [(hwnd, pid), ...] for all top-level Win32 Notepad windows."""
-    found: list[tuple[int, int]] = []
-
-    @ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
-    def _cb(hwnd: int, _: int) -> bool:
-        cls = ctypes.create_unicode_buffer(128)
-        user32.GetClassNameW(hwnd, cls, 128)
-        if cls.value == "Notepad":
-            pid = wintypes.DWORD(0)
-            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-            found.append((int(hwnd), int(pid.value)))
-        return True
-
-    user32.EnumWindows(_cb, 0)
-    return found
-
-
-def _find_notepad_editor_rect(notepad_hwnd: int) -> tuple[int, int, int, int] | None:
-    """Locate physical screen rect (l, t, r, b) of Notepad's editable client surface."""
-    if not notepad_hwnd or not user32.IsWindow(wintypes.HWND(notepad_hwnd)):
-        return None
-    best: tuple[int, int, int, int] | None = None
-
-    @ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
-    def _cb(ch: int, _: int) -> bool:
-        nonlocal best
-        cls = ctypes.create_unicode_buffer(128)
-        user32.GetClassNameW(ch, cls, 128)
-        if cls.value in ("RichEditD2DPT", "NotepadTextBox", "Edit"):
-            rc = wintypes.RECT()
-            if user32.GetWindowRect(ch, ctypes.byref(rc)):
-                w = int(rc.right - rc.left)
-                h = int(rc.bottom - rc.top)
-                if w > 80 and h > 60:
-                    # Exclude Win11 Notepad top tab+menubar (~88px) and bottom statusbar (~34px)
-                    top_pad = 92 if cls.value in ("RichEditD2DPT", "NotepadTextBox") and h > 180 else 8
-                    bot_pad = 36 if cls.value in ("RichEditD2DPT", "NotepadTextBox") and h > 180 else 8
-                    best = (
-                        int(rc.left + 12),
-                        int(rc.top + top_pad),
-                        int(rc.right - 12),
-                        int(max(rc.top + top_pad + 32, rc.bottom - bot_pad)),
-                    )
-                    if cls.value == "RichEditD2DPT":
-                        return False
-        return True
-
-    user32.EnumChildWindows(wintypes.HWND(notepad_hwnd), _cb, 0)
-    if best is not None:
-        return best
-    rc = wintypes.RECT()
-    if user32.GetWindowRect(wintypes.HWND(notepad_hwnd), ctypes.byref(rc)):
-        return (
-            int(rc.left + 24),
-            int(rc.top + 104),
-            int(rc.right - 24),
-            int(rc.bottom - 44),
-        )
-    return None
+def force_foreground_hwnd(hwnd: int, *, initial: bool = False) -> bool:
+    """Activate only this worker's own root; don't attach to external input threads."""
+    root_id = window_identity(hwnd)
+    if not root_id or root_id.pid != os.getpid() or root_of(hwnd) != hwnd:
+        return False
+    fg_hwnd, fg_pid = foreground_window_pid()
+    if not initial and fg_pid != os.getpid():
+        return False
+    user32.SetForegroundWindow(wintypes.HWND(hwnd))
+    return int(user32.GetForegroundWindow() or 0) == hwnd
 
 
 def _normalize_faults(
@@ -411,27 +345,26 @@ atexit.register(_cleanup_all_envs)
 class RealDesktopEnv:
     """Sandboxed real Windows 11 multi-window environment inside ARENA_RECT."""
 
-    def __init__(self, seed: int = 0, use_notepad: bool = True) -> None:
+    def __init__(self, seed: int = 0, use_notepad: bool = False) -> None:
         self.initial_seed = int(seed)
-        self.use_notepad = bool(use_notepad)
+        if use_notepad:
+            raise SafetyViolationError("System Notepad integration disabled; use the isolated owned Tk editor")
+        self.use_notepad = False
         self._worker_proc: subprocess.Popen[str] | None = None
         self._worker_port: int = 0
         self._worker_pid: int = 0
 
         self._temp_dir: Path | None = None
         self.notepad_file: Path | None = None
-        self._notepad_popen: subprocess.Popen[bytes] | None = None
-        self._notepad_hwnd: int = 0
-        self._notepad_pid: int = 0
-        self._notepad_owned_pid: bool = False
-        self._preexisting_notepad_hwnds: set[int] = set()
-        self._preexisting_notepad_pids: set[int] = set()
+        self._capture_guard: OwnedDesktopGuard | None = None
+        self._rpc_token = secrets.token_urlsafe(32)
 
         self._allowed_pids: set[int] = set()
         self._driver: Win32Driver | None = None
         self._evaluator = RealDesktopEvaluator(self)
         self._rpc_lock = threading.Lock()
         self._started = False
+        self._initial_reset_done = False
 
     @property
     def evaluator(self) -> RealDesktopEvaluator:
@@ -441,15 +374,27 @@ class RealDesktopEnv:
     def allowed_pids(self) -> set[int]:
         return set(self._allowed_pids)
 
+    @property
+    def capture_guard(self) -> OwnedDesktopGuard:
+        if self._capture_guard is None:
+            raise SafetyViolationError("No live owned test window guard")
+        return self._capture_guard
+
     def attach_driver(self, driver: Win32Driver) -> Win32Driver:
-        """Bind a Win32Driver's PID allowlist to this environment's child PIDs."""
         self._driver = driver
-        driver.set_allowed_pids(self._allowed_pids)
+        if self._capture_guard is not None:
+            driver.bind_guard(self._capture_guard)
         return driver
+
+    def attach_feed(self, feed: Any) -> Any:
+        feed.bind_guard(self.capture_guard)
+        return feed
 
     def start(self) -> RealDesktopEnv:
         if self._started:
             return self
+        if session_input_idle_ms() < 5000 or external_held_input():
+            raise SafetyViolationError("Windows test session is not idle; do not open a native workbench")
         enable_dpi_awareness()
         _ACTIVE_ENVS.add(self)
         try:
@@ -458,6 +403,7 @@ class RealDesktopEnv:
             self.notepad_file.write_text("", encoding="utf-8")
 
             env_vars = os.environ.copy()
+            env_vars["OPENSKYDIVE_WORKBENCH_TOKEN"] = self._rpc_token
             root_str = str(Path(__file__).resolve().parents[2])
             existing_pp = env_vars.get("PYTHONPATH", "")
             env_vars["PYTHONPATH"] = (
@@ -493,69 +439,31 @@ class RealDesktopEnv:
             _, port_s, pid_s = ready_line.split()
             self._worker_port = int(port_s)
             self._worker_pid = int(pid_s)
+            if self._worker_pid != self._worker_proc.pid:
+                raise SafetyViolationError("Worker PID handshake differs from owned subprocess")
             self._allowed_pids.add(self._worker_pid)
 
-            if self.use_notepad:
-                self._launch_sandboxed_notepad()
-
+            roots = self._rpc({"cmd": "owned_windows"})
+            proc = self._worker_proc
+            self._capture_guard = OwnedDesktopGuard(
+                roots["hwnds"], roots["backdrop"], self._worker_pid, ARENA_RECT,
+                lambda: self._worker_proc is proc and proc.poll() is None,
+            )
             self._started = True
-            self.reset(seed=self.initial_seed)
             if self._driver is not None:
-                self._driver.set_allowed_pids(self._allowed_pids)
+                self._driver.bind_guard(self._capture_guard)
+            # The initial owned activation is explicitly requested once.
+            self.reset(seed=self.initial_seed)
+            self._capture_guard.scene()
             return self
         except BaseException:
             self.close()
             raise
 
-    def _launch_sandboxed_notepad(self) -> None:
-        assert self.notepad_file is not None
-        before = _list_notepad_windows()
-        self._preexisting_notepad_hwnds = {h for h, _ in before}
-        self._preexisting_notepad_pids = {p for _, p in before}
-
-        self._notepad_popen = subprocess.Popen(["notepad.exe", str(self.notepad_file)])
-        if self._notepad_popen.pid > 0:
-            self._allowed_pids.add(int(self._notepad_popen.pid))
-
-        hwnd = 0
-        wpid = 0
-        for _ in range(60):
-            time.sleep(0.04)
-            now_wins = [
-                (h, p)
-                for h, p in _list_notepad_windows()
-                if h not in self._preexisting_notepad_hwnds
-            ]
-            if now_wins:
-                hwnd, wpid = now_wins[0]
-                break
-
-        if not hwnd:
-            raise RuntimeError("Timed out waiting for sandboxed Windows Notepad HWND")
-
-        # Wait briefly until RichEditD2DPT / Edit child surface finishes layout.
-        for _ in range(30):
-            if _find_notepad_editor_rect(hwnd) is not None:
-                break
-            time.sleep(0.03)
-
-        self._notepad_hwnd = int(hwnd)
-        self._notepad_pid = int(wpid)
-        self._notepad_owned_pid = wpid not in self._preexisting_notepad_pids
-        self._allowed_pids.add(self._notepad_pid)
-        user32.ShowWindow(wintypes.HWND(self._notepad_hwnd), SW_HIDE)
-        self._rpc(
-            {
-                "cmd": "attach_notepad",
-                "hwnd": self._notepad_hwnd,
-                "pid": self._notepad_pid,
-            }
-        )
-
     def _rpc(self, payload: dict[str, Any], timeout: float = 5.0) -> dict[str, Any]:
         if not self._worker_port:
             raise RuntimeError("Workbench worker is not running")
-        raw_req = (json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8")
+        raw_req = (json.dumps({**payload, "token": self._rpc_token}, ensure_ascii=False) + "\n").encode("utf-8")
         with self._rpc_lock:
             with socket.create_connection(
                 ("127.0.0.1", self._worker_port), timeout=timeout
@@ -592,9 +500,11 @@ class RealDesktopEnv:
         """Reset all desktop windows, layout positions, temp Notepad file, and private faults."""
         if not self._started:
             self.start()
+        if self._initial_reset_done:
+            self.capture_guard.scene()
         if self._driver is not None:
+            self._driver.cancel_active()
             self._driver.reset_takeover()
-            self._driver.set_allowed_pids(self._allowed_pids)
 
         if self.notepad_file is not None:
             init_np = initial_note if active_app == "notepad" else ""
@@ -618,6 +528,8 @@ class RealDesktopEnv:
             }
         )
         dwm_flush(1)
+        self.capture_guard.scene()
+        self._initial_reset_done = True
 
     async def areset(self, *args: Any, **kwargs: Any) -> None:
         await asyncio.to_thread(self.reset, *args, **kwargs)
@@ -643,18 +555,24 @@ class RealDesktopEnv:
         dwm_flush(1)
 
     def simulate_human_takeover(self, offset_px: int = 68) -> tuple[int, int]:
-        """Move physical OS cursor >40px outside ARENA_RECT without clicking to test safe takeover."""
-        if self._driver is not None:
-            self._driver.arm_takeover_watch()
-        tx = int(ARENA_X + ARENA_W + max(45, int(offset_px)))
-        ty = int(ARENA_Y + ARENA_H // 2)
-        user32.SetCursorPos(tx, ty)
-        return tx, ty
+        """Inject a takeover test signal without moving the user's physical cursor."""
+        if self._driver is None:
+            raise SafetyViolationError("No bound guarded driver for takeover test")
+        self._driver.simulate_takeover()
+        return get_cursor_pos()
 
     def close(self) -> None:
         """Cleanly shut down ONLY child windows/PIDs spawned by this environment."""
         _ACTIVE_ENVS.discard(self)
         self._started = False
+        self._initial_reset_done = False
+        if self._driver is not None:
+            try:
+                self._driver.cancel_active()
+            except Exception:
+                # Never prevent cleanup of the owned child if emergency release failed.
+                pass
+        self._capture_guard = None
 
         if self._worker_port:
             try:
@@ -676,33 +594,6 @@ class RealDesktopEnv:
                     except Exception:
                         pass
             self._worker_proc = None
-
-        if self._notepad_hwnd:
-            hwnd = self._notepad_hwnd
-            wpid = self._notepad_pid
-            owned = self._notepad_owned_pid
-            self._notepad_hwnd = 0
-            self._notepad_pid = 0
-            if owned and wpid > 0:
-                hproc = kernel32.OpenProcess(PROCESS_TERMINATE, False, wpid)
-                if hproc:
-                    kernel32.TerminateProcess(hproc, 0)
-                    kernel32.CloseHandle(hproc)
-            elif user32.IsWindow(wintypes.HWND(hwnd)):
-                # Shared user Notepad process: never kill user's PID; close only our clean window.
-                user32.PostMessageW(wintypes.HWND(hwnd), WM_CLOSE, 0, 0)
-
-        if self._notepad_popen is not None:
-            if self._notepad_popen.poll() is None:
-                try:
-                    self._notepad_popen.terminate()
-                    self._notepad_popen.wait(timeout=1.0)
-                except Exception:
-                    try:
-                        self._notepad_popen.kill()
-                    except Exception:
-                        pass
-            self._notepad_popen = None
 
         if self._temp_dir is not None and self._temp_dir.exists():
             shutil.rmtree(self._temp_dir, ignore_errors=True)
@@ -729,87 +620,15 @@ class RealDesktopEnv:
 # ============================================================================
 
 
-def _send_notepad_keys_fast(notepad_hwnd: int, text: str, save: bool = True) -> None:
-    """Synchronize Notepad RichEditD2DPT buffer during reset/truncate when Notepad is active."""
-    from .win32_driver import (
-        INPUT,
-        INPUT_KEYBOARD,
-        KEYBDINPUT,
-        KEYEVENTF_KEYUP,
-        KEYEVENTF_UNICODE,
-        _send_inputs,
-    )
-
-    if not notepad_hwnd or not user32.IsWindow(wintypes.HWND(notepad_hwnd)):
-        return
-    force_foreground_hwnd(notepad_hwnd)
-    rc = _find_notepad_editor_rect(notepad_hwnd)
-    if rc is not None:
-        cx, cy = (rc[0] + rc[2]) // 2, (rc[1] + rc[3]) // 2
-        from .win32_driver import (
-            INPUT_MOUSE,
-            MOUSEEVENTF_ABSOLUTE,
-            MOUSEEVENTF_LEFTDOWN,
-            MOUSEEVENTF_LEFTUP,
-            MOUSEEVENTF_MOVE,
-            MOUSEINPUT,
-            _screen_to_absolute,
-        )
-
-        ax, ay = _screen_to_absolute(cx, cy)
-        clicks = []
-        for flag in (
-            MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE,
-            MOUSEEVENTF_LEFTDOWN | MOUSEEVENTF_ABSOLUTE,
-            MOUSEEVENTF_LEFTUP | MOUSEEVENTF_ABSOLUTE,
-        ):
-            m = INPUT(type=INPUT_MOUSE)
-            m.u.mi = MOUSEINPUT(ax, ay, 0, flag, 0, 0)
-            clicks.append(m)
-        _send_inputs(clicks)
-        time.sleep(0.02)
-
-    def _vk_chord(*vks: int) -> None:
-        ev = []
-        for vk in vks:
-            item = INPUT(type=INPUT_KEYBOARD)
-            item.u.ki = KEYBDINPUT(vk, 0, 0, 0, 0)
-            ev.append(item)
-        for vk in reversed(vks):
-            item = INPUT(type=INPUT_KEYBOARD)
-            item.u.ki = KEYBDINPUT(vk, 0, KEYEVENTF_KEYUP, 0, 0)
-            ev.append(item)
-        _send_inputs(ev)
-
-    _vk_chord(0x11, ord("A"))
-    time.sleep(0.012)
-    _vk_chord(0x2E)  # VK_DELETE
-    time.sleep(0.012)
-    if text:
-        raw = text.encode("utf-16-le")
-        units = [
-            int.from_bytes(raw[i : i + 2], "little") for i in range(0, len(raw), 2)
-        ]
-        ev = []
-        for u in units:
-            kd = INPUT(type=INPUT_KEYBOARD)
-            kd.u.ki = KEYBDINPUT(0, u, KEYEVENTF_UNICODE, 0, 0)
-            ku = INPUT(type=INPUT_KEYBOARD)
-            ku.u.ki = KEYBDINPUT(0, u, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP, 0, 0)
-            ev.extend((kd, ku))
-        _send_inputs(ev)
-        time.sleep(0.015)
-    if save:
-        _vk_chord(0x11, ord("S"))
-        time.sleep(0.06)
-
-
 def _run_workbench_worker(notepad_file_str: str) -> None:
     """Isolated GUI child process hosting real top-level Win32 windows inside ARENA_RECT."""
     import queue
     import tkinter as tk
 
     enable_dpi_awareness()
+    token = os.environ.pop("OPENSKYDIVE_WORKBENCH_TOKEN", "")
+    if not token:
+        raise SafetyViolationError("Workbench worker requires a private parent handshake")
     notepad_file = Path(notepad_file_str) if notepad_file_str else None
     cmd_queue: queue.Queue[tuple[dict[str, Any], queue.Queue[dict[str, Any]]]] = (
         queue.Queue()
@@ -838,6 +657,8 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
                     data += chunk
                 if data:
                     req = json.loads(data.split(b"\n", 1)[0].decode("utf-8"))
+                    if not secrets.compare_digest(str(req.pop("token", "")), token):
+                        raise SafetyViolationError("Unauthorized workbench command")
                     reply_q: queue.Queue[dict[str, Any]] = queue.Queue(maxsize=1)
                     cmd_queue.put((req, reply_q))
                     resp = reply_q.get(timeout=8.0)
@@ -896,11 +717,6 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
         "modal_dismissed_count": 0,
         "event_log": [],
         "busy_after_id": None,
-        "notepad_hwnd": 0,
-        "notepad_pid": 0,
-        "notepad_dirty": False,
-        "notepad_last_mtime": 0,
-        "notepad_suppress_poll_until": 0.0,
         "launcher_pos": (24, 54),
         "workspace_pos": (406, 54),
     }
@@ -1092,8 +908,9 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
         toggle_canvases[t_key] = t_cv
 
     # Top-level Windows 2C..2G: Workspace Note/Memo Apps (notes, files, calendar, mail, terminal)
-    NOTE_APPS = ("notes", "files", "calendar", "mail", "terminal")
+    NOTE_APPS = ("notepad", "notes", "files", "calendar", "mail", "terminal")
     APP_SUBTITLES = {
+        "notepad": "Isolated native test editor / UTF-8 sandbox file",
         "notes": "本地快捷便签 · 支持即时文本录入与校验保存",
         "files": "云盘资料库 · 项目归档与附件备注录入",
         "calendar": "日程排期表 · 会议纪要与时间节点记录",
@@ -1568,7 +1385,12 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
             (font_family, 10, "bold"),
         )
 
+    initial_focus = True
+
     def _sync_window_z_and_visibility(focus_active: bool = True) -> None:
+        nonlocal initial_focus
+        if not initial_focus and foreground_window_pid()[1] != os.getpid():
+            return
         lx, ly = state["launcher_pos"]
         wx, wy = state["workspace_pos"]
 
@@ -1606,10 +1428,6 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
         for code, info in note_windows.items():
             if active != code:
                 info["win"].withdraw()
-
-        np_hwnd = int(state["notepad_hwnd"])
-        if np_hwnd and user32.IsWindow(wintypes.HWND(np_hwnd)) and active != "notepad":
-            user32.ShowWindow(wintypes.HWND(np_hwnd), SW_HIDE)
 
         target_focus_hwnd = 0
         if active == "calc":
@@ -1653,19 +1471,6 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
                 WORK_H,
                 SWP_NOACTIVATE | SWP_SHOWWINDOW,
             )
-        elif active == "notepad" and np_hwnd and user32.IsWindow(wintypes.HWND(np_hwnd)):
-            user32.ShowWindow(wintypes.HWND(np_hwnd), SW_RESTORE)
-            user32.SetWindowPos(
-                wintypes.HWND(np_hwnd),
-                wintypes.HWND(HWND_TOPMOST),
-                ARENA_X + wx,
-                ARENA_Y + wy,
-                WORK_W,
-                WORK_H,
-                SWP_SHOWWINDOW,
-            )
-            target_focus_hwnd = np_hwnd
-
         # 4. Modal popup sits above everything if active
         if state["modal_active"]:
             mx = wx + (WORK_W - MODAL_W) // 2
@@ -1683,15 +1488,18 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
                 SWP_SHOWWINDOW,
             )
             if focus_active:
-                force_foreground_hwnd(m_hwnd)
-                win_modal.focus_force()
+                if force_foreground_hwnd(m_hwnd, initial=initial_focus):
+                    win_modal.focus_force()
         else:
             win_modal.withdraw()
-            if focus_active and target_focus_hwnd:
-                force_foreground_hwnd(target_focus_hwnd)
-                if active in note_windows:
-                    note_windows[active]["win"].focus_force()
-                    note_windows[active]["entry"].focus_set()
+            if focus_active:
+                target_focus_hwnd = target_focus_hwnd or _hwnd_of(root)
+                if force_foreground_hwnd(target_focus_hwnd, initial=initial_focus):
+                    if active in note_windows:
+                        note_windows[active]["win"].focus_force()
+                        note_windows[active]["entry"].focus_set()
+        if focus_active:
+            initial_focus = False
 
     def _refresh_all(focus_active: bool = False) -> None:
         _render_backdrop()
@@ -1740,8 +1548,6 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
         state["raw_opens"].append(app_code)
         if not redirected:
             state["effective_opens"].append(app_code)
-        if app_code == "notepad":
-            state["notepad_dirty"] = True
         state["event_log"].append(
             {
                 "kind": "open",
@@ -1922,6 +1728,8 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
             state["busy_after_id"] = None
             state["notes_by_app"][app_code] = text
             state["notes_saved_text"] = text
+            if app_code == "notepad" and notepad_file is not None:
+                notepad_file.write_text(text, encoding="utf-8")
             state["status"] = "saved"
             state["event_log"].append(
                 {
@@ -1980,9 +1788,9 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
 
         def _focus_entry(e: Any, c: str = code) -> None:
             w_top = note_windows[c]["win"]
-            force_foreground_hwnd(_hwnd_of(w_top))
-            w_top.focus_force()
-            note_windows[c]["entry"].focus_set()
+            if force_foreground_hwnd(_hwnd_of(w_top)):
+                w_top.focus_force()
+                note_windows[c]["entry"].focus_set()
             if state["status"] == "saved":
                 state["status"] = "ready"
                 _render_backdrop()
@@ -2071,22 +1879,12 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
                 _add_box(t_key, _widget_arena_box(cv))
         elif active in note_windows:
             info = note_windows[active]
-            _add_box("notes_input", _widget_arena_box(info["entry"]))
-            _add_box("notes_save", _widget_arena_box(info["btn_save"]))
-            _add_box("notes_clear", _widget_arena_box(info["btn_clear"]))
-        elif active == "notepad" and state["notepad_hwnd"]:
-            rc = _find_notepad_editor_rect(int(state["notepad_hwnd"]))
-            if rc is not None:
-                _add_box(
-                    "notepad_editor",
-                    (
-                        float(rc[0] - ARENA_X),
-                        float(rc[1] - ARENA_Y),
-                        float(rc[2] - ARENA_X),
-                        float(rc[3] - ARENA_Y),
-                    ),
-                )
-
+            if active == "notepad":
+                _add_box("notepad_editor", _widget_arena_box(info["entry"]))
+            else:
+                _add_box("notes_input", _widget_arena_box(info["entry"]))
+                _add_box("notes_save", _widget_arena_box(info["btn_save"]))
+                _add_box("notes_clear", _widget_arena_box(info["btn_clear"]))
         # Modal occlusion filter + modal buttons
         if state["modal_active"]:
             mx1, my1, mx2, my2 = _widget_arena_box(win_modal)
@@ -2103,57 +1901,18 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
 
         return centers, boxes
 
-    # --- Poll Real Notepad Disk Save & RPC Commands ---
-
-    def _poll_notepad_save() -> None:
-        if (
-            notepad_file is not None
-            and state["active_app"] == "notepad"
-            and time.perf_counter() >= state["notepad_suppress_poll_until"]
-        ):
-            try:
-                st = notepad_file.stat()
-                if st.st_mtime_ns != state["notepad_last_mtime"]:
-                    state["notepad_last_mtime"] = st.st_mtime_ns
-                    txt = notepad_file.read_text(encoding="utf-8")
-                    truncated = False
-                    if _pop_fault("truncate_text") == "truncate_text" and len(txt) >= 1:
-                        bad = txt[:-1]
-                        state["notepad_suppress_poll_until"] = (
-                            time.perf_counter() + 0.35
-                        )
-                        _send_notepad_keys_fast(
-                            int(state["notepad_hwnd"]), bad, save=True
-                        )
-                        notepad_file.write_text(bad, encoding="utf-8")
-                        state["notepad_last_mtime"] = notepad_file.stat().st_mtime_ns
-                        txt = bad
-                        truncated = True
-                    state["status"] = "saved"
-                    state["tick"] += 1
-                    state["event_log"].append(
-                        {
-                            "kind": "save",
-                            "app": "notepad",
-                            "text": txt,
-                            "truncated": truncated,
-                            "outcome": "applied",
-                        }
-                    )
-                    _render_backdrop()
-            except OSError:
-                pass
-        if not stop_flag.is_set():
-            root.after(25, _poll_notepad_save)
-
     def _handle_rpc(req: dict[str, Any]) -> dict[str, Any]:
         cmd = req.get("cmd")
-        if cmd == "attach_notepad":
-            state["notepad_hwnd"] = int(req["hwnd"])
-            state["notepad_pid"] = int(req["pid"])
-            return {"ok": True}
+        if cmd == "owned_windows":
+            root.update_idletasks()
+            widgets = (root, win_launcher, win_calc, win_settings, win_modal,
+                       *(v["win"] for v in note_windows.values()))
+            return {"ok": True, "hwnds": [_hwnd_of(w) for w in widgets],
+                    "backdrop": _hwnd_of(root)}
 
         if cmd == "reset":
+            if not initial_focus and foreground_window_pid()[1] != os.getpid():
+                raise SafetyViolationError("Workbench reset refused after foreign foreground")
             _cancel_busy_timer()
             seed = int(req.get("seed", 0))
             rng = random.Random(seed * 131 + 17)
@@ -2197,26 +1956,6 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
                 "toggle_notify": False,
                 "toggle_turbo": True,
             }
-
-            # Clean Notepad buffer if it was used in previous episode or starts active
-            np_hwnd = int(state["notepad_hwnd"])
-            if np_hwnd and (state["notepad_dirty"] or active_app == "notepad"):
-                target_np_text = init_note if active_app == "notepad" else ""
-                state["notepad_suppress_poll_until"] = time.perf_counter() + 0.4
-                user32.ShowWindow(wintypes.HWND(np_hwnd), SW_RESTORE)
-                user32.SetWindowPos(
-                    wintypes.HWND(np_hwnd),
-                    wintypes.HWND(HWND_TOPMOST),
-                    ARENA_X + w_pos[0],
-                    ARENA_Y + w_pos[1],
-                    WORK_W,
-                    WORK_H,
-                    SWP_SHOWWINDOW,
-                )
-                _send_notepad_keys_fast(np_hwnd, target_np_text, save=True)
-                if notepad_file is not None and notepad_file.exists():
-                    state["notepad_last_mtime"] = notepad_file.stat().st_mtime_ns
-                state["notepad_dirty"] = active_app == "notepad"
 
             state["seed"] = seed
             state["theme_idx"] = theme_idx
@@ -2265,9 +2004,6 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
                 state["status"] = str(st_override)
             else:
                 state["status"] = "unfocused" if active_app == "none" else "ready"
-
-            if notepad_file is not None and notepad_file.exists():
-                state["notepad_last_mtime"] = notepad_file.stat().st_mtime_ns
 
             _refresh_all(focus_active=True)
             return {"ok": True}
@@ -2342,7 +2078,6 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
 
     _refresh_all(focus_active=False)
     root.after(8, _drain_rpc)
-    root.after(25, _poll_notepad_save)
     print(f"READY {port} {os.getpid()}", flush=True)
     root.mainloop()
     try:
@@ -2551,12 +2286,13 @@ def _build_transition_pairs(
 
 def _capture_split(
     env: RealDesktopEnv,
-    sct: MSS,
+    feed: MssArenaFeed,
     seed_start: int,
     total_frames: int,
     transition_pairs: int,
+    unchanged_input: Any = None,
 ) -> dict[str, Any]:
-    """Drive RealDesktopEnv across diverse states/apps (including Notepad) and capture real mss frames."""
+    """Drive RealDesktopEnv across diverse states/apps (including the owned Tk editor) and capture real mss frames."""
     import torch
 
     monitor = {"left": ARENA_X, "top": ARENA_Y, "width": ARENA_W, "height": ARENA_H}
@@ -2578,18 +2314,21 @@ def _capture_split(
 
     # Reserve ~15% frames for Notepad (captured in a contiguous batch to avoid DWM show/hide churn),
     # ~20% for explicit paired draft->saved/corrupted receipt pairs, and the rest across all native windows/states.
-    n_notepad = max(16, int(round(total_frames * 0.14)))
-    if n_notepad % 2 == 1:
-        n_notepad += 1
-    n_receipt_pairs = max(12, int(round(total_frames * 0.10)))  # 2 frames per pair
+    if total_frames < 8:
+        raise ValueError("Corpus split requires at least 8 frames")
+    n_notepad = max(2, 2 * round(total_frames * 0.07))
+    n_receipt_pairs = max(1, int(round(total_frames * 0.10)))  # 2 frames per pair
     n_general = total_frames - n_notepad - 2 * n_receipt_pairs
 
     idx = 0
 
     def _grab_into(slot_i: int, seed_val: int) -> OracleSnapshot:
+        if unchanged_input is not None:
+            unchanged_input()
         dwm_flush(1)
-        raw = sct.grab(monitor)
-        rgb = cv2.cvtColor(np.asarray(raw), cv2.COLOR_BGRA2RGB)
+        rgb = feed.grab_once().rgb
+        if unchanged_input is not None:
+            unchanged_input()
         snap = env.evaluator.snapshot()
         rgbs[slot_i] = rgb
         states_arr[slot_i] = STATE_INDEX[snap.state]
@@ -2628,6 +2367,8 @@ def _capture_split(
                 weights=(0.56, 0.14, 0.16, 0.14),
                 k=1,
             )[0]
+        if unchanged_input is not None:
+            unchanged_input()
         env.reset(
             seed=s,
             flipped=(k % 2 == 1),
@@ -2659,6 +2400,8 @@ def _capture_split(
         page = rng.randrange(2)
         theme = p % len(THEMES)
 
+        if unchanged_input is not None:
+            unchanged_input()
         env.reset(
             seed=s,
             flipped=flipped,
@@ -2678,6 +2421,8 @@ def _capture_split(
             if (corrupted and rng.random() < 0.7)
             else ("" if corrupted else draft_text)
         )
+        if unchanged_input is not None:
+            unchanged_input()
         env.reset(
             seed=s,  # identical window coordinates so ROI aligns 1:1!
             flipped=flipped,
@@ -2699,7 +2444,7 @@ def _capture_split(
         receipt_changed.append(is_changed)
         receipt_corrupted.append(is_changed)
 
-    # Block 3: Real Windows 11 Notepad (notepad.exe) layouts + paired Notepad draft/save receipts
+    # Block 3: Owned Tk editor (not system Notepad) layouts + paired Notepad draft/save receipts
     for m in range(0, n_notepad, 2):
         s = seed_start + 20000 + m
         rng = random.Random(s * 67 + 11)
@@ -2709,6 +2454,8 @@ def _capture_split(
         draft_text = rng.choice(non_empty_notes) if (m % 4 != 0) else ""
 
         st_first = "modal" if (m % 10 == 8) else ("busy" if (m % 10 == 6) else "ready")
+        if unchanged_input is not None:
+            unchanged_input()
         env.reset(
             seed=s,
             flipped=flipped,
@@ -2724,6 +2471,8 @@ def _capture_split(
 
         corrupted = bool(draft_text) and ((m // 2) % 2 == 1)
         after_np_text = draft_text[:-1] if corrupted else draft_text
+        if unchanged_input is not None:
+            unchanged_input()
         env.reset(
             seed=s,
             flipped=flipped,
@@ -2768,6 +2517,8 @@ def _capture_split(
             "corrupted": torch.tensor(receipt_corrupted, dtype=torch.float32),
         },
         "meta": metas,
+        "capture_backend": "owned_hwnd_printwindow",
+        "editor_backend": "owned_tk_editor",
     }
 
 
@@ -2781,28 +2532,37 @@ def generate_real_desktop_corpus(
     transition_pairs_val: int = 4000,
     screenshot_paths: Sequence[str | Path] = (),
 ) -> dict[str, Any]:
-    """Launch real Windows 11 desktop suite + notepad.exe and capture real mss training/val splits."""
+    """Launch owned Tk desktop suite and capture its native window surfaces for training/validation."""
     import torch
 
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
 
-    with RealDesktopEnv(seed=train_seed_start, use_notepad=True) as env:
-        with MSS() as sct:
+    # Corpus never sends motor input: any session input tick change is external.
+    input_tick = session_last_input_tick()
+    with RealDesktopEnv(seed=train_seed_start, use_notepad=False) as env:
+        def unchanged_input() -> None:
+            if session_last_input_tick() != input_tick or external_held_input():
+                env.capture_guard.trip("External Windows input during passive corpus capture")
+                raise SafetyViolationError("Passive native corpus aborted after external input")
+        unchanged_input()
+        with env.attach_feed(MssArenaFeed(continuous=False)) as feed:
             train_data = _capture_split(
                 env,
-                sct,
+                feed,
                 seed_start=train_seed_start,
                 total_frames=int(train_count),
                 transition_pairs=int(transition_pairs_train),
+                unchanged_input=unchanged_input,
             )
             val_data = _capture_split(
                 env,
-                sct,
+                feed,
                 seed_start=val_seed_start,
                 total_frames=int(val_count),
                 transition_pairs=int(transition_pairs_val),
+                unchanged_input=unchanged_input,
             )
 
             # Optional full-arena (960x600) showcase PNG screenshots
@@ -2835,9 +2595,11 @@ def generate_real_desktop_corpus(
                     },
                 ]
                 for sp, cfg in zip(screenshot_paths, showcase_configs):
+                    unchanged_input()
                     env.reset(**cfg)
                     dwm_flush(2)
-                    bgr = np.asarray(sct.grab(monitor))[:, :, :3]
+                    bgr = cv2.cvtColor(feed.grab_once().rgb, cv2.COLOR_RGB2BGR)
+                    unchanged_input()
                     sp_path = Path(sp)
                     sp_path.parent.mkdir(parents=True, exist_ok=True)
                     cv2.imwrite(str(sp_path), bgr)
@@ -2860,6 +2622,8 @@ def generate_real_desktop_corpus(
     }
 
     manifest = {
+        "capture_backend": "owned_hwnd_printwindow",
+        "editor_backend": "owned_tk_editor",
         "arena_rect": list(ARENA_RECT),
         "rgb_shape": [ARENA_H, ARENA_W, 3],
         "train_frames": int(train_count),
@@ -2892,7 +2656,7 @@ def main() -> None:
     parser.add_argument(
         "--generate-dataset",
         action="store_true",
-        help="Capture real Windows 11 mss dataset under artifacts/duplex/dataset",
+        help="Capture owned native workbench HWND dataset under artifacts/duplex/dataset",
     )
     parser.add_argument("--out-dir", type=str, default=str(DATASET_DIR))
     parser.add_argument("--train-count", type=int, default=640)

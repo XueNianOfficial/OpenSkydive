@@ -1,7 +1,7 @@
 """Offline Stage 15 trace audit. No project/model imports or desktop access.
 
 Run: python tools/duplex_trace_audit.py artifacts/duplex/duplex_results.json
-Only event receipt timestamps are measured: these are host instants, not OS
+Event receipt timestamps and available input-call brackets are host metrics, not OS
 processing, CUDA-kernel or GPU-overlap durations. Percentiles use linear
 interpolation. Missing measurements are null, not zero or callback estimates.
 """
@@ -36,6 +36,19 @@ def spans(raw, lo, hi):
     return [(max(lo, a), min(hi, b)) for a, b in raw if min(hi, b) > max(lo, a)]
 
 
+def merged_intersection(a, b):
+    """Set intersection, merging overlapping host intervals before summation."""
+    out = sorted((max(x, z), min(y, w)) for x, y in a for z, w in b
+                 if min(y, w) > max(x, z))
+    merged = []
+    for start, end in out:
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+        else:
+            merged.append((start, end))
+    return merged
+
+
 def audit_trial(row):
     gaps = set()
     requests = row.get("requests")
@@ -55,7 +68,16 @@ def audit_trial(row):
     if timed:
         vision = spans(row.get("vision_spans"), start, end)
         if all(isinstance(r.get("language"), list) for r in requests):
-            language = spans([r["language"] for r in requests if r["language"]], start, end)
+            language_raw = [r["language"] for r in requests if r["language"]]
+            for r in requests:
+                for feedback in r.get("feedback", []):
+                    # Prefer measured inference interval if available; otherwise
+                    # this is the broader host planner-attempt envelope.
+                    if "inference_start" in feedback or "inference_end" in feedback:
+                        language_raw.append([feedback.get("inference_start"), feedback.get("inference_end")])
+                    elif feedback.get("tokens", 0) > 0:
+                        language_raw.append([feedback.get("start"), feedback.get("end")])
+            language = spans(language_raw, start, end)
     if vision is None or language is None:
         gaps.add("missing/invalid vision or language intervals")
 
@@ -84,12 +106,15 @@ def audit_trial(row):
     if not recorded:
         gaps.add("no complete accepted-native event stream")
     events, semantic, semantic_overlap = [], [], 0
+    send_windows = []
+    send_windows_known = recorded
     nonsemantic = {"mouse_move", "mouse_up", "key_up", "unicode_up"}
     semantic_types = {"mouse_down", "key_down", "unicode_down"}
     ok_kinds = semantic_types | nonsemantic
     overlap = stale = cutoff_ties = cleanup = 0
     verification_lags, effect_lags = [], []
     old_frames = bad_checks = verification_unknown = 0
+    stale_prediction_sources = unknown_prediction_sources = 0
     valid_versions = {r.get("version") for r in requests}
     for action in actions:
         version = action.get("version")
@@ -109,6 +134,11 @@ def audit_trial(row):
             if timed and not start <= at <= end:
                 gaps.add("input outside timed envelope")
             events.append(at)
+            issued = e.get("issued_at")
+            if (number(issued) and issued <= at and timed and start <= issued <= at <= end):
+                send_windows.append((issued, at))
+            else:
+                send_windows_known = False
             active = (vision is not None and language is not None and
                       any(a <= at < b for a, b in vision) and
                       any(a <= at < b for a, b in language))
@@ -139,17 +169,32 @@ def audit_trial(row):
             else:
                 verification_lags.append(capture - returned)
                 effect_lags.append(checked - returned)
+            source = c.get("prediction_source_start")
+            src_seq, check_seq = c.get("prediction_source_seq"), c.get("seq")
+            if not number(source) or type(src_seq) is not int or type(check_seq) is not int:
+                unknown_prediction_sources += 1
+            elif not returned <= source <= capture or src_seq > check_seq:
+                stale_prediction_sources += 1
     if old_frames:
         gaps.add("verification uses stale/out-of-order frame")
     if bad_checks:
         gaps.add("verification attempted on unaccepted/blocked command")
     if verification_unknown:
         gaps.add("missing verification timestamps or checks list")
+    if stale_prediction_sources:
+        gaps.add("stale/out-of-order visual prediction source")
+    if unknown_prediction_sources:
+        gaps.add("missing visual prediction provenance")
     stale_known = (recorded and bool(cutoffs)
                    and "input without known request version" not in gaps
                    and "preemption cannot be tied to a request" not in gaps)
     comparable = recorded and vision is not None and language is not None
     semantic_known = recorded and not any(x.startswith("unknown input kind") for x in gaps)
+    send_overlap = None
+    if comparable and send_windows_known:
+        send_overlap = round(sum(b-a for a,b in merged_intersection(
+            merged_intersection(vision, language), send_windows)), 4)
+    # Missing issue timestamps do not invalidate instant-receipt telemetry.
     return {
         "case": row.get("case"), "mode": row.get("mode"), "seed": row.get("seed"),
         "eventual": row.get("success") if type(row.get("success")) is bool else None,
@@ -160,6 +205,7 @@ def audit_trial(row):
         "semantic_batches": len(semantic) if semantic_known else None,
         "cleanup_batches_excluded": cleanup if recorded else None,
         "batches_in_vision_and_language": overlap if comparable else None,
+        "accepted_host_send_bracket_overlap_ms": send_overlap,
         "semantic_batches_in_vision_and_language": semantic_overlap if comparable and semantic_known else None,
         "stale_batches_at_or_after_interrupt": stale if stale_known else None,
         "stale_batches_tied_at_print_precision": cutoff_ties if stale_known else None,
@@ -167,6 +213,8 @@ def audit_trial(row):
         "checked_after_dispatch_ms": effect_lags,
         "stale_or_unordered_verification_checks": old_frames,
         "blocked_command_checks": bad_checks, "unknown_verification": verification_unknown,
+        "stale_prediction_source_checks": stale_prediction_sources,
+        "unknown_prediction_source_checks": unknown_prediction_sources,
         "gaps": sorted(gaps),
     }
 
@@ -192,14 +240,18 @@ def audit(report):
             "end_to_end_success": dist(r["e2e_ms"] for r in trials if r["eventual"] is True),
             "accepted_batches_in_v_l": counts("batches_in_vision_and_language"),
             "semantic_batches_in_v_l": counts("semantic_batches_in_vision_and_language"),
+            "accepted_host_send_bracket_overlap": dist(
+                r["accepted_host_send_bracket_overlap_ms"] for r in trials),
             "stale_batches": counts("stale_batches_at_or_after_interrupt"),
             "fresh_capture_after_dispatch": dist(x for r in trials for x in r["captured_after_dispatch_ms"]),
             "fresh_check_after_dispatch": dist(x for r in trials for x in r["checked_after_dispatch_ms"]),
             "stale_or_unordered_checks": sum(r["stale_or_unordered_verification_checks"] for r in trials),
             "blocked_command_checks": sum(r["blocked_command_checks"] for r in trials),
+            "stale_prediction_source_checks": sum(r["stale_prediction_source_checks"] for r in trials),
+            "unknown_prediction_source_checks": sum(r["unknown_prediction_source_checks"] for r in trials),
             "trials_with_gaps": sum(bool(r["gaps"]) for r in trials),
         }
-    return {"metric_note": "Accepted host event receipts within half-open vision and language host spans; not GPU kernel overlap or physical delivery duration. Equal cutoff timestamps use reported precision. Missing evidence is null.",
+    return {"metric_note": "Accepted host input receipt instants and, where available, per-send call/accounting brackets intersect vision and language host spans; not GPU kernel overlap or physical delivery duration. Feedback attempts without inference-specific timestamps use a broader host planning envelope. Equal cutoff timestamps use reported precision. Missing evidence is null.",
             "summary": summary, "trials": rows}
 
 

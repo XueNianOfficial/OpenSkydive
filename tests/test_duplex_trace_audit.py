@@ -22,7 +22,8 @@ def row():
                 {"version": 2, "issue": 24, "sent": 35, "dispatched": True,
                  "input_events": [ev(29, "key_down"), ev(30, "key_up"),
                                   ev(33, "unicode_down", count=0)],
-                 "checks": [{"frame_start": 36, "at": 42}]}]}
+                 "checks": [{"frame_start": 36, "at": 42, "seq": 5,
+                             "prediction_source_start": 36, "prediction_source_seq": 5}]}]}
 
 
 class TestTraceAudit(unittest.TestCase):
@@ -94,6 +95,43 @@ class TestTraceAudit(unittest.TestCase):
         self.assertEqual(r["end_to_end_all"], {"n": 2, "p50_ms": 60.0, "p95_ms": 69.0})
         self.assertEqual(r["end_to_end_success"]["n"], 1)
         self.assertEqual(dist([]), {"n": 0, "p50_ms": None, "p95_ms": None})
+
+    def test_feedback_language_span_is_a_real_host_interval(self):
+        d = row()
+        d["requests"][1]["language"] = []
+        self.assertEqual(audit_trial(d)["batches_in_vision_and_language"], 1)
+        d["requests"][1]["feedback"] = [{"start": 27, "end": 31, "tokens": 1}]
+        self.assertEqual(audit_trial(d)["batches_in_vision_and_language"], 3)
+        d["requests"][1]["feedback"][0].update(inference_start=30, inference_end=31)
+        self.assertEqual(audit_trial(d)["batches_in_vision_and_language"], 2)
+        self.assertEqual(audit_trial(d)["semantic_batches_in_vision_and_language"], 1)
+
+    def test_send_brackets_are_not_whole_action_envelopes(self):
+        d = row()
+        self.assertIsNone(audit_trial(d)["accepted_host_send_bracket_overlap_ms"])
+        d["actions"] = [{"version": 1, "issue": 1, "sent": 39, "dispatched": True,
+                         "input_events": [ev(6, "mouse_down", issued_at=4),
+                                          ev(13, "mouse_up", issued_at=11),
+                                          ev(30, "key_down", issued_at=27),
+                                          ev(31, "key_up", issued_at=29)], "checks": []}]
+        # V+L windows are [5,12) and [27,31), accepted brackets intersect
+        # for 1+1 ms and the union of [27,30] + [29,31], i.e. 4 ms.
+        r = audit_trial(d)
+        self.assertEqual(r["accepted_host_send_bracket_overlap_ms"], 6.0)
+        self.assertEqual(r["batches_in_vision_and_language"], 2)
+
+    def test_fresh_screenshot_does_not_make_stale_prediction_fresh(self):
+        d = row()
+        check = d["actions"][1]["checks"][0]
+        check["prediction_source_start"] = 33
+        r = audit_trial(d)
+        self.assertEqual(r["stale_or_unordered_verification_checks"], 0)
+        self.assertEqual(r["stale_prediction_source_checks"], 1)
+        self.assertIn("stale/out-of-order visual prediction source", r["gaps"])
+        del check["prediction_source_start"]
+        r = audit_trial(d)
+        self.assertEqual(r["unknown_prediction_source_checks"], 1)
+        self.assertIn("missing visual prediction provenance", r["gaps"])
 
     def test_no_other_stage_accepted(self):
         with self.assertRaises(ValueError):

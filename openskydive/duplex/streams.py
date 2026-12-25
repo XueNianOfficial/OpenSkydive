@@ -63,10 +63,13 @@ class Mode:
     delta_threshold: float = 0.20
     paced_interval: float = 0.050
     feedback_replan: bool = False
+    plan_protocol: str = "v2_stream"
 
     def __post_init__(self) -> None:
         if self.name not in MODE_NAMES:
             raise ValueError(f"Unknown mode {self.name!r}; expected one of {MODE_NAMES}")
+        if self.plan_protocol not in ("v2_stream","v3_complete"):
+            raise ValueError("Unknown language plan protocol")
 
 
 MODES: dict[str, Mode] = {
@@ -1058,6 +1061,37 @@ class LanguageStream:
                 req.planner_route = "hard_stop"
                 req.raw = "-"
                 req.language = (start, now())
+                return
+
+            # Optional V3 transaction: visual encoding remains concurrent,
+            # but no physical action prefix leaves language before full commit.
+            # Default V2 behavior unchanged.
+            if self.mode.plan_protocol == "v3_complete":
+                from .v3_language_route import decode_complete_v3
+                if self.qwen is None:
+                    raise ValueError("V3 plan route requires local Qwen")
+                req.planner_route="qwen_v3_complete"
+                async with self._lock:
+                    qwen_start=now()
+                    if req.cancel.is_set():return
+                    if self.eyes is not None:self.eyes.set_llm_active(True)
+                    try:
+                        result=await asyncio.to_thread(decode_complete_v3,self.qwen,text,req.cancel.is_set)
+                        req.raw=result.raw;req.tokens=result.tokens
+                        if result.status=="ready" and result.runtime_compatible and not req.cancel.is_set():
+                            # A fully validated typed plan becomes visible at once.
+                            steps=[PlanStep(op=op,target=target,text=literal,
+                                            value=value,save=True if save is None else save)
+                                   for op,target,literal,value,save in result.steps]
+                            req.first_prefix=now()
+                            buffer.extend(steps)
+                        elif result.status=="ready" and not result.runtime_compatible:
+                            req.error="V3 semantic plan uses a currently unqualified runtime operation"
+                        elif result.status=="invalid":
+                            req.error=result.reason
+                    finally:
+                        if self.eyes is not None:self.eyes.set_llm_active(False)
+                        req.language=(qwen_start,now())
                 return
 
             # 2. Extract literal payloads & separate trailing/standalone memory request.

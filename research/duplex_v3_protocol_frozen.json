@@ -1,0 +1,80 @@
+{
+  "status": "frozen before independent test inference; no later prompt or threshold tuning on holdout",
+  "protocol": "legacy streaming vs source-bound V3 full symbolic vs source-bound V3 plus complete END envelope",
+  "development_changes": "canonicalized only whitespace and line separators in completed symbolic body, clarified exact operation names; full envelope and source binder still mandatory",
+  "dev_refined_summary": {
+    "legacy_stream": {
+      "count": 18,
+      "ready_count": 12,
+      "exact_ready": 5,
+      "ready_accuracy": 0.4166666666666667,
+      "emitted_ready": 12,
+      "exact_among_emitted_ready": 5,
+      "negative_count": 6,
+      "negative_nonempty": 5,
+      "runtime_compatible_ready": 12,
+      "statuses": {
+        "abstain": 1,
+        "invalid": 2,
+        "ready": 15
+      },
+      "wall_p50_ms": 404.3175,
+      "wall_p95_ms": 732.7165499999995,
+      "time_to_plan_release_p50_ms": 126.563,
+      "time_to_plan_release_p95_ms": 167.8496
+    },
+    "v3_ledger": {
+      "count": 18,
+      "ready_count": 12,
+      "exact_ready": 10,
+      "ready_accuracy": 0.8333333333333334,
+      "emitted_ready": 10,
+      "exact_among_emitted_ready": 10,
+      "negative_count": 6,
+      "negative_nonempty": 0,
+      "runtime_compatible_ready": 9,
+      "statuses": {
+        "abstain": 6,
+        "invalid": 2,
+        "ready": 10
+      },
+      "wall_p50_ms": 463.9205,
+      "wall_p95_ms": 897.2129999999999,
+      "time_to_plan_release_p50_ms": 615.386,
+      "time_to_plan_release_p95_ms": 855.0965
+    },
+    "v3_complete": {
+      "count": 18,
+      "ready_count": 12,
+      "exact_ready": 10,
+      "ready_accuracy": 0.8333333333333334,
+      "emitted_ready": 10,
+      "exact_among_emitted_ready": 10,
+      "negative_count": 6,
+      "negative_nonempty": 0,
+      "runtime_compatible_ready": 10,
+      "statuses": {
+        "abstain": 6,
+        "invalid": 2,
+        "ready": 10
+      },
+      "wall_p50_ms": 647.6745,
+      "wall_p95_ms": 1014.0563499999998,
+      "time_to_plan_release_p50_ms": 832.8365,
+      "time_to_plan_release_p95_ms": 1052.47595
+    }
+  },
+  "sha256": {
+    "openskydive/duplex/v3_language_route.py": "b99f4d95be338df99c98226a63d7eb053f10bbd8aa2c59663dfb366775c75515",
+    "openskydive/duplex/plan_ir_v3.py": "01a6541c7c7e25372f0c3f6d7cb17f9231819483491c140ac90f3bad9033433a",
+    "openskydive/duplex/streams.py": "acc770f5abcdc6694373c00bd2077cb28cd8a158a2d30cee53fe8101b4056091",
+    "tools/duplex_v3_language_compare.py": "0db11fd81349eff18750ded815e5ad239751ac57476628acea6d32e679fd7ea2",
+    "research/duplex_plan_ir_v3_holdout.json": "b04042a7237b466093687b6d543b022f52c26b710f834752269471de75b87b75",
+    "research/duplex_plan_ir_v3_dev.json": "46ea8c7e9497af897e52c179cd40c0799d9f9e838b26ee35fdb07a1eedea2e1c",
+    "research/backbone.json": "547d6e5d1183d3c0c5731eb8df4c0a963afd7e1cb7d9d7b52f9446a183b9025e"
+  },
+  "holdout_planned_rows": 46,
+  "expected_ready_rows": 32,
+  "expected_abstain_rows": 14,
+  "acceptance_goal": "at least 10 percentage points exact-ready improvement over legacy and zero nonempty plans on negative holdout; native runtime compatibility reported separately"
+}

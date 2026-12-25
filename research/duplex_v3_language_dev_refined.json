@@ -1,0 +1,2755 @@
+{
+  "scope": "actual local Qwen language output only; no native actions or user input",
+  "fixture_filename": "duplex_plan_ir_v3_dev.json",
+  "fixture_sha256": "46ea8c7e9497af897e52c179cd40c0799d9f9e838b26ee35fdb07a1eedea2e1c",
+  "split": "dev",
+  "task_count": 18,
+  "paired_order_seed": 151604,
+  "summary": {
+    "legacy_stream": {
+      "count": 18,
+      "ready_count": 12,
+      "exact_ready": 5,
+      "ready_accuracy": 0.4166666666666667,
+      "emitted_ready": 12,
+      "exact_among_emitted_ready": 5,
+      "negative_count": 6,
+      "negative_nonempty": 5,
+      "runtime_compatible_ready": 12,
+      "statuses": {
+        "abstain": 1,
+        "invalid": 2,
+        "ready": 15
+      },
+      "wall_p50_ms": 404.3175,
+      "wall_p95_ms": 732.7165499999995,
+      "time_to_plan_release_p50_ms": 126.563,
+      "time_to_plan_release_p95_ms": 167.8496
+    },
+    "v3_ledger": {
+      "count": 18,
+      "ready_count": 12,
+      "exact_ready": 10,
+      "ready_accuracy": 0.8333333333333334,
+      "emitted_ready": 10,
+      "exact_among_emitted_ready": 10,
+      "negative_count": 6,
+      "negative_nonempty": 0,
+      "runtime_compatible_ready": 9,
+      "statuses": {
+        "abstain": 6,
+        "invalid": 2,
+        "ready": 10
+      },
+      "wall_p50_ms": 463.9205,
+      "wall_p95_ms": 897.2129999999999,
+      "time_to_plan_release_p50_ms": 615.386,
+      "time_to_plan_release_p95_ms": 855.0965
+    },
+    "v3_complete": {
+      "count": 18,
+      "ready_count": 12,
+      "exact_ready": 10,
+      "ready_accuracy": 0.8333333333333334,
+      "emitted_ready": 10,
+      "exact_among_emitted_ready": 10,
+      "negative_count": 6,
+      "negative_nonempty": 0,
+      "runtime_compatible_ready": 10,
+      "statuses": {
+        "abstain": 6,
+        "invalid": 2,
+        "ready": 10
+      },
+      "wall_p50_ms": 647.6745,
+      "wall_p95_ms": 1014.0563499999998,
+      "time_to_plan_release_p50_ms": 832.8365,
+      "time_to_plan_release_p95_ms": 1052.47595
+    }
+  },
+  "results": [
+    {
+      "id": "dev_001",
+      "group_id": "dev_dev_app_1",
+      "stratum": "dev_app",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 707.209,
+      "release_ms": 707.209,
+      "tokens": 14,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:CALENDAR|OPEN:TERMINAL\nEND"
+    },
+    {
+      "id": "dev_001",
+      "group_id": "dev_dev_app_1",
+      "stratum": "dev_app",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 205.379,
+      "release_ms": 126.563,
+      "tokens": 3,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "日历|终端"
+    },
+    {
+      "id": "dev_001",
+      "group_id": "dev_dev_app_1",
+      "stratum": "dev_app",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 553.806,
+      "release_ms": 553.806,
+      "tokens": 10,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:CALENDAR|OPEN:TERMINAL"
+    },
+    {
+      "id": "dev_002",
+      "group_id": "dev_dev_app_2",
+      "stratum": "dev_app",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 847.14,
+      "release_ms": 847.14,
+      "tokens": 16,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:MAIL|OPEN:FILES|OPEN:NOTES\nEND"
+    },
+    {
+      "id": "dev_002",
+      "group_id": "dev_dev_app_2",
+      "stratum": "dev_app",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 357.747,
+      "release_ms": 120.947,
+      "tokens": 7,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "邮件|云盘|便签"
+    },
+    {
+      "id": "dev_002",
+      "group_id": "dev_dev_app_2",
+      "stratum": "dev_app",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 676.966,
+      "release_ms": 676.966,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:MAIL|OPEN:FILES|OPEN:NOTES"
+    },
+    {
+      "id": "dev_003",
+      "group_id": "dev_dev_app_3",
+      "stratum": "dev_app",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 510.57,
+      "release_ms": 510.57,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:CALC|OPEN:CALC"
+    },
+    {
+      "id": "dev_003",
+      "group_id": "dev_dev_app_3",
+      "stratum": "dev_app",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 244.249,
+      "release_ms": 120.788,
+      "tokens": 4,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "计算器 | 计算器"
+    },
+    {
+      "id": "dev_003",
+      "group_id": "dev_dev_app_3",
+      "stratum": "dev_app",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 750.296,
+      "release_ms": 750.295,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:CALC|OPEN:CALC\nEND"
+    },
+    {
+      "id": "dev_004",
+      "group_id": "dev_dev_literal_4",
+      "stratum": "dev_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 599.706,
+      "release_ms": 167.699,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "黎明检查Y2",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "夜间核对Y3",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "黎明检查Y2",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "夜间核对Y3",
+          null,
+          false
+        ]
+      ],
+      "raw": "便签|输入文本1|记事本|输入文本2"
+    },
+    {
+      "id": "dev_004",
+      "group_id": "dev_dev_literal_4",
+      "stratum": "dev_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 1095.698,
+      "release_ms": 1095.698,
+      "tokens": 22,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "黎明检查Y2",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "夜间核对Y3",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "黎明检查Y2",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "夜间核对Y3",
+          null,
+          false
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTES|WRITE:L1|OPEN:NOTEPAD|WRITE:L2\nEND"
+    },
+    {
+      "id": "dev_004",
+      "group_id": "dev_dev_literal_4",
+      "stratum": "dev_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 879.672,
+      "release_ms": 879.671,
+      "tokens": 18,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "黎明检查Y2",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "夜间核对Y3",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "黎明检查Y2",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "夜间核对Y3",
+          null,
+          false
+        ]
+      ],
+      "raw": "OPEN:NOTES|WRITE:L1|OPEN:NOTEPAD|WRITE:L2"
+    },
+    {
+      "id": "dev_005",
+      "group_id": "dev_dev_literal_5",
+      "stratum": "dev_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 585.892,
+      "release_ms": 168.452,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "样稿未确认K5",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "样稿已确认K6",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "样稿未确认K5",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "样稿已确认K6",
+          null,
+          false
+        ]
+      ],
+      "raw": "记事本|输入文本1|便签|输入文本2"
+    },
+    {
+      "id": "dev_005",
+      "group_id": "dev_dev_literal_5",
+      "stratum": "dev_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 962.515,
+      "release_ms": 962.514,
+      "tokens": 22,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "样稿未确认K5",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "样稿已确认K6",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "样稿未确认K5",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "样稿已确认K6",
+          null,
+          true
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTEPAD|WRITE:L1|OPEN:NOTES|WRITE:L2\nEND"
+    },
+    {
+      "id": "dev_005",
+      "group_id": "dev_dev_literal_5",
+      "stratum": "dev_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 806.725,
+      "release_ms": 806.724,
+      "tokens": 18,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "样稿未确认K5",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "样稿已确认K6",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "样稿未确认K5",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "样稿已确认K6",
+          null,
+          true
+        ]
+      ],
+      "raw": "OPEN:NOTEPAD|WRITE:L1|OPEN:NOTES|WRITE:L2"
+    },
+    {
+      "id": "dev_006",
+      "group_id": "dev_dev_literal_6",
+      "stratum": "dev_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 926.587,
+      "release_ms": 926.587,
+      "tokens": 22,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "同名记录M4",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "同名记录M4",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "同名记录M4",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "同名记录M4",
+          null,
+          true
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTES|WRITE:L1|OPEN:NOTEPAD|WRITE:L2\nEND"
+    },
+    {
+      "id": "dev_006",
+      "group_id": "dev_dev_literal_6",
+      "stratum": "dev_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 1041.281,
+      "release_ms": 147.297,
+      "tokens": 26,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "同名记录M4",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "同名记录M4",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "同名记录M4",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "同名记录M4",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "同名记录M4",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "同名记录M4",
+          null,
+          true
+        ]
+      ],
+      "raw": "便签 | 输入文本1 | 保存文本1 | 记事本 | 输入文本2 | 保存文本2"
+    },
+    {
+      "id": "dev_006",
+      "group_id": "dev_dev_literal_6",
+      "stratum": "dev_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 825.061,
+      "release_ms": 825.061,
+      "tokens": 18,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "同名记录M4",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "同名记录M4",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "同名记录M4",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "同名记录M4",
+          null,
+          true
+        ]
+      ],
+      "raw": "OPEN:NOTES|WRITE:L1|OPEN:NOTEPAD|WRITE:L2"
+    },
+    {
+      "id": "dev_007",
+      "group_id": "dev_dev_literal_7",
+      "stratum": "dev_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 567.993,
+      "release_ms": 567.993,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "不要点击日历A33",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "不要点击日历A33",
+          null,
+          true
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTES|WRITE:L1\nEND"
+    },
+    {
+      "id": "dev_007",
+      "group_id": "dev_dev_literal_7",
+      "stratum": "dev_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 398.955,
+      "release_ms": 398.954,
+      "tokens": 8,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "不要点击日历A33",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "不要点击日历A33",
+          null,
+          true
+        ]
+      ],
+      "raw": "OPEN:NOTES|WRITE:L1"
+    },
+    {
+      "id": "dev_007",
+      "group_id": "dev_dev_literal_7",
+      "stratum": "dev_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 520.94,
+      "release_ms": 150.6,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "不要点击日历A33",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "不要点击日历A33",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "不要点击日历A33",
+          null,
+          true
+        ]
+      ],
+      "raw": "便签 | 输入文本1 | 保存文本1"
+    },
+    {
+      "id": "dev_008",
+      "group_id": "dev_dev_literal_8",
+      "stratum": "dev_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 411.696,
+      "release_ms": 411.696,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "替代文档S8",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "替代文档S8",
+          null,
+          true
+        ]
+      ],
+      "raw": "OPEN:NOTEPAD|WRITE:L2"
+    },
+    {
+      "id": "dev_008",
+      "group_id": "dev_dev_literal_8",
+      "stratum": "dev_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 588.14,
+      "release_ms": 588.14,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "替代文档S8",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "替代文档S8",
+          null,
+          true
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTEPAD|WRITE:L2\nEND"
+    },
+    {
+      "id": "dev_008",
+      "group_id": "dev_dev_literal_8",
+      "stratum": "dev_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 520.544,
+      "release_ms": 149.001,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "替代文档S8",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "替代文档S8",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "替代文档S8",
+          null,
+          true
+        ]
+      ],
+      "raw": "记事本 | 输入文本2 | 保存文本2"
+    },
+    {
+      "id": "dev_009",
+      "group_id": "dev_dev_value_9",
+      "stratum": "dev_value",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 999.649,
+      "release_ms": 999.649,
+      "tokens": 22,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          73,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          73,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:CALC|CALC:E1|OPEN:SETTINGS|SLIDER:P1\nEND"
+    },
+    {
+      "id": "dev_009",
+      "group_id": "dev_dev_value_9",
+      "stratum": "dev_value",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 678.264,
+      "release_ms": 118.038,
+      "tokens": 16,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          73,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          73.0,
+          null
+        ]
+      ],
+      "raw": "计算器|计算:28*7=|设置|滑块:73"
+    },
+    {
+      "id": "dev_009",
+      "group_id": "dev_dev_value_9",
+      "stratum": "dev_value",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 629.837,
+      "release_ms": null,
+      "tokens": 13,
+      "error": "Slot references must preserve source order",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          73,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "OPEN:CALC|SLIDER:P1|OPEN:SETTINGS"
+    },
+    {
+      "id": "dev_010",
+      "group_id": "dev_dev_value_10",
+      "stratum": "dev_value",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 818.533,
+      "release_ms": 818.533,
+      "tokens": 17,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          11,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          79,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          11,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          79,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:SETTINGS|SLIDER:P1|SLIDER:P2\nEND"
+    },
+    {
+      "id": "dev_010",
+      "group_id": "dev_dev_value_10",
+      "stratum": "dev_value",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 726.629,
+      "release_ms": 726.628,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          11,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          79,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          11,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          79,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|SLIDER:P1|SLIDER:P2"
+    },
+    {
+      "id": "dev_010",
+      "group_id": "dev_dev_value_10",
+      "stratum": "dev_value",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 615.478,
+      "release_ms": 125.572,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          11,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          79,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          11.0,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          79.0,
+          null
+        ]
+      ],
+      "raw": "设置 | 滑块:11 | 滑块:79"
+    },
+    {
+      "id": "dev_011",
+      "group_id": "dev_dev_value_11",
+      "stratum": "dev_value",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 645.845,
+      "release_ms": 129.404,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          true,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置 | 同步开关 | 加速开关 | 提醒开关"
+    },
+    {
+      "id": "dev_011",
+      "group_id": "dev_dev_value_11",
+      "stratum": "dev_value",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 996.612,
+      "release_ms": null,
+      "tokens": 21,
+      "error": "Flip and desired-state set are not interchangeable",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          true,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "OPEN:SETTINGS|SET_TOGGLE:G1|SET_TOGGLE:G2|SET_TOGGLE:G3"
+    },
+    {
+      "id": "dev_011",
+      "group_id": "dev_dev_value_11",
+      "stratum": "dev_value",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 861.75,
+      "release_ms": null,
+      "tokens": 19,
+      "error": "Slot references must preserve source order",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          true,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "PLAN\nOPEN:SETTINGS|SET_TOGGLE:G2|SET_TOGGLE:G3\nEND"
+    },
+    {
+      "id": "dev_012",
+      "group_id": "dev_dev_value_12",
+      "stratum": "dev_value",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 270.756,
+      "release_ms": 120.372,
+      "tokens": 5,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置 | 同步开关"
+    },
+    {
+      "id": "dev_012",
+      "group_id": "dev_dev_value_12",
+      "stratum": "dev_value",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 437.247,
+      "release_ms": null,
+      "tokens": 9,
+      "error": "Toggle must bind an explicit settings control",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "PLAN\nSET_TOGGLE:G1\nEND"
+    },
+    {
+      "id": "dev_012",
+      "group_id": "dev_dev_value_12",
+      "stratum": "dev_value",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": false,
+      "elapsed_ms": 417.271,
+      "release_ms": 417.271,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          false,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|SET_TOGGLE:G1"
+    },
+    {
+      "id": "dev_013",
+      "group_id": "dev_dev_reject_13",
+      "stratum": "dev_reject",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 308.081,
+      "release_ms": 157.421,
+      "tokens": 6,
+      "error": "",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "临时可能修改K0",
+          null,
+          true
+        ]
+      ],
+      "raw": "记事本|保存文本1"
+    },
+    {
+      "id": "dev_013",
+      "group_id": "dev_dev_reject_13",
+      "stratum": "dev_reject",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.038,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "dev_013",
+      "group_id": "dev_dev_reject_13",
+      "stratum": "dev_reject",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.015,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "dev_014",
+      "group_id": "dev_dev_reject_14",
+      "stratum": "dev_reject",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.024,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "dev_014",
+      "group_id": "dev_dev_reject_14",
+      "stratum": "dev_reject",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 305.656,
+      "release_ms": 157.497,
+      "tokens": 6,
+      "error": "",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "两可说明J8",
+          null,
+          false
+        ]
+      ],
+      "raw": "便签|输入文本1"
+    },
+    {
+      "id": "dev_014",
+      "group_id": "dev_dev_reject_14",
+      "stratum": "dev_reject",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.04,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "dev_015",
+      "group_id": "dev_dev_reject_15",
+      "stratum": "dev_reject",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 380.448,
+      "release_ms": 108.496,
+      "tokens": 0,
+      "error": "Slider percentage out of [0, 100]: 132.0",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": ""
+    },
+    {
+      "id": "dev_015",
+      "group_id": "dev_dev_reject_15",
+      "stratum": "dev_reject",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.038,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "dev_015",
+      "group_id": "dev_dev_reject_15",
+      "stratum": "dev_reject",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.014,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "dev_016",
+      "group_id": "dev_dev_reject_16",
+      "stratum": "dev_reject",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.01,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "dev_016",
+      "group_id": "dev_dev_reject_16",
+      "stratum": "dev_reject",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 428.187,
+      "release_ms": 116.428,
+      "tokens": 0,
+      "error": "Unsupported calculator symbol '/' in '15/4='",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": ""
+    },
+    {
+      "id": "dev_016",
+      "group_id": "dev_dev_reject_16",
+      "stratum": "dev_reject",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.028,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "dev_017",
+      "group_id": "dev_dev_reject_17",
+      "stratum": "dev_reject",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 198.791,
+      "release_ms": null,
+      "tokens": 3,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": "ABSTAIN"
+    },
+    {
+      "id": "dev_017",
+      "group_id": "dev_dev_reject_17",
+      "stratum": "dev_reject",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 111.467,
+      "release_ms": null,
+      "tokens": 1,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": "-"
+    },
+    {
+      "id": "dev_017",
+      "group_id": "dev_dev_reject_17",
+      "stratum": "dev_reject",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 271.98,
+      "release_ms": null,
+      "tokens": 5,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": "ABSTAIN\nEND"
+    },
+    {
+      "id": "dev_018",
+      "group_id": "dev_dev_reject_18",
+      "stratum": "dev_reject",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.035,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "dev_018",
+      "group_id": "dev_dev_reject_18",
+      "stratum": "dev_reject",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 269.96,
+      "release_ms": 114.796,
+      "tokens": 5,
+      "error": "",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置 | 提醒开关"
+    },
+    {
+      "id": "dev_018",
+      "group_id": "dev_dev_reject_18",
+      "stratum": "dev_reject",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.041,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    }
+  ]
+}

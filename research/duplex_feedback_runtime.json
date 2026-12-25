@@ -1,0 +1,87 @@
+{
+  "scope": "actual Qwen inference; counterfactual synthetic observation summaries, not native perception",
+  "same_requested_goal": "calc",
+  "cases": [
+    {
+      "case": "target_visible",
+      "feedback": {
+        "epoch": 1,
+        "seq": 2,
+        "frame_start": 10.0,
+        "app": "calc",
+        "foreground": "none",
+        "foreground_confidence": 0.9,
+        "state": "ready",
+        "visible_target": true,
+        "visible_page_flip": true
+      },
+      "expected": "OPEN",
+      "route": "OPEN",
+      "raw": "OPEN",
+      "tokens": 1,
+      "matches": true,
+      "elapsed_ms": 2826.302
+    },
+    {
+      "case": "hidden_target",
+      "feedback": {
+        "epoch": 1,
+        "seq": 3,
+        "frame_start": 11.0,
+        "app": "calc",
+        "foreground": "notes",
+        "foreground_confidence": 0.9,
+        "state": "ready",
+        "visible_target": false,
+        "visible_page_flip": true
+      },
+      "expected": "FLIP_OPEN",
+      "route": "FLIP_OPEN",
+      "raw": "FLIP_OPEN",
+      "tokens": 3,
+      "matches": true,
+      "elapsed_ms": 381.665
+    },
+    {
+      "case": "already_focused",
+      "feedback": {
+        "epoch": 1,
+        "seq": 4,
+        "frame_start": 12.0,
+        "app": "calc",
+        "foreground": "calc",
+        "foreground_confidence": 0.95,
+        "state": "ready",
+        "visible_target": true,
+        "visible_page_flip": true
+      },
+      "expected": "ALREADY_OPEN",
+      "route": "ALREADY_OPEN",
+      "raw": "ALREADY_OPEN",
+      "tokens": 3,
+      "matches": true,
+      "elapsed_ms": 374.165
+    },
+    {
+      "case": "blocked_modal",
+      "feedback": {
+        "epoch": 1,
+        "seq": 5,
+        "frame_start": 13.0,
+        "app": "calc",
+        "foreground": "notes",
+        "foreground_confidence": 0.9,
+        "state": "modal",
+        "visible_target": false,
+        "visible_page_flip": true
+      },
+      "expected": "STOP",
+      "route": "STOP",
+      "raw": "",
+      "tokens": 0,
+      "matches": true,
+      "elapsed_ms": 0.007
+    }
+  ],
+  "matched": 4
+}

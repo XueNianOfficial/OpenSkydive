@@ -1,0 +1,3083 @@
+{
+  "scope": "language-only actual runtime grammar, student disabled",
+  "checkpoint_threshold": 1.01,
+  "splits": {
+    "seen_holdout": {
+      "count": 66,
+      "measured": 66,
+      "expected_parse_failure": 0,
+      "correct": 57,
+      "accuracy": 0.8636363636363636,
+      "p50_ms": 364.70799999999997,
+      "p95_ms": 1032.324,
+      "rows": [
+        {
+          "index": 1,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 13805.766,
+          "expected": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notes_input",
+              "验收记录 53",
+              null,
+              true
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notes_input",
+              "验收记录 53",
+              null,
+              false
+            ],
+            [
+              "write_text",
+              "notes_input",
+              "验收记录 53",
+              null,
+              true
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 2,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 1245.109,
+          "expected": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notepad_editor",
+              "验收记录 88",
+              null,
+              true
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notepad_editor",
+              "验收记录 88",
+              null,
+              false
+            ],
+            [
+              "write_text",
+              "notepad_editor",
+              "验收记录 88",
+              null,
+              true
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 3,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 1011.343,
+          "expected": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_2",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_1",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_mul",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_1",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_6",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_eq",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_2",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_1",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_mul",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_1",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_6",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_eq",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 4,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 255.619,
+          "expected": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 5,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 246.185,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 6,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 504.25,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_notify",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_notify",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 7,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 257.345,
+          "expected": [
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 8,
+          "unsupported": false,
+          "correct": true,
+          "route": "memory_gate",
+          "duration_ms": 0.03,
+          "expected": [
+            [
+              "memorize",
+              "常用",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "memorize",
+              "常用",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 9,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 334.397,
+          "expected": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 10,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 582.465,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_sync",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_sync",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 11,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 236.179,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 12,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 593.069,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_sync",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_sync",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 13,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 221.638,
+          "expected": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 14,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 562.956,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_turbo",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_turbo",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 15,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 1145.465,
+          "expected": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notepad_editor",
+              "验收记录 50",
+              null,
+              true
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notepad_editor",
+              "验收记录 50",
+              null,
+              false
+            ],
+            [
+              "write_text",
+              "notepad_editor",
+              "验收记录 50",
+              null,
+              true
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 16,
+          "unsupported": false,
+          "correct": true,
+          "route": "memory_gate",
+          "duration_ms": 0.026,
+          "expected": [
+            [
+              "memorize",
+              "常用",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "memorize",
+              "常用",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 17,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 1032.324,
+          "expected": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notes_input",
+              "验收记录 34",
+              null,
+              true
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notes_input",
+              "验收记录 34",
+              null,
+              false
+            ],
+            [
+              "write_text",
+              "notes_input",
+              "验收记录 34",
+              null,
+              true
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 18,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 261.823,
+          "expected": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 19,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 730.938,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "drag_slider",
+              "slider_knob",
+              "",
+              20.0,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "drag_slider",
+              "slider_knob",
+              "",
+              20.0,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 20,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 520.589,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_turbo",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_turbo",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 21,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 243.261,
+          "expected": [
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [],
+          "error": ""
+        },
+        {
+          "index": 22,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 763.377,
+          "expected": [
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 23,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 337.867,
+          "expected": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 24,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 581.273,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_sync",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_sync",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 25,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 324.174,
+          "expected": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 26,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 606.343,
+          "expected": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 27,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 690.133,
+          "expected": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 28,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 246.524,
+          "expected": [
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 29,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 478.794,
+          "expected": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 30,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 262.53,
+          "expected": [
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [],
+          "error": ""
+        },
+        {
+          "index": 31,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 615.343,
+          "expected": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 32,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 429.358,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 33,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 242.736,
+          "expected": [
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 34,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 269.032,
+          "expected": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 35,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 311.628,
+          "expected": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 36,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 585.75,
+          "expected": [
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 37,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 372.276,
+          "expected": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 38,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 263.167,
+          "expected": [
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 39,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 848.259,
+          "expected": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 40,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 340.042,
+          "expected": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 41,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 616.627,
+          "expected": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": "Text clause '输入文本1' references missing literal payload"
+        },
+        {
+          "index": 42,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 235.694,
+          "expected": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 43,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 229.657,
+          "expected": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 44,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 640.847,
+          "expected": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": "Text clause '输入文本1' references missing literal payload"
+        },
+        {
+          "index": 45,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 238.194,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 46,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 426.067,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 47,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 258.107,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 48,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 306.42,
+          "expected": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 49,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 464.111,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_turbo",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_turbo",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 50,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 735.884,
+          "expected": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 51,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 550.128,
+          "expected": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 52,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 312.282,
+          "expected": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 53,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 710.384,
+          "expected": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": "Text clause '输入文本1' references missing literal payload"
+        },
+        {
+          "index": 54,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 444.726,
+          "expected": [
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 55,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 327.936,
+          "expected": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 56,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 353.907,
+          "expected": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 57,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 466.199,
+          "expected": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 58,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 250.641,
+          "expected": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 59,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 257.354,
+          "expected": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 60,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 357.14,
+          "expected": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 61,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 252.713,
+          "expected": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 62,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 330.059,
+          "expected": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 63,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 521.959,
+          "expected": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 64,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 262.943,
+          "expected": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 65,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 588.41,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 66,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 517.66,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_notify",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_notify",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        }
+      ]
+    },
+    "unseen_ood_holdout": {
+      "count": 20,
+      "measured": 20,
+      "expected_parse_failure": 0,
+      "correct": 13,
+      "accuracy": 0.65,
+      "p50_ms": 223.80700000000002,
+      "p95_ms": 684.651,
+      "rows": [
+        {
+          "index": 1,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 303.972,
+          "expected": [
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 2,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 389.346,
+          "expected": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notes_input",
+              "明早九点交周报",
+              null,
+              true
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notes_input",
+              "明早九点交周报",
+              null,
+              true
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 3,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 478.599,
+          "expected": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_1",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_4",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_mul",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_6",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_eq",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_1",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_4",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_mul",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_6",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_eq",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 4,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 137.578,
+          "expected": [
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 5,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 135.174,
+          "expected": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "recall",
+              "常用",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 6,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 127.895,
+          "expected": [
+            [
+              "memorize",
+              "常用",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [],
+          "error": ""
+        },
+        {
+          "index": 7,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 132.761,
+          "expected": [
+            [
+              "memorize",
+              "常用",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [],
+          "error": ""
+        },
+        {
+          "index": 8,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 233.517,
+          "expected": [
+            [
+              "recall",
+              "常用",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "recall",
+              "常用",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 9,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 684.651,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_notify",
+              "",
+              null,
+              null
+            ],
+            [
+              "drag_slider",
+              "slider_knob",
+              "",
+              60.0,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_notify",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "drag_slider",
+              "slider_knob",
+              "",
+              60.0,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 10,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 539.764,
+          "expected": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_4",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_5",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_plus",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_2",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_7",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_eq",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "calc",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_4",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_5",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_plus",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_2",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_7",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "calc_eq",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 11,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 526.781,
+          "expected": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "calendar",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "terminal",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "open",
+              "mail",
+              "",
+              null,
+              null
+            ],
+            [
+              "recall",
+              "常用",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": "Unsupported plan clause: '排期表'"
+        },
+        {
+          "index": 12,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 632.114,
+          "expected": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notepad_editor",
+              "季度预算定稿 V3",
+              null,
+              true
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notepad_editor",
+              "季度预算定稿 V3",
+              null,
+              false
+            ],
+            [
+              "write_text",
+              "notepad_editor",
+              "季度预算定稿 V3",
+              null,
+              true
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 13,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 346.18,
+          "expected": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_turbo",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "settings",
+              "",
+              null,
+              null
+            ],
+            [
+              "click_target",
+              "toggle_turbo",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 14,
+          "unsupported": false,
+          "correct": false,
+          "route": "qwen_stream",
+          "duration_ms": 518.564,
+          "expected": [
+            [
+              "open",
+              "notepad",
+              "",
+              null,
+              null
+            ],
+            [
+              "write_text",
+              "notepad_editor",
+              "正式版纪要",
+              null,
+              true
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "notes",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": "Unsupported plan clause: '输入文本1\\n文档'"
+        },
+        {
+          "index": 15,
+          "unsupported": false,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 214.097,
+          "expected": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              "open",
+              "files",
+              "",
+              null,
+              null
+            ]
+          ],
+          "error": ""
+        },
+        {
+          "index": 16,
+          "unsupported": true,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 143.78,
+          "expected": [],
+          "actual": [],
+          "error": ""
+        },
+        {
+          "index": 17,
+          "unsupported": true,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 141.455,
+          "expected": [],
+          "actual": [],
+          "error": ""
+        },
+        {
+          "index": 18,
+          "unsupported": true,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 130.265,
+          "expected": [],
+          "actual": [],
+          "error": ""
+        },
+        {
+          "index": 19,
+          "unsupported": true,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 145.652,
+          "expected": [],
+          "actual": [],
+          "error": ""
+        },
+        {
+          "index": 20,
+          "unsupported": true,
+          "correct": true,
+          "route": "qwen_stream",
+          "duration_ms": 130.889,
+          "expected": [],
+          "actual": [],
+          "error": ""
+        }
+      ]
+    }
+  }
+}

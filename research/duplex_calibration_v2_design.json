@@ -1,0 +1,28 @@
+{
+  "status": "predeclared design only; no model fitted or threshold reselected",
+  "split_counts": {
+    "unseen_ood_holdout": 20,
+    "seen_holdout": 66,
+    "calib": 426,
+    "train": 2560
+  },
+  "fit_count": 208,
+  "threshold_count": 138,
+  "threshold_id_count": 130,
+  "threshold_ood_base_count": 8,
+  "fit_threshold_masked_overlap": 0,
+  "fit_threshold_family_overlap": 0,
+  "cross_split_masked_overlaps": {
+    "seen_holdout:unseen_ood_holdout": 0,
+    "seen_holdout:train": 0,
+    "calib:unseen_ood_holdout": 0,
+    "calib:seen_holdout": 0,
+    "calib:train": 0,
+    "train:unseen_ood_holdout": 0
+  },
+  "minimum_acceptable_precision": 0.985,
+  "minimum_in_domain_coverage": 0.7,
+  "minimum_accepted_count": 40,
+  "feasibility": null,
+  "independent_release_note": "Keep disabled until separately fitted gate and untouched external challenge qualify; historical holdout has been evaluated."
+}

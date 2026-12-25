@@ -1,0 +1,112 @@
+{
+  "fast_planner": {
+    "seed": 1515,
+    "training_steps": 500,
+    "qwen_teacher_used": true,
+    "training_device": "cuda",
+    "speculation_enabled": false,
+    "independent_release_gate_passed": false,
+    "deployed_threshold_tau": 1.01,
+    "calibration_valid_count": 63,
+    "calibration_accepted_count": 0,
+    "checkpoint": "artifacts\\duplex\\fast_planner.pt",
+    "candidate_checkpoint": "artifacts\\duplex\\fast_planner_candidate.pt",
+    "checkpoint_load_verified_cpu": true,
+    "parameter_count": 855605,
+    "vocab_size": 357,
+    "domain_char_count": 162,
+    "calibrated_temperature": 0.5957,
+    "calibrated_threshold_tau": 1.01,
+    "proto_similarity_floor": 0.5302,
+    "qwen_hidden_extract_seconds": 21.77,
+    "memory_gate_train_accuracy": 1.0,
+    "splits": {
+      "train_count": 2560,
+      "calib_count": 186,
+      "gate_fit_count": 111,
+      "threshold_calibration_count": 75,
+      "seen_holdout_count": 66,
+      "unseen_ood_holdout_count": 20,
+      "zero_prompt_overlap_verified": true,
+      "zero_masked_prompt_overlap_verified": true,
+      "ood_independent_base_intents": 20
+    },
+    "seen_style_unseen_combinations": {
+      "fast_speculative_cpu": {
+        "count": 66,
+        "raw_accuracy": 0.9091,
+        "accepted_count": 0,
+        "coverage": 0.0,
+        "accepted_precision": null,
+        "abstained_count": 66,
+        "abstention_rate": 1.0,
+        "mean_ms": 2.175,
+        "p50_ms": 2.092,
+        "p95_ms": 2.853,
+        "p99_ms": 3.052,
+        "dual_speed_hybrid": {
+          "count": 60,
+          "accuracy": 0.85,
+          "mean_ms": 233.453,
+          "p50_ms": 185.88,
+          "p95_ms": 385.049,
+          "p99_ms": 528.491
+        }
+      },
+      "qwen3_5_4b_teacher": {
+        "count": 60,
+        "accuracy": 0.85,
+        "correct": 51,
+        "mean_ms": 231.301,
+        "p50_ms": 183.737,
+        "p95_ms": 383.103,
+        "p99_ms": 526.149
+      },
+      "speedup_p50_x": 87.8
+    },
+    "strictly_unseen_ood_phrasings": {
+      "fast_speculative_cpu": {
+        "count": 20,
+        "raw_accuracy": 0.3,
+        "accepted_count": 0,
+        "coverage": 0.0,
+        "accepted_precision": null,
+        "abstained_count": 20,
+        "abstention_rate": 1.0,
+        "mean_ms": 3.463,
+        "p50_ms": 3.284,
+        "p95_ms": 5.441,
+        "p99_ms": 5.471,
+        "unsupported_app_abstention_rate": 1.0,
+        "dual_speed_hybrid": {
+          "count": 20,
+          "accuracy": 0.75,
+          "mean_ms": 436.306,
+          "p50_ms": 318.549,
+          "p95_ms": 995.475,
+          "p99_ms": 1536.182
+        }
+      },
+      "qwen3_5_4b_teacher": {
+        "count": 20,
+        "accuracy": 0.75,
+        "correct": 15,
+        "mean_ms": 432.843,
+        "p50_ms": 315.461,
+        "p95_ms": 991.806,
+        "p99_ms": 1532.976
+      }
+    },
+    "fast_speculative_cuda_latency": {
+      "mean_ms": 4.136,
+      "p50_ms": 3.731,
+      "p95_ms": 6.454,
+      "p99_ms": 9.211
+    },
+    "protocol_version": "v1.1_masked_unique_split_pre_v2_family_calibration",
+    "deployed_checkpoint_sha256": "c6db9919c83c2b10c7891cd221533a6891e4fd2591cbef7873206e7b87735fdb",
+    "wrapper_exit_code": 1,
+    "wrapper_exit_diagnostic": "Report and atomic checkpoint were saved; wrapper returned 1 after summary with no traceback observed. Reload verified.",
+    "independent_threshold_feasibility_note": "Post-audit: threshold group had 36 in-domain groups, fewer than the 40 accepted samples necessary at 98.5% precision. Therefore calibration could not qualify this run; do not use speculative actions."
+  }
+}

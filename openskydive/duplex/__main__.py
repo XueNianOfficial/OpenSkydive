@@ -81,11 +81,15 @@ async def run_cli(
     async with RealDesktopEnv() as env:
         await _maybe_await(env.reset(seed=opts.seed, faults=faults))
         driver = Win32Driver(allowed_pids=env.allowed_pids)
+        if hasattr(env, "attach_driver"):
+            env.attach_driver(driver)
         feed_cm = (
             MssArenaFeed(continuous=continuous)
             if "continuous" in inspect.signature(MssArenaFeed).parameters
             else MssArenaFeed()
         )
+        if hasattr(env, "attach_feed"):
+            env.attach_feed(feed_cm)
         async with feed_cm as feed:
             eyes_kw = {}
             sig_eyes = inspect.signature(DuplexEyes).parameters
@@ -138,13 +142,13 @@ async def run_cli(
                                     req, "first_open", None
                                 )
                                 if ev is not None:
-                                    await asyncio.wait(
-                                        [
-                                            asyncio.create_task(ev.wait()),
-                                            asyncio.create_task(req.done.wait()),
-                                        ],
-                                        return_when=asyncio.FIRST_COMPLETED,
-                                    )
+                                    waits = [asyncio.create_task(ev.wait()),
+                                             asyncio.create_task(req.done.wait())]
+                                    _, pending = await asyncio.wait(
+                                        waits, return_when=asyncio.FIRST_COMPLETED)
+                                    for pending_task in pending:
+                                        pending_task.cancel()
+                                    await asyncio.gather(*waits, return_exceptions=True)
                             req2 = pipe.submit(opts.revision)
                             watchers.append(asyncio.create_task(report_when_done(req2)))
                         await pipe.finish()

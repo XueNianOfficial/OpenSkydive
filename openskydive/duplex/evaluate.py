@@ -390,6 +390,29 @@ def span_duration(spans: list[tuple[float, float]]) -> float:
     return sum(b - a for a, b in spans)
 
 
+def input_timestamps(action: dict[str, Any]) -> list[float]:
+    """Accepted native batch times. Old report fixtures use labelled proposal spans."""
+    if "input_events" not in action:
+        return [float(action["issue"])] if action.get("issue") is not None else []
+    events = action.get("input_events") or []
+    accepted = [float(e["at"]) for e in events
+                if e.get("at") is not None and not (e.get("release_only", False) or e.get("cleanup", False))]
+    if accepted:
+        return accepted
+    return ([float(action["first_input_at"])] if action.get("first_input_at") is not None else [])
+
+
+def input_span(action: dict[str, Any]) -> tuple[float, float] | None:
+    if "input_events" not in action:
+        if action.get("issue") is not None and action.get("sent") is not None:
+            return float(action["issue"]), float(action["sent"])
+        return None
+    times = input_timestamps(action)
+    if not times:
+        return None
+    return min(times), max(times)
+
+
 def timeline(pipe: Any, preempt_time_abs: float | None = None) -> dict[str, Any]:
     """Extract monotonic relative timeline, 2-way/3-way concurrency overlap, and preemption stats."""
     first = pipe.requests[0]
@@ -410,11 +433,17 @@ def timeline(pipe: Any, preempt_time_abs: float | None = None) -> dict[str, Any]
         if lang and len(lang) == 2 and lang[1] >= lang[0] > 0:
             raw_lang.append((float(lang[0]), float(lang[1])))
 
-    v_merged = merge_spans(raw_vision)
-    l_merged = merge_spans(raw_lang)
-    a_merged = merge_spans(
-        [(float(a["issue"]), float(a["sent"])) for a in raw_actions if "issue" in a and "sent" in a]
-    )
+    # Clip host compute intervals to the actual timed request envelope.
+    def clip(spans):
+        return merge_spans([(max(t0, a), min(float(last.end), b))
+                            for a, b in spans if min(float(last.end), b) > max(t0, a)])
+    v_merged = clip(raw_vision)
+    l_merged = clip(raw_lang)
+    accepted_spans = [span for action in raw_actions if (span := input_span(action)) is not None]
+    a_merged = clip(accepted_spans)
+    driver_phase_spans = clip([(float(a["issue"]), float(a["sent"])) for a in raw_actions
+                              if a.get("issue") is not None and a.get("sent") is not None])
+    actual_times = [t for action in raw_actions for t in input_timestamps(action)]
 
     vl = intersect_two(v_merged, l_merged)
     va = intersect_two(v_merged, a_merged)
@@ -432,17 +461,15 @@ def timeline(pipe: Any, preempt_time_abs: float | None = None) -> dict[str, Any]
         if len(pipe.requests) >= 2 and pipe.requests[-1] is not first:
             new_ver = last.version
             stale = sum(
-                1
-                for a in raw_actions
-                if int(a.get("version", 1)) < new_ver and float(a["issue"]) >= cutoff_abs
+                t >= cutoff_abs for a in raw_actions for t in input_timestamps(a)
+                if int(a.get("version", 1)) < new_ver
             )
-            first_new = next(
-                (float(a["issue"]) for a in raw_actions if int(a.get("version", 1)) == new_ver),
-                None,
-            )
+            new_times = [t for a in raw_actions if int(a.get("version", 1)) == new_ver
+                         for t in input_timestamps(a)]
+            first_new = min(new_times) if new_times else None
         else:
             # Human takeover pause without a second text request: zero actions may issue after pause!
-            stale = sum(1 for a in raw_actions if float(a["issue"]) >= cutoff_abs)
+            stale = sum(t >= cutoff_abs for a in raw_actions for t in input_timestamps(a))
 
     requests_out = []
     for r in pipe.requests:
@@ -470,9 +497,12 @@ def timeline(pipe: Any, preempt_time_abs: float | None = None) -> dict[str, Any]
         )
 
     for act in raw_actions:
-        for k in ("issue", "sent", "draft_at"):
+        for k in ("issue", "sent", "draft_at", "first_input_at", "first_effect_input_at", "last_input_at"):
             if act.get(k) is not None:
                 act[k] = ms(float(act[k]) - t0)
+        for event in act.get("input_events", []):
+            if event.get("at") is not None:
+                event["at"] = ms(float(event["at"]) - t0)
         if act.get("xy") is not None:
             act["xy"] = [round(float(act["xy"][0]), 2), round(float(act["xy"][1]), 2)]
         if act.get("end_xy") is not None:
@@ -495,6 +525,13 @@ def timeline(pipe: Any, preempt_time_abs: float | None = None) -> dict[str, Any]
         "vision_frames": len(raw_vision),
         "vision_cache_hits": int(getattr(pipe.eyes, "cache_hits", 0)),
         "vision_spans": [[ms(a - t0), ms(b - t0)] for a, b in v_merged],
+        "action_spans": [[ms(a - t0), ms(b - t0)] for a, b in a_merged],
+        "driver_phase_spans": [[ms(a - t0), ms(b - t0)] for a, b in driver_phase_spans],
+        "input_telemetry": ("accepted_native_batches" if all("input_events" in a for a in raw_actions)
+                            else "legacy_proposal_intervals"),
+        "accepted_input_batches": len(actual_times),
+        "first_effect_input_ms": min((float(a["first_effect_input_at"])
+            for a in raw_actions if a.get("first_effect_input_at") is not None), default=None),
         "cached_ticks": [ms(float(t) - t0) for t in raw_cached],
         "overlap_3way_spans": [[ms(a - t0), ms(b - t0)] for a, b in three_way_merged],
         "overlap_3way_ms": ms(span_duration(three_way_merged)),
@@ -503,7 +540,7 @@ def timeline(pipe: Any, preempt_time_abs: float | None = None) -> dict[str, Any]
         "obsolete_inputs": stale,
         "preempt_at": preempt_rel,
         "e2e_ms": e2e,
-        "first_action_ms": raw_actions[0]["issue"] if raw_actions else None,
+        "first_action_ms": ms(min(actual_times) - t0) if actual_times else None,
         "revision_to_new_action_ms": (
             ms(first_new - cutoff_abs)
             if (cutoff_abs is not None and first_new is not None)
@@ -771,6 +808,7 @@ async def run_single_trial(
         vision.reset()
 
     driver = Win32Driver(allowed_pids=env.allowed_pids)
+    env.attach_driver(driver)
     continuous = getattr(mode, "continuous", mode_name != "serial_ondemand")
     preempt_time_abs: float | None = None
     interrupt_delivered = False
@@ -781,6 +819,7 @@ async def run_single_trial(
             if "continuous" in inspect.signature(MssArenaFeed).parameters
             else MssArenaFeed()
         )
+        env.attach_feed(feed_cm)
         async with feed_cm as feed:
             eyes_kwargs: dict[str, Any] = {}
             sig_eyes = inspect.signature(DuplexEyes).parameters
@@ -841,11 +880,7 @@ async def run_single_trial(
                         preempt_time_abs = now()
                         if case.interrupt_when == "human_takeover":
                             if hasattr(env, "simulate_human_takeover"):
-                                sig_to = inspect.signature(env.simulate_human_takeover).parameters
-                                if len(sig_to) >= 1:
-                                    await _maybe_await(env.simulate_human_takeover(driver))
-                                else:
-                                    await _maybe_await(env.simulate_human_takeover())
+                                await _maybe_await(env.simulate_human_takeover())
                         else:
                             pipe.submit(case.revision)
                         interrupt_delivered = True
@@ -965,7 +1000,7 @@ async def main(options: argparse.Namespace) -> dict[str, Any]:
     rng = random.Random(1509)
     indices = list(range(len(CASES))) if not options.cases else list(options.cases)
 
-    async with RealDesktopEnv() as env:
+    async with RealDesktopEnv(use_notepad=False) as env:
         for i in indices:
             names = list(options.modes)
             rng.shuffle(names)

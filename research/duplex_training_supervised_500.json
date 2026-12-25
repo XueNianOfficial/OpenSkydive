@@ -1,0 +1,77 @@
+{
+  "fast_planner": {
+    "seed": 1515,
+    "training_steps": 500,
+    "qwen_teacher_used": false,
+    "training_device": "cuda",
+    "speculation_enabled": false,
+    "calibration_valid_count": 162,
+    "calibration_accepted_count": 89,
+    "checkpoint": "artifacts\\duplex\\fast_planner.pt",
+    "parameter_count": 855605,
+    "vocab_size": 357,
+    "domain_char_count": 162,
+    "calibrated_temperature": 0.6938,
+    "calibrated_threshold_tau": 0.3717,
+    "proto_similarity_floor": 0.6105,
+    "qwen_hidden_extract_seconds": null,
+    "memory_gate_train_accuracy": 1.0,
+    "splits": {
+      "train_count": 2560,
+      "calib_count": 186,
+      "seen_holdout_count": 66,
+      "unseen_ood_holdout_count": 20,
+      "zero_prompt_overlap_verified": true,
+      "zero_masked_prompt_overlap_verified": true,
+      "ood_independent_base_intents": 20
+    },
+    "seen_style_unseen_combinations": {
+      "fast_speculative_cpu": {
+        "count": 66,
+        "raw_accuracy": 0.8939,
+        "accepted_count": 44,
+        "coverage": 0.6667,
+        "accepted_precision": 0.9091,
+        "abstained_count": 22,
+        "abstention_rate": 0.3333,
+        "mean_ms": 4.194,
+        "p50_ms": 4.165,
+        "p95_ms": 5.427,
+        "p99_ms": 5.633
+      },
+      "qwen3_5_4b_teacher": null,
+      "speedup_p50_x": null
+    },
+    "strictly_unseen_ood_phrasings": {
+      "fast_speculative_cpu": {
+        "count": 20,
+        "raw_accuracy": 0.2,
+        "accepted_count": 1,
+        "coverage": 0.05,
+        "accepted_precision": 1.0,
+        "abstained_count": 19,
+        "abstention_rate": 0.95,
+        "mean_ms": 6.403,
+        "p50_ms": 6.624,
+        "p95_ms": 7.932,
+        "p99_ms": 7.996,
+        "unsupported_app_abstention_rate": 1.0
+      },
+      "qwen3_5_4b_teacher": null
+    },
+    "fast_speculative_cuda_latency": {
+      "mean_ms": 5.52,
+      "p50_ms": 5.478,
+      "p95_ms": 7.363,
+      "p99_ms": 7.795
+    },
+    "independent_release_gate_passed": false,
+    "deployed_threshold_tau": 1.01,
+    "candidate_checkpoint_sha256": "2a064773545df9ba850656bafe82663f2aad9d9fca02ef5e269ae9cccb46a878",
+    "deployed_checkpoint_sha256": "87149e60bba156ef69f3008b56a08328b378ec8d2e4da356f8609f6a61c29e5f",
+    "candidate_checkpoint": "artifacts\\duplex\\fast_planner_candidate_500.pt",
+    "checkpoint_load_verified_cpu": true,
+    "wrapper_exit_code": 1,
+    "wrapper_exit_diagnostic": "Report and weights were written; wrapper returned 1 after the summary without a traceback. Checkpoint reload verified, process exit reason not observed."
+  }
+}

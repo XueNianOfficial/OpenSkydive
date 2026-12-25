@@ -529,12 +529,33 @@ def build_planner_datasets() -> dict[str, list[dict[str, Any]]]:
                 }
             )
 
-    return {
+    # Each base OOD utterance represents one independent intent, not five
+    # independent tasks just because the surrounding politeness wrapper differs.
+    # Holdouts have priority on overlapping normalized prompts; no train or
+    # calibration row may share a candidate's masked input representation.
+    raw_splits = {
         "train": train_rows,
         "calib": calib_rows,
         "seen_holdout": seen_holdout,
-        "unseen_ood_holdout": unseen_ood_holdout,
+        "unseen_ood_holdout": unseen_ood_holdout[:len(unseen_ood_base)],
     }
+    labels_by_key: dict[str, set[tuple[str, bool]]] = {}
+    for rows in raw_splits.values():
+        for row in rows:
+            key = extract_structured_args(row["prompt"])[0].strip()
+            labels_by_key.setdefault(key, set()).add((row["canonical"], bool(row["ood"])))
+    result: dict[str, list[dict[str, Any]]] = {}
+    claimed: set[str] = set()
+    for name in ("unseen_ood_holdout", "seen_holdout", "calib", "train"):
+        kept = []
+        for row in raw_splits[name]:
+            key = extract_structured_args(row["prompt"])[0].strip()
+            if key in claimed or len(labels_by_key[key]) != 1:
+                continue
+            claimed.add(key)
+            kept.append(row)
+        result[name] = kept
+    return result
 
 
 def _pad_token_sequences(seqs: list[list[int]], device: torch.device) -> torch.Tensor:
@@ -555,7 +576,35 @@ def _percentiles_ms(vals: list[float]) -> dict[str, float]:
     }
 
 
-def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
+def select_speculation_threshold(
+    scores: list[float],
+    correct: list[bool],
+    in_domain: list[bool],
+    valid: list[bool],
+    min_precision: float = 0.985,
+    min_coverage: float = 0.70,
+    min_samples: int = 40,
+) -> float:
+    """Calibrate only on disjoint data; 1.01 disables unqualified speculation."""
+    if not (len(scores) == len(correct) == len(in_domain) == len(valid)):
+        raise ValueError("Calibration record arrays must have equal lengths")
+    n_ind = sum(in_domain)
+    if not n_ind:
+        return 1.01
+    for tau in sorted({max(float(x), 0.0) for x in scores if np.isfinite(x)}):
+        ids = [i for i, score in enumerate(scores) if valid[i] and score >= tau]
+        if len(ids) < min_samples:
+            continue
+        precision = sum(correct[i] for i in ids) / len(ids)
+        coverage = sum(in_domain[i] for i in ids) / n_ind
+        if precision >= min_precision and coverage >= min_coverage:
+            return float(tau)
+    return 1.01
+
+
+def train_fast_planner_stage(
+    seed: int = 1515, total_steps: int = 1100, use_teacher: bool = True
+) -> dict[str, Any]:
     """Distill FastSpeculativePlanner from Qwen3.5-4B hidden representations & plans, calibrate tau, and benchmark."""
     from ..atlas.semantic import Qwen
 
@@ -567,13 +616,32 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
     splits = build_planner_datasets()
     train_rows = splits["train"]
     calib_rows = splits["calib"]
+    # Split acceptance-head fitting/temperature and threshold selection.
+    # Keep both disjoint from the original unseen holdout.
+    fit_rows: list[dict[str, Any]] = []
+    threshold_rows: list[dict[str, Any]] = []
+    split_rng = random.Random(seed + 101)
+    for ood in (False, True):
+        subset = [row for row in calib_rows if bool(row["ood"]) == ood]
+        split_rng.shuffle(subset)
+        cut = max(1, min(len(subset)-1, int(len(subset)*0.60)))
+        fit_rows.extend(subset[:cut])
+        threshold_rows.extend(subset[cut:])
     seen_holdout = splits["seen_holdout"]
     unseen_ood = splits["unseen_ood_holdout"]
 
-    # Verify strict zero prompt string overlap between train/calib and holdouts
-    train_cal_set = {r["prompt"] for r in train_rows} | {r["prompt"] for r in calib_rows}
-    assert not (train_cal_set & {r["prompt"] for r in seen_holdout}), "Holdout overlap detected!"
-    assert not (train_cal_set & {r["prompt"] for r in unseen_ood}), "OOD holdout overlap detected!"
+    if total_steps < 1:
+        raise ValueError("Planner steps must be positive")
+    # Review all split combinations using the actual masked model input.
+    normalized_sets = {
+        name: {extract_structured_args(r["prompt"])[0].strip() for r in rows}
+        for name, rows in splits.items()
+    }
+    for name, group in normalized_sets.items():
+        assert len(group) == len(splits[name]), f"Duplicate masked prompt in {name}"
+        for other, other_group in normalized_sets.items():
+            if name != other:
+                assert not group.intersection(other_group), f"Model-input leakage {name} -> {other}"
 
     # Build character vocabulary from training masked prompts + base chars, recording exact training domain_ids
     masked_train = [extract_structured_args(r["prompt"])[0] for r in train_rows]
@@ -589,67 +657,81 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
         domain_ids.update(i for i in ids if i >= 3)
     tokenizer = CharTokenizer(chars=all_chars, domain_ids=domain_ids)
 
-    print(
-        f"[Planner] Loading frozen Qwen3.5-4B teacher for hidden-state distillation ({len(train_rows)} train prompts)...",
-        flush=True,
-    )
-    qwen = Qwen()
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    teacher_proj: torch.Tensor | None = None
+    teacher_extract_s: float | None = None
+    qwen_seen: dict[str, Any] | None = None
+    qwen_ood: dict[str, Any] | None = None
+    if use_teacher:
+        print(
+            f"[Planner] Loading frozen Qwen3.5-4B teacher ({len(train_rows)} independent input groups)...",
+            flush=True,
+        )
+        qwen = Qwen()
+    else:
+        print("[Planner] Supervised ablation: no Qwen teacher, no distillation claim.", flush=True)
 
-    # 1) Extract Qwen3.5-4B 7680-d teacher hidden states [layers 12, 22, 31] on masked training prompts
-    t_extract0 = now()
-    teacher_chunks: list[torch.Tensor] = []
-    batch_sz = 64
-    for start in range(0, len(masked_train), batch_sz):
-        chunk = masked_train[start : start + batch_sz]
-        teacher_chunks.append(qwen.text(chunk))
-    teacher_raw = torch.cat(teacher_chunks, dim=0).float()  # (N, 7680) on CPU
-    teacher_extract_s = round(now() - t_extract0, 2)
+    if use_teacher:
+        # 1) Extract Qwen3.5-4B 7680-d teacher hidden states [layers 12, 22, 31] on masked training prompts
+        t_extract0 = now()
+        teacher_chunks: list[torch.Tensor] = []
+        batch_sz = 64
+        for start in range(0, len(masked_train), batch_sz):
+            chunk = masked_train[start : start + batch_sz]
+            teacher_chunks.append(qwen.text(chunk))
+        teacher_raw = torch.cat(teacher_chunks, dim=0).float()  # (N, 7680) on CPU
+        teacher_extract_s = round(now() - t_extract0, 2)
 
-    # Top-192 PCA basis of Qwen3.5-4B semantic space
-    t_mean = teacher_raw.mean(dim=0, keepdim=True)
-    centered = teacher_raw - t_mean
-    _, _, v_pca = torch.pca_lowrank(centered, q=192, center=False)
-    teacher_proj = F.normalize(centered @ v_pca, dim=-1).cuda()  # (N, 192)
-    del teacher_raw, centered, teacher_chunks
+        # Top-192 PCA basis of Qwen3.5-4B semantic space
+        t_mean = teacher_raw.mean(dim=0, keepdim=True)
+        centered = teacher_raw - t_mean
+        _, _, v_pca = torch.pca_lowrank(centered, q=192, center=False)
+        teacher_proj = F.normalize(centered @ v_pca, dim=-1).to(device)  # (N, 192)
+        del teacher_raw, centered, teacher_chunks
 
-    # 2) Benchmark Qwen3.5-4B teacher planning accuracy & latency on seen_holdout + unseen_ood
-    print("[Planner] Benchmarking Qwen3.5-4B teacher on seen & strictly unseen OOD holdouts...", flush=True)
-    _ = stream_qwen_plan(qwen, "先打开记事本，再打开计算器", streaming=True)  # warm-up
+        # 2) Benchmark Qwen3.5-4B teacher planning accuracy & latency on seen_holdout + unseen_ood
+        print("[Planner] Benchmarking Qwen3.5-4B teacher on seen & strictly unseen OOD holdouts...", flush=True)
+        _ = stream_qwen_plan(qwen, "先打开记事本，再打开计算器", streaming=True)  # warm-up
 
-    def eval_qwen_split(rows: list[dict[str, Any]], max_count: int | None = None) -> dict[str, Any]:
-        sub = rows if max_count is None else rows[:max_count]
-        latencies: list[float] = []
-        correct = 0
-        preds: list[str] = []
-        for r in sub:
-            t0 = now()
-            try:
-                steps, _, _ = stream_qwen_plan(qwen, r["prompt"], streaming=True)
-                pred_c = steps_to_canonical(steps)
-            except ValueError:
-                pred_c = "-"
-            latencies.append((now() - t0) * 1000.0)
-            preds.append(pred_c)
-            if pred_c == r["canonical"]:
-                correct += 1
-        return {
-            "count": len(sub),
-            "accuracy": round(correct / max(1, len(sub)), 4),
-            "correct": correct,
-            "preds": preds,
-            **_percentiles_ms(latencies),
-            "latencies": latencies,
-        }
+        def eval_qwen_split(rows: list[dict[str, Any]], max_count: int | None = None) -> dict[str, Any]:
+            sub = rows if max_count is None else rows[:max_count]
+            latencies: list[float] = []
+            correct = 0
+            preds: list[str] = []
+            for r in sub:
+                t0 = now()
+                try:
+                    steps, _, _ = stream_qwen_plan(qwen, r["prompt"], streaming=True)
+                    pred_c = steps_to_canonical(steps)
+                except ValueError:
+                    pred_c = "-"
+                latencies.append((now() - t0) * 1000.0)
+                preds.append(pred_c)
+                if pred_c == r["canonical"]:
+                    correct += 1
+            return {
+                "count": len(sub),
+                "accuracy": round(correct / max(1, len(sub)), 4),
+                "correct": correct,
+                "preds": preds,
+                **_percentiles_ms(latencies),
+                "latencies": latencies,
+            }
 
-    # Evaluate Qwen teacher on stratified 60 seen_holdout + all 100 unseen_ood prompts
-    qwen_seen = eval_qwen_split(seen_holdout, max_count=60)
-    qwen_ood = eval_qwen_split(unseen_ood, max_count=100)
+        # Evaluate Qwen on 60 seen-style groups and all independent OOD base intents.
+        qwen_seen = eval_qwen_split(seen_holdout, max_count=60)
+        qwen_ood = eval_qwen_split(unseen_ood, max_count=100)
 
-    # Free Qwen3.5-4B from GPU immediately so training & peer processes have abundant VRAM
-    del qwen
-    torch.cuda.empty_cache()
+        # Free Qwen3.5-4B from GPU immediately so training & peer processes have abundant VRAM
+        del qwen
+        torch.cuda.empty_cache()
 
-    # 3) Train FastSpeculativePlannerModel (~0.68M params) on GPU
+    # Re-seed after teacher feature extraction/PCA so the student and batch
+    # schedule do not depend on whether teacher generation was performed.
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    # 3) Train the identical student architecture in both ablations.
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = FastSpeculativePlannerModel(vocab_size=tokenizer.vocab_size).to(device)
     param_count = sum(p.numel() for p in model.parameters())
@@ -664,7 +746,6 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
     )
 
     opt = torch.optim.AdamW(model.parameters(), lr=3.2e-3, weight_decay=1e-2)
-    total_steps = 1100
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, total_steps, eta_min=1.5e-4)
 
     model.train()
@@ -683,7 +764,8 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
             label_smoothing=0.02,
         )
         pred_norm = F.normalize(out["distill_pred"], dim=-1)
-        distill_loss = (1.0 - (pred_norm * teacher_proj[idx]).sum(dim=-1)).mean()
+        distill_loss = ((1.0 - (pred_norm * teacher_proj[idx]).sum(dim=-1)).mean()
+                        if teacher_proj is not None else torch.zeros((), device=device))
         loss = seq_loss + 0.35 * distill_loss
 
         opt.zero_grad(set_to_none=True)
@@ -691,7 +773,7 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
         nn.utils.clip_grad_norm_(model.parameters(), 1.5)
         opt.step()
         sched.step()
-        if step % 275 == 0:
+        if step == total_steps or step % max(1, total_steps // 4) == 0:
             print(
                 f"  step {step}/{total_steps} | seq_loss={seq_loss.item():.4f} | qwen_distill={distill_loss.item():.4f}",
                 flush=True,
@@ -701,7 +783,7 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
 
     # 4) Populate latent manifold prototype bank (48 centroids from training sent_repr)
     with torch.no_grad():
-         _, train_repr, _ = model.encode(x_train)
+        _, train_repr, _ = model.encode(x_train)
         norm_train_repr = F.normalize(train_repr, dim=-1)
         perm = torch.randperm(norm_train_repr.shape[0], device=device)
         protos = norm_train_repr[perm[: model.num_prototypes]].clone()
@@ -719,16 +801,16 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
         model.proto_sim_floor.fill_(sim_floor)
 
     # 5) Post-hoc Temperature Scaling + Calibration Abstention Gate (`accept_head`) on Disjoint `calib_rows`
-    masked_cal = [extract_structured_args(r["prompt"])[0] for r in calib_rows]
+    masked_cal = [extract_structured_args(r["prompt"])[0] for r in fit_rows]
     cal_enc = [tokenizer.encode(m) for m in masked_cal]
     x_cal = _pad_token_sequences([e[0] for e in cal_enc], device)
     r_cal = torch.tensor([e[1] for e in cal_enc], dtype=torch.float32, device=device)
     y_cal = torch.tensor(
-        [_encode_target_steps(r["canonical"]) for r in calib_rows],
+        [_encode_target_steps(r["canonical"]) for r in fit_rows],
         dtype=torch.long,
         device=device,
     )
-    is_ood_cal = torch.tensor([bool(r["ood"]) for r in calib_rows], dtype=torch.bool, device=device)
+    is_ood_cal = torch.tensor([bool(r["ood"]) for r in fit_rows], dtype=torch.bool, device=device)
 
     # Fit temperature T on in-domain calibration logits
     with torch.no_grad():
@@ -764,41 +846,24 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
             exact_match_cal = exact_match_cal & (y_cal[:, pad_w:] == 0).all(dim=1)
         accept_target = (exact_match_cal & (~is_ood_cal)).float()
 
-        # Recompute gate inputs cleanly
-        h_cal, sent_cal, mask_cal = model.encode(x_cal)
-        # Also add synthetic corrupted/OOV embeddings for sharp OOD boundary
-        noise_repr = F.normalize(torch.randn_like(sent_cal[:96]), dim=-1) * sent_cal.norm(dim=-1).mean()
+        # Train on the exact runtime gate feature vector, not an entropy proxy.
+        sent_cal = dec_cal["sent_repr"]
+        n_noise = min(96, len(sent_cal))
+        noise_repr = F.normalize(torch.randn_like(sent_cal[:n_noise]), dim=-1) * sent_cal.norm(dim=-1).mean()
         noise_sim = (F.normalize(noise_repr, dim=-1) @ F.normalize(model.prototype_bank, dim=-1).T).max(dim=1).values
         noise_gate_in = torch.cat(
             [
                 noise_repr,
-                torch.empty(96, 1, device=device).uniform_(0.35, 0.85),
-                torch.empty(96, 1, device=device).uniform_(0.20, 0.65),
+                torch.empty(n_noise, 1, device=device).uniform_(0.35, 0.85),
+                torch.empty(n_noise, 1, device=device).uniform_(0.20, 0.65),
                 noise_sim.unsqueeze(-1),
-                torch.empty(96, 1, device=device).uniform_(0.40, 0.85),
+                torch.empty(n_noise, 1, device=device).uniform_(0.40, 0.85),
             ],
             dim=-1,
         )
 
-        # Extract true gate_in on calib
-        prob_mat = dec_cal["step_probs"]
-        # Re- derive entropy
-        min_p = dec_cal["min_step_prob"]
-        max_sim = dec_cal["max_proto_sim"]
-        # Approximate normalized entropy from min_p
-        approx_ent = (-(min_p.clamp_min(1e-6).log()) / math.log(NUM_STEP_CLASSES)).clamp(0.0, 1.0)
-        cal_gate_in = torch.cat(
-            [
-                sent_cal,
-                min_p.unsqueeze(-1),
-                approx_ent.unsqueeze(-1),
-                max_sim.unsqueeze(-1),
-                r_cal.unsqueeze(-1),
-            ],
-            dim=-1,
-        )
-        all_gate_x = torch.cat([cal_gate_in, noise_gate_in], dim=0)
-        all_gate_y = torch.cat([accept_target, torch.zeros(96, device=device)], dim=0)
+        all_gate_x = torch.cat([dec_cal["gate_inputs"], noise_gate_in], dim=0)
+        all_gate_y = torch.cat([accept_target, torch.zeros(n_noise, device=device)], dim=0)
 
     g_opt = torch.optim.AdamW(model.accept_head.parameters(), lr=4e-3, weight_decay=1e-2)
     model.accept_head.train()
@@ -820,27 +885,21 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
     cal_confs: list[float] = []
     cal_correct: list[bool] = []
     cal_ood_flags: list[bool] = []
-    for r in calib_rows:
-        pred = wrapper.predict(r["prompt"], threshold=0.0)
+    cal_valid: list[bool] = []
+    for row in threshold_rows:
+        pred = wrapper.predict(row["prompt"], threshold=0.0)
         cal_confs.append(pred.confidence)
-        cal_correct.append(pred.canonical == r["canonical"] and not r["ood"])
-        cal_ood_flags.append(bool(r["ood"]))
+        cal_correct.append(pred.canonical == row["canonical"] and not row["ood"])
+        cal_ood_flags.append(bool(row["ood"]))
+        cal_valid.append(bool(pred.accepted and pred.steps))
 
-    best_tau = 0.85
-    for cand in np.linspace(0.50, 0.96, 93):
-        acc_idx = [i for i, c in enumerate(cal_confs) if c >= cand]
-        if len(acc_idx) < 40:
-            continue
-        prec = sum(1 for i in acc_idx if cal_correct[i]) / len(acc_idx)
-        ind_cov = sum(1 for i in acc_idx if not cal_ood_flags[i]) / max(
-            1, sum(1 for f in cal_ood_flags if not f)
-        )
-        if prec >= 0.985 and ind_cov >= 0.70:
-            best_tau = round(float(cand), 3)
-            break
+    best_tau = select_speculation_threshold(
+        cal_confs, cal_correct, [not x for x in cal_ood_flags], cal_valid
+    )
 
     wrapper.threshold = best_tau
-    saved_path = wrapper.save(OUT / "fast_planner.pt")
+    # Candidate never occupies the runtime path until independently evaluated.
+    candidate_path = wrapper.save(OUT / "fast_planner_candidate.pt")
 
     # 6) Train `VisualMemoryGate(in_dim=192)` on memory write vs negative retention representations
     mem_rows = [r for r in train_rows if r["canonical"].endswith("记住常用") or r["canonical"] == "保留常用"]
@@ -918,11 +977,8 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
             "raw_accuracy": round(raw_correct / max(1, len(rows)), 4),
             "accepted_count": accepted_count,
             "coverage": round(accepted_count / max(1, len(rows)), 4),
-            "accepted_precision": round(
-                accepted_correct / max(1, accepted_count), 4
-            )
-            if accepted_count > 0
-            else 1.0,
+            "accepted_precision": round(accepted_correct / accepted_count, 4)
+            if accepted_count > 0 else None,
             "abstained_count": len(rows) - accepted_count,
             "abstention_rate": round((len(rows) - accepted_count) / max(1, len(rows)), 4),
             **_percentiles_ms(latencies),
@@ -942,6 +998,26 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
 
     fast_seen = eval_fast_split(seen_holdout, qwen_seen)
     fast_ood = eval_fast_split(unseen_ood, qwen_ood)
+    # A calibration success is only a candidate. A failed independent
+    # holdout is not a reason to fit a new threshold on test data.
+    release_gate = (best_tau <= 1.0
+                    and fast_seen["accepted_precision"] is not None
+                    and fast_seen["accepted_precision"] >= 0.985
+                    and fast_seen["coverage"] >= 0.70
+                    and fast_ood.get("unsupported_app_abstention_rate", 0.0) == 1.0)
+    effective_tau = best_tau if release_gate else 1.01
+    wrapper.threshold = effective_tau
+    # Atomic checkpoint publication, with a conservative disabled threshold
+    # if the independent release gate failed.
+    import os
+    from uuid import uuid4
+    temp_path = OUT / f"fast_planner.{uuid4().hex}.tmp"
+    wrapper.save(temp_path)
+    verified = FastSpeculativePlanner.load(temp_path, device="cpu")
+    if verified.threshold != effective_tau or verified.parameter_count() != param_count:
+        raise RuntimeError("Candidate checkpoint reload failed")
+    saved_path = OUT / "fast_planner.pt"
+    os.replace(temp_path, saved_path)
 
     # Also measure CUDA fast planner latency for reference
     cuda_latencies: list[float] = []
@@ -955,12 +1031,24 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
             cuda_latencies.append((now() - t0) * 1000.0)
 
     # Strip verbose per-item lists from qwen_seen/qwen_ood before saving JSON
-    qwen_seen_clean = {k: v for k, v in qwen_seen.items() if k not in ("preds", "latencies")}
-    qwen_ood_clean = {k: v for k, v in qwen_ood.items() if k not in ("preds", "latencies")}
+    qwen_seen_clean = ({k: v for k, v in qwen_seen.items() if k not in ("preds", "latencies")}
+                       if qwen_seen is not None else None)
+    qwen_ood_clean = ({k: v for k, v in qwen_ood.items() if k not in ("preds", "latencies")}
+                      if qwen_ood is not None else None)
 
     planner_report = {
         "seed": seed,
+        "training_steps": total_steps,
+        "qwen_teacher_used": use_teacher,
+        "training_device": str(device),
+        "speculation_enabled": release_gate,
+        "independent_release_gate_passed": release_gate,
+        "deployed_threshold_tau": effective_tau,
+        "calibration_valid_count": sum(cal_valid),
+        "calibration_accepted_count": sum(v and c >= best_tau for v, c in zip(cal_valid, cal_confs)),
         "checkpoint": str(saved_path.relative_to(ROOT)),
+        "candidate_checkpoint": str(candidate_path.relative_to(ROOT)),
+        "checkpoint_load_verified_cpu": True,
         "parameter_count": param_count,
         "vocab_size": tokenizer.vocab_size,
         "domain_char_count": len(tokenizer.domain_ids),
@@ -972,16 +1060,20 @@ def train_fast_planner_stage(seed: int = 1515) -> dict[str, Any]:
         "splits": {
             "train_count": len(train_rows),
             "calib_count": len(calib_rows),
+            "gate_fit_count": len(fit_rows),
+            "threshold_calibration_count": len(threshold_rows),
             "seen_holdout_count": len(seen_holdout),
             "unseen_ood_holdout_count": len(unseen_ood),
             "zero_prompt_overlap_verified": True,
+            "zero_masked_prompt_overlap_verified": True,
+            "ood_independent_base_intents": len(unseen_ood),
         },
         "seen_style_unseen_combinations": {
             "fast_speculative_cpu": fast_seen,
             "qwen3_5_4b_teacher": qwen_seen_clean,
-            "speedup_p50_x": round(
+            "speedup_p50_x": (round(
                 qwen_seen_clean["p50_ms"] / max(0.05, fast_seen["p50_ms"]), 1
-            ),
+            ) if qwen_seen_clean is not None else None),
         },
         "strictly_unseen_ood_phrasings": {
             "fast_speculative_cpu": fast_ood,
@@ -1064,7 +1156,9 @@ def augment_desktop_batch(
     rgb: torch.Tensor,
     target_present: torch.Tensor,
     target_xy: torch.Tensor,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    *,
+    return_shift: bool = False,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor] | tuple[torch.Tensor, torch.Tensor, torch.Tensor, tuple[int,int]]:
     """Real-desktop domain randomization: brightness/contrast, DWM/JPEG noise, cursor overlay & equivariant sub-pixel shift."""
     x = rgb.float().clone()
     b, h, w, _ = x.shape
@@ -1072,7 +1166,8 @@ def augment_desktop_batch(
     pres = target_present.bool().clone()
     xy = target_xy.float().clone()
 
-    # 1) Equivariant translation jitter in [-10, +10] px (updates BOTH pixels and ground-truth xy!)
+    # 1) Equivariant translation jitter in [-10, +10] px (updates pixels, labels and teacher grid)
+    sx = sy = 0
     if float(torch.rand(1, device=device).item()) < 0.75:
         sx = int(torch.randint(-10, 11, (1,), device=device).item())
         sy = int(torch.randint(-10, 11, (1,), device=device).item())
@@ -1117,7 +1212,23 @@ def augment_desktop_batch(
     # 4) Sensor / DWM / compression Gaussian noise
     n_mask = (torch.rand((b, 1, 1, 1), device=device) < 0.55).float()
     x = x + n_mask * torch.randn_like(x) * 2.4
-    return x.clamp(0.0, 255.0), pres, xy.clamp(0.0, float(max(w, h)))
+    result = (x.clamp(0.0, 255.0), pres, xy.clamp(0.0, float(max(w, h))))
+    return (*result, (sx, sy)) if return_shift else result
+
+
+def align_teacher_grid(features: torch.Tensor, shift: tuple[int, int]) -> torch.Tensor:
+    """Translate teacher grid by same sub-cell displacement as input RGB."""
+    sx, sy = shift
+    if not sx and not sy:
+        return features
+    _, _, h, w = features.shape
+    theta = features.new_zeros((features.shape[0], 2, 3))
+    theta[:, 0, 0] = theta[:, 1, 1] = 1.0
+    theta[:, 0, 2] = -2.0 * sx / (STRIDE * w)
+    theta[:, 1, 2] = -2.0 * sy / (STRIDE * h)
+    grid = F.affine_grid(theta, features.shape, align_corners=False)
+    shifted = F.grid_sample(features, grid, mode="bilinear", padding_mode="border", align_corners=False)
+    return F.normalize(shifted, dim=1)
 
 
 @torch.no_grad()
@@ -1218,15 +1329,42 @@ def evaluate_backbone_on_val(
     }
 
 
+def _vision_cache_identity(train_rgb: torch.Tensor) -> dict[str, Any]:
+    """Key by exact RGB corpus bytes, extraction schema and pinned local teacher."""
+    import hashlib
+    from . import MODEL_DIR
+    h = hashlib.sha256()
+    h.update(str((tuple(train_rgb.shape), str(train_rgb.dtype))).encode())
+    for chunk in train_rgb.detach().cpu().split(8):
+        h.update(chunk.contiguous().numpy().tobytes())
+    model_files = {}
+    for path in sorted(MODEL_DIR.iterdir()) if MODEL_DIR.is_dir() else ():
+        if path.is_file() and (path.suffix in (".safetensors", ".json")):
+            stat = path.stat()
+            model_files[path.name] = (
+                hashlib.sha256(path.read_bytes()).hexdigest() if path.suffix == ".json"
+                else [stat.st_size, stat.st_mtime_ns]
+            )
+    manifest = ROOT / "research" / "backbone.json"
+    return {"schema": "qwen_images_bilinear_normalized_v1", "dataset_sha256": h.hexdigest(),
+            "grid": [GRID_H, GRID_W], "teacher": str(MODEL_DIR.resolve()),
+            "teacher_manifest": (hashlib.sha256(manifest.read_bytes()).hexdigest()
+                                 if manifest.is_file() else None),
+            "teacher_file_identity": model_files, "torch": str(torch.__version__)}
+
+
 def _extract_or_load_qwen_vision_features(train_rgb: torch.Tensor) -> torch.Tensor:
-    """Extract frozen Qwen3.5-4B ViT spatial tokens interpolated to (25, 40) in float16 (cached in artifacts/duplex/)."""
+    """Extract frozen Qwen spatial tokens with exact corpus identity on caches."""
     cache_path = OUT / "qwen_vis_cache.pt"
     n = train_rgb.shape[0]
+    identity = _vision_cache_identity(train_rgb)
     if cache_path.is_file():
         cached = torch.load(cache_path, map_location="cpu", weights_only=True)
-        if isinstance(cached, torch.Tensor) and cached.shape == (n, 2560, GRID_H, GRID_W):
-            print(f"[Vision] Loaded cached Qwen3.5-4B visual features {tuple(cached.shape)}", flush=True)
-            return cached
+        if (isinstance(cached, dict) and cached.get("identity") == identity
+                and isinstance(cached.get("features"), torch.Tensor)
+                and cached["features"].shape == (n, 2560, GRID_H, GRID_W)):
+            print(f"[Vision] Loaded identity-matched Qwen visual features", flush=True)
+            return cached["features"]
 
     from ..atlas.semantic import Qwen
 
@@ -1246,7 +1384,7 @@ def _extract_or_load_qwen_vision_features(train_rgb: torch.Tensor) -> torch.Tens
     all_feats = torch.cat(feats_list, dim=0)
     del qwen
     torch.cuda.empty_cache()
-    torch.save(all_feats, cache_path)
+    torch.save({"identity": identity, "features": all_feats}, cache_path)
     return all_feats
 
 
@@ -1505,7 +1643,9 @@ def _build_receipt_samples(
     )
 
 
-def train_vision_stage(seed: int = 1520, steps: int = 1500) -> dict[str, Any]:
+def train_vision_stage(seed: int = 1520, steps: int = 1500, *,
+                       use_teacher: bool = True, head_steps: int | None = None,
+                       latency_samples: int = 400) -> dict[str, Any]:
     """Train DuplexVision on real mss desktop frames with paired Qwen distillation, offset & CUDA Graph ablations."""
     train_pt = DATASET_DIR / "train.pt"
     val_pt = DATASET_DIR / "val.pt"
@@ -1526,7 +1666,11 @@ def train_vision_stage(seed: int = 1520, steps: int = 1500) -> dict[str, Any]:
     n_val = len(val_data["rgb"])
     print(f"[Vision] Loaded real mss corpus: train={n_train} frames, val={n_val} frames", flush=True)
 
-    qwen_vis = _extract_or_load_qwen_vision_features(train_data["rgb"])
+    if steps < 1 or (head_steps is not None and head_steps < 1) or latency_samples < 1:
+        raise ValueError("Training and benchmark step counts must be positive")
+    qwen_vis = _extract_or_load_qwen_vision_features(train_data["rgb"]) if use_teacher else None
+    tv_steps = head_steps or 750
+    rec_steps = head_steps or 650
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     train_rgb = train_data["rgb"].to(device)
@@ -1534,7 +1678,7 @@ def train_vision_stage(seed: int = 1520, steps: int = 1500) -> dict[str, Any]:
     train_xy = train_data["target_xy"].to(device)
     train_fg = train_data["foreground_idx"].to(device)
     train_st = train_data["state_idx"].to(device)
-    qwen_vis_gpu = qwen_vis.to(device)
+    qwen_vis_gpu = qwen_vis.to(device) if qwen_vis is not None else None
 
     base_backbone = SpatialBackbone().to(device)
     if device.type == "cuda":
@@ -1554,8 +1698,8 @@ def train_vision_stage(seed: int = 1520, steps: int = 1500) -> dict[str, Any]:
         last_losses: dict[str, float] = {}
         for step in range(1, steps + 1):
             ids = torch.randint(0, n_train, (24,), device=device)
-            aug_rgb, aug_pres, aug_xy = augment_desktop_batch(
-                train_rgb[ids], train_pres[ids], train_xy[ids]
+            aug_rgb, aug_pres, aug_xy, shift = augment_desktop_batch(
+                train_rgb[ids], train_pres[ids], train_xy[ids], return_shift=True
             )
             gt_heat, gt_off, off_mask = _build_gaussian_targets(aug_pres, aug_xy)
 
@@ -1596,7 +1740,7 @@ def train_vision_stage(seed: int = 1520, steps: int = 1500) -> dict[str, Any]:
                 loss = hm_loss + 0.35 * off_loss + 0.45 * fg_loss + 0.45 * st_loss + 0.25 * proto_loss
 
                 if distill_weight > 0.0:
-                    teacher_t = qwen_vis_gpu[ids].float()
+                    teacher_t = align_teacher_grid(qwen_vis_gpu[ids].float(), shift)
                     cos_distill = (1.0 - (out["distill_feat"].float() * teacher_t).sum(dim=1)).mean()
                     loss = loss + distill_weight * cos_distill
                 else:
@@ -1632,11 +1776,16 @@ def train_vision_stage(seed: int = 1520, steps: int = 1500) -> dict[str, Any]:
         return net, metrics
 
     # Strictly paired ablation: fork CPU + CUDA RNG so batch order & domain randomization are 100% identical!
-    print("[Vision] Running strictly paired Qwen3.5-4B visual distillation ablation...", flush=True)
-    fork_devs = [torch.cuda.current_device()] if device.type == "cuda" else []
-    with torch.random.fork_rng(devices=fork_devs):
-        net_no_distill, metrics_no_distill = _fit_backbone(0.0, "no_distill")
-    net_distill, metrics_distill = _fit_backbone(0.25, "with_distill")
+    if use_teacher:
+        print("[Vision] Running paired teacher/no-teacher ablation...", flush=True)
+        fork_devs = [torch.cuda.current_device()] if device.type == "cuda" else []
+        with torch.random.fork_rng(devices=fork_devs):
+            net_no_distill, metrics_no_distill = _fit_backbone(0.0, "no_distill")
+        net_distill, metrics_distill = _fit_backbone(0.25, "with_distill")
+    else:
+        print("[Vision] Training supervised backbone; no teacher or distillation claim.", flush=True)
+        net_no_distill, metrics_no_distill = _fit_backbone(0.0, "supervised")
+        net_distill, metrics_distill = net_no_distill, metrics_no_distill
 
     # Free Qwen visual cache from VRAM before training temporal/verifier/receipt heads
     del qwen_vis_gpu
@@ -1682,7 +1831,7 @@ def train_vision_stage(seed: int = 1520, steps: int = 1500) -> dict[str, Any]:
         lr=3.5e-3,
         weight_decay=1e-3,
     )
-    tv_sched = torch.optim.lr_scheduler.CosineAnnealingLR(tv_opt, 750, eta_min=1e-4)
+    tv_sched = torch.optim.lr_scheduler.CosineAnnealingLR(tv_opt, tv_steps, eta_min=1e-4)
 
     # Precompute ROI pixel diffs on real RGB pairs for TransitionVerifier
     tr_np = train_data["rgb"].cpu().numpy()
@@ -1788,7 +1937,7 @@ def train_vision_stage(seed: int = 1520, steps: int = 1500) -> dict[str, Any]:
 
     temporal.train()
     verifier.train()
-    for _ in range(750):
+    for _ in range(tv_steps):
         ix = torch.randint(0, len(tr_bi), (192,), device=device)
         f_vec, h2 = _assemble_tv_features(
             tr_bi[ix], tr_ai[ix], tr_act[ix], tr_tgt[ix], tr_roi[ix], tr_efg[ix],
@@ -1832,9 +1981,9 @@ def train_vision_stage(seed: int = 1520, steps: int = 1500) -> dict[str, Any]:
 
     receipt = ReceiptNet().to(device)
     r_opt = torch.optim.AdamW(receipt.parameters(), lr=3.5e-3, weight_decay=1e-4)
-    r_sched = torch.optim.lr_scheduler.CosineAnnealingLR(r_opt, 650, eta_min=1e-4)
+    r_sched = torch.optim.lr_scheduler.CosineAnnealingLR(r_opt, rec_steps, eta_min=1e-4)
     receipt.train()
-    for _ in range(650):
+    for _ in range(rec_steps):
         ix = torch.randint(0, len(rec_tr_x), (48,), device=device)
         r_loss = F.binary_cross_entropy_with_logits(receipt(rec_tr_x[ix]), rec_tr_y[ix])
         r_opt.zero_grad(set_to_none=True)
@@ -1885,13 +2034,13 @@ def train_vision_stage(seed: int = 1520, steps: int = 1500) -> dict[str, Any]:
         torch.cuda.synchronize()
 
         graph_times: list[float] = []
-        for i in range(400):
+        for i in range(latency_samples):
             t0 = now()
             _ = vis_graph.see(bench_frames[i % len(bench_frames)], update_temporal=True)
             graph_times.append((now() - t0) * 1000.0)
 
         eager_times: list[float] = []
-        for i in range(400):
+        for i in range(latency_samples):
             t0 = now()
             _ = vis_eager.see_eager(bench_frames[i % len(bench_frames)], update_temporal=True)
             eager_times.append((now() - t0) * 1000.0)
@@ -1924,6 +2073,10 @@ def train_vision_stage(seed: int = 1520, steps: int = 1500) -> dict[str, Any]:
     )
     return {
         "seed": seed,
+        "vision_backbone_steps": steps,
+        "transition_steps": tv_steps,
+        "receipt_steps": rec_steps,
+        "qwen_teacher_used": use_teacher,
         "checkpoint": str(vision_path.relative_to(ROOT)),
         "total_parameter_count": vision_params,
         "grid_geometry": {
@@ -1957,8 +2110,8 @@ def train_vision_stage(seed: int = 1520, steps: int = 1500) -> dict[str, Any]:
             ),
         },
         "ablation_2_qwen_visual_distillation": {
-            "paired_shared_init_and_rng": True,
-            "with_distill": metrics_distill,
+            "paired_shared_init_and_rng": use_teacher,
+            "with_distill": metrics_distill if use_teacher else None,
             "no_distill": metrics_no_distill,
         },
         "ablation_3_cuda_graph_vs_eager_latency": latency_ablation,
@@ -1997,6 +2150,12 @@ def main() -> None:
         help="Run FastSpeculativePlanner distillation, DuplexVision training, or both.",
     )
     parser.add_argument("--vision-steps", type=int, default=1500)
+    parser.add_argument("--vision-no-teacher", action="store_true")
+    parser.add_argument("--vision-head-steps", type=int)
+    parser.add_argument("--vision-latency-samples", type=int, default=400)
+    parser.add_argument("--planner-steps", type=int, default=1100)
+    parser.add_argument("--planner-no-teacher", action="store_true",
+                        help="Supervised planner ablation without Qwen distillation.")
     args = parser.parse_args()
 
     torch.set_num_threads(2)
@@ -2004,11 +2163,15 @@ def main() -> None:
         torch.set_float32_matmul_precision("high")
 
     if args.stage in ("all", "planner"):
-        planner_rep = train_fast_planner_stage()
+        planner_rep = train_fast_planner_stage(
+            total_steps=args.planner_steps, use_teacher=not args.planner_no_teacher
+        )
         _save_report("fast_planner", planner_rep)
 
     if args.stage in ("all", "vision"):
-        vision_rep = train_vision_stage(steps=args.vision_steps)
+        vision_rep = train_vision_stage(steps=args.vision_steps, use_teacher=not args.vision_no_teacher,
+                                        head_steps=args.vision_head_steps,
+                                        latency_samples=args.vision_latency_samples)
         _save_report("duplex_vision", vision_rep)
 
 

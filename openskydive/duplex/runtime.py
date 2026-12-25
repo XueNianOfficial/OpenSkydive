@@ -827,11 +827,6 @@ class DuplexPipeline:
                 raise _HumanTakeoverAbort("paused_by_user")
 
             issue_ts = now()
-            req.first_action.set()
-            if cmd.kind == "click" and cmd.target in TARGET_TO_APP:
-                req.first_open.set()
-            if cmd.kind in ("drag", "type"):
-                req.mid_action.set()
             self.in_flight_event.set()
 
             view = before.view
@@ -847,6 +842,12 @@ class DuplexPipeline:
                 "seq": before.frame.seq,
                 "issue": issue_ts,
                 "sent": issue_ts,
+                "dispatched": False,
+                "safety_blocked": False,
+                "first_input_at": None,
+                "first_effect_input_at": None,
+                "last_input_at": None,
+                "input_events": [],
                 "interrupted": False,
                 "paused_by_user": False,
                 "lookahead": lookahead_used,
@@ -872,6 +873,25 @@ class DuplexPipeline:
                     self.images.append(snap.frame.rgb)
                     act["draft_frame"] = len(self.images) - 1
 
+            loop = asyncio.get_running_loop()
+
+            def _mark_input(event: Any = None) -> None:
+                if isinstance(event, dict) and (event.get("cleanup") or event.get("release_only")
+                                                 or event.get("type") == "mouse_move"):
+                    return
+                def signal() -> None:
+                    req.first_action.set()
+                    if cmd.kind == "click" and cmd.target in TARGET_TO_APP:
+                        req.first_open.set()
+                    if cmd.kind in ("drag", "type"):
+                        req.mid_action.set()
+                loop.call_soon_threadsafe(signal)
+
+            has_input_callback = hasattr(self.driver, "on_input_sent")
+            old_input_callback = getattr(self.driver, "on_input_sent", None)
+            if has_input_callback:
+                self.driver.on_input_sent = _mark_input
+
             try:
                 outcome = await self._call_driver(
                     cmd,
@@ -879,12 +899,25 @@ class DuplexPipeline:
                     _preview,
                 )
             finally:
+                if has_input_callback:
+                    self.driver.on_input_sent = old_input_callback
                 sent_ts = now()
                 self.boundary = act["sent"] = sent_ts
                 self.in_flight_event.clear()
                 self.eyes.notify_action_dispatched()
 
             if isinstance(outcome, StepOutcome):
+                details = outcome.details or {}
+                act["dispatched"] = bool(outcome.dispatched)
+                act["safety_blocked"] = bool(outcome.safety_blocked)
+                act["input_events"] = list(details.get("input_events", []))
+                act["first_input_at"] = details.get("first_input_at")
+                act["first_effect_input_at"] = details.get("first_effect_input_at")
+                act["last_input_at"] = details.get("last_input_at")
+                # Driver accepts only tracked successful native input batches;
+                # blocked/partial commands are never verified as success.
+                if act["first_effect_input_at"] is not None:
+                    _mark_input()
                 if outcome.paused_by_user:
                     act["paused_by_user"] = True
                     self.paused_by_user = True
@@ -893,6 +926,14 @@ class DuplexPipeline:
                     act["interrupted"] = True
                     await self._ensure_cancelled_clean()
                     return "cancelled", before, None
+                if outcome.safety_blocked or not outcome.dispatched:
+                    act["error"] = outcome.error or "driver did not dispatch"
+                    await self._ensure_cancelled_clean()
+                    raise ValueError("safety_blocked: " + act["error"])
+            else:
+                # Test/legacy injected drivers have no verifiable native
+                # input telemetry. Do not report invented input timestamps.
+                act["dispatched"] = True
 
             if not self._is_valid(req):
                 act["interrupted"] = True
@@ -915,7 +956,10 @@ class DuplexPipeline:
             mismatch: float | None = None
 
             if self.mode.verify == "learned":
-                verdict, raw = self._judge_transition(before, after, cmd)
+                verdict, raw = await asyncio.to_thread(self._judge_transition, before, after, cmd)
+                if not self._is_valid(req):
+                    act["interrupted"] = True
+                    return "cancelled", after, None
                 if verdict == "accept":
                     if check_save_receipt and draft_captured_rgb is not None:
                         mismatch = await self._check_receipt(
@@ -957,6 +1001,7 @@ class DuplexPipeline:
                 "verdict": verdict,
                 "raw": raw,
                 "at": now(),
+                "frame_start": after.frame.start,
                 "capture_ms": round(float(after.frame.ms), 3),
                 "vision_ms": ms(after.end - after.start),
                 "cached": bool(after.cached),
@@ -991,7 +1036,7 @@ class DuplexPipeline:
             if getattr(current.view, "state", "ready") != "modal" and verdict == "accept":
                 return current
             self.eyes.request_fresh()
-        return current
+        raise LookupError("modal remained visible or unverified after dismiss budget")
 
     async def _execute_step(
         self,
@@ -1100,10 +1145,13 @@ class DuplexPipeline:
                 if editor_target == "notepad_editor":
                     save_cmd = ActionCommand(kind="hotkey", target="notepad_editor", keys=("ctrl", "s"))
                 else:
-                    if hasattr(after.view, "score_of") and self._view_has_target(after.view, "notes_save", 0.30):
-                        _, save_xy = self._locate_on_view(after.view, "notes_save")
-                    else:
-                        _, save_xy = self._locate_on_view(before.view, "notes_save")
+                    if not self._view_has_target(after.view, "notes_save", 0.30):
+                        self.eyes.request_fresh()
+                        after = await self.eyes.get(self.boundary, after.frame.seq)
+                    if not self._is_valid(req):
+                        return None
+                    # Never use a pre-type control coordinate if the visible state changed.
+                    _, save_xy = self._locate_on_view(after.view, "notes_save")
                     save_cmd = ActionCommand(kind="click", target="notes_save", xy=save_xy)
 
                 save_verdict, save_after, _ = await self._dispatch_and_verify_one(
@@ -1178,11 +1226,9 @@ def compute_timeline(pipe: DuplexPipeline) -> dict[str, Any]:
         for r in pipe.requests
         if len(r.language) == 2 and r.language[1] > r.language[0]
     ]
-    a_spans = [
-        (float(a["issue"]), float(a["sent"]))
-        for a in pipe.actions
-        if a["sent"] >= a["issue"]
-    ]
+    from .evaluate import input_span, input_timestamps
+    a_spans = [span for a in pipe.actions if (span := input_span(a)) is not None]
+    accepted_times = [t for a in pipe.actions for t in input_timestamps(a)]
 
     ov3 = overlap_3way(v_spans, l_spans, a_spans)
     ov_vl = overlap_2way(v_spans, l_spans)
@@ -1194,11 +1240,12 @@ def compute_timeline(pipe: DuplexPipeline) -> dict[str, Any]:
     for r_idx, r in enumerate(pipe.requests[:-1]):
         cutoff = r.invalidated if r.invalidated > 0 else pipe.requests[r_idx + 1].start
         stale += sum(
-            1 for a in pipe.actions if a["version"] == r.version and a["issue"] >= cutoff
+            1 for a in pipe.actions for t in input_timestamps(a)
+            if a["version"] == r.version and t >= cutoff
         )
 
     first_new = next(
-        (a["issue"] for a in pipe.actions if a["version"] == last.version),
+        (t for a in pipe.actions if a["version"] == last.version for t in input_timestamps(a)),
         None,
     )
 
@@ -1228,11 +1275,16 @@ def compute_timeline(pipe: DuplexPipeline) -> dict[str, Any]:
     ]
 
     for act in actions:
-        for key in ("issue", "sent", "draft_at"):
+        for key in ("issue", "sent", "draft_at", "first_input_at", "first_effect_input_at", "last_input_at"):
             if key in act and act[key] is not None:
                 act[key] = stamp(act[key])
+        for event in act.get("input_events", []):
+            if event.get("at") is not None:
+                event["at"] = stamp(event["at"])
         for chk in act["checks"]:
             chk["at"] = stamp(chk["at"])
+            if chk.get("frame_start") is not None:
+                chk["frame_start"] = stamp(chk["frame_start"])
 
     invalidation_ms = (
         ms(first.invalidated - pipe.requests[1].start)
@@ -1267,7 +1319,7 @@ def compute_timeline(pipe: DuplexPipeline) -> dict[str, Any]:
         },
         "obsolete_inputs": stale,
         "e2e_ms": stamp(last.end) if last.end else 0.0,
-        "first_action_ms": actions[0]["issue"] if actions else None,
+        "first_action_ms": stamp(min(accepted_times)) if accepted_times else None,
         "revision_to_new_action_ms": ms(first_new - last.start)
         if (revised and first_new is not None)
         else None,

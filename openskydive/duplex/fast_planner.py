@@ -716,6 +716,8 @@ class FastSpeculativePlannerModel(nn.Module):
             "step_probs": prob_mat,
             "confidence": calibrated_conf,
             "min_step_prob": min_step_prob,
+            "mean_entropy": mean_entropy,
+            "gate_inputs": gate_in,
             "accept_prob": accept_prob,
             "max_proto_sim": max_proto_sim,
             "ood_score": ood_score,

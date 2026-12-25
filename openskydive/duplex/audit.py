@@ -11,6 +11,8 @@ from . import MODE_NAMES, ROOT
 from .evaluate import (
     CASES,
     intersect_two,
+    input_span,
+    input_timestamps,
     merge_spans,
     ms,
     percentiles,
@@ -77,13 +79,8 @@ def _recompute_overlaps(row: dict[str, Any]) -> tuple[float, float]:
             if len(r.get("language", [])) == 2
         ]
     )
-    a_spans = merge_spans(
-        [
-            (float(a["issue"]), float(a["sent"]))
-            for a in row.get("actions", [])
-            if a.get("issue") is not None and a.get("sent") is not None
-        ]
-    )
+    a_spans = merge_spans([span for action in row.get("actions", [])
+                           if (span := input_span(action)) is not None])
     vl = intersect_two(v_spans, l_spans)
     va = intersect_two(v_spans, a_spans)
     la = intersect_two(l_spans, a_spans)
@@ -142,8 +139,8 @@ def audit(report: dict[str, Any], expected_modes: tuple[str, ...] = MODE_NAMES) 
                 last_ver = int(row["requests"][-1]["version"])
                 stale_check = sum(
                     1
-                    for a in row["actions"]
-                    if int(a.get("version", 1)) < last_ver and float(a["issue"]) >= cutoff - 1e-3
+                    for a in row["actions"] for t in input_timestamps(a)
+                    if int(a.get("version", 1)) < last_ver and t >= cutoff - 1e-3
                 )
                 assert stale_check == 0, (
                     f"Unaccounted stale action after preempt_at in mode={mode} case={idx}"

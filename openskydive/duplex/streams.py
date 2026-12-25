@@ -161,6 +161,17 @@ def frame_delta_fast(
         hot = int(np.count_nonzero(diff >= pixel_diff))
         if hot > min_changed_values:
             return True, mean_l1
+    # The sparse grid can miss a change entirely (e.g. a one-pixel control).
+    # Only reuse the old spatial prediction when the full lossless frame is
+    # identical, or when insignificant full-resolution noise is bounded.
+    if np.array_equal(prev_rgb, curr_rgb):
+        return False, mean_l1
+    if cv2 is not None and prev_rgb.dtype == np.uint8 and curr_rgb.dtype == np.uint8:
+        full_delta = cv2.absdiff(prev_rgb, curr_rgb)
+    else:
+        full_delta = np.abs(prev_rgb.astype(np.int16) - curr_rgb.astype(np.int16))
+    if min_changed_values >= 0 and np.count_nonzero(full_delta >= pixel_diff) > min_changed_values:
+        return True, float(full_delta.mean())
     return False, mean_l1
 
 
@@ -580,6 +591,7 @@ class DuplexEyes:
         self.cache_hits: int = 0
         self.gpu_calls: int = 0
         self.paced_waits: int = 0
+        self.cached_timestamps: list[float] = []
         self.total_observations: int = 0
         self.worker: asyncio.Task[None] | None = None
         self.seq: int = 0
@@ -614,6 +626,9 @@ class DuplexEyes:
     def notify_action_dispatched(self) -> None:
         """Immediately wake vision out of LLM-pacing sleep as soon as an OS action fires."""
         self._action_boost = True
+        # A verification frame must be encoded after a real action even
+        # if a sparse pixel gate considers the screen static.
+        self._force_fresh = True
         self._wake_event.set()
 
     def request_fresh(self) -> None:
@@ -622,7 +637,7 @@ class DuplexEyes:
         self._wake_event.set()
 
     async def _pace_if_llm_active(self) -> None:
-        if not (self.mode.llm_pacing and self.llm_active.is_set() and not self._action_boost):
+        if not (self.mode.llm_pacing and self.llm_active.is_set() and not self._action_boost and not self._force_fresh):
             return
         if self._last_gpu_end <= 0.0:
             return
@@ -632,7 +647,7 @@ class DuplexEyes:
             return
         self.paced_waits += 1
         self._wake_event.clear()
-        if not self.llm_active.is_set() or self._action_boost or self.closing:
+        if not self.llm_active.is_set() or self._action_boost or self._force_fresh or self.closing:
             return
         try:
             await asyncio.wait_for(self._wake_event.wait(), timeout=remaining)
@@ -658,6 +673,7 @@ class DuplexEyes:
             if not changed:
                 t1 = now()
                 self.cache_hits += 1
+                self.cached_timestamps.append(t1)
                 self.total_observations += 1
                 return Observation(
                     frame=frame,
@@ -727,8 +743,12 @@ class DuplexEyes:
 
     async def get(self, after: float, seq: int = 0, timeout: float = 5.0) -> Observation:
         if not self.mode.continuous:
-            frame = await self._acquire_ondemand()
-            return await self.encode(frame, allow_cache=False)
+            async with asyncio.timeout(timeout):
+                while True:
+                    frame = await self._acquire_ondemand()
+                    if frame.start >= after and frame.seq > seq:
+                        return await self.encode(frame, allow_cache=False)
+                    await asyncio.sleep(0)
 
         async with asyncio.timeout(timeout):
             while True:
@@ -749,8 +769,11 @@ def _normalize_fast_prediction(
     pred: Any,
     payloads: list[tuple[str, bool]],
     threshold: float,
+    original_text: str = "",
 ) -> tuple[bool, float, list[PlanStep], str]:
     """Adapt ``FastSpeculativePlanner.predict(...)`` return values into ``PlanStep``s."""
+    from .fast_planner import PlanStep as _FastPlanStep
+
     if pred is None:
         return False, 0.0, [], ""
 
@@ -800,6 +823,31 @@ def _normalize_fast_prediction(
             if isinstance(item, PlanStep):
                 steps.append(item)
                 parts_repr.append(f"{item.op}:{item.target or item.text}")
+            elif isinstance(item, _FastPlanStep):
+                # The trainable planner uses a semantic step schema; the
+                # action consumer uses primitive target-based steps. Treat
+                # this as an explicit conversion, never silently fall back.
+                if item.op == "open_app" and item.app in APP_CODES:
+                    steps.append(PlanStep(op="open", target=item.app))
+                elif item.op == "recall":
+                    steps.append(PlanStep(op="recall", target=RECALL))
+                elif item.op == "calc_expr" and item.expr:
+                    steps.extend(_expand_calc_expression(item.expr))
+                elif item.op == "set_slider" and item.percent is not None and 0 <= item.percent <= 100:
+                    steps.append(PlanStep(op="drag_slider", target="slider_knob", value=item.percent))
+                elif item.op == "click_target" and item.target:
+                    steps.append(PlanStep(op="click_target", target=item.target))
+                elif item.op == "write_text" and item.text:
+                    flags = {flag for literal, flag in payloads if literal == item.text}
+                    if len(flags) != 1:
+                        return False, conf, [], ""
+                    steps.append(PlanStep(op="write_text", target=item.target,
+                                          text=item.text, save=flags.pop()))
+                elif item.op in ("memorize", "keep_memory") and original_text:
+                    steps.append(PlanStep(op="memorize", target=RECALL, text=original_text))
+                else:
+                    return False, conf, [], ""
+                parts_repr.append(item.token or item.op)
             elif isinstance(item, str):
                 steps.extend(parse_clause(item, payloads=payloads))
                 parts_repr.append(item)
@@ -953,11 +1001,13 @@ class LanguageStream:
                 threshold = float(
                     getattr(self.fast_planner, "tau", getattr(self.fast_planner, "threshold", self.mode.fast_threshold))
                 )
-                pred = self.fast_planner.predict(text)
+                # Synchronous CPU inference must not block capture, the
+                # motor writer, or preemption callbacks on the event loop.
+                pred = await asyncio.to_thread(self.fast_planner.predict, text)
                 if inspect.isawaitable(pred):
                     pred = await pred
                 accepted, conf, fast_steps, fast_raw = _normalize_fast_prediction(
-                    pred, payloads=payloads, threshold=threshold
+                    pred, payloads=payloads, threshold=threshold, original_text=text
                 )
                 req.fast_confidence = round(float(conf), 4)
                 if accepted and not req.cancel.is_set():

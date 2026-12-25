@@ -1,0 +1,387 @@
+{
+  "scope": "Predeclared fresh 10/6 WGC reliability/coverage pilot, one bounded run only, no model training, no independent-run claim",
+  "helper_sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+  "max_seconds": 14,
+  "train_seed_base": 82000,
+  "val_seed_base": 128000,
+  "scenes": [
+    {
+      "scene_id": "wgc-balanced-train-82000",
+      "split": "train",
+      "seed": 82000,
+      "layout_family": "left_narrow",
+      "font_family": "Tahoma",
+      "app": "none",
+      "state": "unfocused",
+      "page": 0,
+      "theme": 2,
+      "slider_value": 63,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-82001",
+      "split": "train",
+      "seed": 82001,
+      "layout_family": "left_narrow",
+      "font_family": "Segoe UI",
+      "app": "notepad",
+      "state": "saved",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 33,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-82002",
+      "split": "train",
+      "seed": 82002,
+      "layout_family": "left_wide",
+      "font_family": "Segoe UI",
+      "app": "notes",
+      "state": "ready",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 62,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-82003",
+      "split": "train",
+      "seed": 82003,
+      "layout_family": "left_narrow",
+      "font_family": "Tahoma",
+      "app": "calc",
+      "state": "busy",
+      "page": 1,
+      "theme": 2,
+      "slider_value": 15,
+      "toggles": [
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-82004",
+      "split": "train",
+      "seed": 82004,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "settings",
+      "state": "ready",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 40,
+      "toggles": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-82005",
+      "split": "train",
+      "seed": 82005,
+      "layout_family": "left_narrow",
+      "font_family": "Tahoma",
+      "app": "files",
+      "state": "modal",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 50,
+      "toggles": [
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-82006",
+      "split": "train",
+      "seed": 82006,
+      "layout_family": "left_wide",
+      "font_family": "Segoe UI",
+      "app": "calendar",
+      "state": "saved",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 15,
+      "toggles": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-82007",
+      "split": "train",
+      "seed": 82007,
+      "layout_family": "left_narrow",
+      "font_family": "Tahoma",
+      "app": "mail",
+      "state": "unfocused",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 82,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-82008",
+      "split": "train",
+      "seed": 82008,
+      "layout_family": "left_narrow",
+      "font_family": "Segoe UI",
+      "app": "terminal",
+      "state": "busy",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 70,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-82009",
+      "split": "train",
+      "seed": 82009,
+      "layout_family": "left_wide",
+      "font_family": "Segoe UI",
+      "app": "calc",
+      "state": "ready",
+      "page": 1,
+      "theme": 0,
+      "slider_value": 81,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-128000",
+      "split": "val",
+      "seed": 128000,
+      "layout_family": "right_narrow",
+      "font_family": "Calibri",
+      "app": "notepad",
+      "state": "ready",
+      "page": 1,
+      "theme": 0,
+      "slider_value": 62,
+      "toggles": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-128001",
+      "split": "val",
+      "seed": 128001,
+      "layout_family": "right_narrow",
+      "font_family": "Calibri",
+      "app": "notes",
+      "state": "busy",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 35,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-128002",
+      "split": "val",
+      "seed": 128002,
+      "layout_family": "right_wide",
+      "font_family": "Arial",
+      "app": "calc",
+      "state": "ready",
+      "page": 1,
+      "theme": 0,
+      "slider_value": 38,
+      "toggles": [
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-128003",
+      "split": "val",
+      "seed": 128003,
+      "layout_family": "right_narrow",
+      "font_family": "Calibri",
+      "app": "settings",
+      "state": "busy",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 70,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-128004",
+      "split": "val",
+      "seed": 128004,
+      "layout_family": "right_narrow",
+      "font_family": "Arial",
+      "app": "mail",
+      "state": "modal",
+      "page": 1,
+      "theme": 2,
+      "slider_value": 83,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-128005",
+      "split": "val",
+      "seed": 128005,
+      "layout_family": "right_wide",
+      "font_family": "Arial",
+      "app": "none",
+      "state": "unfocused",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 22,
+      "toggles": [
+        true,
+        true,
+        false
+      ]
+    }
+  ],
+  "expected_target_counts": {
+    "train": {
+      "app_notepad": 5,
+      "app_notes": 5,
+      "app_calc": 5,
+      "app_settings": 5,
+      "app_files": 5,
+      "app_calendar": 5,
+      "app_mail": 5,
+      "app_terminal": 5,
+      "page_flip": 10,
+      "notepad_editor": 1,
+      "notes_input": 1,
+      "notes_save": 1,
+      "notes_clear": 1,
+      "calc_0": 2,
+      "calc_1": 2,
+      "calc_2": 2,
+      "calc_3": 2,
+      "calc_4": 2,
+      "calc_5": 2,
+      "calc_6": 2,
+      "calc_7": 2,
+      "calc_8": 2,
+      "calc_9": 2,
+      "calc_plus": 2,
+      "calc_minus": 2,
+      "calc_mul": 2,
+      "calc_eq": 2,
+      "calc_clear": 2,
+      "slider_start": 3,
+      "slider_end": 3,
+      "slider_knob": 3,
+      "toggle_sync": 1,
+      "toggle_notify": 1,
+      "toggle_turbo": 1,
+      "modal_dismiss": 1,
+      "modal_confirm": 1
+    },
+    "val": {
+      "app_notepad": 3,
+      "app_notes": 3,
+      "app_calc": 3,
+      "app_settings": 3,
+      "app_files": 3,
+      "app_calendar": 3,
+      "app_mail": 3,
+      "app_terminal": 3,
+      "page_flip": 6,
+      "notepad_editor": 1,
+      "notes_input": 1,
+      "notes_save": 1,
+      "notes_clear": 1,
+      "calc_0": 1,
+      "calc_1": 1,
+      "calc_2": 1,
+      "calc_3": 1,
+      "calc_4": 1,
+      "calc_5": 1,
+      "calc_6": 1,
+      "calc_7": 1,
+      "calc_8": 1,
+      "calc_9": 1,
+      "calc_plus": 1,
+      "calc_minus": 1,
+      "calc_mul": 1,
+      "calc_eq": 1,
+      "calc_clear": 1,
+      "slider_start": 2,
+      "slider_end": 2,
+      "slider_knob": 2,
+      "toggle_sync": 1,
+      "toggle_notify": 1,
+      "toggle_turbo": 1,
+      "modal_dismiss": 1,
+      "modal_confirm": 1
+    }
+  },
+  "expected_active_apps": {
+    "train": [
+      "calc",
+      "calendar",
+      "files",
+      "mail",
+      "none",
+      "notepad",
+      "notes",
+      "settings",
+      "terminal"
+    ],
+    "val": [
+      "calc",
+      "mail",
+      "none",
+      "notepad",
+      "notes",
+      "settings"
+    ]
+  },
+  "source_sha256": {
+    "openskydive/duplex/passive_scene_wgc_manifest.py": "962a5dfdc40cfbdd6b0055e8eac4c92a6b703e53634997dca291d59f92ce50cf",
+    "openskydive/duplex/passive_scene_wgc_tk.py": "edd7dfa816989cfa04bb52b8596ec9e59905558c51a82e81d651ff476f641b87",
+    "openskydive/duplex/passive_scene_wgc.py": "6faf941bd7a28ed06c07072c757b2dd95432bf501d0788e3fe2f8db332ab7c30",
+    "openskydive/duplex/wgc_owned_provider.py": "d378e032f571023efd291b6856d3277a0df49c0b99619d83823ed3e9d6d8c521"
+  },
+  "training_admissible": false
+}

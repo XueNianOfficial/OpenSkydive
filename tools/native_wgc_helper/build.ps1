@@ -1,0 +1,23 @@
+param([string]$SdkVersion = '10.0.26100.0')
+$ErrorActionPreference = 'Stop'
+if ($SdkVersion -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Invalid SDK version' }
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+if (!(Test-Path -LiteralPath $vswhere)) { throw 'Local vswhere not found; do not install a toolchain automatically' }
+$vs = (& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1)
+if (!$vs) { throw 'Existing x64 MSVC BuildTools not available' }
+$vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvars64.bat'
+$cppwinrt = Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\Include\$SdkVersion\cppwinrt"
+if (!(Test-Path -LiteralPath $vcvars) -or !(Test-Path -LiteralPath "$cppwinrt\winrt\Windows.Graphics.Capture.h")) {
+    throw 'Existing Windows SDK/cppwinrt headers not available; no install fallback'
+}
+$out = Join-Path $repo 'artifacts\duplex\wgc_owned_bridge'
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$src = Join-Path $PSScriptRoot 'wgc_owned_helper.cpp'
+# New local MSVC rejects C++17 experimental coroutine headers; C++20 uses standard coroutine support.
+# No /MP, no GPU. Compile only. API probe is a separate explicit step.
+$line = 'call "'+$vcvars+'" '+$SdkVersion+' && cl.exe /nologo /std:c++20 /EHsc /O1 /W3 /utf-8 /I"'+$cppwinrt+'" "'+$src+'" /Fo"'+$out+'\wgc_owned_helper.obj" /Fe"'+$out+'\openskydive_wgc_owned.exe" /link d3d11.lib dxgi.lib windowsapp.lib runtimeobject.lib dwmapi.lib user32.lib'
+& cmd.exe /d /c $line
+if ($LASTEXITCODE -ne 0) { throw "WGC compile failed (exit $LASTEXITCODE)" }
+Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $out 'openskydive_wgc_owned.exe')
+

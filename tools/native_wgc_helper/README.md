@@ -1,0 +1,69 @@
+# Optional exact-owned-window WGC bridge (offline prototype)
+
+This adapter is **not wired into any existing runtime or collector**. No actual
+Windows Graphics Capture session has been opened in this revision. The API-only
+probe and mocked state/provider tests are deliberately separate from future
+authorized native execution.
+
+## Local build, no dependency installation
+
+On the designated Windows machine, run `tools/native_wgc_helper/build.ps1` with
+the installed x64 MSVC/Windows SDK. It builds only on CPU, without /MP, into
+`artifacts/duplex/wgc_owned_bridge/openskydive_wgc_owned.exe`, an ignored artifact
+directory. The local SDK is 10.0.26100.0 and the VS18 MSVC toolset is 14.52.37025.
+The installed compiler rejects the C++17 SDK's deprecated experimental coroutine
+header, so the script uses the supported C++20 mode. Record the resulting hash. The verified local build SHA256 was `b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96`.
+
+The Python `api_probe(path, expected_sha256)` helper invokes only `--probe` on
+the hash-pinned executable. That mode checks WinRT API metadata and
+IGraphicsCaptureItemInterop activation-factory availability; it does **not**
+call CreateForWindow, create a D3D device, frame pool, or start a session.
+
+## Intended future scope, deliberately not enabled
+
+- A separately owned single-window Tk renderer may explicitly arm one direct
+  child helper via `OwnedWgcProvider(..., allow_native_capture=True)` only after
+  a fresh authorization and the existing targeted-only passive guard is live.
+- C++ verifies its actual direct parent PID, retained process handle and
+  creation-time FILETIME, session ID, challenge token, exact root HWND and
+  owner PID/TID, 960×624 borderless client geometry, descendant identities,
+  foreground-independent occlusion stack and unchanged session input tick.
+  No arbitrary target changes, monitor capture, picker, fallback, global input,
+  foreground force, elevation or capture-border settings.
+- The helper accepts a bounded immutable ARM message, then only authenticated
+  CAPTURE requests (maximum 16). A valid CAPTURE validates the time budget
+  before creating a capture item/device/session. WGC uses CreateForWindow,
+  FreeThreaded capacity 2 and bounded latest-frame drain; each session is
+  closed before returning the frame, with **no capture between READY requests**.
+  This favors safety over streaming/low startup latency in this prototype.
+- Parent perf_counter/QPC 100 ns timebase is bracket-calibrated. Frame
+  SystemRelativeTime must be at or after READY. Python owns the child process
+  handle and uses one bounded transaction at a time; any timeout, stale frame,
+  changed ownership/input/occlusion, size mismatch or wrong visual witness
+  closes the provider, with no retries/fallback.
+- The actual raw 960×624 owned RGB frame must decode the exact 24 px top
+  witness declared by the immutable READY. Only the remaining 960×600 content
+  is supplied as localization pixels; the marker stays separate for auditing.
+  Changes in size, non-client margins, protected/blank content or compositor
+  behavior may cause a safe rejection. No heuristic resizing/marker search.
+
+## Remaining limitations
+
+- No real WGC frame, capture consent/indicator, D3D11 device or system-level
+  behavior has been exercised. Build/API availability are not evidence of actual
+  native capture, autonomous actions, latency, GPU stability or training benefit.
+- The actual WGC session path uses hardware D3D11 and readback; it must be
+  separately authorized and tested under the machine's current stability limits.
+  The child watchdog is owned-process bounded; kernel-level driver stalls are
+  not preventable by user-space timeout code.
+- QPC and marker checks reject stale/ambiguous frames but cannot prove general
+  desktop perception. This is one owned passive test renderer, not a general
+  desktop capture or action system.
+
+
+## Verified offline status
+
+- All five API metadata/activation-factory checks true on the reviewed local binary, exit 0, no capture item/device created.
+- 20 mocked/source tests pass, including duplicate/out-of-order READY, strictly increasing frame QPC, concurrent ARM/close, exact child cleanup and actual witness crop.
+- Provider metadata binds run/session, binary hash, owner attestation, READY generation/digest, QPC and actual full/content/witness hashes. No file hash is claimed until a separate WGC writer persists a file.
+- Evidence: `research/duplex_wgc_offline_probe.json`.

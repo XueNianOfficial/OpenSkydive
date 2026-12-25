@@ -1,0 +1,54 @@
+{
+  "schema": "openskydive-wgc-offline-prototype-v1",
+  "status": "compiled_api_probe_and_mocked_provider_only",
+  "scope": "exact current renderer parent-owned single HWND; separate optional prototype, no existing native runtime modified",
+  "toolchain": {
+    "msvc": "14.52.37025 (VS18 BuildTools)",
+    "sdk": "10.0.26100.0",
+    "language_mode": "C++20 (installed C++17 cppwinrt experimental coroutine header rejected by MSVC)",
+    "build_script": "tools/native_wgc_helper/build.ps1",
+    "binary_local_only": "artifacts/duplex/wgc_owned_bridge/openskydive_wgc_owned.exe",
+    "sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96"
+  },
+  "api_probe": {
+    "graphics_capture_item": true,
+    "create_free_threaded": true,
+    "system_relative_time": true,
+    "cursor_control": true,
+    "capture_item_interop_factory": true,
+    "exit_code": 0,
+    "capture_item_or_device_created": false
+  },
+  "mock_tests": {
+    "command": "pytest -q -p no:cacheprovider tests/test_duplex_wgc_owned_provider.py",
+    "passed": 20,
+    "failed": 0,
+    "real_native_capture": false
+  },
+  "boundaries": {
+    "parent_process_creation_time_and_retained_handle": true,
+    "exact_parent_pid_tid_hwnd_and_session": true,
+    "exact_per_monitor_aware_context_and_960x624_client": true,
+    "challenge_token_immutable_target": true,
+    "descendant_owner_and_full_occlusion_checks": true,
+    "unchanged_input_tick_five_seconds_idle_and_released_controls": true,
+    "create_for_window_only": true,
+    "no_monitor_picker_global_input_or_force_focus": true,
+    "standard_capture_border": true,
+    "no_packages_installed": true,
+    "latest_only_pool_capacity": 2,
+    "one_session_per_ready_no_capture_between": true,
+    "strict_ready_generation_and_frame_qpc": true,
+    "actual_visual_witness_crop": true,
+    "one_shot_arm_concurrent_close_guard": true,
+    "binary_sha_pin": true,
+    "run_session_helper_owner_digest_frame_hash_provenance": true
+  },
+  "limitations": [
+    "No actual WGC session or CreateForWindow invocation was run; no D3D11 device, frame pool, capture, GPU workload or model benchmark.",
+    "Actual capture consent/indicator, physical WGC client size, WGC frame SystemRelativeTime calibration, Tk rendering behavior and frame readback remain unverified.",
+    "Provider does not persist files; file_sha256 is None until a WGC-specific writer computes it. Do not relabel PrintWindow records.",
+    "Prototype opens/closes a hardware WGC session per READY and does not establish continuous streaming latency or training improvement.",
+    "User-space bounded helper cleanup cannot guarantee recovery from a kernel-level driver stall; prior unexpected BSOD warrants separately authorized low-load testing only."
+  ]
+}

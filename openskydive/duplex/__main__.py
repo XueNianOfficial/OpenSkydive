@@ -56,7 +56,7 @@ async def run_cli(
         from .streams import DuplexEyes
         from .win32_driver import MssArenaFeed, Win32Driver
 
-        vision = DuplexVision()
+        vision = DuplexVision.load()
         fast_planner = (
             FastSpeculativePlanner.load()
             if hasattr(FastSpeculativePlanner, "load")

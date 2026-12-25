@@ -434,12 +434,32 @@ def build_planner_datasets() -> dict[str, list[dict[str, Any]]]:
         if i % 2 == 0:
             p, c = ood_templates[i % len(ood_templates)]
             p = f"{p}（批次{i // len(ood_templates) + 1}）" if i >= len(ood_templates) else p
-            calib_rows.append({"prompt": p, "canonical": c, "ood": True})
+            calib_rows.append({"prompt": p, "canonical": c, "ood": True,
+                               "family": f"ood_template_{i % len(ood_templates)}"})
         else:
             p, c = ood_colloquial[(i // 2) % len(ood_colloquial)]
             if i // 2 >= len(ood_colloquial):
                 p = "麻烦您，" + p
-            calib_rows.append({"prompt": p, "canonical": c, "ood": True})
+            calib_rows.append({"prompt": p, "canonical": c, "ood": True,
+                               "family": f"ood_colloquial_{(i // 2) % len(ood_colloquial)}"})
+
+    # Additional fixed, independent calibration navigation families. These
+    # are chosen before any retraining; the existing holdout is not retuned.
+    extra_rng = random.Random(351501)
+    extra_templates = (
+        "\u8bf7\u4f9d\u6b21\u8bbf\u95ee{a}\u548c{b}\u3002",
+        "\u5148\u5230{a}\u67e5\u770b\uff0c\u7136\u540e\u5207\u6362\u5230{b}\u3002",
+        "\u628a{a}\u653e\u5230\u524d\u53f0\uff0c\u968f\u540e\u8f6c\u5230{b}\u3002",
+        "\u6211\u60f3\u5148\u7528{a}\uff0c\u518d\u8fdb\u5165{b}\u3002",
+        "\u5b8c\u6210{a}\u7684\u6253\u5f00\u540e\u4e0b\u4e00\u9879\u662f{b}\u3002",
+        "\u8bf7\u5207\u6362\u5de5\u5177\uff1a{a}\u5728\u524d\uff0c{b}\u5728\u540e\u3002",
+    )
+    pairs = [(a, b) for a in apps for b in apps if a != b]
+    for family_id, template in enumerate(extra_templates):
+        for a, b in extra_rng.sample(pairs, 40):
+            calib_rows.append({"prompt": template.format(a=APP_NAMES[a], b=APP_NAMES[b]),
+                               "canonical": f"{APP_NAMES[a]}|{APP_NAMES[b]}", "ood": False,
+                               "family": f"extra_nav_{family_id}"})
 
     # -----------------------------------------------------------------------
     # Strictly Unseen Holdouts for Reporting (Zero overlap with Train/Calib)
@@ -576,6 +596,44 @@ def _percentiles_ms(vals: list[float]) -> dict[str, float]:
     }
 
 
+def partition_calibration_groups(rows: list[dict[str, Any]], seed: int
+                                 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Keep all perturbations of a generator base intent on exactly one side."""
+    rng = random.Random(seed + 101)
+    fit: list[dict[str, Any]] = []
+    threshold: list[dict[str, Any]] = []
+    for ood in (False, True):
+        groups: dict[str, list[dict[str, Any]]] = {}
+        for row in rows:
+            if bool(row["ood"]) != ood:
+                continue
+            key = str(row.get("family") or extract_structured_args(row["prompt"])[0].strip())
+            groups.setdefault(key, []).append(row)
+        keys = list(sorted(groups))
+        rng.shuffle(keys)
+        # Each OOD base template is a single independent intent. Keep its
+        # first variant to prevent repeat wrappers inflating precision.
+        if ood:
+            groups = {k: v[:1] for k, v in groups.items()}
+        target_fit = int(sum(map(len, groups.values())) * 0.55)
+        size = 0
+        for i, key in enumerate(keys):
+            group = groups[key]
+            if size < target_fit and i < len(keys) - 1:
+                fit.extend(group)
+                size += len(group)
+            else:
+                threshold.extend(group)
+    return fit, threshold
+
+
+def calibration_gate_feasibility(in_domain_count: int, min_samples: int = 40,
+                                 min_precision: float = 0.985) -> str | None:
+    if in_domain_count < int(math.ceil(min_samples * min_precision)):
+        return "insufficient independent in-domain inputs for minimum accepted count and precision"
+    return None
+
+
 def select_speculation_threshold(
     scores: list[float],
     correct: list[bool],
@@ -589,7 +647,7 @@ def select_speculation_threshold(
     if not (len(scores) == len(correct) == len(in_domain) == len(valid)):
         raise ValueError("Calibration record arrays must have equal lengths")
     n_ind = sum(in_domain)
-    if not n_ind:
+    if calibration_gate_feasibility(n_ind, min_samples, min_precision) is not None:
         return 1.01
     for tau in sorted({max(float(x), 0.0) for x in scores if np.isfinite(x)}):
         ids = [i for i, score in enumerate(scores) if valid[i] and score >= tau]
@@ -618,15 +676,12 @@ def train_fast_planner_stage(
     calib_rows = splits["calib"]
     # Split acceptance-head fitting/temperature and threshold selection.
     # Keep both disjoint from the original unseen holdout.
-    fit_rows: list[dict[str, Any]] = []
-    threshold_rows: list[dict[str, Any]] = []
-    split_rng = random.Random(seed + 101)
-    for ood in (False, True):
-        subset = [row for row in calib_rows if bool(row["ood"]) == ood]
-        split_rng.shuffle(subset)
-        cut = max(1, min(len(subset)-1, int(len(subset)*0.60)))
-        fit_rows.extend(subset[:cut])
-        threshold_rows.extend(subset[cut:])
+    fit_rows, threshold_rows = partition_calibration_groups(calib_rows, seed)
+    threshold_feasibility = calibration_gate_feasibility(
+        sum(not bool(row["ood"]) for row in threshold_rows)
+    )
+    if threshold_feasibility:
+        print("[Planner] Calibration cannot qualify speculation:", threshold_feasibility, flush=True)
     seen_holdout = splits["seen_holdout"]
     unseen_ood = splits["unseen_ood_holdout"]
 
@@ -1044,6 +1099,8 @@ def train_fast_planner_stage(
         "speculation_enabled": release_gate,
         "independent_release_gate_passed": release_gate,
         "deployed_threshold_tau": effective_tau,
+        "calibration_protocol": "v2_family_grouped_predeclared_extra_navigation",
+        "threshold_feasibility": threshold_feasibility,
         "calibration_valid_count": sum(cal_valid),
         "calibration_accepted_count": sum(v and c >= best_tau for v, c in zip(cal_valid, cal_confs)),
         "checkpoint": str(saved_path.relative_to(ROOT)),
@@ -1062,6 +1119,8 @@ def train_fast_planner_stage(
             "calib_count": len(calib_rows),
             "gate_fit_count": len(fit_rows),
             "threshold_calibration_count": len(threshold_rows),
+            "threshold_in_domain_count": sum(not bool(r["ood"]) for r in threshold_rows),
+            "threshold_ood_base_count": sum(bool(r["ood"]) for r in threshold_rows),
             "seen_holdout_count": len(seen_holdout),
             "unseen_ood_holdout_count": len(unseen_ood),
             "zero_prompt_overlap_verified": True,

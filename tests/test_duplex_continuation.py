@@ -132,3 +132,18 @@ def test_teacher_alignment_and_content_bound_cache():
     b=a.clone()
     b[0,1,1,1]=1
     assert _vision_cache_identity(a) != _vision_cache_identity(b)
+
+
+def test_requested_slider_value_is_checked_not_just_generic_verdict():
+    class Vision:
+        def judge(self, before, after, cmd): return "accept", [1.,0.,0.,0.]
+    pipe = DuplexPipeline(None, SimpleNamespace(vision=Vision()), object())
+    rgb=np.zeros((20,20,3),np.uint8)
+    t=time.perf_counter()
+    xy={"slider_start":(10.,10.),"slider_end":(110.,10.),"slider_knob":(70.,10.)}
+    view=ViewPrediction({k:.9 for k in xy},xy)
+    obs=Observation(Frame(1,t,t,rgb),view,t,t)
+    correct=ActionCommand("drag","slider_knob",(10.,10.),end_xy=(70.,10.),meta={"percent":60})
+    wrong=ActionCommand("drag","slider_knob",(10.,10.),end_xy=(90.,10.),meta={"percent":80})
+    assert pipe._judge_transition(obs,obs,correct)[0]=="accept"
+    assert pipe._judge_transition(obs,obs,wrong)[0]=="wait"

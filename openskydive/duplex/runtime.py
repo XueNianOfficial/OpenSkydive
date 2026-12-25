@@ -298,6 +298,7 @@ class Request:
     invalidated: float = 0.0
     local_stop_at: float = 0.0
     steps: list[PlanStep] = field(default_factory=list)
+    feedback: list[dict[str, Any]] = field(default_factory=list)
 
 
 class _HumanTakeoverAbort(Exception):
@@ -499,12 +500,54 @@ class DuplexPipeline:
                     continue
 
                 next_hint = buffer.peek(step_idx) if self.mode.lookahead else None
-                lookahead_obs = await self._execute_step(
-                    req,
-                    step,
-                    lookahead_obs=lookahead_obs if self.mode.lookahead else None,
-                    next_step_hint=next_hint,
-                )
+                try:
+                    lookahead_obs = await self._execute_step(
+                        req,
+                        step,
+                        lookahead_obs=lookahead_obs if self.mode.lookahead else None,
+                        next_step_hint=next_hint,
+                    )
+                except LookupError as exc:
+                    # One repair only for navigation: never replan editor writes,
+                    # numeric operations, memory mutations or modal failures.
+                    if (not self.mode.feedback_replan or req.feedback
+                            or step.op != "open" or step.target not in APP_CODES
+                            or "modal" in str(exc).lower() or not self._is_valid(req)):
+                        raise
+                    failed_at = now()
+                    self.eyes.request_fresh()
+                    fresh = await self.eyes.get(max(self.boundary, failed_at))
+                    if not self._is_valid(req) or fresh.frame.start < failed_at:
+                        raise LookupError("stale navigation feedback observation")
+                    route = await self.language_stream.replan_navigation(req, step.target, fresh, str(exc))
+                    if not self._is_valid(req):
+                        break
+                    if route == "STOP":
+                        raise LookupError("visual language repair abstained") from exc
+                    # Revalidate the route on a frame captured AFTER language
+                    # inference, not merely the initial feedback snapshot.
+                    from .feedback_replan import feedback_from_observation
+                    validate_at = now()
+                    self.eyes.request_fresh()
+                    verified_obs = await self.eyes.get(max(self.boundary, validate_at), fresh.frame.seq)
+                    if not self._is_valid(req):
+                        break
+                    current = feedback_from_observation(req.version, step.target, verified_obs)
+                    req.feedback[-1].update(validation_seq=current.seq,
+                                            validation_frame_start=current.frame_start,
+                                            validated=(current.frame_start >= validate_at
+                                                       and route in current.allowed_routes()))
+                    if not req.feedback[-1]["validated"]:
+                        raise LookupError("visual state changed while language repaired; abort")
+                    if route == "ALREADY_OPEN":
+                        lookahead_obs = verified_obs
+                    else:
+                        if route == "FLIP_OPEN":
+                            await self._execute_step(req, PlanStep(op="click_target", target="page_flip"),
+                                                     lookahead_obs=verified_obs)
+                        lookahead_obs = await self._execute_step(
+                            req, step, lookahead_obs=(verified_obs if route == "OPEN" else None),
+                            next_step_hint=next_hint)
                 executed_any = True
 
             if lang_task is not None:
@@ -754,12 +797,32 @@ class DuplexPipeline:
             return "dismiss_modal", raw
         if after_state == "busy" and verdict == "accept":
             return "wait", raw
-        if cmd.kind == "click" and cmd.target in TARGET_TO_APP and verdict == "accept":
+        if cmd.kind == "click" and cmd.target in TARGET_TO_APP:
             expected_app = TARGET_TO_APP[cmd.target]
             fg = getattr(after.view, "foreground_app", "none")
             fg_probs = getattr(after.view, "foreground_probs", {}) or {}
-            if fg not in ("none", "", expected_app) and float(fg_probs.get(fg, 1.0)) >= 0.55:
+            if fg not in ("none", "", expected_app) and float(fg_probs.get(fg, 0.0)) >= 0.55:
                 return "retry", raw
+            if fg != expected_app or float(fg_probs.get(fg, 0.0)) < 0.55:
+                return "wait", raw
+        if cmd.kind == "drag" and cmd.target == "slider_knob":
+            percent = cmd.meta.get("percent")
+            if percent is None or not hasattr(after.view, "slider_drag_endpoints"):
+                return "wait", raw
+            try:
+                actual, expected = after.view.slider_drag_endpoints(float(percent), threshold=.45)
+                start = after.view.xy_of("slider_start")
+                end = after.view.xy_of("slider_end")
+                if start is None or end is None:
+                    return "wait", raw
+                span = ((start[0]-end[0])**2+(start[1]-end[1])**2)**.5
+                error = ((actual[0]-expected[0])**2+(actual[1]-expected[1])**2)**.5
+                # Validate requested scalar against visually grounded landmarks.
+                # A generic positive effect classifier cannot establish the target value.
+                if span < 30 or error > max(5.0, span*.04):
+                    return "wait", raw
+            except (LookupError, ValueError):
+                return "wait", raw
 
         return verdict, raw
 
@@ -854,6 +917,9 @@ class DuplexPipeline:
                 "state": getattr(view, "state", "ready"),
                 "state_probs": dict(getattr(view, "state_probs", {}) or {}),
                 "foreground_app": getattr(view, "foreground_app", "none"),
+                "verification_scope": ("requested_slider_landmark" if cmd.kind == "drag"
+                                       else "target_foreground" if cmd.target in TARGET_TO_APP
+                                       else "learned_visible_effect_not_semantic_content"),
                 "target_score": round(float(view.score_of(cmd.target)), 4)
                 if cmd.target and hasattr(view, "score_of")
                 else 0.0,
@@ -1002,6 +1068,8 @@ class DuplexPipeline:
                 "raw": raw,
                 "at": now(),
                 "frame_start": after.frame.start,
+                "prediction_source_start": getattr(after, "source_start", after.frame.start),
+                "prediction_source_seq": getattr(after, "source_seq", after.frame.seq),
                 "capture_ms": round(float(after.frame.ms), 3),
                 "vision_ms": ms(after.end - after.start),
                 "cached": bool(after.cached),
@@ -1033,8 +1101,10 @@ class DuplexPipeline:
             current = after
             if verdict == "cancelled":
                 return current
-            if getattr(current.view, "state", "ready") != "modal" and verdict == "accept":
-                return current
+            if getattr(current.view, "state", "ready") != "modal":
+                if verdict == "accept":
+                    return current
+                raise LookupError("modal no longer visible but effect unverified; abort")
             self.eyes.request_fresh()
         raise LookupError("modal remained visible or unverified after dismiss budget")
 
@@ -1095,14 +1165,19 @@ class DuplexPipeline:
             if verdict == "cancelled":
                 return None
 
+            replayable_focus = cmd.kind == "click" and cmd.target in TARGET_TO_APP
             if verdict == "dismiss_modal":
                 modals_dismissed += 1
                 if modals_dismissed > 2:
                     raise LookupError("modal dismiss budget")
                 obs_candidate = await self._dismiss_modal(req, after)
+                if not replayable_focus:
+                    raise LookupError("uncertain non-idempotent effect after modal; no replay")
                 continue
 
             if verdict == "retry":
+                if not replayable_focus:
+                    raise LookupError("uncertain non-idempotent effect; no replay")
                 sig = f"{cmd.kind}:{cmd.target}"
                 self.stagnation.record(sig, changed=False)
                 failures += 1
@@ -1168,14 +1243,10 @@ class DuplexPipeline:
                     modals_dismissed += 1
                     if modals_dismissed > 2:
                         raise LookupError("modal dismiss budget")
-                    obs_candidate = await self._dismiss_modal(req, save_after)
-                    continue
+                    await self._dismiss_modal(req, save_after)
+                    raise LookupError("uncertain save effect after modal; no replay")
                 if save_verdict == "retry":
-                    failures += 1
-                    if failures > 2:
-                        raise LookupError("retry budget")
-                    self.eyes.request_fresh()
-                    continue
+                    raise LookupError("uncertain save receipt; no replay")
                 after = save_after
 
             if next_step_hint is not None and self.mode.lookahead:
@@ -1279,12 +1350,14 @@ def compute_timeline(pipe: DuplexPipeline) -> dict[str, Any]:
             if key in act and act[key] is not None:
                 act[key] = stamp(act[key])
         for event in act.get("input_events", []):
-            if event.get("at") is not None:
-                event["at"] = stamp(event["at"])
+            for key in ("at", "issued_at"):
+                if event.get(key) is not None:
+                    event[key] = stamp(event[key])
         for chk in act["checks"]:
             chk["at"] = stamp(chk["at"])
-            if chk.get("frame_start") is not None:
-                chk["frame_start"] = stamp(chk["frame_start"])
+            for key in ("frame_start", "prediction_source_start"):
+                if chk.get(key) is not None:
+                    chk[key] = stamp(chk[key])
 
     invalidation_ms = (
         ms(first.invalidated - pipe.requests[1].start)

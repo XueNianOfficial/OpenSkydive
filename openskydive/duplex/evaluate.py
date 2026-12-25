@@ -432,6 +432,9 @@ def timeline(pipe: Any, preempt_time_abs: float | None = None) -> dict[str, Any]
         lang = getattr(r, "language", ())
         if lang and len(lang) == 2 and lang[1] >= lang[0] > 0:
             raw_lang.append((float(lang[0]), float(lang[1])))
+        for feedback in getattr(r, "feedback", []):
+            if feedback.get("inference_end") is not None:
+                raw_lang.append((float(feedback["inference_start"]), float(feedback["inference_end"])))
 
     # Clip host compute intervals to the actual timed request envelope.
     def clip(spans):
@@ -493,6 +496,8 @@ def timeline(pipe: Any, preempt_time_abs: float | None = None) -> dict[str, Any]
                 "language": [ms(float(t) - t0) for t in lang] if lang else [],
                 "first_prefix": stamp(getattr(r, "first_prefix", None)),
                 "invalidated": stamp(getattr(r, "invalidated", None)),
+                "feedback": [{**f, **{k: stamp(f[k]) for k in ("start", "end", "frame_start", "validation_frame_start", "inference_start", "inference_end") if k in f}}
+                             for f in getattr(r, "feedback", [])],
             }
         )
 
@@ -501,8 +506,9 @@ def timeline(pipe: Any, preempt_time_abs: float | None = None) -> dict[str, Any]
             if act.get(k) is not None:
                 act[k] = ms(float(act[k]) - t0)
         for event in act.get("input_events", []):
-            if event.get("at") is not None:
-                event["at"] = ms(float(event["at"]) - t0)
+            for key in ("at", "issued_at"):
+                if event.get(key) is not None:
+                    event[key] = ms(float(event[key]) - t0)
         if act.get("xy") is not None:
             act["xy"] = [round(float(act["xy"][0]), 2), round(float(act["xy"][1]), 2)]
         if act.get("end_xy") is not None:
@@ -510,8 +516,9 @@ def timeline(pipe: Any, preempt_time_abs: float | None = None) -> dict[str, Any]
         for chk in act.get("checks", []):
             if chk.get("at") is not None:
                 chk["at"] = ms(float(chk["at"]) - t0)
-            if chk.get("frame_start") is not None:
-                chk["frame_start"] = ms(float(chk["frame_start"]) - t0)
+            for key in ("frame_start", "prediction_source_start"):
+                if chk.get(key) is not None:
+                    chk[key] = ms(float(chk[key]) - t0)
 
     e2e = ms(float(last.end) - t0)
     preempt_rel = ms(cutoff_abs - t0) if cutoff_abs is not None else None
@@ -522,7 +529,9 @@ def timeline(pipe: Any, preempt_time_abs: float | None = None) -> dict[str, Any]
     return {
         "requests": requests_out,
         "actions": raw_actions,
-        "vision_frames": len(raw_vision),
+        "vision_frames": int(getattr(pipe.eyes, "gpu_calls", len(raw_vision))),
+        "vision_span_records_retained": len(raw_vision),
+        "vision_span_records_dropped": max(0,int(getattr(pipe.eyes,"gpu_calls",len(raw_vision)))-len(raw_vision)),
         "vision_cache_hits": int(getattr(pipe.eyes, "cache_hits", 0)),
         "vision_spans": [[ms(a - t0), ms(b - t0)] for a, b in v_merged],
         "action_spans": [[ms(a - t0), ms(b - t0)] for a, b in a_merged],
@@ -988,7 +997,7 @@ async def main(options: argparse.Namespace) -> dict[str, Any]:
     from .model import DuplexVision
 
     torch.set_num_threads(1)
-    vision = DuplexVision()
+    vision = DuplexVision.load()
     fast_planner = FastSpeculativePlanner.load() if hasattr(FastSpeculativePlanner, "load") else FastSpeculativePlanner()
     qwen = Qwen()
     # Warm up Qwen and fast planner prior to timed benchmark trials

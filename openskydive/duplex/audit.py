@@ -77,7 +77,9 @@ def _recompute_overlaps(row: dict[str, Any]) -> tuple[float, float]:
             (float(r["language"][0]), float(r["language"][1]))
             for r in row.get("requests", [])
             if len(r.get("language", [])) == 2
-        ]
+        ] + [(float(f["inference_start"]), float(f["inference_end"]))
+             for r in row.get("requests", []) for f in r.get("feedback", [])
+             if f.get("inference_end") is not None]
     )
     a_spans = merge_spans([span for action in row.get("actions", [])
                            if (span := input_span(action)) is not None])

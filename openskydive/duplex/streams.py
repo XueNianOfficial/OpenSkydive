@@ -17,6 +17,7 @@ import asyncio
 import inspect
 import re
 import threading
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from time import perf_counter as now
@@ -61,6 +62,7 @@ class Mode:
     fast_threshold: float = 0.85
     delta_threshold: float = 0.20
     paced_interval: float = 0.050
+    feedback_replan: bool = False
 
     def __post_init__(self) -> None:
         if self.name not in MODE_NAMES:
@@ -68,7 +70,7 @@ class Mode:
 
 
 MODES: dict[str, Mode] = {
-    "duplex_full": Mode(name="duplex_full"),
+    "duplex_full": Mode(name="duplex_full", feedback_replan=True),
     "naive_parallel": Mode(
         name="naive_parallel",
         continuous=True,
@@ -568,6 +570,15 @@ class Observation:
     end: float
     cached: bool = False
     delta_l1: float = 0.0
+    source_start: float | None = None
+    source_seq: int | None = None
+    generation: int = 0
+
+    def __post_init__(self) -> None:
+        if self.source_start is None:
+            self.source_start = self.frame.start
+        if self.source_seq is None:
+            self.source_seq = self.frame.seq
 
 
 class DuplexEyes:
@@ -587,11 +598,11 @@ class DuplexEyes:
         self.latest: Observation | None = None
         self.signal = asyncio.Event()
         self._wake_event = asyncio.Event()
-        self.spans: list[tuple[float, float]] = []
+        self.spans: deque[tuple[float, float]] = deque(maxlen=8192)
         self.cache_hits: int = 0
         self.gpu_calls: int = 0
         self.paced_waits: int = 0
-        self.cached_timestamps: list[float] = []
+        self.cached_timestamps: deque[float] = deque(maxlen=8192)
         self.total_observations: int = 0
         self.worker: asyncio.Task[None] | None = None
         self.seq: int = 0
@@ -599,6 +610,11 @@ class DuplexEyes:
         self._last_encoded_rgb: np.ndarray | None = None
         self._last_view: Any = None
         self._last_gpu_end: float = 0.0
+        self._source_start: float = -1.0
+        self._source_seq: int = 0
+        self._encoded_generation: int = -1
+        self._fresh_generation: int = 0
+        self._fresh_after: float = 0.0
         self._force_fresh: bool = False
         self._action_boost: bool = False
 
@@ -626,13 +642,14 @@ class DuplexEyes:
     def notify_action_dispatched(self) -> None:
         """Immediately wake vision out of LLM-pacing sleep as soon as an OS action fires."""
         self._action_boost = True
-        # A verification frame must be encoded after a real action even
-        # if a sparse pixel gate considers the screen static.
-        self._force_fresh = True
-        self._wake_event.set()
+        # Invalidate in-flight captures/encodes at a monotonic causal boundary,
+        # not just a boolean consumed by the next queued frame.
+        self.request_fresh()
 
-    def request_fresh(self) -> None:
-        """Force the next frame observation to run a fresh GPU vision pass."""
+    def request_fresh(self, after: float | None = None) -> None:
+        """A new generation requires an actual encode of a qualifying capture."""
+        self._fresh_generation += 1
+        self._fresh_after = max(self._fresh_after, now() if after is None else float(after))
         self._force_fresh = True
         self._wake_event.set()
 
@@ -662,6 +679,8 @@ class DuplexEyes:
             and not self._force_fresh
             and self._last_view is not None
             and self._last_encoded_rgb is not None
+            and self._encoded_generation == self._fresh_generation
+            and self._source_start >= self._fresh_after
         )
         delta_l1 = 255.0
         if use_cache:
@@ -682,6 +701,9 @@ class DuplexEyes:
                     end=t1,
                     cached=True,
                     delta_l1=delta_l1,
+                    source_start=self._source_start,
+                    source_seq=self._source_seq,
+                    generation=self._encoded_generation,
                 )
 
         if self.mode.continuous:
@@ -693,13 +715,19 @@ class DuplexEyes:
                 self.seq = frame.seq
 
         gpu_start = now()
-        self._force_fresh = False
+        encoded_generation = self._fresh_generation
+        eligible = frame.start >= self._fresh_after
         self._action_boost = False
         view = await asyncio.to_thread(self.vision.see, frame.rgb)
         gpu_end = now()
         self._last_gpu_end = gpu_end
         self._last_encoded_rgb = frame.rgb
         self._last_view = view
+        self._source_start = frame.start
+        self._source_seq = frame.seq
+        self._encoded_generation = encoded_generation if eligible else encoded_generation - 1
+        if eligible and encoded_generation == self._fresh_generation and frame.start >= self._fresh_after:
+            self._force_fresh = False
         self.gpu_calls += 1
         self.total_observations += 1
         self.spans.append((gpu_start, gpu_end))
@@ -710,6 +738,9 @@ class DuplexEyes:
             end=gpu_end,
             cached=False,
             delta_l1=delta_l1,
+            source_start=frame.start,
+            source_seq=frame.seq,
+            generation=self._encoded_generation,
         )
 
     async def produce(self) -> None:
@@ -741,26 +772,39 @@ class DuplexEyes:
         self.seq = frame.seq
         return frame
 
-    async def get(self, after: float, seq: int = 0, timeout: float = 5.0) -> Observation:
+    async def get(self, after: float, seq: int = 0, timeout: float = 5.0,
+                  require_fresh: bool = True) -> Observation:
+        # A newer screenshot timestamp does not make a cached prediction newer.
+        # Force once if the actual encoder provenance predates this boundary.
+        if require_fresh and self._source_start < after and self._fresh_after < after:
+            self.request_fresh(after)
+
+        def acceptable(obs: Observation | None) -> bool:
+            return bool(obs is not None and obs.frame.start >= after and obs.frame.seq > seq
+                        and (not require_fresh or (obs.source_start is not None
+                              and obs.source_start >= after and obs.generation == self._fresh_generation
+                              and obs.source_start >= self._fresh_after)))
+
         if not self.mode.continuous:
             async with asyncio.timeout(timeout):
                 while True:
                     frame = await self._acquire_ondemand()
                     if frame.start >= after and frame.seq > seq:
-                        return await self.encode(frame, allow_cache=False)
+                        obs = await self.encode(frame, allow_cache=False)
+                        if acceptable(obs):
+                            return obs
                     await asyncio.sleep(0)
-
         async with asyncio.timeout(timeout):
             while True:
                 obs = self.latest
-                if obs is not None and obs.frame.start >= after and obs.frame.seq > seq:
+                if acceptable(obs):
                     return obs
                 if self.worker is not None and self.worker.done():
                     self.worker.result()
                     raise EOFError("DuplexEyes producer stopped")
                 self.signal.clear()
                 obs = self.latest
-                if obs is not None and obs.frame.start >= after and obs.frame.seq > seq:
+                if acceptable(obs):
                     return obs
                 await self.signal.wait()
 
@@ -969,6 +1013,38 @@ class LanguageStream:
         self.eyes = eyes
         self._lock = asyncio.Lock()
 
+    async def replan_navigation(self, req: Any, app: str, obs: Observation,
+                                reason: str) -> str:
+        from .feedback_replan import feedback_from_observation, request_navigation_replan
+        feedback = feedback_from_observation(req.version, app, obs)
+        record = {"epoch": feedback.epoch, "seq": feedback.seq, "frame_start": feedback.frame_start,
+                  "reason": reason, "goal": app, "foreground": feedback.foreground,
+                  "allowed": list(feedback.allowed_routes()), "start": now(), "route": "STOP"}
+        req.feedback.append(record)
+        paced = False
+        try:
+            if req.cancel.is_set() or self.qwen is None:
+                return "STOP"
+            async with self._lock:
+                if req.cancel.is_set():
+                    return "STOP"
+                if self.eyes is not None:
+                    self.eyes.set_llm_active(True)
+                    paced = True
+                record["inference_start"] = now()
+                try:
+                    route, raw, tokens = await asyncio.to_thread(
+                        request_navigation_replan, self.qwen, feedback, req.cancel.is_set
+                    )
+                finally:
+                    record["inference_end"] = now()
+                record.update(route=route, raw=raw, tokens=tokens)
+                return route if not req.cancel.is_set() else "STOP"
+        finally:
+            if paced:
+                self.eyes.set_llm_active(False)
+            record["end"] = now()
+
     async def produce(self, req: Any, buffer: GoalBuffer) -> None:
         """Populate ``buffer`` asynchronously via hard-stop, memory gate, fast planner, or Qwen."""
         start = now()
@@ -997,10 +1073,9 @@ class LanguageStream:
                 return
 
             # 3. Speculative Fast Planner (< 3 ms calibrated fast path).
-            if self.mode.use_fast_planner and self.fast_planner is not None:
-                threshold = float(
-                    getattr(self.fast_planner, "tau", getattr(self.fast_planner, "threshold", self.mode.fast_threshold))
-                )
+            threshold = float(getattr(self.fast_planner, "tau",
+                                      getattr(self.fast_planner, "threshold", self.mode.fast_threshold)))
+            if self.mode.use_fast_planner and self.fast_planner is not None and threshold <= 1.0:
                 # Synchronous CPU inference must not block capture, the
                 # motor writer, or preemption callbacks on the event loop.
                 pred = await asyncio.to_thread(self.fast_planner.predict, text)

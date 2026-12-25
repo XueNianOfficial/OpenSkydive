@@ -1,0 +1,521 @@
+{
+  "scope": "one frozen synthetic-only candidate on four immutable owned native singlewindow frames; cross-domain pilot only (no native tuning/training, actions or generalization claim)",
+  "protocol_sha256": "87a252cfc791df6791fa8348b36902cbdebb225d2ddb69ecc547a54e787a630b",
+  "checkpoint_sha256": "9bdd7ab3889c16c671e7aafdc8eb7395f7eb55e1ff996b555522c19d7df16db6",
+  "native_manifest_sha256": "7f5dc3115cac8374cc1e283b9fffa8f71a4db770abcd3a16ee3c3eb382181837",
+  "native_domain": "native_singlewindow_passive_v1",
+  "frame_count": 4,
+  "frame_rgb_hashes": [
+    "cd182a2b8c66fbfe406bf230ed72458ac2d777186ce5f9b18ea5b3889221d987",
+    "d98bec3af6e365061988fb0c5da97a0d90454a124b2c529c9509a24819b1812a",
+    "90567293922dc54fabc7e781c0b744ee15b3e73666118e2e56f6f71624117dad",
+    "604502cb11727a3fa83d2f50aadec4a0d1dc37580226ce0f8c6f2c378f9430a8"
+  ],
+  "metrics": {
+    "visible_targets": 47,
+    "tp": 31,
+    "fp": 3,
+    "mean_px": 49.23860168457031,
+    "p50_px": 1.6497697830200195,
+    "p95_px": 286.18511962890625,
+    "coarse_mean_px": 54.5740852355957,
+    "foreground_accuracy": 0.0,
+    "state_accuracy": 0.0,
+    "per_target": {
+      "app_notepad": {
+        "present": 2,
+        "true_positive": 2,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 2,
+        "detected_in_box": 2,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 1.2108179330825806
+      },
+      "app_notes": {
+        "present": 2,
+        "true_positive": 2,
+        "false_positive": 1,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "valid_box_count": 2,
+        "detected_in_box": 2,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 1.6142945289611816
+      },
+      "app_calc": {
+        "present": 2,
+        "true_positive": 2,
+        "false_positive": 2,
+        "precision": 0.5,
+        "recall": 1.0,
+        "valid_box_count": 2,
+        "detected_in_box": 2,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 1.2049144506454468
+      },
+      "app_settings": {
+        "present": 2,
+        "true_positive": 2,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 2,
+        "detected_in_box": 2,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 1.2129298448562622
+      },
+      "app_files": {
+        "present": 2,
+        "true_positive": 2,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 2,
+        "detected_in_box": 2,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 1.1690490245819092
+      },
+      "app_calendar": {
+        "present": 2,
+        "true_positive": 1,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 0.5,
+        "valid_box_count": 2,
+        "detected_in_box": 1,
+        "detected_in_box_rate": 0.5,
+        "within_8px_rate": 0.5,
+        "mean_px": 0.7001336216926575
+      },
+      "app_mail": {
+        "present": 2,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 2,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 0.688458263874054
+      },
+      "app_terminal": {
+        "present": 2,
+        "true_positive": 2,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 2,
+        "detected_in_box": 2,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 1.0355005264282227
+      },
+      "page_flip": {
+        "present": 4,
+        "true_positive": 4,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 4,
+        "detected_in_box": 4,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 1.6375675201416016
+      },
+      "notepad_editor": {
+        "present": 0,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 0,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": null
+      },
+      "notes_input": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 64.72052764892578
+      },
+      "notes_save": {
+        "present": 1,
+        "true_positive": 1,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 1,
+        "detected_in_box": 1,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 0.6792953014373779
+      },
+      "notes_clear": {
+        "present": 1,
+        "true_positive": 1,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 336.26239013671875
+      },
+      "calc_0": {
+        "present": 1,
+        "true_positive": 1,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 166.89385986328125
+      },
+      "calc_1": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 502.2596130371094
+      },
+      "calc_2": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 67.64766693115234
+      },
+      "calc_3": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 177.76905822753906
+      },
+      "calc_4": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 1.0296745300292969
+      },
+      "calc_5": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 166.1889190673828
+      },
+      "calc_6": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 0.7066918611526489
+      },
+      "calc_7": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 331.64471435546875
+      },
+      "calc_8": {
+        "present": 1,
+        "true_positive": 1,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 166.3553009033203
+      },
+      "calc_9": {
+        "present": 1,
+        "true_positive": 1,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 1,
+        "detected_in_box": 1,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 0.8340258598327637
+      },
+      "calc_plus": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 180.11276245117188
+      },
+      "calc_minus": {
+        "present": 1,
+        "true_positive": 1,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 1,
+        "detected_in_box": 1,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 0.21787935495376587
+      },
+      "calc_mul": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 0.40015697479248047
+      },
+      "calc_eq": {
+        "present": 1,
+        "true_positive": 1,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 1,
+        "detected_in_box": 1,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 2.0164220333099365
+      },
+      "calc_clear": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 1.8669922351837158
+      },
+      "slider_start": {
+        "present": 2,
+        "true_positive": 2,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 2,
+        "detected_in_box": 1,
+        "detected_in_box_rate": 0.5,
+        "within_8px_rate": 0.5,
+        "mean_px": 8.711402893066406
+      },
+      "slider_end": {
+        "present": 2,
+        "true_positive": 2,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 2,
+        "detected_in_box": 2,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 5.2664265632629395
+      },
+      "slider_knob": {
+        "present": 2,
+        "true_positive": 2,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 2,
+        "detected_in_box": 2,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 0.88212651014328
+      },
+      "toggle_sync": {
+        "present": 1,
+        "true_positive": 1,
+        "false_positive": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "valid_box_count": 1,
+        "detected_in_box": 1,
+        "detected_in_box_rate": 1.0,
+        "within_8px_rate": 1.0,
+        "mean_px": 0.816000759601593
+      },
+      "toggle_notify": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 90.61386108398438
+      },
+      "toggle_turbo": {
+        "present": 1,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 1,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": 1.2359540462493896
+      },
+      "modal_dismiss": {
+        "present": 0,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 0,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": null
+      },
+      "modal_confirm": {
+        "present": 0,
+        "true_positive": 0,
+        "false_positive": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "valid_box_count": 0,
+        "detected_in_box": 0,
+        "detected_in_box_rate": 0.0,
+        "within_8px_rate": 0.0,
+        "mean_px": null
+      }
+    },
+    "foreground": {
+      "none": {
+        "count": 1,
+        "accuracy": 0.0
+      },
+      "notepad": {
+        "count": 0,
+        "accuracy": null
+      },
+      "notes": {
+        "count": 1,
+        "accuracy": 0.0
+      },
+      "calc": {
+        "count": 1,
+        "accuracy": 0.0
+      },
+      "settings": {
+        "count": 1,
+        "accuracy": 0.0
+      },
+      "files": {
+        "count": 0,
+        "accuracy": null
+      },
+      "calendar": {
+        "count": 0,
+        "accuracy": null
+      },
+      "mail": {
+        "count": 0,
+        "accuracy": null
+      },
+      "terminal": {
+        "count": 0,
+        "accuracy": null
+      }
+    },
+    "state": {
+      "ready": {
+        "count": 2,
+        "accuracy": 0.0
+      },
+      "busy": {
+        "count": 0,
+        "accuracy": null
+      },
+      "modal": {
+        "count": 0,
+        "accuracy": null
+      },
+      "saved": {
+        "count": 2,
+        "accuracy": 0.0
+      },
+      "unfocused": {
+        "count": 0,
+        "accuracy": null
+      }
+    },
+    "qualified_for_native_execution": false
+  },
+  "native_default_promoted": false
+}

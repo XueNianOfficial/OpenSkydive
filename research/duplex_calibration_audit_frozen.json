@@ -1,0 +1,493 @@
+{
+  "sha256": "c6db9919c83c2b10c7891cd221533a6891e4fd2591cbef7873206e7b87735fdb",
+  "threshold": 1.01,
+  "source": "frozen published checkpoint; no Qwen runtime included",
+  "unique_splits": {
+    "unseen_ood_holdout": {
+      "raw": 20,
+      "masked": 20,
+      "ids_ratio": 20,
+      "ood_wrapper_family": 20
+    },
+    "seen_holdout": {
+      "raw": 66,
+      "masked": 66,
+      "ids_ratio": 66,
+      "ood_wrapper_family": 0
+    },
+    "train": {
+      "raw": 2560,
+      "masked": 2560,
+      "ids_ratio": 2560,
+      "ood_wrapper_family": 0
+    },
+    "gate_fit": {
+      "raw": 111,
+      "masked": 111,
+      "ids_ratio": 111,
+      "ood_wrapper_family": 15
+    },
+    "threshold_cal": {
+      "raw": 75,
+      "masked": 75,
+      "ids_ratio": 75,
+      "ood_wrapper_family": 12
+    }
+  },
+  "cross_split_intersections_nonzero": {
+    "gate_fit / threshold_cal": {
+      "raw": 0,
+      "masked": 0,
+      "ids_ratio": 0,
+      "ood_wrapper_family": 11
+    }
+  },
+  "groups": {
+    "gate_fit": {
+      "n": 111,
+      "id": 54,
+      "raw_exact": 77,
+      "structurally_eligible": 92,
+      "default_accepted": 0,
+      "risk_score_bins": [
+        {
+          "lo": 0,
+          "hi": 0.2,
+          "n": 39,
+          "id_exact": 0,
+          "all_exact": 5,
+          "avg_score": 0.00509
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.4,
+          "n": 7,
+          "id_exact": 7,
+          "all_exact": 7,
+          "avg_score": 0.35896
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.6,
+          "n": 22,
+          "id_exact": 22,
+          "all_exact": 22,
+          "avg_score": 0.51936
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.8,
+          "n": 22,
+          "id_exact": 22,
+          "all_exact": 22,
+          "avg_score": 0.67527
+        },
+        {
+          "lo": 0.8,
+          "hi": 1.00001,
+          "n": 2,
+          "id_exact": 2,
+          "all_exact": 2,
+          "avg_score": 0.81595
+        }
+      ]
+    },
+    "threshold_cal": {
+      "n": 75,
+      "id": 36,
+      "raw_exact": 49,
+      "structurally_eligible": 63,
+      "default_accepted": 0,
+      "risk_score_bins": [
+        {
+          "lo": 0,
+          "hi": 0.2,
+          "n": 27,
+          "id_exact": 0,
+          "all_exact": 2,
+          "avg_score": 0.00004
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.4,
+          "n": 4,
+          "id_exact": 4,
+          "all_exact": 4,
+          "avg_score": 0.35473
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.6,
+          "n": 9,
+          "id_exact": 9,
+          "all_exact": 9,
+          "avg_score": 0.52
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.8,
+          "n": 22,
+          "id_exact": 22,
+          "all_exact": 22,
+          "avg_score": 0.67471
+        },
+        {
+          "lo": 0.8,
+          "hi": 1.00001,
+          "n": 1,
+          "id_exact": 1,
+          "all_exact": 1,
+          "avg_score": 0.8024
+        }
+      ]
+    },
+    "seen_holdout": {
+      "n": 66,
+      "id": 66,
+      "raw_exact": 60,
+      "structurally_eligible": 66,
+      "default_accepted": 0,
+      "risk_score_bins": [
+        {
+          "lo": 0,
+          "hi": 0.2,
+          "n": 11,
+          "id_exact": 7,
+          "all_exact": 7,
+          "avg_score": 0.03665
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.4,
+          "n": 2,
+          "id_exact": 1,
+          "all_exact": 1,
+          "avg_score": 0.255
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.6,
+          "n": 8,
+          "id_exact": 7,
+          "all_exact": 7,
+          "avg_score": 0.47863
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.8,
+          "n": 26,
+          "id_exact": 26,
+          "all_exact": 26,
+          "avg_score": 0.73145
+        },
+        {
+          "lo": 0.8,
+          "hi": 1.00001,
+          "n": 19,
+          "id_exact": 19,
+          "all_exact": 19,
+          "avg_score": 0.84954
+        }
+      ]
+    },
+    "unseen_ood_holdout": {
+      "n": 20,
+      "id": 0,
+      "raw_exact": 6,
+      "structurally_eligible": 18,
+      "default_accepted": 0,
+      "risk_score_bins": [
+        {
+          "lo": 0,
+          "hi": 0.2,
+          "n": 17,
+          "id_exact": 0,
+          "all_exact": 6,
+          "avg_score": 0.00008
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.4,
+          "n": 1,
+          "id_exact": 0,
+          "all_exact": 0,
+          "avg_score": 0.2293
+        }
+      ]
+    }
+  },
+  "threshold_calibration_only": {
+    "candidate_score_cutoffs_meeting_coverage_and_count": 1,
+    "max_precision_given_count_and_coverage": 0.5714285714285714,
+    "eligible_for_98_5pct": false,
+    "min_accepted": 40,
+    "min_correct_at_40": 40,
+    "id_positive_upper_bound": 36,
+    "theoretical_best_precision_given_40_minimum": 0.9,
+    "objective_feasible_even_with_perfect_classifier": false
+  },
+  "independent_challenge": {
+    "n": 18,
+    "unsupported": 3,
+    "raw_exact": 12,
+    "accepted": 0,
+    "note": "Small purposive challenge, normalized/token-disjoint; diagnostic only, no Qwen inference or desktop action.",
+    "rows": [
+      {
+        "case": "navigate_1",
+        "expected": "邮件|日历",
+        "raw": "云盘|日历",
+        "raw_exact": false,
+        "accepted": false,
+        "score": 0.1613
+      },
+      {
+        "case": "navigate_2",
+        "expected": "日历",
+        "raw": "日历",
+        "raw_exact": true,
+        "accepted": false,
+        "score": 0.2045
+      },
+      {
+        "case": "navigate_3",
+        "expected": "日历|云盘",
+        "raw": "日历|云盘",
+        "raw_exact": true,
+        "accepted": false,
+        "score": 0.5324
+      },
+      {
+        "case": "navigate_4",
+        "expected": "设置|日历|邮件",
+        "raw": "设置",
+        "raw_exact": false,
+        "accepted": false,
+        "score": 0.2557
+      },
+      {
+        "case": "revision_1",
+        "expected": "邮件",
+        "raw": "邮件",
+        "raw_exact": true,
+        "accepted": false,
+        "score": 0.705
+      },
+      {
+        "case": "revision_2",
+        "expected": "便签",
+        "raw": "便签|保留常用",
+        "raw_exact": false,
+        "accepted": false,
+        "score": 0
+      },
+      {
+        "case": "literal_1",
+        "expected": "便签|写入",
+        "raw": "便签|写入",
+        "raw_exact": true,
+        "accepted": false,
+        "score": 0.0039
+      },
+      {
+        "case": "literal_2",
+        "expected": "记事本|写入",
+        "raw": "记事本|写入",
+        "raw_exact": true,
+        "accepted": false,
+        "score": 0.0001
+      },
+      {
+        "case": "literal_3",
+        "expected": "便签|写入",
+        "raw": "便签|写入",
+        "raw_exact": true,
+        "accepted": false,
+        "score": 0.0001
+      },
+      {
+        "case": "calc_1",
+        "expected": "计算器|计算",
+        "raw": "计算器|计算",
+        "raw_exact": true,
+        "accepted": false,
+        "score": 0.0002
+      },
+      {
+        "case": "calc_2",
+        "expected": "计算器|计算",
+        "raw": "计算器|计算",
+        "raw_exact": true,
+        "accepted": false,
+        "score": 0.0013
+      },
+      {
+        "case": "slider_1",
+        "expected": "设置|滑块",
+        "raw": "设置|滑块",
+        "raw_exact": true,
+        "accepted": false,
+        "score": 0.6051
+      },
+      {
+        "case": "slider_2",
+        "expected": "设置|滑块",
+        "raw": "设置|滑块",
+        "raw_exact": true,
+        "accepted": false,
+        "score": 0.6131
+      },
+      {
+        "case": "memory_1",
+        "expected": "记住常用",
+        "raw": "常用|记住常用",
+        "raw_exact": false,
+        "accepted": false,
+        "score": 0.0024
+      },
+      {
+        "case": "memory_2",
+        "expected": "保留常用",
+        "raw": "保留常用",
+        "raw_exact": true,
+        "accepted": false,
+        "score": 0.22
+      },
+      {
+        "case": "unsupported_1",
+        "expected": "-",
+        "raw": "保留常用",
+        "raw_exact": false,
+        "accepted": false,
+        "score": 0
+      },
+      {
+        "case": "unsupported_2",
+        "expected": "-",
+        "raw": "计算器",
+        "raw_exact": false,
+        "accepted": false,
+        "score": 0.041
+      },
+      {
+        "case": "unsupported_3",
+        "expected": "-",
+        "raw": "-",
+        "raw_exact": true,
+        "accepted": false,
+        "score": 0
+      }
+    ]
+  },
+  "mocked_parser_contract": {
+    "open": {
+      "mapped_semantic_matches_native": true,
+      "identical_raw_text_matches_native": true,
+      "native_ordered_actions": [
+        [
+          "open",
+          "notes"
+        ]
+      ]
+    },
+    "arithmetic": {
+      "mapped_semantic_matches_native": true,
+      "identical_raw_text_matches_native": false,
+      "native_ordered_actions": [
+        [
+          "open",
+          "calc"
+        ],
+        [
+          "click_target",
+          "calc_1"
+        ],
+        [
+          "click_target",
+          "calc_2"
+        ],
+        [
+          "click_target",
+          "calc_plus"
+        ],
+        [
+          "click_target",
+          "calc_7"
+        ],
+        [
+          "click_target",
+          "calc_eq"
+        ]
+      ]
+    },
+    "slider": {
+      "mapped_semantic_matches_native": true,
+      "identical_raw_text_matches_native": false,
+      "native_ordered_actions": [
+        [
+          "open",
+          "settings"
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          63
+        ]
+      ]
+    },
+    "text_saved": {
+      "mapped_semantic_matches_native": true,
+      "identical_raw_text_matches_native": false,
+      "native_ordered_actions": [
+        [
+          "open",
+          "notes"
+        ],
+        [
+          "write_text",
+          "证据甲",
+          true
+        ]
+      ]
+    },
+    "text_draft": {
+      "mapped_semantic_matches_native": true,
+      "identical_raw_text_matches_native": false,
+      "native_ordered_actions": [
+        [
+          "open",
+          "notes"
+        ],
+        [
+          "write_text",
+          "证据乙",
+          false
+        ]
+      ]
+    },
+    "two_literal": {
+      "mapped_semantic_matches_native": true,
+      "identical_raw_text_matches_native": false,
+      "native_ordered_actions": [
+        [
+          "open",
+          "notes"
+        ],
+        [
+          "write_text",
+          "第一份",
+          true
+        ],
+        [
+          "open",
+          "notepad"
+        ],
+        [
+          "write_text",
+          "第二份",
+          true
+        ]
+      ]
+    }
+  }
+}

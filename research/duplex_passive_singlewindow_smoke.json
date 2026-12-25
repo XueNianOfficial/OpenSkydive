@@ -1,0 +1,377 @@
+{
+  "scope": "four real native owned single-window PrintWindow captures; no global input, no actions, no training; ROI pixel presence diagnostic not semantic verifier",
+  "domain": "native_singlewindow_passive_v1",
+  "capture_backend": "owned_hwnd_printwindow",
+  "input_backend": "passive_only_no_input",
+  "complete": true,
+  "accepted_count": 4,
+  "worker_still_live": false,
+  "causal_transition_pairs": 0,
+  "unique_content_hashes": 4,
+  "scene_rows": [
+    {
+      "generation": 1,
+      "app": "none",
+      "split": "train",
+      "scene_digest": "4b404a0dfcae081a66ceaaaa647fa1e7f49531fb5c986cbaa8af94756a2fec9a",
+      "rgb_sha256": "cd182a2b8c66fbfe406bf230ed72458ac2d777186ce5f9b18ea5b3889221d987",
+      "witness_hex": "d300014b404a",
+      "shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "capture_ms": 22.761,
+      "ready_to_ack_ms": 46.572,
+      "target_count": 5,
+      "all_expanded_target_patches_nonuniform": true,
+      "targets": [
+        {
+          "name": "app_notepad",
+          "distinct_rgb": 53,
+          "dynamic_range": 231
+        },
+        {
+          "name": "app_notes",
+          "distinct_rgb": 53,
+          "dynamic_range": 231
+        },
+        {
+          "name": "app_calc",
+          "distinct_rgb": 55,
+          "dynamic_range": 231
+        },
+        {
+          "name": "app_settings",
+          "distinct_rgb": 58,
+          "dynamic_range": 231
+        },
+        {
+          "name": "page_flip",
+          "distinct_rgb": 60,
+          "dynamic_range": 231
+        }
+      ]
+    },
+    {
+      "generation": 2,
+      "app": "calc",
+      "split": "train",
+      "scene_digest": "420101f94fe5384bf633a12323501459f9ca060d3b45e09b8e53d95fa747ae22",
+      "rgb_sha256": "d98bec3af6e365061988fb0c5da97a0d90454a124b2c529c9509a24819b1812a",
+      "witness_hex": "d30002420101",
+      "shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "capture_ms": 13.95,
+      "ready_to_ack_ms": 30.759,
+      "target_count": 23,
+      "all_expanded_target_patches_nonuniform": true,
+      "targets": [
+        {
+          "name": "app_files",
+          "distinct_rgb": 38,
+          "dynamic_range": 221
+        },
+        {
+          "name": "app_calendar",
+          "distinct_rgb": 51,
+          "dynamic_range": 221
+        },
+        {
+          "name": "app_mail",
+          "distinct_rgb": 42,
+          "dynamic_range": 221
+        },
+        {
+          "name": "app_terminal",
+          "distinct_rgb": 49,
+          "dynamic_range": 221
+        },
+        {
+          "name": "page_flip",
+          "distinct_rgb": 50,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_0",
+          "distinct_rgb": 28,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_1",
+          "distinct_rgb": 12,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_2",
+          "distinct_rgb": 32,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_3",
+          "distinct_rgb": 44,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_4",
+          "distinct_rgb": 25,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_5",
+          "distinct_rgb": 31,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_6",
+          "distinct_rgb": 42,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_7",
+          "distinct_rgb": 22,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_8",
+          "distinct_rgb": 39,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_9",
+          "distinct_rgb": 39,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_plus",
+          "distinct_rgb": 10,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_minus",
+          "distinct_rgb": 6,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_mul",
+          "distinct_rgb": 28,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_eq",
+          "distinct_rgb": 8,
+          "dynamic_range": 221
+        },
+        {
+          "name": "calc_clear",
+          "distinct_rgb": 36,
+          "dynamic_range": 221
+        },
+        {
+          "name": "slider_start",
+          "distinct_rgb": 3,
+          "dynamic_range": 110
+        },
+        {
+          "name": "slider_end",
+          "distinct_rgb": 3,
+          "dynamic_range": 110
+        },
+        {
+          "name": "slider_knob",
+          "distinct_rgb": 3,
+          "dynamic_range": 225
+        }
+      ]
+    },
+    {
+      "generation": 3,
+      "app": "settings",
+      "split": "val",
+      "scene_digest": "26e46fc7c0084cf250ae235dadaa304af8babebdf9ac2c528164d42998edeec2",
+      "rgb_sha256": "90567293922dc54fabc7e781c0b744ee15b3e73666118e2e56f6f71624117dad",
+      "witness_hex": "d3000326e46f",
+      "shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "capture_ms": 12.238,
+      "ready_to_ack_ms": 30.47,
+      "target_count": 11,
+      "all_expanded_target_patches_nonuniform": true,
+      "targets": [
+        {
+          "name": "app_notepad",
+          "distinct_rgb": 44,
+          "dynamic_range": 221
+        },
+        {
+          "name": "app_notes",
+          "distinct_rgb": 43,
+          "dynamic_range": 221
+        },
+        {
+          "name": "app_calc",
+          "distinct_rgb": 48,
+          "dynamic_range": 221
+        },
+        {
+          "name": "app_settings",
+          "distinct_rgb": 51,
+          "dynamic_range": 221
+        },
+        {
+          "name": "page_flip",
+          "distinct_rgb": 52,
+          "dynamic_range": 221
+        },
+        {
+          "name": "slider_start",
+          "distinct_rgb": 3,
+          "dynamic_range": 110
+        },
+        {
+          "name": "slider_end",
+          "distinct_rgb": 3,
+          "dynamic_range": 110
+        },
+        {
+          "name": "slider_knob",
+          "distinct_rgb": 3,
+          "dynamic_range": 225
+        },
+        {
+          "name": "toggle_sync",
+          "distinct_rgb": 32,
+          "dynamic_range": 221
+        },
+        {
+          "name": "toggle_notify",
+          "distinct_rgb": 32,
+          "dynamic_range": 221
+        },
+        {
+          "name": "toggle_turbo",
+          "distinct_rgb": 32,
+          "dynamic_range": 221
+        }
+      ]
+    },
+    {
+      "generation": 4,
+      "app": "notes",
+      "split": "val",
+      "scene_digest": "b7aedcee1b5741ecd7258994b1c263b2f5514871ef12b4a2662dca3e94468128",
+      "rgb_sha256": "604502cb11727a3fa83d2f50aadec4a0d1dc37580226ce0f8c6f2c378f9430a8",
+      "witness_hex": "d30004b7aedc",
+      "shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "capture_ms": 10.163,
+      "ready_to_ack_ms": 31.043,
+      "target_count": 8,
+      "all_expanded_target_patches_nonuniform": true,
+      "targets": [
+        {
+          "name": "app_files",
+          "distinct_rgb": 48,
+          "dynamic_range": 213
+        },
+        {
+          "name": "app_calendar",
+          "distinct_rgb": 56,
+          "dynamic_range": 213
+        },
+        {
+          "name": "app_mail",
+          "distinct_rgb": 44,
+          "dynamic_range": 213
+        },
+        {
+          "name": "app_terminal",
+          "distinct_rgb": 54,
+          "dynamic_range": 213
+        },
+        {
+          "name": "page_flip",
+          "distinct_rgb": 56,
+          "dynamic_range": 213
+        },
+        {
+          "name": "notes_input",
+          "distinct_rgb": 62,
+          "dynamic_range": 213
+        },
+        {
+          "name": "notes_save",
+          "distinct_rgb": 55,
+          "dynamic_range": 213
+        },
+        {
+          "name": "notes_clear",
+          "distinct_rgb": 54,
+          "dynamic_range": 213
+        }
+      ]
+    }
+  ],
+  "changed_pixels_pairwise": [
+    {
+      "a": 1,
+      "b": 2,
+      "changed_content_pixels": 575811
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "changed_content_pixels": 575883
+    },
+    {
+      "a": 1,
+      "b": 4,
+      "changed_content_pixels": 575906
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "changed_content_pixels": 306075
+    },
+    {
+      "a": 2,
+      "b": 4,
+      "changed_content_pixels": 575826
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "changed_content_pixels": 575872
+    }
+  ],
+  "protocol_duration_ms": 760.896
+}

@@ -481,6 +481,8 @@ class DuplexPipeline:
                 step_idx += 1
 
                 if step.op == "memorize":
+                    if getattr(self.eyes.vision,"native_scope",None) == "owned_tk_localization_only":
+                        raise LookupError("memory semantics are not qualified by native localization-only checkpoint")
                     gate = self.memory.write(
                         step.target or RECALL,
                         step.text or req.text,
@@ -876,6 +878,9 @@ class DuplexPipeline:
         check_save_receipt: bool = False,
     ) -> tuple[str, Observation, Any]:
         """Atomically dispatch a single ``ActionCommand`` and run post-action verification."""
+        supports = getattr(self.eyes.vision,"supports_native_command",None)
+        if callable(supports) and not supports(cmd):
+            raise LookupError("native localization-only checkpoint has no qualified effect for "+cmd.kind+":"+cmd.target)
         if cmd.kind == "hotkey":
             self.eyes.request_fresh()
 
@@ -977,6 +982,7 @@ class DuplexPipeline:
                 act["dispatched"] = bool(outcome.dispatched)
                 act["safety_blocked"] = bool(outcome.safety_blocked)
                 act["input_events"] = list(details.get("input_events", []))
+                act["input_transport"] = details.get("input_transport", getattr(self.driver,"input_backend","sendinput"))
                 act["first_input_at"] = details.get("first_input_at")
                 act["first_effect_input_at"] = details.get("first_effect_input_at")
                 act["last_input_at"] = details.get("last_input_at")

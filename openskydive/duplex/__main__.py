@@ -55,8 +55,11 @@ async def run_cli(
         from .runtime import MODES, DuplexPipeline
         from .streams import DuplexEyes
         from .win32_driver import MssArenaFeed, Win32Driver
+        if getattr(opts,"input_backend","sendinput")=="targeted_native":
+            from .targeted_driver import TargetedNativeDriver
+            Win32Driver = TargetedNativeDriver
 
-        vision = DuplexVision.load()
+        vision = DuplexVision.load(getattr(opts, "vision_checkpoint", None))
         fast_planner = (
             FastSpeculativePlanner.load()
             if hasattr(FastSpeculativePlanner, "load")
@@ -78,7 +81,9 @@ async def run_cli(
     continuous = getattr(mode, "continuous", opts.mode != "serial_ondemand")
     faults = ((opts.fault_stage, opts.fault),) if opts.fault else ()
 
-    async with RealDesktopEnv() as env:
+    env_cm = (RealDesktopEnv(input_backend=getattr(opts,"input_backend","sendinput"))
+              if components is None else RealDesktopEnv())
+    async with env_cm as env:
         await _maybe_await(env.reset(seed=opts.seed, faults=faults))
         driver = Win32Driver(allowed_pids=env.allowed_pids)
         if hasattr(env, "attach_driver"):
@@ -184,6 +189,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--seed", type=int, default=61501)
     p.add_argument("--mode", choices=list(MODE_NAMES), default="duplex_full")
     p.add_argument("--interactive", action="store_true")
+    p.add_argument("--vision-checkpoint", help="Explicit trained vision candidate for scoped CLI")
+    p.add_argument("--input-backend",choices=("sendinput","targeted_native"),default="sendinput")
     p.add_argument(
         "--prompt",
         default="",

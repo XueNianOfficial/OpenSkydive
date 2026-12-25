@@ -351,6 +351,21 @@ CASES: tuple[Case, ...] = (
 )
 
 
+# Additional explicit navigation-only pilot tasks. Original 30 benchmark IDs
+# are unchanged, and these are never included in the default full suite.
+PILOT_CASES = {
+    30: Case(30, "workflow", "standard", "\u5148\u6253\u5f00\u65e5\u5386\uff0c\u518d\u6253\u5f00\u90ae\u4ef6",
+             visits=("calendar", "mail")),
+    31: Case(31, "workflow", "standard", "\u6253\u5f00\u6587\u4ef6\uff0c\u7136\u540e\u6253\u5f00\u7ec8\u7aef",
+             visits=("files", "terminal")),
+    32: Case(32, "workflow", "standard", "\u6253\u5f00\u8ba1\u7b97\u5668", visits=("calc",)),
+}
+
+
+def case_by_index(index: int) -> Case:
+    return CASES[index] if 0 <= index < len(CASES) else PILOT_CASES[index]
+
+
 def merge_spans(spans: list[tuple[float, float]]) -> list[tuple[float, float]]:
     """Merge overlapping or adjacent [start, end] intervals into disjoint sorted spans."""
     cleaned = sorted(
@@ -536,7 +551,10 @@ def timeline(pipe: Any, preempt_time_abs: float | None = None) -> dict[str, Any]
         "vision_spans": [[ms(a - t0), ms(b - t0)] for a, b in v_merged],
         "action_spans": [[ms(a - t0), ms(b - t0)] for a, b in a_merged],
         "driver_phase_spans": [[ms(a - t0), ms(b - t0)] for a, b in driver_phase_spans],
-        "input_telemetry": ("accepted_native_batches" if all("input_events" in a for a in raw_actions)
+        "input_telemetry": ("accepted_targeted_hwnd_messages"
+                            if getattr(getattr(pipe,"driver",None),"input_backend",None)=="targeted_native"
+                            or any(a.get("input_transport")=="targeted_native" for a in raw_actions)
+                            else "accepted_native_batches" if all("input_events" in a for a in raw_actions)
                             else "legacy_proposal_intervals"),
         "accepted_input_batches": len(actual_times),
         "first_effect_input_ms": min((float(a["first_effect_input_at"])
@@ -806,7 +824,7 @@ async def run_single_trial(
     from .streams import DuplexEyes
     from .win32_driver import MssArenaFeed, Win32Driver
 
-    case = CASES[index]
+    case = case_by_index(index)
     seed = 51500 + index * 53
     mode = MODES[mode_name]
 
@@ -816,7 +834,11 @@ async def run_single_trial(
     elif hasattr(vision, "reset"):
         vision.reset()
 
-    driver = Win32Driver(allowed_pids=env.allowed_pids)
+    if getattr(env,"input_backend","sendinput")=="targeted_native":
+        from .targeted_driver import TargetedNativeDriver
+        driver = TargetedNativeDriver(allowed_pids=env.allowed_pids)
+    else:
+        driver = Win32Driver(allowed_pids=env.allowed_pids)
     env.attach_driver(driver)
     continuous = getattr(mode, "continuous", mode_name != "serial_ondemand")
     preempt_time_abs: float | None = None
@@ -950,6 +972,7 @@ async def run_single_trial(
                     "category": case.category,
                     "phrasing": case.phrasing,
                     "mode": mode_name,
+                    "input_backend": getattr(env,"input_backend","sendinput"),
                     "seed": seed,
                     "faults": [list(f) for f in case.faults],
                     "followups": list(case.followups),
@@ -995,77 +1018,104 @@ async def main(options: argparse.Namespace) -> dict[str, Any]:
     from .desktop_env import RealDesktopEnv
     from .fast_planner import FastSpeculativePlanner
     from .model import DuplexVision
-
-    torch.set_num_threads(1)
-    vision = DuplexVision.load()
-    fast_planner = FastSpeculativePlanner.load() if hasattr(FastSpeculativePlanner, "load") else FastSpeculativePlanner()
-    qwen = Qwen()
-    # Warm up Qwen and fast planner prior to timed benchmark trials
-    qwen.generate(["先打开日历再去邮件"])
-    if hasattr(fast_planner, "predict"):
-        fast_planner.predict("打开记事本")
+    import hashlib
+    import os
+    from pathlib import Path
 
     rows: list[dict[str, Any]] = []
     rng = random.Random(1509)
     indices = list(range(len(CASES))) if not options.cases else list(options.cases)
-
-    async with RealDesktopEnv(use_notepad=False) as env:
-        for i in indices:
-            names = list(options.modes)
-            rng.shuffle(names)
-            for mode_name in names:
-                if mode_name == "no_preempt" and CASES[i].category != "preempt":
-                    continue
-                save_replay = mode_name == "duplex_full" and not options.no_replay
-                row = await run_single_trial(
-                    env,
-                    qwen,
-                    vision,
-                    fast_planner,
-                    i,
-                    mode_name,
-                    save_replay=save_replay,
-                )
-                print(
-                    f"case={i:02d} mode={mode_name:15s} ok={str(row['success']):5s} "
-                    f"strict={str(row['strict']):5s} first={str(row['first_action_ms']):>7s}ms "
-                    f"e2e={row['e2e_ms']:8.1f}ms ov3={row['overlap_3way_ms']:6.1f}ms "
-                    f"opens={row['opened']}",
-                    flush=True,
-                )
-                rows.append(row)
-
-    summary = {
-        name: summarize([r for r in rows if r["mode"] == name])
-        for name in options.modes
-    }
     complete = not options.cases and set(options.modes) == set(MODE_NAMES)
     folder = ROOT / "research" if complete else OUT
     folder.mkdir(parents=True, exist_ok=True)
-    report = {
-        "stage": 15,
-        "order_seed": 1509,
-        "num_cases": len(CASES),
-        "summary": summary,
-        "trials": rows,
-    }
-    out_file = folder / "duplex_results.json"
-    out_file.write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
-    )
-    print("Saved results to", out_file, flush=True)
+    out_file = Path(options.output) if getattr(options,"output",None) else folder / "duplex_results.json"
+    out_file.parent.mkdir(parents=True,exist_ok=True)
+    attempts=[]
+    for i in indices:
+        names=list(options.modes)
+        rng.shuffle(names)
+        for name in names:
+            if name=="no_preempt" and case_by_index(i).category!="preempt":
+                continue
+            attempts.append({"case":i,"mode":name,"seed":51500+i*53,"status":"not_started"})
+
+    report = {"stage":15,"order_seed":1509,"num_cases":len(indices),
+              "requested_cases":indices,"requested_modes":list(options.modes),
+              "attempts":attempts,"trials":rows,"status":"preparing","checkpoint":None,
+              "input_backend":getattr(options,"input_backend","sendinput"),
+              "capture_backend":"owned_hwnd_printwindow"}
+    def flush_report():
+        report["summary"]={name:summarize([row for row in rows if row["mode"]==name]) for name in options.modes}
+        temp=out_file.with_suffix(out_file.suffix+".tmp")
+        temp.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+        os.replace(temp,out_file)
+    flush_report()
+
+    active_attempt=None
+    try:
+        torch.set_num_threads(1)
+        vision=DuplexVision.load(getattr(options,"vision_checkpoint",None))
+        checkpoint=Path(vision.loaded_checkpoint)
+        report["checkpoint"]={"filename":checkpoint.name,
+                              "sha256":hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+                              "native_scope":vision.native_scope,
+                              "eligible_visual_targets":sorted(vision.eligible_visual_targets)}
+        # Scoped native-localization pilot cannot claim unsupported causal
+        # writes and must not save replay frames.
+        if vision.native_scope == "owned_tk_localization_only":
+            if not options.no_replay:
+                raise ValueError("scoped native pilot requires --no-replay")
+            if any(i not in (3,24,26,28,30,31,32) for i in indices):
+                raise ValueError("scoped native pilot only permits predeclared navigation/slider cases")
+        fast_planner=FastSpeculativePlanner.load()
+        qwen=Qwen()
+        qwen.generate(["\u5148\u6253\u5f00\u65e5\u5386\u518d\u53bb\u90ae\u4ef6"])
+        if fast_planner.threshold<=1.0:
+            fast_planner.predict("\u6253\u5f00\u8ba1\u7b97\u5668")
+        report["status"]="running"
+        flush_report()
+        async with RealDesktopEnv(use_notepad=False,input_backend=getattr(options,"input_backend","sendinput")) as env:
+            for attempt in attempts:
+                i=attempt["case"];mode_name=attempt["mode"]
+                active_attempt=attempt
+                attempt["status"]="started"
+                flush_report()
+                row=await run_single_trial(env,qwen,vision,fast_planner,i,mode_name,
+                                           save_replay=mode_name=="duplex_full" and not options.no_replay)
+                rows.append(row)
+                attempt["status"]="completed"
+                active_attempt=None
+                flush_report()
+                print(f"case={i:02d} mode={mode_name:15s} success={row['success']} "
+                      f"strict={row['strict']} first={row['first_action_ms']}ms e2e={row['e2e_ms']}ms "
+                      f"ov3={row['overlap_3way_ms']}ms opens={row['opened']}",flush=True)
+        report["status"]="completed"
+    except BaseException as exc:
+        report["status"]="aborted"
+        report["error"]=f"{type(exc).__name__}: {exc}"
+        if active_attempt is not None:
+            active_attempt["status"]="aborted"
+            active_attempt["error"]=report["error"]
+        flush_report()
+        raise
+    finally:
+        flush_report()
+    print("Saved results to",out_file,flush=True)
     if not options.no_replay and "duplex_full" in options.modes:
         from .replay import export
-
-        export(rows, mode="duplex_full")
+        export(rows,mode="duplex_full")
     return report
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--modes", nargs="+", choices=list(MODE_NAMES), default=list(MODE_NAMES))
-    p.add_argument("--cases", nargs="+", type=int, choices=range(len(CASES)))
+    p.add_argument("--cases", nargs="+", type=int, choices=list(range(len(CASES)))+list(PILOT_CASES))
     p.add_argument("--no-replay", action="store_true")
+    p.add_argument("--output", help="Separate atomic incremental benchmark JSON path")
+    p.add_argument("--input-backend",choices=("sendinput","targeted_native"),default="sendinput",
+                   help="Physical SendInput or separately labelled owned-HWND targeted messages.")
+    p.add_argument("--vision-checkpoint", help="Explicit trained vision candidate for scoped evaluation")
     return p.parse_args(argv)
 
 

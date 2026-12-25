@@ -630,6 +630,9 @@ class DuplexVision:
         self.archive = VisualAliasArchive(mode="learned", deadzone=0.05)
 
         self.loaded_checkpoint: str | None = None
+        self.native_scope: str | None = None
+        self.eligible_visual_targets: set[str] = set()
+        self.causal_verifier_trained = False
         ckpt_path = Path(checkpoint) if checkpoint is not None else (OUT / "vision.pt")
         if checkpoint is not None and not ckpt_path.is_file():
             raise FileNotFoundError(f"DuplexVision checkpoint not found: {ckpt_path}")
@@ -674,6 +677,9 @@ class DuplexVision:
     def _load_weights(self, path: Path) -> None:
         ckpt = torch.load(path, map_location="cpu", weights_only=True)
         self.backbone.load_state_dict(ckpt["backbone"])
+        self.native_scope = ckpt.get("native_scope")
+        self.eligible_visual_targets = set(ckpt.get("eligible_visual_targets", ()))
+        self.causal_verifier_trained = bool(ckpt.get("causal_verifier_trained", "verifier" in ckpt))
         if "temporal" in ckpt:
             self.temporal.load_state_dict(ckpt["temporal"])
         if "verifier" in ckpt:
@@ -878,7 +884,8 @@ class DuplexVision:
             else:
                 packed = self._run_packed_eager(rgb)
             return self._unpack_prediction(
-                packed, update_temporal=update_temporal, use_offsets=offsets_flag
+                packed, update_temporal=update_temporal and self.native_scope != "owned_tk_localization_only",
+                use_offsets=offsets_flag
             )
 
     @torch.inference_mode()
@@ -896,7 +903,8 @@ class DuplexVision:
         with self._lock:
             packed = self._run_packed_eager(rgb)
             return self._unpack_prediction(
-                packed, update_temporal=update_temporal, use_offsets=offsets_flag
+                packed, update_temporal=update_temporal and self.native_scope != "owned_tk_localization_only",
+                use_offsets=offsets_flag
             )
 
     def remember_target(self, target: str, view: ViewPrediction | None = None) -> None:
@@ -969,6 +977,50 @@ class DuplexVision:
         resolved = self.resolve_target(target, view)
         return view.locate(resolved, threshold=threshold)
 
+    def supports_native_command(self, command: ActionCommand) -> bool:
+        if self.native_scope != "owned_tk_localization_only":
+            return True
+        if command.kind == "click" and command.target in TARGET_TO_APP:
+            return command.target in self.eligible_visual_targets
+        if command.kind == "flip_page":
+            return "page_flip" in self.eligible_visual_targets
+        if command.kind == "cancel_modal":
+            return "modal_dismiss" in self.eligible_visual_targets
+        if command.kind == "drag" and command.target == "slider_knob":
+            return {"slider_knob","slider_start","slider_end"}.issubset(self.eligible_visual_targets)
+        return False
+
+    @staticmethod
+    def _scoped_visual_verdict(before: ViewPrediction, after: ViewPrediction,
+                               kind: str, target: str) -> tuple[str, dict]:
+        """Only visible postconditions; no random/untrained causal verifier."""
+        def answer(verdict: str, evidence: str):
+            return verdict, {"scope": "visual_localization_only", "evidence": evidence}
+        if after.state == "modal" and kind != "cancel_modal":
+            return answer("dismiss_modal", "modal")
+        if after.state == "busy":
+            return answer("wait", "busy")
+        if kind == "cancel_modal":
+            return answer("accept" if after.state != "modal" else "wait", "modal visibility")
+        if kind == "click" and target in TARGET_TO_APP:
+            fg = after.foreground_app
+            confidence = float(after.foreground_probs.get(fg, 0.0))
+            if fg == TARGET_TO_APP[target] and confidence >= .55:
+                return answer("accept", "target foreground")
+            if fg != "none" and confidence >= .65:
+                return answer("retry", "different foreground")
+            return answer("wait", "foreground uncertain")
+        if kind == "flip_page":
+            old = {k for k in APP_TO_TARGET.values() if before.score_of(k) >= .45}
+            new = {k for k in APP_TO_TARGET.values() if after.score_of(k) >= .45}
+            return answer("accept" if len(old.symmetric_difference(new)) >= 2 else "wait",
+                          "changed visible launchers")
+        if kind == "drag" and target == "slider_knob":
+            # Runtime additionally checks the intended numeric value from landmarks.
+            return answer("accept" if after.foreground_app == "calc" else "wait",
+                          "calculator foreground; numeric verification in runtime")
+        return answer("retry", "unsupported effect")
+    
     @torch.inference_mode()
     def judge(
         self,
@@ -1000,6 +1052,9 @@ class DuplexVision:
         )
         if xy is None and resolved_target:
             xy = before.target_xy.get(resolved_target)
+
+        if self.native_scope == "owned_tk_localization_only":
+            return self._scoped_visual_verdict(before,after,kind,resolved_target)
 
         roi_diff = (
             compute_local_roi_diff(before_rgb, after_rgb, xy=xy)

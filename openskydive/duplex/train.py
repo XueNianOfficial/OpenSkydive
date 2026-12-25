@@ -1055,12 +1055,16 @@ def train_fast_planner_stage(
     fast_ood = eval_fast_split(unseen_ood, qwen_ood)
     # A calibration success is only a candidate. A failed independent
     # holdout is not a reason to fit a new threshold on test data.
-    release_gate = (best_tau <= 1.0
+    repeated_validation_gate = (best_tau <= 1.0
                     and fast_seen["accepted_precision"] is not None
                     and fast_seen["accepted_precision"] >= 0.985
                     and fast_seen["coverage"] >= 0.70
                     and fast_ood.get("unsupported_app_abstention_rate", 0.0) == 1.0)
-    effective_tau = best_tau if release_gate else 1.01
+    # These historical holdouts were already used for the first experiments.
+    # Publish only a disabled runtime weight; a separately frozen prospective
+    # external challenge is required before changing this decision.
+    release_gate = False
+    effective_tau = 1.01
     wrapper.threshold = effective_tau
     # Atomic checkpoint publication, with a conservative disabled threshold
     # if the independent release gate failed.
@@ -1098,6 +1102,8 @@ def train_fast_planner_stage(
         "training_device": str(device),
         "speculation_enabled": release_gate,
         "independent_release_gate_passed": release_gate,
+        "repeated_validation_gate_passed": repeated_validation_gate,
+        "independent_prospective_holdout_required": True,
         "deployed_threshold_tau": effective_tau,
         "calibration_protocol": "v2_family_grouped_predeclared_extra_navigation",
         "threshold_feasibility": threshold_feasibility,

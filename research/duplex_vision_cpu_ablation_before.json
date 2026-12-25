@@ -1,0 +1,52 @@
+{
+  "workload": "CPU schematic; ideal pixel reader; 60Hz 180 frames; constant 4ms modeled encode; no native actions or GPU",
+  "scheduling": {
+    "naive": {
+      "fake_encoder_calls": 180,
+      "gate_or_roi_hits": 0,
+      "unseen_marker_changes": 0,
+      "total_marker_changes": 16,
+      "stale_prediction_capture_slots": 0,
+      "modeled_detection_p50_ms_for_detected": 4.0,
+      "modeled_detection_p95_ms_for_detected": 4.0
+    },
+    "current_paced_gate": {
+      "fake_encoder_calls": 31,
+      "gate_or_roi_hits": 59,
+      "unseen_marker_changes": 5,
+      "total_marker_changes": 16,
+      "stale_prediction_capture_slots": 62,
+      "modeled_detection_p50_ms_for_detected": 20.67,
+      "modeled_detection_p95_ms_for_detected": 45.67
+    },
+    "tracked_roi": {
+      "fake_encoder_calls": 7,
+      "gate_or_roi_hits": 173,
+      "unseen_marker_changes": 10,
+      "total_marker_changes": 16,
+      "stale_prediction_capture_slots": 104,
+      "modeled_detection_p50_ms_for_detected": 4.0,
+      "modeled_detection_p95_ms_for_detected": 4.0
+    },
+    "tracked_roi_watchdog": {
+      "fake_encoder_calls": 38,
+      "gate_or_roi_hits": 142,
+      "unseen_marker_changes": 0,
+      "total_marker_changes": 16,
+      "stale_prediction_capture_slots": 2,
+      "modeled_detection_p50_ms_for_detected": 4.0,
+      "modeled_detection_p95_ms_for_detected": 12.33
+    }
+  },
+  "freshness": {
+    "during_pace": {
+      "n": 100,
+      "stale_reads": 100
+    },
+    "during_encode": {
+      "n": 100,
+      "stale_reads": 100
+    }
+  },
+  "streams_sha256": "D590900110097DFAB2D8FE0AC506899643260F4CD6E73A4852FC7AA6DEB3B6BA"
+}

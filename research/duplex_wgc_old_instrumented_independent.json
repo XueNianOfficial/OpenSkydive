@@ -1,0 +1,230 @@
+{
+  "artifact": "artifacts/duplex/native_singlewindow_wgc_qpc_diagnostic_old_20261226_v1",
+  "scope": "Independent offline audit of the authorized old b65 helper diagnostic; no additional capture, no retry or training",
+  "helper_sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+  "auditor_commit": "76ed568",
+  "audit_exit_code": 1,
+  "observed_result": "failed_closed_gen1",
+  "audit": {
+    "schema": "wgc_qpc_diagnostics_73e4bdc_v2_helper_discard",
+    "preregistration": {
+      "provider_compound_failure_predicates_in_order": {
+        "frame_before_ready": "frame < ready",
+        "frame_after_capture_end": "frame > end",
+        "capture_begin_before_ready": "begin < ready",
+        "capture_end_before_begin": "end < begin",
+        "capture_end_after_receive_tolerance": "end > recv + 100000"
+      },
+      "provider_monotonic_failure": "frame <= previous_accepted_provider_stamp",
+      "helper_future_timeout": {
+        "source": "strict candidate's ERROR, not a FRAME or parent compound gate",
+        "pinned_candidate_sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+        "condition": "ready <= capture_begin <= capture_end < last_frame; 1 <= discarded_count <= 100000",
+        "deadline_flag": "parent boolean recorded; failed generation's exact deadline not persisted for independent verification",
+        "policy": "Rejection only; no provider_frame_received/candidate write/ACK accepted or later capture."
+      },
+      "provider_recv_ticks": "floor/truncation int(received_at * 10000000)",
+      "ready_ticks": "ceil(immutable_ready_at * 10000000)",
+      "adapter_persistence_stricter": "ready<=frame<=end; ready<=begin<end; end/1e7<=received_at<=persisted_at<=accepted_at<deadline",
+      "tick_unit": "100ns; positive violation margins divided by 10000 report milliseconds",
+      "diagnostic_frozen_source_plan_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+      "diagnostic_frozen_indices_1based": [
+        1,
+        2,
+        11,
+        12
+      ],
+      "policy": "Classifies rejected diagnostics only. Incomplete or inconsistent provenance stays excluded; no retry, threshold change or training admission."
+    },
+    "artifact": "native_singlewindow_wgc_qpc_diagnostic_old_20261226_v1",
+    "training_admitted": false,
+    "training_eligible_records": 0,
+    "accepted_provenance": {
+      "manifest_complete": false,
+      "declared_accepted_records": 0,
+      "verified_acknowledged_records": 0,
+      "unique_rgb_records": 0,
+      "orphan_frames": 0,
+      "orphan_journals": 0,
+      "faults": {},
+      "helper_binary_hash_reverified": true,
+      "complete_provenance_for_localization": false,
+      "visual_training_eligible_records": 0,
+      "causal_action_pairs": 0,
+      "causal_receipt_pairs": 0
+    },
+    "diagnostic_selection": {
+      "status": "verified_frozen_replay_only",
+      "verified": true,
+      "required": true,
+      "source_plan_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+      "selected_indices_1based": [
+        1,
+        2,
+        11,
+        12
+      ],
+      "selected_seeds": [
+        82000,
+        82001,
+        128000,
+        128001
+      ],
+      "training_eligible_records": 0
+    },
+    "trace_status": {
+      "provider": "read",
+      "gui": "read"
+    },
+    "provider_failure_count": 1,
+    "structured_qpc_rejection_count": 1,
+    "structured_helper_future_rejection_count": 0,
+    "gui_abort_count": 1,
+    "rejections": [
+      {
+        "generation": 1,
+        "classification": {
+          "class": "compound_qpc_rejection",
+          "numeric_verified": true,
+          "claimed_predicates": [
+            "frame_after_capture_end"
+          ],
+          "recomputed_predicates": [
+            "frame_after_capture_end"
+          ],
+          "ticks": {
+            "ready": 8465723301,
+            "frame": 8467622567,
+            "begin": 8467528591,
+            "end": 8467609444,
+            "recv": 8467632889,
+            "tol": 100000
+          },
+          "signed_margins_ms": {
+            "frame_before_ready": -189.9266,
+            "frame_after_capture_end": 1.3123,
+            "capture_begin_before_ready": -180.529,
+            "capture_end_before_begin": -8.0853,
+            "capture_end_after_receive_tolerance": -12.3445
+          }
+        },
+        "diagnostic_source": "structured_provider_qpc_rejection",
+        "failed_ack_seen": true,
+        "gui_abort_seen": true,
+        "accepted_rejected_or_later_generation": false,
+        "later_capture_count": 0,
+        "layer_numeric_consistency": true,
+        "helper_rejection_has_FRAME_or_candidate": false,
+        "failure_event_at": 846.8029334
+      }
+    ],
+    "trace_consistency_issues": [],
+    "diagnostic_status": "consistent_trace",
+    "hash_comparison": {
+      "comparisons": [
+        {
+          "artifact": "native_singlewindow_wgc_smoke_20261226_v1",
+          "manifest_complete": true,
+          "unique_claimed_hashes": 4,
+          "overlap_with_current_claimed_hashes": 0
+        },
+        {
+          "artifact": "native_singlewindow_wgc_balanced10_6_20261226_v1",
+          "manifest_complete": false,
+          "unique_claimed_hashes": 1,
+          "overlap_with_current_claimed_hashes": 0
+        }
+      ],
+      "current_claimed_hashes": 0,
+      "exact_duplicate_hashes_across_specified_comparisons": 0,
+      "current_claimed_hashes_not_seen_in_specified_comparisons": 0,
+      "note": "Hash comparison only; repeated or incomplete samples are never promoted, comparison inventory not exhaustive."
+    }
+  },
+  "inventory": {
+    "frame_files": 0,
+    "journal_files": 0,
+    "manifest": {
+      "complete": false,
+      "training_admissible": false,
+      "accepted_count": 0,
+      "ack_journal_count": 0,
+      "abort_reason": "RuntimeError: Capture writer failed generation 1: WgcQpcRejection: WGC frame stale or QPC causality invalid [frame_after_capture_end] ready=8465723301 frame=8467622567 begin=8467528591 end=8467609444 recv=8467632889 tol=100000; Incomplete durable accepted record set",
+      "worker_still_live_at_shutdown": false,
+      "diagnostic_failed": false
+    },
+    "provider_tail": [
+      {
+        "stage": "provider_arm_start",
+        "generation": 0,
+        "at": 846.3862664,
+        "detail": ""
+      },
+      {
+        "stage": "provider_armed",
+        "generation": 0,
+        "at": 846.4260188,
+        "detail": ""
+      },
+      {
+        "stage": "provider_capture_start",
+        "generation": 1,
+        "at": 846.5725774,
+        "detail": ""
+      },
+      {
+        "stage": "provider_qpc_rejection",
+        "generation": 1,
+        "at": 846.8029107,
+        "detail": "strict QPC rejection; numeric fields retained",
+        "qpc_rejection": {
+          "schema_version": 1,
+          "reason_codes": [
+            "frame_after_capture_end"
+          ],
+          "ready_qpc_100ns": 8465723301,
+          "frame_qpc_100ns": 8467622567,
+          "capture_begin_qpc_100ns": 8467528591,
+          "capture_end_qpc_100ns": 8467609444,
+          "parent_receive_qpc_100ns": 8467632889,
+          "receive_tolerance_100ns": 100000,
+          "previous_frame_qpc_100ns": null
+        }
+      },
+      {
+        "stage": "provider_failure",
+        "generation": 1,
+        "at": 846.8029334,
+        "detail": "WgcQpcRejection: WGC frame stale or QPC causality invalid [frame_after_capture_end] ready=8465723301 frame=8467622567 begin=8467528591 end=8467609444 recv=8467632889 tol=100000"
+      },
+      {
+        "stage": "ack_queued",
+        "generation": 1,
+        "at": 846.8030624,
+        "detail": "failure"
+      },
+      {
+        "stage": "provider_close_start",
+        "generation": 0,
+        "at": 846.8030647,
+        "detail": ""
+      },
+      {
+        "stage": "provider_closed",
+        "generation": 0,
+        "at": 846.8030672,
+        "detail": ""
+      }
+    ]
+  },
+  "interpretation": {
+    "observed_predicate": "frame_after_capture_end",
+    "frame_minus_capture_end_100ns": 13123,
+    "frame_minus_capture_end_ms": 1.3123,
+    "other_compound_predicates_failed": false,
+    "tolerance_scope": "The old 100000-tick (10ms) tolerance applies only to capture_end <= parent_receive + tolerance. This observed strict frame <= end failure is independent; 1.3123ms does not justify accepting or rewriting the frame timestamp.",
+    "hardware_or_timestamp_root_cause": "Not established; only the observed inequality is proven. Previous preinstrumentation gen2 failure remains numerically unresolved.",
+    "strict_candidate_native_result": "Not tested by this old-helper diagnostic.",
+    "training": "Frozen replay diagnostic only; no accepted or persisted frames; no training admission."
+  }
+}

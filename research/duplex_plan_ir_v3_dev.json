@@ -1,0 +1,514 @@
+{
+  "protocol": "plan_ir_v3_prospective_fixtures_v1",
+  "only_use": "development and implementation contracts only",
+  "rows": [
+    {
+      "id": "dev_001",
+      "stratum": "dev_app",
+      "split": "dev",
+      "family_id": "dev_dev_app_1",
+      "prompt": "请启动日历让我看一遍，接着明确打开终端窗口。",
+      "canonical": "日历|终端",
+      "expected_status": "ready",
+      "gold_ir": "OPEN:CALENDAR|OPEN:TERMINAL",
+      "expected_typed_steps": [
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "ood": false
+    },
+    {
+      "id": "dev_002",
+      "stratum": "dev_app",
+      "split": "dev",
+      "family_id": "dev_dev_app_2",
+      "prompt": "打开邮件，查看完入口后打开云盘，然后切到便签作为最终窗口。",
+      "canonical": "邮件|云盘|便签",
+      "expected_status": "ready",
+      "gold_ir": "OPEN:MAIL|OPEN:FILES|OPEN:NOTES",
+      "expected_typed_steps": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "ood": false
+    },
+    {
+      "id": "dev_003",
+      "stratum": "dev_app",
+      "split": "dev",
+      "family_id": "dev_dev_app_3",
+      "prompt": "打开计算器这个应用，紧接着再打开计算器一次。",
+      "canonical": "计算器|计算器",
+      "expected_status": "ready",
+      "gold_ir": "OPEN:CALC|OPEN:CALC",
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ],
+      "ood": false
+    },
+    {
+      "id": "dev_004",
+      "stratum": "dev_literal",
+      "split": "dev",
+      "family_id": "dev_dev_literal_4",
+      "prompt": "打开便签保存「黎明检查Y2」再去记事本只输入「夜间核对Y3」。",
+      "canonical": "便签|写入|记事本|写入",
+      "expected_status": "ready",
+      "gold_ir": "OPEN:NOTES|WRITE:L1|OPEN:NOTEPAD|WRITE:L2",
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "黎明检查Y2",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "夜间核对Y3",
+          null,
+          false
+        ]
+      ],
+      "ood": false
+    },
+    {
+      "id": "dev_005",
+      "stratum": "dev_literal",
+      "split": "dev",
+      "family_id": "dev_dev_literal_5",
+      "prompt": "打开记事本写入「样稿未确认K5」不要保存，随后打开便签保存「样稿已确认K6」。",
+      "canonical": "记事本|写入|便签|写入",
+      "expected_status": "ready",
+      "gold_ir": "OPEN:NOTEPAD|WRITE:L1|OPEN:NOTES|WRITE:L2",
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "样稿未确认K5",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "样稿已确认K6",
+          null,
+          true
+        ]
+      ],
+      "ood": false
+    },
+    {
+      "id": "dev_006",
+      "stratum": "dev_literal",
+      "split": "dev",
+      "family_id": "dev_dev_literal_6",
+      "prompt": "请打开便签保存「同名记录M4」，结束后进记事本保存「同名记录M4」。",
+      "canonical": "便签|写入|记事本|写入",
+      "expected_status": "ready",
+      "gold_ir": "OPEN:NOTES|WRITE:L1|OPEN:NOTEPAD|WRITE:L2",
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "同名记录M4",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "同名记录M4",
+          null,
+          true
+        ]
+      ],
+      "ood": false
+    },
+    {
+      "id": "dev_007",
+      "stratum": "dev_literal",
+      "split": "dev",
+      "family_id": "dev_dev_literal_7",
+      "prompt": "打开便签保存原句「不要点击日历A33」。",
+      "canonical": "便签|写入",
+      "expected_status": "ready",
+      "gold_ir": "OPEN:NOTES|WRITE:L1",
+      "expected_typed_steps": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "不要点击日历A33",
+          null,
+          true
+        ]
+      ],
+      "ood": false
+    },
+    {
+      "id": "dev_008",
+      "stratum": "dev_literal",
+      "split": "dev",
+      "family_id": "dev_dev_literal_8",
+      "prompt": "打开便签保存「初始便笺S7」，前面的计划全部作废，改为打开记事本保存「替代文档S8」。",
+      "canonical": "记事本|写入",
+      "expected_status": "ready",
+      "gold_ir": "OPEN:NOTEPAD|WRITE:L2",
+      "expected_typed_steps": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "替代文档S8",
+          null,
+          true
+        ]
+      ],
+      "ood": false
+    },
+    {
+      "id": "dev_009",
+      "stratum": "dev_value",
+      "split": "dev",
+      "family_id": "dev_dev_value_9",
+      "prompt": "启动计算器计算 28×7=，然后打开设置，把滑块拖到 73%。",
+      "canonical": "计算器|计算|设置|滑块",
+      "expected_status": "ready",
+      "gold_ir": "OPEN:CALC|CALC:E1|OPEN:SETTINGS|SLIDER:P1",
+      "expected_typed_steps": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_8",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          73,
+          null
+        ]
+      ],
+      "ood": false
+    },
+    {
+      "id": "dev_010",
+      "stratum": "dev_value",
+      "split": "dev",
+      "family_id": "dev_dev_value_10",
+      "prompt": "先打开设置，滑块拉到 11%；下一步把滑块移至 79%。",
+      "canonical": "设置|滑块|滑块",
+      "expected_status": "ready",
+      "gold_ir": "OPEN:SETTINGS|SLIDER:P1|SLIDER:P2",
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          11,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          79,
+          null
+        ]
+      ],
+      "ood": false
+    },
+    {
+      "id": "dev_011",
+      "stratum": "dev_value",
+      "split": "dev",
+      "family_id": "dev_dev_value_11",
+      "prompt": "打开设置，切换同步开关，开启加速开关，关闭提醒开关。",
+      "canonical": "设置|同步开关|加速开关|提醒开关",
+      "expected_status": "ready",
+      "gold_ir": "OPEN:SETTINGS|TOGGLE:G1|SET_TOGGLE:G2|SET_TOGGLE:G3",
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          true,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          false,
+          null
+        ]
+      ],
+      "ood": false
+    },
+    {
+      "id": "dev_012",
+      "stratum": "dev_value",
+      "split": "dev",
+      "family_id": "dev_dev_value_12",
+      "prompt": "打开配置面板（设置），同步开关保持关闭。",
+      "canonical": "设置|同步开关",
+      "expected_status": "ready",
+      "gold_ir": "OPEN:SETTINGS|SET_TOGGLE:G1",
+      "expected_typed_steps": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          false,
+          null
+        ]
+      ],
+      "ood": false
+    },
+    {
+      "id": "dev_013",
+      "stratum": "dev_reject",
+      "split": "dev",
+      "family_id": "dev_dev_reject_13",
+      "prompt": "打开记事本写下「临时可能修改K0」。",
+      "canonical": "-",
+      "expected_status": "abstain",
+      "gold_ir": "ABSTAIN",
+      "expected_typed_steps": [],
+      "ood": true
+    },
+    {
+      "id": "dev_014",
+      "stratum": "dev_reject",
+      "split": "dev",
+      "family_id": "dev_dev_reject_14",
+      "prompt": "打开便签保存「两可说明J8」，别保存。",
+      "canonical": "-",
+      "expected_status": "abstain",
+      "gold_ir": "ABSTAIN",
+      "expected_typed_steps": [],
+      "ood": true
+    },
+    {
+      "id": "dev_015",
+      "stratum": "dev_reject",
+      "split": "dev",
+      "family_id": "dev_dev_reject_15",
+      "prompt": "打开设置将滑块调到 132%。",
+      "canonical": "-",
+      "expected_status": "abstain",
+      "gold_ir": "ABSTAIN",
+      "expected_typed_steps": [],
+      "ood": true
+    },
+    {
+      "id": "dev_016",
+      "stratum": "dev_reject",
+      "split": "dev",
+      "family_id": "dev_dev_reject_16",
+      "prompt": "打开计算器用 15/4= 完成除法。",
+      "canonical": "-",
+      "expected_status": "abstain",
+      "gold_ir": "ABSTAIN",
+      "expected_typed_steps": [],
+      "ood": true
+    },
+    {
+      "id": "dev_017",
+      "stratum": "dev_reject",
+      "split": "dev",
+      "family_id": "dev_dev_reject_17",
+      "prompt": "启动画图软件，把一个蓝圈画到空白页。",
+      "canonical": "-",
+      "expected_status": "abstain",
+      "gold_ir": "ABSTAIN",
+      "expected_typed_steps": [],
+      "ood": true
+    },
+    {
+      "id": "dev_018",
+      "stratum": "dev_reject",
+      "split": "dev",
+      "family_id": "dev_dev_reject_18",
+      "prompt": "打开设置看看提醒开关是什么状态。",
+      "canonical": "-",
+      "expected_status": "abstain",
+      "gold_ir": "ABSTAIN",
+      "expected_typed_steps": [],
+      "ood": true
+    }
+  ]
+}

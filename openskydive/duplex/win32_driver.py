@@ -777,8 +777,20 @@ class Win32Driver:
                     guard.point(*actual, expected=target)
             if epoch != self._cancel_epoch or (valid is not None and not valid()):
                 raise _InterruptedInput("Action invalidated at immediate SendInput boundary")
+            # Retire only the manual handoff's first-input witness immediately
+            # before the first OS injection, after every ordinary guard check.
+            first_begin = guard.begin_physical_input() if hasattr(guard, "begin_physical_input") else False
+            if epoch != self._cancel_epoch or (valid is not None and not valid()):
+                if hasattr(guard, "cancel_unissued_physical_begin"):
+                    guard.cancel_unissued_physical_begin(first_begin)
+                raise _InterruptedInput("Action invalidated at physical send boundary")
             issued_at = now()
-            count = _send_inputs([item])
+            try:
+                count = _send_inputs([item])
+            except SafetyViolationError:
+                if hasattr(guard, "trip"):
+                    guard.trip("Physical SendInput acceptance failed")
+                raise
             # Update held-state before notifying an observer (which can preempt).
             if kind == "mouse_down":
                 self._held_mouse_buttons.add("left")

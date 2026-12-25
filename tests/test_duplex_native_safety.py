@@ -367,28 +367,119 @@ def test_targeted_messages_never_global_and_revalidate_epoch(monkeypatch):
     d.close()
 
 
-def test_manual_focus_only_exact_owned_and_released_controls(monkeypatch):
+def test_manual_focus_waits_foreign_transient_and_user_input(monkeypatch):
     from openskydive.duplex import desktop_env as de
     class Guard:
         identities={10:object()}
         owner_pid=7
         alive=lambda self:True
-        checks=0
-        def require_root(self,hwnd): assert hwnd==10
-        def scene(self): self.checks+=1
+        probes=0
+        confirmations=0
+        def probe_manual_focus(self,hwnd,pointer):
+            assert hwnd==10
+            self.probes+=1
+            return self.probes>1
+        def confirm_manual_input_tick(self,tick):
+            assert tick==2
+            self.confirmations+=1
+            return True
     g=Guard()
-    foreground=iter([(99,9),(10,7),(10,7)])
-    monkeypatch.setattr(de,"foreground_window_pid",lambda:next(foreground))
-    released=iter([True,False])
-    monkeypatch.setattr(de,"external_held_input",lambda:next(released))
+    tick=[1]
+    fg=[(99,9)]
+    count=[0]
+    # Deterministic fake time: foreign -> transient owned -> foreign -> stable
+    # owned, and a new manual tick is needed before any confirmation.
+    clock=[0.]
+    monkeypatch.setattr(de.time,"perf_counter",lambda:clock[0])
+    def step(delay):
+        clock[0]+=delay
+        count[0]+=1
+        if count[0]==1: fg[0]=(10,7)  # auto focus, no new user tick
+        elif count[0]==2: tick[0]=2  # deliberate click, transient
+        elif count[0]==3: fg[0]=(99,9)
+        elif count[0]>=4: fg[0]=(10,7)
+    monkeypatch.setattr(de.time,"sleep",step)
+    monkeypatch.setattr(de,"foreground_window_pid",lambda:fg[0])
+    monkeypatch.setattr(de,"session_last_input_tick",lambda:tick[0])
+    monkeypatch.setattr(de,"get_cursor_pos",lambda:(120,120))
+    monkeypatch.setattr(de,"external_held_input",lambda:False)
     monkeypatch.setattr(de,"session_input_idle_ms",lambda:1000)
-    de._wait_for_manual_owned_focus(g,.25)
-    assert g.checks==1
+    de._wait_for_manual_owned_focus(g,1.,input_tick=1)
+    assert g.probes>=2 and g.confirmations==1
 
 
 def test_manual_focus_foreign_until_timeout(monkeypatch):
     from openskydive.duplex import desktop_env as de
     sentinel=SimpleNamespace(identities={10:object()},owner_pid=7,alive=lambda:True)
     monkeypatch.setattr(de,"foreground_window_pid",lambda:(99,9))
+    monkeypatch.setattr(de,"get_cursor_pos",lambda:(120,120))
+    monkeypatch.setattr(de,"session_last_input_tick",lambda:2)
     with pytest.raises(ng.SafetyViolationError):
-        de._wait_for_manual_owned_focus(sentinel,.01)
+        de._wait_for_manual_owned_focus(sentinel,.01,input_tick=1)
+
+
+def test_manual_probe_foreign_or_hidden_is_nonlatching(native,monkeypatch):
+    guard,fg,top,_,_,_,_,captured=native
+    fg[0]=99
+    assert not guard.probe_manual_focus(11,(112,112))
+    assert guard._fault is None and not captured
+    fg[0]=11
+    top.insert(0,99)
+    assert not guard.probe_manual_focus(11,(112,112))
+    assert guard._fault is None
+    top.remove(99)
+    assert guard.probe_manual_focus(11,(112,112))
+    assert guard._fault is None
+    fg[0]=99
+    with pytest.raises(ng.SafetyViolationError):
+        guard.scene()
+    assert guard._fault
+
+
+def test_manual_confirmation_external_tick_before_first_send_trips(native,monkeypatch):
+    guard,_,_,_,_,_,_,_=native
+    tick=[20]
+    monkeypatch.setattr(ng,"session_last_input_tick",lambda:tick[0])
+    monkeypatch.setattr(ng,"external_held_input",lambda *_:False)
+    assert guard.confirm_manual_input_tick(20)
+    tick[0]=21
+    with pytest.raises(ng.SafetyViolationError):
+        guard.require_live_session()
+    assert guard._fault
+
+
+def test_manual_auto_foreground_without_fresh_tick_cannot_arm(monkeypatch):
+    from openskydive.duplex import desktop_env as de
+    guard=SimpleNamespace(identities={10:object()},owner_pid=7,alive=lambda:True,
+                          probe_manual_focus=lambda *_:pytest.fail("auto focus cannot probe as manual"),
+                          confirm_manual_input_tick=lambda *_:pytest.fail("auto focus cannot arm"))
+    monkeypatch.setattr(de,"foreground_window_pid",lambda:(10,7))
+    monkeypatch.setattr(de,"get_cursor_pos",lambda:(120,120))
+    monkeypatch.setattr(de,"session_last_input_tick",lambda:20)
+    with pytest.raises(ng.SafetyViolationError):
+        de._wait_for_manual_owned_focus(guard,.01,input_tick=20)
+
+
+def test_post_confirmation_foreground_loss_latches(native,monkeypatch):
+    guard,fg,_,_,_,_,_,_=native
+    monkeypatch.setattr(ng,"session_last_input_tick",lambda:21)
+    monkeypatch.setattr(ng,"external_held_input",lambda *_:False)
+    assert guard.confirm_manual_input_tick(21)
+    fg[0]=99
+    with pytest.raises(ng.SafetyViolationError):
+        guard.scene()
+    assert guard._fault
+
+
+def test_cancel_unissued_first_physical_event_retains_tick_guard(native,monkeypatch):
+    guard,_,_,_,_,_,_,_=native
+    tick=[21]
+    monkeypatch.setattr(ng,"session_last_input_tick",lambda:tick[0])
+    monkeypatch.setattr(ng,"external_held_input",lambda *_:False)
+    assert guard.confirm_manual_input_tick(21)
+    first=guard.begin_physical_input()
+    assert first
+    guard.cancel_unissued_physical_begin(first)
+    tick[0]=22
+    with pytest.raises(ng.SafetyViolationError):
+        guard.require_live_session()

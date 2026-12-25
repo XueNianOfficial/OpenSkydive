@@ -440,26 +440,44 @@ def _terminate_witness(witness: _ProcessWitness) -> None:
             child.wait(timeout=1.0)
 
 
-def _wait_for_manual_owned_focus(guard: OwnedDesktopGuard, timeout: float) -> None:
-    """Wait for an operator's click on an exact owned root; issue no input/capture.
+def _wait_for_manual_owned_focus(
+    guard: OwnedDesktopGuard, timeout: float, *, input_tick: int | None = None
+) -> None:
+    """Await deliberate operator click on stable, visible exact owned HWND.
 
-    Foreign foreground during this explicit handoff is expected and is never
-    activated, inspected or admitted to the guard. After the user releases the
-    controls and settles on an exact root, the normal global guard takes over.
+    A foreign or transient foreground is expected until confirmation, so
+    preconfirmation uses a read-only nonlatching probe. No pixels or inputs
+    are acquired during this wait. The normal latching guard applies only
+    once the manual input witness has been established.
     """
-    deadline = time.perf_counter() + min(60., max(0., float(timeout)))
-    print("OWNED_WORKBENCH_AWAITING_MANUAL_FOCUS", flush=True)
-    while time.perf_counter() < deadline:
-        hwnd, pid = foreground_window_pid()
-        if hwnd in guard.identities and pid == guard.owner_pid and guard.alive():
-            guard.require_root(hwnd)
-            if not external_held_input() and session_input_idle_ms() >= 750:
-                # Only now use the ordinary foreground/occlusion guard.
-                guard.scene()
-                print("OWNED_WORKBENCH_MANUAL_FOCUS_CONFIRMED", flush=True)
-                return
+    deadline=time.perf_counter()+min(60.,max(0.,float(timeout)))
+    baseline=session_last_input_tick() if input_tick is None else input_tick
+    candidate: tuple[int,int,tuple[int,int]] | None=None
+    stable_since=0.
+    print("OWNED_WORKBENCH_AWAITING_MANUAL_FOCUS",flush=True)
+    while time.perf_counter()<deadline:
+        if not guard.alive():
+            raise SafetyViolationError("Exact owned worker exited while waiting for manual focus")
+        tick=session_last_input_tick()
+        hwnd,pid=foreground_window_pid()
+        pointer=get_cursor_pos()
+        # The operator must have made a new physical input after the window
+        # launch baseline. Auto-activation alone is NOT confirmation.
+        good=(tick!=baseline and hwnd in guard.identities and pid==guard.owner_pid
+              and not external_held_input()
+              and guard.probe_manual_focus(hwnd,pointer))
+        ident=(hwnd,tick,pointer) if good else None
+        if ident!=candidate:
+            candidate=ident
+            stable_since=time.perf_counter()
+        if (candidate is not None and session_input_idle_ms()>=750
+                and time.perf_counter()-stable_since>=.25
+                and guard.probe_manual_focus(hwnd,pointer)
+                and guard.confirm_manual_input_tick(tick)):
+            print("OWNED_WORKBENCH_MANUAL_FOCUS_CONFIRMED",flush=True)
+            return
         time.sleep(.05)
-    raise SafetyViolationError("Timed out waiting for manual focus of the exact owned test window")
+    raise SafetyViolationError("Timed out waiting for deliberate stable manual focus of the exact owned test window")
 
 
 class RealDesktopEnv:
@@ -677,7 +695,8 @@ class RealDesktopEnv:
         )
         dwm_flush(1)
         if not self._initial_reset_done and self.manual_focus_timeout:
-            _wait_for_manual_owned_focus(self.capture_guard, self.manual_focus_timeout)
+            _wait_for_manual_owned_focus(self.capture_guard, self.manual_focus_timeout,
+                                         input_tick=self._input_tick)
         else:
             self.capture_guard.scene()
         self._initial_reset_done = True

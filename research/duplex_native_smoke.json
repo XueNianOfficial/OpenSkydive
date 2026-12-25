@@ -84,5 +84,27 @@
       "usable_for_meaningful_training": false
     }
   },
-  "conclusion": "Native owned-window capture demonstrated a real GUI pixel difference after controlled app reset. Neither targeted input route produced a semantic change. Physical SendInput was never issued because foreground proof failed. Manual-focus handshake remains opt-in and untested physically."
+  "conclusion": "Native owned-window capture demonstrated a real GUI pixel difference after controlled app reset. Neither targeted input route produced a semantic change. Physical SendInput was never issued because foreground proof failed. Manual-focus handshake remains opt-in and untested physically.",
+  "manual_focus_attempts": [
+    {
+      "result": "blocked_before_launch_active_operator",
+      "window_opened": false,
+      "global_input_events": 0
+    },
+    {
+      "result": "awaiting_marker_then_transient_foreground_closed",
+      "window_opened_briefly": true,
+      "global_input_events": 0,
+      "owned_frames": 0
+    }
+  ],
+  "manual_focus_revision": {
+    "actual_interactive_test": "not_run_after_revision",
+    "prelaunch_idle_ms": 5000,
+    "postfocus_idle_ms": 750,
+    "stable_focus_ms": 250,
+    "requires_fresh_input_tick": true,
+    "requires_visible_exact_owned_root_and_owned_pointer": true,
+    "mocked_native_and_ipc_tests": 32
+  }
 }

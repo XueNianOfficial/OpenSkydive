@@ -257,6 +257,8 @@ class OwnedDesktopGuard:
         self.bounds = (x, y, x + w, y + h)
         self.identities: dict[int, WindowIdentity] = {}
         self._fault: str | None = None
+        self._manual_input_tick: int | None = None
+        self._physical_input_started = False
         self._fault_lock = threading.Lock()
         for value in hwnds:
             hwnd = int(value)
@@ -280,6 +282,9 @@ class OwnedDesktopGuard:
             session_last_input_tick() != self.input_tick or external_held_input()
         ):
             self._deny("External Windows input during targeted native workbench")
+        if self._manual_input_tick is not None and not self._physical_input_started:
+            if session_last_input_tick() != self._manual_input_tick or external_held_input():
+                self._deny("External Windows input after manual focus confirmation")
     
     def _deny(self, reason: str) -> None:
         self.trip(reason)
@@ -325,6 +330,78 @@ class OwnedDesktopGuard:
         if not visible_window(root) or (expected is not None and root != expected):
             self._deny("Point no longer hits its original workbench window")
         return root
+
+    def probe_manual_focus(self, expected: int, pointer: tuple[int,int]) -> bool:
+        """Nonlatching *read-only* proof for an explicit manual handoff wait.
+
+        Until the operator's deliberate focus is established, the foreign
+        foreground or an owned window being shown/hidden is expected. This
+        probe checks the same identity, visibility and occlusion boundaries,
+        but never captures pixels or sends any input. Once confirmed the
+        ordinary scene/foreground methods remain latching.
+        """
+        if self.targeted_only:
+            raise SafetyViolationError("Manual physical handoff does not accept a targeted-only guard")
+        self.require_live_session()
+        if not self.alive():
+            self._deny("Owned worker exited while awaiting manual focus")
+        def exact_visible(hwnd: int) -> bool:
+            ident = self.identities.get(hwnd)
+            return bool(ident and window_identity(hwnd) == ident and root_of(hwnd) == hwnd
+                        and visible_window(hwnd))
+        try:
+            if int(user32.GetForegroundWindow() or 0) != expected or not exact_visible(expected):
+                return False
+            x,y=pointer
+            l,t,r,b=self.bounds
+            if not (l<=x<r and t<=y<b):
+                return False
+            hit=int(user32.WindowFromPoint(wintypes.POINT(x,y)) or 0)
+            hit_root=root_of(hit)
+            hit_id=window_identity(hit)
+            root_id=self.identities.get(hit_root)
+            if (not exact_visible(hit_root) or not hit_id or not root_id
+                    or hit_id.pid!=root_id.pid or hit_id.tid!=root_id.tid):
+                return False
+            for hwnd in top_level_windows():
+                if not visible_window(hwnd):
+                    continue
+                rc=window_rect(hwnd)
+                if not overlaps(rc,self.bounds):
+                    continue
+                if not exact_visible(hwnd):
+                    return False
+                if hwnd==self.backdrop:
+                    covers=rc[0]<=l and rc[1]<=t and rc[2]>=r and rc[3]>=b
+                    return bool(covers and int(user32.GetForegroundWindow() or 0)==expected
+                                and exact_visible(expected))
+            return False
+        except (SafetyViolationError, OSError):
+            return False
+
+    def confirm_manual_input_tick(self, tick: int) -> bool:
+        """Arm a sticky post-handoff input sentinel; never permits motor input."""
+        self.require_live_session()
+        if self.targeted_only or self._physical_input_started:
+            raise SafetyViolationError("Invalid manual physical handoff state")
+        if session_last_input_tick()!=tick or external_held_input():
+            return False
+        self._manual_input_tick=int(tick)
+        return True
+
+    def begin_physical_input(self) -> bool:
+        """Retire the initial input-tick sentinel only at the OS injection boundary."""
+        if self.targeted_only:
+            raise SafetyViolationError("Targeted-only guard cannot start global input")
+        self.require_live_session()
+        first = not self._physical_input_started
+        self._physical_input_started=True
+        return first
+
+    def cancel_unissued_physical_begin(self, was_first: bool) -> None:
+        """If a final epoch check cancelled the first unsent event, keep the tick sentinel."""
+        if was_first:
+            self._physical_input_started=False
 
     def targeted_child(self, sx: int, sy: int, expected: int | None = None) -> tuple[int, int]:
         if not self.targeted_only:

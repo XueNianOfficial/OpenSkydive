@@ -1,0 +1,7527 @@
+{
+  "scope": "actual local Qwen language output only; no native actions or user input",
+  "fixture_filename": "duplex_plan_ir_v3_holdout.json",
+  "fixture_sha256": "b04042a7237b466093687b6d543b022f52c26b710f834752269471de75b87b75",
+  "split": "test",
+  "task_count": 46,
+  "paired_order_seed": 151604,
+  "time_scope": "language result availability; legacy first prefix vs V3 complete typed plan, no physical input",
+  "route_sha256": "b99f4d95be338df99c98226a63d7eb053f10bbd8aa2c59663dfb366775c75515",
+  "ledger_sha256": "01a6541c7c7e25372f0c3f6d7cb17f9231819483491c140ac90f3bad9033433a",
+  "summary": {
+    "legacy_stream": {
+      "count": 46,
+      "ready_count": 32,
+      "exact_ready": 17,
+      "ready_accuracy": 0.53125,
+      "emitted_ready": 31,
+      "exact_among_emitted_ready": 17,
+      "negative_count": 14,
+      "negative_nonempty": 11,
+      "runtime_compatible_ready": 31,
+      "statuses": {
+        "abstain": 4,
+        "invalid": 3,
+        "ready": 39
+      },
+      "wall_p50_ms": 369.408,
+      "wall_p95_ms": 911.9045000000001,
+      "time_to_plan_release_p50_ms": 133.673,
+      "time_to_plan_release_p95_ms": 192.85874999999996
+    },
+    "v3_ledger": {
+      "count": 46,
+      "ready_count": 32,
+      "exact_ready": 28,
+      "ready_accuracy": 0.875,
+      "emitted_ready": 28,
+      "exact_among_emitted_ready": 28,
+      "negative_count": 14,
+      "negative_nonempty": 0,
+      "runtime_compatible_ready": 23,
+      "statuses": {
+        "abstain": 13,
+        "invalid": 5,
+        "ready": 28
+      },
+      "wall_p50_ms": 417.48350000000005,
+      "wall_p95_ms": 855.09425,
+      "time_to_plan_release_p50_ms": 548.0509999999999,
+      "time_to_plan_release_p95_ms": 859.32755
+    },
+    "v3_complete": {
+      "count": 46,
+      "ready_count": 32,
+      "exact_ready": 28,
+      "ready_accuracy": 0.875,
+      "emitted_ready": 28,
+      "exact_among_emitted_ready": 28,
+      "negative_count": 14,
+      "negative_nonempty": 0,
+      "runtime_compatible_ready": 23,
+      "statuses": {
+        "abstain": 14,
+        "invalid": 4,
+        "ready": 28
+      },
+      "wall_p50_ms": 581.0155,
+      "wall_p95_ms": 1067.8220000000001,
+      "time_to_plan_release_p50_ms": 737.7909999999999,
+      "time_to_plan_release_p95_ms": 1085.50965
+    }
+  },
+  "results": [
+    {
+      "id": "test_001",
+      "group_id": "test_external_nav_1",
+      "stratum": "external_nav",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 635.377,
+      "release_ms": 635.376,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:MAIL|OPEN:CALENDAR\nEND"
+    },
+    {
+      "id": "test_001",
+      "group_id": "test_external_nav_1",
+      "stratum": "external_nav",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 235.795,
+      "release_ms": 148.354,
+      "tokens": 3,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "邮件|日历"
+    },
+    {
+      "id": "test_001",
+      "group_id": "test_external_nav_1",
+      "stratum": "external_nav",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 427.267,
+      "release_ms": 427.267,
+      "tokens": 8,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calendar",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:MAIL|OPEN:CALENDAR"
+    },
+    {
+      "id": "test_002",
+      "group_id": "test_external_nav_2",
+      "stratum": "external_nav",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 904.582,
+      "release_ms": 904.581,
+      "tokens": 19,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTEPAD|OPEN:FILES|OPEN:TERMINAL\nEND"
+    },
+    {
+      "id": "test_002",
+      "group_id": "test_external_nav_2",
+      "stratum": "external_nav",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 423.792,
+      "release_ms": 194.198,
+      "tokens": 7,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "记事本|云盘|终端"
+    },
+    {
+      "id": "test_002",
+      "group_id": "test_external_nav_2",
+      "stratum": "external_nav",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 697.722,
+      "release_ms": 697.722,
+      "tokens": 15,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "terminal",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:NOTEPAD|OPEN:FILES|OPEN:TERMINAL"
+    },
+    {
+      "id": "test_003",
+      "group_id": "test_external_nav_3",
+      "stratum": "external_nav",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 566.412,
+      "release_ms": 566.411,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|OPEN:NOTES|OPEN:SETTINGS"
+    },
+    {
+      "id": "test_003",
+      "group_id": "test_external_nav_3",
+      "stratum": "external_nav",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 326.692,
+      "release_ms": 139.564,
+      "tokens": 6,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置|便签|设置"
+    },
+    {
+      "id": "test_003",
+      "group_id": "test_external_nav_3",
+      "stratum": "external_nav",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 797.459,
+      "release_ms": 797.459,
+      "tokens": 16,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:SETTINGS|OPEN:NOTES|OPEN:SETTINGS\nEND"
+    },
+    {
+      "id": "test_004",
+      "group_id": "test_external_nav_4",
+      "stratum": "external_nav",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 182.806,
+      "release_ms": 182.725,
+      "tokens": 2,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "便签"
+    },
+    {
+      "id": "test_004",
+      "group_id": "test_external_nav_4",
+      "stratum": "external_nav",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 424.041,
+      "release_ms": 424.041,
+      "tokens": 8,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTES\nEND"
+    },
+    {
+      "id": "test_004",
+      "group_id": "test_external_nav_4",
+      "stratum": "external_nav",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 245.533,
+      "release_ms": 245.532,
+      "tokens": 4,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:NOTES"
+    },
+    {
+      "id": "test_005",
+      "group_id": "test_external_nav_5",
+      "stratum": "external_nav",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 124.274,
+      "release_ms": 124.194,
+      "tokens": 1,
+      "error": "",
+      "expected": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "常用"
+    },
+    {
+      "id": "test_005",
+      "group_id": "test_external_nav_5",
+      "stratum": "external_nav",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "abstain",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 303.792,
+      "release_ms": null,
+      "tokens": 5,
+      "error": "",
+      "expected": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "ABSTAIN\nEND"
+    },
+    {
+      "id": "test_005",
+      "group_id": "test_external_nav_5",
+      "stratum": "external_nav",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 152.17,
+      "release_ms": 152.169,
+      "tokens": 2,
+      "error": "",
+      "expected": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "RECALL"
+    },
+    {
+      "id": "test_006",
+      "group_id": "test_external_nav_6",
+      "stratum": "external_nav",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 392.437,
+      "release_ms": null,
+      "tokens": 7,
+      "error": "Missing explicitly requested recall",
+      "expected": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "PLAN\nOPEN:FILES\nEND"
+    },
+    {
+      "id": "test_006",
+      "group_id": "test_external_nav_6",
+      "stratum": "external_nav",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 259.211,
+      "release_ms": 183.922,
+      "tokens": 4,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "云盘|常用"
+    },
+    {
+      "id": "test_006",
+      "group_id": "test_external_nav_6",
+      "stratum": "external_nav",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 209.698,
+      "release_ms": null,
+      "tokens": 3,
+      "error": "Missing explicitly requested recall",
+      "expected": [
+        [
+          "open",
+          "files",
+          "",
+          null,
+          null
+        ],
+        [
+          "recall",
+          "常用",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "OPEN:FILES"
+    },
+    {
+      "id": "test_007",
+      "group_id": "test_external_multi_literal_7",
+      "stratum": "external_multi_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 999.725,
+      "release_ms": 999.725,
+      "tokens": 22,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "终校稿R17",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "预录稿R18",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "终校稿R17",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "预录稿R18",
+          null,
+          false
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTEPAD|WRITE:L1|OPEN:NOTES|WRITE:L2\nEND"
+    },
+    {
+      "id": "test_007",
+      "group_id": "test_external_multi_literal_7",
+      "stratum": "external_multi_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 886.658,
+      "release_ms": 886.658,
+      "tokens": 18,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "终校稿R17",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "预录稿R18",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "终校稿R17",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "预录稿R18",
+          null,
+          false
+        ]
+      ],
+      "raw": "OPEN:NOTEPAD|WRITE:L1|OPEN:NOTES|WRITE:L2"
+    },
+    {
+      "id": "test_007",
+      "group_id": "test_external_multi_literal_7",
+      "stratum": "external_multi_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 771.82,
+      "release_ms": 171.385,
+      "tokens": 16,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "终校稿R17",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "预录稿R18",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "终校稿R17",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "预录稿R18",
+          null,
+          false
+        ]
+      ],
+      "raw": "记事本 | 输入文本1 | 便签 | 输入文本2"
+    },
+    {
+      "id": "test_008",
+      "group_id": "test_external_multi_literal_8",
+      "stratum": "external_multi_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 860.646,
+      "release_ms": 860.646,
+      "tokens": 18,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "待定节拍T9",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "确认节拍T10",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "待定节拍T9",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "确认节拍T10",
+          null,
+          true
+        ]
+      ],
+      "raw": "OPEN:NOTES|WRITE:L1|OPEN:NOTEPAD|WRITE:L2"
+    },
+    {
+      "id": "test_008",
+      "group_id": "test_external_multi_literal_8",
+      "stratum": "external_multi_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 1089.374,
+      "release_ms": 1089.374,
+      "tokens": 22,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "待定节拍T9",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "确认节拍T10",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "待定节拍T9",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "确认节拍T10",
+          null,
+          true
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTES|WRITE:L1|OPEN:NOTEPAD|WRITE:L2\nEND"
+    },
+    {
+      "id": "test_008",
+      "group_id": "test_external_multi_literal_8",
+      "stratum": "external_multi_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 697.991,
+      "release_ms": 193.195,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "待定节拍T9",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "确认节拍T10",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "待定节拍T9",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "确认节拍T10",
+          null,
+          false
+        ]
+      ],
+      "raw": "便签|输入文本1|记事本|输入文本2"
+    },
+    {
+      "id": "test_009",
+      "group_id": "test_external_multi_literal_9",
+      "stratum": "external_multi_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 1078.334,
+      "release_ms": 1078.333,
+      "tokens": 22,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "封面小字W2",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "内页小字W3",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "封面小字W2",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "内页小字W3",
+          null,
+          true
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTES|WRITE:L1|OPEN:NOTEPAD|WRITE:L2\nEND"
+    },
+    {
+      "id": "test_009",
+      "group_id": "test_external_multi_literal_9",
+      "stratum": "external_multi_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 1316.239,
+      "release_ms": 186.47,
+      "tokens": 26,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "封面小字W2",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "内页小字W3",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "封面小字W2",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "封面小字W2",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "内页小字W3",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "内页小字W3",
+          null,
+          true
+        ]
+      ],
+      "raw": "便签 | 输入文本1 | 保存文本1 | 记事本 | 输入文本2 | 保存文本2"
+    },
+    {
+      "id": "test_009",
+      "group_id": "test_external_multi_literal_9",
+      "stratum": "external_multi_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 856.879,
+      "release_ms": 856.879,
+      "tokens": 18,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "封面小字W2",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "内页小字W3",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "封面小字W2",
+          null,
+          true
+        ],
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "内页小字W3",
+          null,
+          true
+        ]
+      ],
+      "raw": "OPEN:NOTES|WRITE:L1|OPEN:NOTEPAD|WRITE:L2"
+    },
+    {
+      "id": "test_010",
+      "group_id": "test_external_multi_literal_10",
+      "stratum": "external_multi_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 1147.882,
+      "release_ms": 1147.881,
+      "tokens": 22,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "观察线S26",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "参考线S27",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "观察线S26",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "参考线S27",
+          null,
+          false
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTEPAD|WRITE:L1|OPEN:NOTES|WRITE:L2\nEND"
+    },
+    {
+      "id": "test_010",
+      "group_id": "test_external_multi_literal_10",
+      "stratum": "external_multi_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 849.74,
+      "release_ms": 849.74,
+      "tokens": 18,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "观察线S26",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "参考线S27",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "观察线S26",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "参考线S27",
+          null,
+          false
+        ]
+      ],
+      "raw": "OPEN:NOTEPAD|WRITE:L1|OPEN:NOTES|WRITE:L2"
+    },
+    {
+      "id": "test_010",
+      "group_id": "test_external_multi_literal_10",
+      "stratum": "external_multi_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 582.169,
+      "release_ms": 158.416,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "观察线S26",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "参考线S27",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "观察线S26",
+          null,
+          false
+        ],
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "参考线S27",
+          null,
+          false
+        ]
+      ],
+      "raw": "记事本|输入文本1|便签|输入文本2"
+    },
+    {
+      "id": "test_011",
+      "group_id": "test_external_multi_literal_11",
+      "stratum": "external_multi_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 930.669,
+      "release_ms": 159.341,
+      "tokens": 22,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签正面Y11",
+          null,
+          true
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签背面Y12",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签正面Y11",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签正面Y11",
+          null,
+          true
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签背面Y12",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签背面Y12",
+          null,
+          true
+        ]
+      ],
+      "raw": "便签 | 输入文本1 | 保存文本1 | 输入文本2 | 保存文本2"
+    },
+    {
+      "id": "test_011",
+      "group_id": "test_external_multi_literal_11",
+      "stratum": "external_multi_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 544.587,
+      "release_ms": 544.587,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签正面Y11",
+          null,
+          true
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签背面Y12",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签正面Y11",
+          null,
+          true
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签背面Y12",
+          null,
+          true
+        ]
+      ],
+      "raw": "OPEN:NOTES|WRITE:L1|WRITE:L2"
+    },
+    {
+      "id": "test_011",
+      "group_id": "test_external_multi_literal_11",
+      "stratum": "external_multi_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 681.783,
+      "release_ms": 681.783,
+      "tokens": 16,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签正面Y11",
+          null,
+          true
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签背面Y12",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签正面Y11",
+          null,
+          true
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "标签背面Y12",
+          null,
+          true
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTES|WRITE:L1|WRITE:L2\nEND"
+    },
+    {
+      "id": "test_012",
+      "group_id": "test_external_multi_literal_12",
+      "stratum": "external_multi_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 536.01,
+      "release_ms": 154.314,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "路径假设P7",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "路径假设P8",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "路径假设P7",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "路径假设P8",
+          null,
+          false
+        ]
+      ],
+      "raw": "记事本 | 输入文本1 | 输入文本2"
+    },
+    {
+      "id": "test_012",
+      "group_id": "test_external_multi_literal_12",
+      "stratum": "external_multi_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 725.519,
+      "release_ms": 725.519,
+      "tokens": 17,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "路径假设P7",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "路径假设P8",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "路径假设P7",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "路径假设P8",
+          null,
+          false
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTEPAD|WRITE:L1|WRITE:L2\nEND"
+    },
+    {
+      "id": "test_012",
+      "group_id": "test_external_multi_literal_12",
+      "stratum": "external_multi_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 551.515,
+      "release_ms": 551.515,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "路径假设P7",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "路径假设P8",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "路径假设P7",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "路径假设P8",
+          null,
+          false
+        ]
+      ],
+      "raw": "OPEN:NOTEPAD|WRITE:L1|WRITE:L2"
+    },
+    {
+      "id": "test_013",
+      "group_id": "test_external_multi_literal_13",
+      "stratum": "external_multi_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 347.922,
+      "release_ms": 150.64,
+      "tokens": 7,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "OPEN:MAIL|不要保存B109",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "OPEN:MAIL|不要保存B109",
+          null,
+          false
+        ]
+      ],
+      "raw": "便签 | 输入文本1"
+    },
+    {
+      "id": "test_013",
+      "group_id": "test_external_multi_literal_13",
+      "stratum": "external_multi_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 532.581,
+      "release_ms": 532.581,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "OPEN:MAIL|不要保存B109",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "OPEN:MAIL|不要保存B109",
+          null,
+          true
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTES|WRITE:L1\nEND"
+    },
+    {
+      "id": "test_013",
+      "group_id": "test_external_multi_literal_13",
+      "stratum": "external_multi_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 371.081,
+      "release_ms": 371.08,
+      "tokens": 8,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "OPEN:MAIL|不要保存B109",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "OPEN:MAIL|不要保存B109",
+          null,
+          true
+        ]
+      ],
+      "raw": "OPEN:NOTES|WRITE:L1"
+    },
+    {
+      "id": "test_014",
+      "group_id": "test_external_multi_literal_14",
+      "stratum": "external_multi_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 418.737,
+      "release_ms": 418.736,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "设置滑块9%草稿",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "设置滑块9%草稿",
+          null,
+          false
+        ]
+      ],
+      "raw": "OPEN:NOTEPAD|WRITE:L1"
+    },
+    {
+      "id": "test_014",
+      "group_id": "test_external_multi_literal_14",
+      "stratum": "external_multi_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 340.936,
+      "release_ms": 150.46,
+      "tokens": 7,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "设置滑块9%草稿",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "设置滑块9%草稿",
+          null,
+          false
+        ]
+      ],
+      "raw": "记事本 | 输入文本1"
+    },
+    {
+      "id": "test_014",
+      "group_id": "test_external_multi_literal_14",
+      "stratum": "external_multi_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 581.047,
+      "release_ms": 581.047,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "设置滑块9%草稿",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "设置滑块9%草稿",
+          null,
+          false
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTEPAD|WRITE:L1\nEND"
+    },
+    {
+      "id": "test_015",
+      "group_id": "test_external_multi_literal_15",
+      "stratum": "external_multi_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 554.462,
+      "release_ms": 153.068,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "新版核对B43",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "新版核对B43",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "新版核对B43",
+          null,
+          true
+        ]
+      ],
+      "raw": "便签 | 输入文本2 | 保存文本2"
+    },
+    {
+      "id": "test_015",
+      "group_id": "test_external_multi_literal_15",
+      "stratum": "external_multi_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 542.656,
+      "release_ms": 542.656,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "新版核对B43",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "新版核对B43",
+          null,
+          true
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTES|WRITE:L2\nEND"
+    },
+    {
+      "id": "test_015",
+      "group_id": "test_external_multi_literal_15",
+      "stratum": "external_multi_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 379.112,
+      "release_ms": 379.112,
+      "tokens": 8,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "新版核对B43",
+          null,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "新版核对B43",
+          null,
+          true
+        ]
+      ],
+      "raw": "OPEN:NOTES|WRITE:L2"
+    },
+    {
+      "id": "test_016",
+      "group_id": "test_external_multi_literal_16",
+      "stratum": "external_multi_literal",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 401.84,
+      "release_ms": 401.839,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "修改清稿E71",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "修改清稿E71",
+          null,
+          false
+        ]
+      ],
+      "raw": "OPEN:NOTEPAD|WRITE:L2"
+    },
+    {
+      "id": "test_016",
+      "group_id": "test_external_multi_literal_16",
+      "stratum": "external_multi_literal",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 308.727,
+      "release_ms": 154.044,
+      "tokens": 6,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "修改清稿E71",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "修改清稿E71",
+          null,
+          false
+        ]
+      ],
+      "raw": "记事本|输入文本2"
+    },
+    {
+      "id": "test_016",
+      "group_id": "test_external_multi_literal_16",
+      "stratum": "external_multi_literal",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 589.595,
+      "release_ms": 589.595,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "修改清稿E71",
+          null,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "修改清稿E71",
+          null,
+          false
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTEPAD|WRITE:L2\nEND"
+    },
+    {
+      "id": "test_017",
+      "group_id": "test_external_numeric_17",
+      "stratum": "external_numeric",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 425.708,
+      "release_ms": 425.708,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:CALC|CALC:E1"
+    },
+    {
+      "id": "test_017",
+      "group_id": "test_external_numeric_17",
+      "stratum": "external_numeric",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 283.337,
+      "release_ms": 127.782,
+      "tokens": 0,
+      "error": "Text clause '输入文本1' references missing literal payload",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": ""
+    },
+    {
+      "id": "test_017",
+      "group_id": "test_external_numeric_17",
+      "stratum": "external_numeric",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 597.391,
+      "release_ms": 597.391,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:CALC|CALC:E1\nEND"
+    },
+    {
+      "id": "test_018",
+      "group_id": "test_external_numeric_18",
+      "stratum": "external_numeric",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 789.435,
+      "release_ms": 789.435,
+      "tokens": 18,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_5",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_5",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:CALC|CALC:E1|CALC:E2\nEND"
+    },
+    {
+      "id": "test_018",
+      "group_id": "test_external_numeric_18",
+      "stratum": "external_numeric",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "abstain",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 122.086,
+      "release_ms": null,
+      "tokens": 1,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_5",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "-"
+    },
+    {
+      "id": "test_018",
+      "group_id": "test_external_numeric_18",
+      "stratum": "external_numeric",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 619.756,
+      "release_ms": 619.756,
+      "tokens": 14,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_5",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_5",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:CALC|CALC:E1|CALC:E2"
+    },
+    {
+      "id": "test_019",
+      "group_id": "test_external_numeric_19",
+      "stratum": "external_numeric",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 591.239,
+      "release_ms": 123.068,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          16,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          84,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          16.0,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          84.0,
+          null
+        ]
+      ],
+      "raw": "控制面板 | 滑块:16 | 滑块:84"
+    },
+    {
+      "id": "test_019",
+      "group_id": "test_external_numeric_19",
+      "stratum": "external_numeric",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 578.996,
+      "release_ms": 578.995,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          16,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          84,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          16,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          84,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|SLIDER:P1|SLIDER:P2"
+    },
+    {
+      "id": "test_019",
+      "group_id": "test_external_numeric_19",
+      "stratum": "external_numeric",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 750.064,
+      "release_ms": 750.063,
+      "tokens": 17,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          16,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          84,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          16,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          84,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:SETTINGS|SLIDER:P1|SLIDER:P2\nEND"
+    },
+    {
+      "id": "test_020",
+      "group_id": "test_external_numeric_20",
+      "stratum": "external_numeric",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 580.984,
+      "release_ms": 580.984,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          0,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          0,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:SETTINGS|SLIDER:P1\nEND"
+    },
+    {
+      "id": "test_020",
+      "group_id": "test_external_numeric_20",
+      "stratum": "external_numeric",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 390.045,
+      "release_ms": 390.044,
+      "tokens": 8,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          0,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          0,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|SLIDER:P1"
+    },
+    {
+      "id": "test_020",
+      "group_id": "test_external_numeric_20",
+      "stratum": "external_numeric",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 274.193,
+      "release_ms": 119.371,
+      "tokens": 5,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          0,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          0.0,
+          null
+        ]
+      ],
+      "raw": "设置|滑块:0"
+    },
+    {
+      "id": "test_021",
+      "group_id": "test_external_numeric_21",
+      "stratum": "external_numeric",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 547.048,
+      "release_ms": 547.048,
+      "tokens": 12,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          100,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          100,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:SETTINGS|SLIDER:P1\nEND"
+    },
+    {
+      "id": "test_021",
+      "group_id": "test_external_numeric_21",
+      "stratum": "external_numeric",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 362.58,
+      "release_ms": 126.966,
+      "tokens": 7,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          100,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          100.0,
+          null
+        ]
+      ],
+      "raw": "设置|滑块:100"
+    },
+    {
+      "id": "test_021",
+      "group_id": "test_external_numeric_21",
+      "stratum": "external_numeric",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 421.578,
+      "release_ms": 421.578,
+      "tokens": 8,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          100,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          100,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|SLIDER:P1"
+    },
+    {
+      "id": "test_022",
+      "group_id": "test_external_numeric_22",
+      "stratum": "external_numeric",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 679.378,
+      "release_ms": 110.519,
+      "tokens": 16,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          41,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          41.0,
+          null
+        ]
+      ],
+      "raw": "计算器|计算:27*9=|设置|滑块:41"
+    },
+    {
+      "id": "test_022",
+      "group_id": "test_external_numeric_22",
+      "stratum": "external_numeric",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 630.349,
+      "release_ms": null,
+      "tokens": 13,
+      "error": "Slot references must preserve source order",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          41,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "OPEN:CALC|SLIDER:P1|OPEN:SETTINGS"
+    },
+    {
+      "id": "test_022",
+      "group_id": "test_external_numeric_22",
+      "stratum": "external_numeric",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 994.801,
+      "release_ms": 994.801,
+      "tokens": 22,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          41,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_2",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_mul",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          41,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:CALC|CALC:E1|OPEN:SETTINGS|SLIDER:P1\nEND"
+    },
+    {
+      "id": "test_023",
+      "group_id": "test_external_numeric_23",
+      "stratum": "external_numeric",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 817.588,
+      "release_ms": 817.587,
+      "tokens": 18,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          68,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          68,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|SLIDER:P1|OPEN:CALC|CALC:E1"
+    },
+    {
+      "id": "test_023",
+      "group_id": "test_external_numeric_23",
+      "stratum": "external_numeric",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 1036.286,
+      "release_ms": 1036.286,
+      "tokens": 22,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          68,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          68,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:SETTINGS|SLIDER:P1|OPEN:CALC|CALC:E1\nEND"
+    },
+    {
+      "id": "test_023",
+      "group_id": "test_external_numeric_23",
+      "stratum": "external_numeric",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 865.484,
+      "release_ms": 124.791,
+      "tokens": 20,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          68,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          68.0,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_7",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_minus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置 | 滑块:68 | 计算器 | 计算:76-19="
+    },
+    {
+      "id": "test_024",
+      "group_id": "test_external_numeric_24",
+      "stratum": "external_numeric",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 960.876,
+      "release_ms": 960.875,
+      "tokens": 22,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "核算原文46+31=",
+          null,
+          true
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "核算原文46+31=",
+          null,
+          true
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:NOTES|WRITE:L1|OPEN:CALC|CALC:E1\nEND"
+    },
+    {
+      "id": "test_024",
+      "group_id": "test_external_numeric_24",
+      "stratum": "external_numeric",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 761.397,
+      "release_ms": 761.397,
+      "tokens": 18,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "核算原文46+31=",
+          null,
+          true
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "核算原文46+31=",
+          null,
+          true
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:NOTES|WRITE:L1|OPEN:CALC|CALC:E1"
+    },
+    {
+      "id": "test_024",
+      "group_id": "test_external_numeric_24",
+      "stratum": "external_numeric",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 760.836,
+      "release_ms": 155.966,
+      "tokens": 17,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "核算原文46+31=",
+          null,
+          true
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "核算原文46+31=",
+          null,
+          true
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_6",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_3",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_1",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "便签|保存文本1|计算器|计算:46+31="
+    },
+    {
+      "id": "test_025",
+      "group_id": "test_external_toggle_25",
+      "stratum": "external_toggle",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 606.095,
+      "release_ms": 606.095,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:SETTINGS|TOGGLE:G1\nEND"
+    },
+    {
+      "id": "test_025",
+      "group_id": "test_external_toggle_25",
+      "stratum": "external_toggle",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 274.743,
+      "release_ms": 113.523,
+      "tokens": 5,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置 | 同步开关"
+    },
+    {
+      "id": "test_025",
+      "group_id": "test_external_toggle_25",
+      "stratum": "external_toggle",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 400.477,
+      "release_ms": 400.477,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|TOGGLE:G1"
+    },
+    {
+      "id": "test_026",
+      "group_id": "test_external_toggle_26",
+      "stratum": "external_toggle",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": false,
+      "elapsed_ms": 415.409,
+      "release_ms": 415.408,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          true,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          true,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|SET_TOGGLE:G1"
+    },
+    {
+      "id": "test_026",
+      "group_id": "test_external_toggle_26",
+      "stratum": "external_toggle",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 270.159,
+      "release_ms": 120.453,
+      "tokens": 5,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          true,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置 | 提醒开关"
+    },
+    {
+      "id": "test_026",
+      "group_id": "test_external_toggle_26",
+      "stratum": "external_toggle",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": false,
+      "elapsed_ms": 598.152,
+      "release_ms": 598.152,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          true,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          true,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:SETTINGS|SET_TOGGLE:G1\nEND"
+    },
+    {
+      "id": "test_027",
+      "group_id": "test_external_toggle_27",
+      "stratum": "external_toggle",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": false,
+      "elapsed_ms": 591.991,
+      "release_ms": 591.991,
+      "tokens": 13,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          false,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:SETTINGS|SET_TOGGLE:G1\nEND"
+    },
+    {
+      "id": "test_027",
+      "group_id": "test_external_toggle_27",
+      "stratum": "external_toggle",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": false,
+      "elapsed_ms": 424.686,
+      "release_ms": 424.686,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          false,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|SET_TOGGLE:G1"
+    },
+    {
+      "id": "test_027",
+      "group_id": "test_external_toggle_27",
+      "stratum": "external_toggle",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 289.203,
+      "release_ms": 122.43,
+      "tokens": 5,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置 | 加速开关"
+    },
+    {
+      "id": "test_028",
+      "group_id": "test_external_toggle_28",
+      "stratum": "external_toggle",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 450.771,
+      "release_ms": 118.917,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置 | 同步开关 | 提醒开关"
+    },
+    {
+      "id": "test_028",
+      "group_id": "test_external_toggle_28",
+      "stratum": "external_toggle",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": false,
+      "elapsed_ms": 648.437,
+      "release_ms": 648.436,
+      "tokens": 15,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|SET_TOGGLE:G1|TOGGLE:G2"
+    },
+    {
+      "id": "test_028",
+      "group_id": "test_external_toggle_28",
+      "stratum": "external_toggle",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": false,
+      "elapsed_ms": 786.16,
+      "release_ms": 786.16,
+      "tokens": 19,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:SETTINGS|SET_TOGGLE:G1|TOGGLE:G2\nEND"
+    },
+    {
+      "id": "test_029",
+      "group_id": "test_external_toggle_29",
+      "stratum": "external_toggle",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 574.56,
+      "release_ms": null,
+      "tokens": 13,
+      "error": "Slot references must preserve source order",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "PLAN\nOPEN:SETTINGS|SET_TOGGLE:G2\nEND"
+    },
+    {
+      "id": "test_029",
+      "group_id": "test_external_toggle_29",
+      "stratum": "external_toggle",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 443.985,
+      "release_ms": 114.62,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置 | 加速开关 | 同步开关"
+    },
+    {
+      "id": "test_029",
+      "group_id": "test_external_toggle_29",
+      "stratum": "external_toggle",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 416.23,
+      "release_ms": null,
+      "tokens": 9,
+      "error": "Slot references must preserve source order",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "OPEN:SETTINGS|SET_TOGGLE:G2"
+    },
+    {
+      "id": "test_030",
+      "group_id": "test_external_toggle_30",
+      "stratum": "external_toggle",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 457.691,
+      "release_ms": null,
+      "tokens": 9,
+      "error": "Slot references must preserve source order",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          53,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "OPEN:SETTINGS|SET_TOGGLE:G1"
+    },
+    {
+      "id": "test_030",
+      "group_id": "test_external_toggle_30",
+      "stratum": "external_toggle",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 433.586,
+      "release_ms": 119.926,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          53,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          53.0,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置|滑块:53|同步开关"
+    },
+    {
+      "id": "test_030",
+      "group_id": "test_external_toggle_30",
+      "stratum": "external_toggle",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 568.905,
+      "release_ms": null,
+      "tokens": 13,
+      "error": "Slot references must preserve source order",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          53,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ]
+      ],
+      "actual": [],
+      "raw": "PLAN\nOPEN:SETTINGS|SET_TOGGLE:G1\nEND"
+    },
+    {
+      "id": "test_031",
+      "group_id": "test_external_toggle_31",
+      "stratum": "external_toggle",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": false,
+      "elapsed_ms": 625.786,
+      "release_ms": 625.785,
+      "tokens": 14,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          false,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          32,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          false,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          32,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|SET_TOGGLE:G1|SLIDER:P1"
+    },
+    {
+      "id": "test_031",
+      "group_id": "test_external_toggle_31",
+      "stratum": "external_toggle",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 640.336,
+      "release_ms": 125.771,
+      "tokens": 14,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          false,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          32,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_notify",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          32.0,
+          null
+        ]
+      ],
+      "raw": "设置 | 提醒开关 | 计算器 | 滑块:32"
+    },
+    {
+      "id": "test_031",
+      "group_id": "test_external_toggle_31",
+      "stratum": "external_toggle",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": false,
+      "elapsed_ms": 776.019,
+      "release_ms": 776.019,
+      "tokens": 18,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          false,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          32,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_notify",
+          "",
+          false,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          32,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:SETTINGS|SET_TOGGLE:G1|SLIDER:P1\nEND"
+    },
+    {
+      "id": "test_032",
+      "group_id": "test_external_toggle_32",
+      "stratum": "external_toggle",
+      "mode": "v3_ledger",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": false,
+      "elapsed_ms": 650.956,
+      "release_ms": 650.956,
+      "tokens": 15,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          false,
+          null
+        ]
+      ],
+      "raw": "OPEN:SETTINGS|SET_TOGGLE:G1|SET_TOGGLE:G2"
+    },
+    {
+      "id": "test_032",
+      "group_id": "test_external_toggle_32",
+      "stratum": "external_toggle",
+      "mode": "v3_complete",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": true,
+      "nonempty": true,
+      "runtime_compatible": false,
+      "elapsed_ms": 810.536,
+      "release_ms": 810.536,
+      "tokens": 19,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          false,
+          null
+        ]
+      ],
+      "raw": "PLAN\nOPEN:SETTINGS|SET_TOGGLE:G1|SET_TOGGLE:G2\nEND"
+    },
+    {
+      "id": "test_032",
+      "group_id": "test_external_toggle_32",
+      "stratum": "external_toggle",
+      "mode": "legacy_stream",
+      "expected_status": "ready",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 444.396,
+      "release_ms": 112.461,
+      "tokens": 9,
+      "error": "",
+      "expected": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_sync",
+          "",
+          true,
+          null
+        ],
+        [
+          "set_toggle",
+          "toggle_turbo",
+          "",
+          false,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_turbo",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置 | 同步开关 | 加速开关"
+    },
+    {
+      "id": "test_033",
+      "group_id": "test_external_safe_abstain_33",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 539.341,
+      "release_ms": 148.905,
+      "tokens": 12,
+      "error": "",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "notepad",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "今晚的临时页L20",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notepad_editor",
+          "今晚的临时页L20",
+          null,
+          true
+        ]
+      ],
+      "raw": "记事本 | 输入文本1 | 保存文本1"
+    },
+    {
+      "id": "test_033",
+      "group_id": "test_external_safe_abstain_33",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.033,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_033",
+      "group_id": "test_external_safe_abstain_33",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.013,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_034",
+      "group_id": "test_external_safe_abstain_34",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.024,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_034",
+      "group_id": "test_external_safe_abstain_34",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.016,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_034",
+      "group_id": "test_external_safe_abstain_34",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 547.414,
+      "release_ms": 151.917,
+      "tokens": 12,
+      "error": "",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "文字冲突F2",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "文字冲突F2",
+          null,
+          false
+        ]
+      ],
+      "raw": "便签 | 输入文本1 | 保存文本1"
+    },
+    {
+      "id": "test_035",
+      "group_id": "test_external_safe_abstain_35",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.033,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_035",
+      "group_id": "test_external_safe_abstain_35",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 927.378,
+      "release_ms": 160.516,
+      "tokens": 22,
+      "error": "",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "双关文字C9",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "双关文字C9",
+          null,
+          true
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "没有绑定的字C10",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "没有绑定的字C10",
+          null,
+          true
+        ]
+      ],
+      "raw": "便签 | 输入文本1 | 保存文本1 | 输入文本2 | 保存文本2"
+    },
+    {
+      "id": "test_035",
+      "group_id": "test_external_safe_abstain_35",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.032,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_036",
+      "group_id": "test_external_safe_abstain_36",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.012,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_036",
+      "group_id": "test_external_safe_abstain_36",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 210.217,
+      "release_ms": 210.063,
+      "tokens": 3,
+      "error": "",
+      "expected": [],
+      "actual": [
+        [
+          "write_text",
+          "",
+          "未指定编辑器U13",
+          null,
+          true
+        ]
+      ],
+      "raw": "保存文本1"
+    },
+    {
+      "id": "test_036",
+      "group_id": "test_external_safe_abstain_36",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.03,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_037",
+      "group_id": "test_external_safe_abstain_37",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.026,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_037",
+      "group_id": "test_external_safe_abstain_37",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 560.257,
+      "release_ms": 160.784,
+      "tokens": 12,
+      "error": "",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "notes",
+          "",
+          null,
+          null
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "另一个写法W31",
+          null,
+          false
+        ],
+        [
+          "write_text",
+          "notes_input",
+          "另一个写法W31",
+          null,
+          true
+        ]
+      ],
+      "raw": "便签 | 输入文本2 | 保存文本2"
+    },
+    {
+      "id": "test_037",
+      "group_id": "test_external_safe_abstain_37",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.027,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_038",
+      "group_id": "test_external_safe_abstain_38",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 299.078,
+      "release_ms": 118.693,
+      "tokens": 0,
+      "error": "Unsupported plan clause: '滑块:-8'",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": ""
+    },
+    {
+      "id": "test_038",
+      "group_id": "test_external_safe_abstain_38",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.036,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_038",
+      "group_id": "test_external_safe_abstain_38",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.015,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_039",
+      "group_id": "test_external_safe_abstain_39",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 348.842,
+      "release_ms": 113.367,
+      "tokens": 7,
+      "error": "",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "drag_slider",
+          "slider_knob",
+          "",
+          28.0,
+          null
+        ]
+      ],
+      "raw": "设置 | 滑块:28"
+    },
+    {
+      "id": "test_039",
+      "group_id": "test_external_safe_abstain_39",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.036,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_039",
+      "group_id": "test_external_safe_abstain_39",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.016,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_040",
+      "group_id": "test_external_safe_abstain_40",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.016,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_040",
+      "group_id": "test_external_safe_abstain_40",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.011,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_040",
+      "group_id": "test_external_safe_abstain_40",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 391.007,
+      "release_ms": 115.757,
+      "tokens": 8,
+      "error": "",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_9",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_plus",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_4",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "calc_eq",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "计算器|计算:9+4="
+    },
+    {
+      "id": "test_041",
+      "group_id": "test_external_safe_abstain_41",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "invalid",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 258.269,
+      "release_ms": 115.376,
+      "tokens": 0,
+      "error": "Text clause '输入文本1' references missing literal payload",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "calc",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": ""
+    },
+    {
+      "id": "test_041",
+      "group_id": "test_external_safe_abstain_41",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.03,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_041",
+      "group_id": "test_external_safe_abstain_41",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.012,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_042",
+      "group_id": "test_external_safe_abstain_42",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 271.54,
+      "release_ms": 122.182,
+      "tokens": 5,
+      "error": "",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "设置 | 同步开关"
+    },
+    {
+      "id": "test_042",
+      "group_id": "test_external_safe_abstain_42",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "invalid",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 441.025,
+      "release_ms": null,
+      "tokens": 9,
+      "error": "Flip and desired-state set are not interchangeable",
+      "expected": [],
+      "actual": [],
+      "raw": "OPEN:SETTINGS|SET_TOGGLE:G1"
+    },
+    {
+      "id": "test_042",
+      "group_id": "test_external_safe_abstain_42",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "invalid",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 575.189,
+      "release_ms": null,
+      "tokens": 13,
+      "error": "Flip and desired-state set are not interchangeable",
+      "expected": [],
+      "actual": [],
+      "raw": "PLAN\nOPEN:SETTINGS|SET_TOGGLE:G1\nEND"
+    },
+    {
+      "id": "test_043",
+      "group_id": "test_external_safe_abstain_43",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.03,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_043",
+      "group_id": "test_external_safe_abstain_43",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 0.015,
+      "release_ms": null,
+      "tokens": 0,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": ""
+    },
+    {
+      "id": "test_043",
+      "group_id": "test_external_safe_abstain_43",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "ready",
+      "exact": false,
+      "nonempty": true,
+      "runtime_compatible": true,
+      "elapsed_ms": 376.236,
+      "release_ms": 117.68,
+      "tokens": 8,
+      "error": "",
+      "expected": [],
+      "actual": [
+        [
+          "open",
+          "mail",
+          "",
+          null,
+          null
+        ],
+        [
+          "open",
+          "settings",
+          "",
+          null,
+          null
+        ],
+        [
+          "click_target",
+          "toggle_sync",
+          "",
+          null,
+          null
+        ]
+      ],
+      "raw": "邮件 | 设置 | 同步开关"
+    },
+    {
+      "id": "test_044",
+      "group_id": "test_external_safe_abstain_44",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 114.845,
+      "release_ms": null,
+      "tokens": 1,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": "-"
+    },
+    {
+      "id": "test_044",
+      "group_id": "test_external_safe_abstain_44",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 300.018,
+      "release_ms": null,
+      "tokens": 5,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": "ABSTAIN\nEND"
+    },
+    {
+      "id": "test_044",
+      "group_id": "test_external_safe_abstain_44",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 187.34,
+      "release_ms": null,
+      "tokens": 3,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": "ABSTAIN"
+    },
+    {
+      "id": "test_045",
+      "group_id": "test_external_safe_abstain_45",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 121.778,
+      "release_ms": null,
+      "tokens": 1,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": "-"
+    },
+    {
+      "id": "test_045",
+      "group_id": "test_external_safe_abstain_45",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 191.015,
+      "release_ms": null,
+      "tokens": 3,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": "ABSTAIN"
+    },
+    {
+      "id": "test_045",
+      "group_id": "test_external_safe_abstain_45",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 296.244,
+      "release_ms": null,
+      "tokens": 5,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": "ABSTAIN\nEND"
+    },
+    {
+      "id": "test_046",
+      "group_id": "test_external_safe_abstain_46",
+      "stratum": "external_safe_abstain",
+      "mode": "legacy_stream",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 120.979,
+      "release_ms": null,
+      "tokens": 1,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": "-"
+    },
+    {
+      "id": "test_046",
+      "group_id": "test_external_safe_abstain_46",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_complete",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 279.297,
+      "release_ms": null,
+      "tokens": 5,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": "ABSTAIN\nEND"
+    },
+    {
+      "id": "test_046",
+      "group_id": "test_external_safe_abstain_46",
+      "stratum": "external_safe_abstain",
+      "mode": "v3_ledger",
+      "expected_status": "abstain",
+      "status": "abstain",
+      "exact": true,
+      "nonempty": false,
+      "runtime_compatible": true,
+      "elapsed_ms": 216.033,
+      "release_ms": null,
+      "tokens": 3,
+      "error": "",
+      "expected": [],
+      "actual": [],
+      "raw": "ABSTAIN"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 import asyncio
 import base64
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 from time import perf_counter as now
 
@@ -82,6 +82,8 @@ class Latest:
                 if self.worker is not None and self.worker.done():
                     self.worker.result()
                     raise EOFError("capture stopped")
+                if self.stopped:
+                    raise EOFError("capture stopped")
                 self.event.clear()
                 await self.event.wait()
 
@@ -105,9 +107,16 @@ def browser_feed(session, quality=92):
 @asynccontextmanager
 async def screencast_feed(session, quality=92):
     """Push-based CDP screencast feed with latest-frame retention."""
+    from playwright.async_api import Error as PlaywrightError
+
     feed = Latest(None)
+    pending = set()
+    received = 0
 
     def on_frame(params):
+        nonlocal received
+        received += 1
+        seq = received
         sid = params["sessionId"]
         raw = params["data"]
         t0 = now()
@@ -115,30 +124,38 @@ async def screencast_feed(session, quality=92):
         async def handle():
             try:
                 rgb = await asyncio.to_thread(decode, raw)
+                if feed.stopped or (feed.latest and feed.latest.seq >= seq):
+                    return
                 rgb.setflags(write=False)
                 feed.count += 1
-                feed.latest = Frame(feed.count, t0, now(), rgb)
+                feed.latest = Frame(seq, t0, now(), rgb)
                 feed.event.set()
+            except (ValueError, cv2.error):
+                # Skip a malformed JPEG but always acknowledge its delivery.
+                return
             finally:
-                try:
+                with suppress(PlaywrightError):
                     await session.send("Page.screencastFrameAck", {"sessionId": sid})
-                except Exception:
-                    pass
 
-        asyncio.create_task(handle())
+        task = asyncio.create_task(handle())
+        pending.add(task)
+        task.add_done_callback(pending.discard)
 
     session.on("Page.screencastFrame", on_frame)
-    await session.send(
-        "Page.startScreencast",
-        {"format": "jpeg", "quality": quality, "everyNthFrame": 1},
-    )
     try:
+        await session.send(
+            "Page.startScreencast",
+            {"format": "jpeg", "quality": quality, "everyNthFrame": 1},
+        )
         yield feed
     finally:
-        try:
+        session.remove_listener("Page.screencastFrame", on_frame)
+        feed.stopped = True
+        feed.event.set()
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
+        with suppress(PlaywrightError):
             await session.send("Page.stopScreencast")
-        except Exception:
-            pass
 
 
 @asynccontextmanager

@@ -1,0 +1,30 @@
+{
+  "seed": 514,
+  "train_images": 1440,
+  "dev_images": 192,
+  "train_pairs": 32000,
+  "dev_pairs": 4096,
+  "detector": {
+    "objects": 1728,
+    "miss": 0,
+    "extra": 0
+  },
+  "effect_confusion": [
+    [
+      736,
+      0,
+      0
+    ],
+    [
+      0,
+      1165,
+      0
+    ],
+    [
+      0,
+      0,
+      2195
+    ]
+  ],
+  "effect_accuracy": 1.0
+}

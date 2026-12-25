@@ -1,16 +1,19 @@
 {
+  "seed": 379,
+  "shared_student_initialization_and_rng": true,
+  "shared_teacher": true,
   "no_distill": {
     "distill_weight": 0.0,
     "teacher": {
-      "loss": 0.0547,
-      "null_score": 8.3371,
-      "dev_cell_errors": 14,
+      "loss": 0.0455,
+      "null_score": 8.3555,
+      "dev_cell_errors": 12,
       "dev_visibility_errors": 0
     },
     "student": {
-      "loss": 0.0502,
-      "null_score": 8.3371,
-      "dev_cell_errors": 14,
+      "loss": 0.0408,
+      "null_score": 8.3555,
+      "dev_cell_errors": 7,
       "dev_visibility_errors": 0
     }
   },

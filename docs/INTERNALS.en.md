@@ -4,6 +4,17 @@
 
 Suppose a user says `“先去主页，再打开常用项”` (*"Go to home first, then open favorite"*). Three questions follow: which page is Home on, what does "favorite" refer to, and are the old coordinates still valid after clicking Home? Atlas splits these across three modules: the language model decides only the target sequence, visual memory supplies the referenced object, and the visual grounding network recomputes coordinates before every click.
 
+## Changes since the offline replay
+
+The numbered sections describe the original `stage-13` implementation. The current branch changes four parts of that design.
+
+- **Planning.** The [decoder](../openskydive/atlas/semantic.py) checks for cancellation between tokens. New requests invalidate the old plan during inference. Another worker waits for the previous GPU call to return before reusing its buffers.
+- **Grounding.** The absent-target score starts at 8, learns during teacher training and stays fixed during student training. The recorded value is 8.3555. Training includes brightness, noise and small translation jitter. See the [paired comparison](../research/ATLAS.en.md).
+- **Memory.** A two-layer MLP with LayerNorm, GELU and dropout replaces the linear gate. Training takes 400 steps on 48 phrases with five prefixes each. A gate below 0.05 skips the write. A leading `@` forces memory mode. The CLI also recognizes a limited set of memory phrases and separates references to prior clicks from new click requests.
+- **Execution.** The session serializes proposals and protects dispatched clicks. A late click is logged but cannot advance a replacement plan. With `--verify`, a missing visual response triggers a second observation. After two unchanged frames the agent pauses. The cycle includes verification time in `verify_ms`.
+
+## Original release design
+
 ## 1. Module Pipeline for a Single Request
 
 ```mermaid
@@ -85,7 +96,7 @@ $$
 
 For example, 0-indexed row 3, column 7 under offset $(-16, 0)$ maps to $(256, 112)$. Out-of-bounds candidates are rejected. The lightweight path allows at most one page turn per target. In interactive mode, unresolved targets can trigger a Qwen visual review, which allows one additional return page turn; both attempts can still fail.
 
-In the [ablation audit](../research/atlas_audit.json) over 144 freshly rendered screens × 12 tools (1,728 queries), single-grid student erred 19 times, four-grid student erred 2 times, and the teacher erred 7 times. Permuting the language–query mapping drops accuracy to 402/1,728. Because selecting the arrow counts as correct when a tool is absent, that score includes cases that do not require fine tool discrimination. These static screens use raw rendered RGB without browser JPEG compression.
+In the [ablation audit](https://github.com/XueNianOfficial/OpenSkydive/blob/stage-13/research/atlas_audit.json) over 144 freshly rendered screens × 12 tools (1,728 queries), single-grid student erred 19 times, four-grid student erred 2 times, and the teacher erred 7 times. Permuting the language–query mapping drops accuracy to 402/1,728. Because selecting the arrow counts as correct when a tool is absent, that score includes cases that do not require fine tool discrimination. These static screens use raw rendered RGB without browser JPEG compression.
 
 ## 5. Why "Favorite" Still Points to Mail After Opening Home
 
@@ -127,7 +138,7 @@ Three override trials inject a new plan after a proposal is computed and right b
 | `wait`, `dispatch`, `execute` | Valid-frame wait, worker scheduling + inference, and click + redraw; their sum is full cycle `cycle` |
 | `capture`, `seq`, `teacher` | Per-frame capture duration, frame sequence ID, and whether Qwen review ran; capture overlaps other work and is not double-counted into `cycle` |
 
-The [regression results](../research/atlas_results.json) use pre-generated plans: across 262 committed clicks, policy P50 is 1.20 ms and full cycle P50 is 37.84 ms. Stage percentiles cannot be summed directly, and refused lookups do not commit clicks and are excluded from click latency distributions. The [live unseen-instruction log](../research/atlas_fresh.json) times language generation separately (planning P50: 1.33 s). Measuring "how fast the system stops after a correction arrives" requires separate timing anchored at new-input arrival.
+The [regression results](https://github.com/XueNianOfficial/OpenSkydive/blob/stage-13/research/atlas_results.json) use pre-generated plans: across 262 committed clicks, policy P50 is 1.20 ms and full cycle P50 is 37.84 ms. Stage percentiles cannot be summed directly, and refused lookups do not commit clicks and are excluded from click latency distributions. The [live unseen-instruction log](https://github.com/XueNianOfficial/OpenSkydive/blob/stage-13/research/atlas_fresh.json) times language generation separately (planning P50: 1.33 s). Measuring "how fast the system stops after a correction arrives" requires separate timing anchored at new-input arrival.
 
 ## 8. Relationship to Earlier Recurrent Architectures
 

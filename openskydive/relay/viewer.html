@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay 14 · 云港操作回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f8;color:#172b48;font:15px/1.6 "Microsoft YaHei",sans-serif}main{max-width:1430px;margin:auto;padding:22px 3vw}header,.row,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:16px}h1{font-size:23px;margin:0;letter-spacing:-.5px}h1 b{font:700 22px monospace;color:#285dba}select,button{padding:9px 13px;background:white;border:1px solid #c6d3e5;color:inherit;border-radius:9px;font:inherit;cursor:pointer}select{max-width:100%}button:hover{background:#e4edff}button:disabled{opacity:.4;cursor:default}article,aside,section{background:white;border:1px solid #d5e0ed;border-radius:15px;padding:18px}article{margin-bottom:15px}.row{justify-content:space-between}#goal{font-size:18px;font-weight:600}#change{color:#bc4e2b;font-weight:600}#flag{padding:4px 11px;background:#dbf5ee;border-radius:20px;font-weight:bold;white-space:nowrap}small{color:#607491;font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:16px}#desktop{position:relative;overflow:hidden;border-radius:9px}img{width:100%;display:block}#point{position:absolute;border:3px solid #fa452a;width:25px;height:25px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #fff9}footer{margin-top:14px}#play{background:#245abb;color:white}input{min-width:50px;flex:1;accent-color:#245abb}#num{font:14px monospace}h3{font-size:16px;margin:0 0 10px}dl{margin:12px 0;font-size:14px}dt{color:#647894}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}dl div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #eef2f7}#trace{white-space:pre-wrap;overflow-wrap:anywhere;max-height:285px;overflow:auto;font:12px/1.6 Consolas,monospace;color:#cadff5;background:#142541;border-radius:8px;padding:11px}#step{background:#edf4ff;padding:11px;border-radius:9px;color:#204e9f;font-weight:bold}summary{cursor:pointer;color:#285dba}aside{min-width:0}#timeline{margin-top:15px}.lane{display:grid;grid-template-columns:80px 1fr;margin-top:9px;font-size:13px}.track{position:relative;background:#eff3f8;border-radius:5px;overflow:hidden}.band{position:absolute;top:2px;bottom:2px;border-radius:2px;min-width:2px}.pin{position:absolute;background:#e46036;top:0;bottom:0;width:2px}#raw{margin:8px 0;color:#365e9b}#hint{margin-top:9px}#note{color:#566e8d} @media(max-width:850px){.layout{grid-template-columns:1fr}main{padding:12px}section,article,aside{padding:12px}footer{gap:5px}button{padding:7px}}
+</style>
+<main>
+<header><h1><b>RELAY / 14</b>　云港操作回放</h1><select id="case" aria-label="选择回放"></select></header>
+<article><div class="row"><div id="goal"></div><span id="flag"></span></div><div id="change"></div><small id="note"></small></article>
+<div class="layout"><section><div id="desktop"><img id="screen" width="960" style="height:auto" alt="隔离浏览器原始帧"><i id="point"></i></div>
+<footer><button id="prev">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><input id="scrub" type="range" min="0" aria-label="回放帧"><span id="num"></span></footer>
+</section>
+<aside><h3>动作与验证</h3><div id="step"></div><div id="raw"></div><dl id="metrics"></dl>
+<details><summary>展开模型输出与分步时间</summary><pre id="trace"></pre></details><small>验证分数依次为通过、等待、重试。内容差异分数越高，保存前后越可能不一致。</small></aside></div>
+<section id="timeline"><div class="row"><h3>并行时间线</h3><small id="total"></small></div><div id="tracks"></div>
+<small>色块表示主机端调度与处理区间。橙线是当前帧对应的时刻。播放按帧前进，时间线保留原始毫秒数。</small></section>
+</main>
+<script>
+const data=/*DATA*/, $=s=>document.getElementById(s), names=[...'ABCDEFGHIJKL'].reduce((m,k,i)=>(m[k]=['搜索','主页','收藏','邮件','日历','相机','播放','下载','云盘','锁定','喜欢','回收站'][i],m),{})
+const labels={page:'翻页查找',open:'打开',save:'保存便签',accept:'通过',retry:'重试',wait:'等待',delay:'延迟响应',wrong:'误切窗口',refuse:'拒绝操作',corrupt:'内容截断',silent:'静默丢失'}
+let row,frames,index,timer
+const fmt=n=>n.toFixed(1)+' ms'
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
+function lane(title,bars,color){
+ const el=document.createElement('div');el.className='lane';el.textContent=title
+ const track=document.createElement('div');track.className='track'
+ for(const [x,y] of bars){let b=document.createElement('i');b.className='band';b.title=fmt(x)+' — '+fmt(y);b.style.cssText='left:'+100*x/row.e2e_ms+'%;width:'+100*(y-x)/row.e2e_ms+'%;background:'+color;track.append(b)}
+ let pin=document.createElement('i');pin.className='pin';track.append(pin);el.append(track);$('tracks').append(el)
+}
+function load(){
+ stop();row=data[+$('case').value];frames=[]
+ $('goal').textContent=row.requests[0].text
+ $('change').textContent=row.revision?'↳ '+fmt(row.requests[1].start)+'　'+row.revision:''
+ $('note').textContent='环境 '+row.seed+'　·　'+(row.faults.map(x=>labels[x[1]]).join(' / ')||'常规响应')+'　·　实际访问　'+[...row.opened].map(x=>names[x]).join(' → ')
+ $('flag').textContent=!row.success?'未完成':row.strict?'完成':'纠正后完成'
+ $('flag').style.background=row.success?'#dbf5ee':'#ffded7'
+ row.actions.forEach((a,i)=>{
+ frames.push({a,i,n:a.frame,time:a.issue,type:'操作前'})
+ if(a.draft_frame!=null) frames.push({a,i,n:a.draft_frame,time:a.draft_at,type:'提交前草稿'})
+ for(const c of a.checks) frames.push({a,i,n:c.frame,time:c.at,c,type:labels[c.verdict]})
+ })
+ $('tracks').replaceChildren()
+ lane('语言生成',row.requests.map(r=>r.language).filter(x=>x.length),'#3868ce')
+ lane('视觉编码',row.vision_spans||[],'#149d88')
+ lane('键鼠执行',row.actions.map(a=>[a.issue,a.sent]),'#7c62b8')
+ $('total').textContent='三路重叠 '+fmt(row.overlap_ms)+'　/　总耗时 '+fmt(row.e2e_ms)
+ $('scrub').max=frames.length-1;draw(0)
+}
+function draw(n){
+ index=Math.min(frames.length-1,Math.max(n,0));const {a,i,n:id,time,c,type}=frames[index]
+ $('screen').src=row.case+'/'+id+'.png';$('scrub').value=index
+ $('num').textContent=(index+1)+' / '+frames.length
+ $('prev').disabled=!index;$('next').disabled=index===frames.length-1
+ $('point').hidden=!!c||a.kind==='save'
+ if(!$('point').hidden){$('point').style.left=a.input[0]/9.6+'%';$('point').style.top=a.input[1]/5.76+'%'}
+ $('step').textContent=(i+1)+'　'+labels[a.kind]+' · '+names[a.goal]+'　/　'+type
+ const r=row.requests[a.version-1]
+ $('raw').textContent='计划 '+a.version+'　'+(r.raw||'已取消')+(a.interrupted?'　已中断':'')
+ const fields=[['时间戳',fmt(time)],['执行耗时',fmt(a.sent-a.issue)],['帧序号',c?c.seq:a.seq]]
+ if(c){fields.push(['取帧',fmt(c.capture_ms)],['视觉编码',fmt(c.vision_ms)],['验证置信度',(100*Math.max(...c.raw)).toFixed(2)+'%'])
+ if(c.mismatch!=null) fields.push(['内容差异',(c.mismatch*100).toFixed(3)+'%'])}
+ $('metrics').replaceChildren()
+ for(const [k,v] of fields){const d=document.createElement('div');for (const [tag,txt] of [['dt',k],['dd',v]]){const el=document.createElement(tag);el.textContent=txt;d.append(el)}$('metrics').append(d)}
+ $('trace').textContent=JSON.stringify({request:r,action:a},null,2)
+ document.querySelectorAll('.pin').forEach(e=>e.style.left=100*time/row.e2e_ms+'%')
+ if(index===frames.length-1)stop()
+}
+data.forEach((r,i)=>$('case').add(new Option(String(r.case+1).padStart(2,'0')+'　'+(r.revision?'中途改口':r.faults.map(f=>labels[f[1]]).join(' + ')||'常规操作')+'　·　'+r.requests[0].text.slice(0,12),i)))
+$('case').onchange=load;$('prev').onclick=()=>{stop();draw(index-1)};$('next').onclick=()=>{stop();draw(index+1)}
+$('scrub').oninput=e=>{stop();draw(+e.target.value)}
+$('play').onclick=()=>{if(timer)return stop();if(index===frames.length-1)draw(0);$('play').textContent='暂停';timer=setInterval(()=>draw(index+1),640)}
+$('case').value=Math.max(0,data.findIndex(x=>x.case===8));load()
+</script></html>

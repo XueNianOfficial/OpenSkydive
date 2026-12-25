@@ -4,7 +4,7 @@
 
 ## Just Want to Inspect Model Behavior?
 
-Download the [offline replay package](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip), extract it in full, and open `index.html` in the root folder while keeping its relative path to the frame subdirectories intact. The replay includes 81 click-producing regression tasks and 6 targeted trials (291 frames total). The remaining 9 expected-stop trials have no pre-action frames and are recorded in [atlas_results.json](../research/atlas_results.json).
+Download the [offline replay package](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip), extract it in full, and open `index.html` in the root folder while keeping its relative path to the frame subdirectories intact. The replay includes 81 click-producing regression tasks and 6 targeted trials (291 frames total). The remaining 9 expected-stop trials have no pre-action frames and are recorded in [atlas_results.json](https://github.com/XueNianOfficial/OpenSkydive/blob/stage-13/research/atlas_results.json).
 
 Verify the downloaded ZIP in PowerShell against the SHA-256 published on the [stage-13 release page](https://github.com/XueNianOfficial/OpenSkydive/releases/tag/stage-13):
 
@@ -12,12 +12,14 @@ Verify the downloaded ZIP in PowerShell against the SHA-256 published on the [st
 Get-FileHash .\OpenSkydive-Atlas-replay.zip -Algorithm SHA256
 ```
 
+For an exact match to the original replay, check out `stage-13`. To test a local development branch, use your existing checkout and skip the clone and directory change. The paired experiment requires the [updated evaluation commands](../research/ATLAS.en.md).
+
 ## 1. Installation and Baseline Tests
 
 The verified setup is Windows x64, Python 3.12, NVIDIA RTX 5090, and Microsoft Edge. [uv.lock](../uv.lock) pins dependencies for Windows AMD64. Install Git, `uv`, Microsoft Edge, and an NVIDIA driver compatible with the pinned PyTorch CUDA build first. Run the commands below in PowerShell; dependency installation and model downloads require internet access, while runtime execution reads exclusively from local disk.
 
 ```powershell
-git clone --branch stage-13 https://github.com/XueNianOfficial/OpenSkydive.git
+git clone https://github.com/XueNianOfficial/OpenSkydive.git
 Set-Location OpenSkydive
 uv sync --locked --extra desktop --link-mode copy
 $py = ".\.venv\Scripts\python.exe"

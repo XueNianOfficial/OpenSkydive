@@ -4,7 +4,7 @@
 
 ## 只想看模型做了什么
 
-直接下载[离线回放包](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip)，完整解压后双击根目录下的 `index.html`，并保持它与画面子目录的相对位置不变。回放收录 81 条产生点击的回归任务与 6 条专项试验，共 291 帧；其余 9 条应当停止的试验没有动作前截图，记录见 [atlas_results.json](../research/atlas_results.json)。
+直接下载[离线回放包](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip)，完整解压后双击根目录下的 `index.html`，并保持它与画面子目录的相对位置不变。回放收录 81 条产生点击的回归任务与 6 条专项试验，共 291 帧；其余 9 条应当停止的试验没有动作前截图，记录见 [atlas_results.json](https://github.com/XueNianOfficial/OpenSkydive/blob/stage-13/research/atlas_results.json)。
 
 下载完成后，可用 PowerShell 核对 ZIP 的 SHA-256 校验值，应与 [Release 页面](https://github.com/XueNianOfficial/OpenSkydive/releases/tag/stage-13)公布的一致：
 
@@ -12,12 +12,14 @@
 Get-FileHash .\OpenSkydive-Atlas-replay.zip -Algorithm SHA256
 ```
 
+如需复现离线回放对应的原始实现，请检出 `stage-13`。在本地开发分支验证改动时，直接从已有项目根目录开始，跳过克隆和切换目录。配对消融使用[新版评测命令](../research/ATLAS.md)。
+
 ## 1. 安装与基础测试
 
 本次实测环境为 Windows x64、Python 3.12、NVIDIA RTX 5090 与 Microsoft Edge。[uv.lock](../uv.lock) 锁定了 Windows AMD64 依赖。开始前请先安装 Git、uv、Microsoft Edge，以及支持所用 PyTorch CUDA 构建的 NVIDIA 驱动。以下命令均在 PowerShell 中执行；安装与模型下载需要联网，模型运行时仅从本地读取。
 
 ```powershell
-git clone --branch stage-13 https://github.com/XueNianOfficial/OpenSkydive.git
+git clone https://github.com/XueNianOfficial/OpenSkydive.git
 Set-Location OpenSkydive
 uv sync --locked --extra desktop --link-mode copy
 $py = ".\.venv\Scripts\python.exe"

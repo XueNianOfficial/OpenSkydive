@@ -2,14 +2,24 @@
 
 [简体中文](./README.md) | English
 
-[![Stage 13 · Atlas](https://img.shields.io/badge/Stage_13-Atlas-1f6feb?style=flat-square)](./research/ATLAS.en.md)
+[![Stage 14 · Relay](https://img.shields.io/badge/Stage_14-Relay-1f6feb?style=flat-square)](./research/RELAY.en.md)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776ab?style=flat-square)](./pyproject.toml)
 [![PyTorch 2.12.1+cu132](https://img.shields.io/badge/PyTorch-2.12.1%2Bcu132-ee4c2c?style=flat-square)](./pyproject.toml)
 [![Backbone Qwen3.5-4B](https://img.shields.io/badge/Backbone-Qwen3.5--4B-6f42c1?style=flat-square)](./research/backbone.json)
 
 Give a goal in Chinese and let a local model operate the screen step by step. OpenSkydive is an independent research project on desktop agents, focusing on three problems: handling mid-execution instruction changes, retaining and updating cross-window memory, and stopping before making a wrong click.
 
-[Download Offline Replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip) · [Internals](./docs/INTERNALS.en.md) · [Reproduce Locally](./docs/REPRODUCE.en.md) · [Experiment Data](./research/ATLAS.en.md) · [Sponsor on Afdian](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)
+[Download Atlas Replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip) · [Internals](./docs/INTERNALS.en.md) · [Reproduce Locally](./docs/REPRODUCE.en.md) · [Experiment Data](./research/ATLAS.en.md) · [Sponsor on Afdian](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)
+
+## Stage 14 · Relay
+
+[Architecture and ablations](./research/RELAY.en.md) · [178 browser trials](./research/relay_results.json) · [Paired audit](./research/relay_audit.json)
+
+Relay runs continuous screen perception, Chinese planning and keyboard or mouse actions on a two-page virtual desktop. Learned visual checks recovered from misrouted windows and truncated notes. It completed 28/28 tasks, including 10/10 interruptions. Under the stricter criterion of no unintended window or corrupted write, it passed 23/28. The serial control had lower median end-to-end latency.
+
+![Relay browser trial and timeline](./docs/relay.png)
+
+### Stage 13 · Atlas replay
 
 ![Atlas replay viewer. Left: text-free icons that reshuffle after each action. Right: language plan, memory write gate, and per-step latency.](./docs/atlas.png)
 
@@ -28,13 +38,12 @@ Switch to **"快捷栏 → 未完成"** (*Shortcut Bar → Incomplete*) to inspe
 
 | Research Question | Measured Result | Evidence |
 |---|---|---|
-| Can it plan and execute unseen live instructions? | 12/12 plan sequences correct; lightweight path completes 11/12 | [Live log](./research/atlas_fresh.json) |
-| Can it locate targets under unseen layouts? | 89/90 regression passes across three layouts (including 9 expected stops) | [Step traces](./research/atlas_results.json) |
-| Can it drop stale actions and keep valid memory? | 6/6 mid-flight overrides and memory updates; standalone gate handles 8/10 unseen phrasings | [Module ablations](./research/atlas_audit.json) |
-| How fast is visual grounding? | On RTX 5090: visual decision P50 1.20 ms, P95 2.86 ms; full action cycle P50 37.84 ms | [Definitions & bounds](./research/ATLAS.en.md) |
+| Can it execute live prompts? | 12/12 with uncached plans. Median planning time was 664 ms | [Live log](./research/atlas_fresh.json) |
+| Can it locate tools across layouts? | 90/90 with 30 pre-generated plans across three layouts, including nine expected stops | [Traces](./research/atlas_results.json) |
+| Can it override plans and update memory? | 6/6 targeted trials. The gate classified 10/10 prompts and retrieval succeeded on 1,439/1,440 combinations | [Ablations](./research/atlas_audit.json) |
+| How fast is grounding? | RTX 5090 decision P50 1.27 ms, P95 2.86 ms, full cycle P50 42.01 ms | [Timing boundaries](./research/ATLAS.en.md) |
 
-> [!IMPORTANT]
-> **1.20 ms covers only visual decision time after a plan is already installed.** Median planning time for live unseen instructions is 1.33 s. Both missed cases succeeded in a separate Qwen visual-review trial (~2.08 s for the first review); those recovery runs are not folded back into the table above (see [raw recovery log](./research/atlas_recovery.json)).
+**Timing boundaries matter.** The decision starts with a plan and frame. The cycle adds frame wait, scheduling, clicking and redraw. Planning is measured separately. The offline replay preserves misses from the [original release](https://github.com/XueNianOfficial/OpenSkydive/tree/stage-13). These tasks have been reused in development.
 
 Atlas currently covers 12 known tools across two simulated panel pages. It generalizes to unseen layouts, but has not been verified on arbitrary desktop applications. This project conducts independent experiments around publicly described Skydive capabilities; it has no affiliation with OpenAI and uses no OpenAI internal code or model weights.
 

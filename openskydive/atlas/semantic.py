@@ -1,9 +1,9 @@
 """Local frozen Qwen 3.5 text/vision tower and constrained plan interface."""
 
-import copy
 import os
+import re
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import torch
 import torch.nn.functional as F
@@ -46,6 +46,13 @@ _MEMORY_CUES = (
     "更新我的常用",
     "换掉",
     "作废",
+    "以后设为常用",
+    "设成默认",
+    "更新之前的记忆",
+    "常用项保持",
+    "替换成新的常用",
+    "当常用工具",
+    "改常用工具",
 )
 
 
@@ -55,23 +62,40 @@ def is_memory_instruction(text: str) -> bool:
     return s.startswith("@") or any(cue in s for cue in _MEMORY_CUES)
 
 
-def _clone_value(val):
-    if isinstance(val, torch.Tensor):
-        return val.clone()
-    if isinstance(val, list):
-        return [_clone_value(v) for v in val]
-    if isinstance(val, tuple):
-        return tuple(_clone_value(v) for v in val)
-    return val
+# A relative clause such as “刚才打开的工具” refers to the last click.
+# Only an explicit action followed by a memory clause should cause a new click.
+_ACTION = re.compile(r"打开|进入|查看|回到|返回|前往|点击|切换到|去看|去")
+_REFERENCE = re.compile(
+    r"(?:刚才|刚刚|刚|之前|上次|已经)(?:打开|进入|查看|点击|去过)(?:了|过)?的?"
+)
 
 
-def _clone_cache(cache):
-    cloned = copy.copy(cache)
-    cloned.layers = [copy.copy(layer) for layer in cache.layers]
-    for layer in cloned.layers:
-        for k, v in list(layer.__dict__.items()):
-            setattr(layer, k, _clone_value(v))
-    return cloned
+def split_instruction(text: str) -> tuple[str, str | None]:
+    """Separate the planner input and the memory request without inventing actions."""
+    text = text.strip()
+    if text.startswith("@"):
+        if not text[1:].strip():
+            raise ValueError("记忆指令不能为空")
+        return "", text[1:].strip()
+    if not is_memory_instruction(text):
+        return text, None
+    first = min(text.index(cue) for cue in _MEMORY_CUES if cue in text)
+    if re.search(
+        r"(?:然后|再|接着|随后|并|，|,)(?:请|帮我)?(?:打开|进入|点击|查看|回到|返回|切换到)",
+        text[first:],
+    ):
+        raise ValueError("请将记忆更新与后续动作分两次输入")
+    prefix = text[:first]
+    if not _ACTION.search(_REFERENCE.sub("", prefix)):
+        return "", text
+    # Keep negation in the gate input. Do not ask the planner to click “常用”
+    # merely because the user asked to save a tool.
+    command = re.split(r"[，,。；;]|然后|并且|并|接着", prefix)
+    while command and not _ACTION.search(_REFERENCE.sub("", command[-1])):
+        command.pop()
+    if not command:
+        return "", text
+    return "，".join(command).strip(), text
 
 
 class Qwen:
@@ -79,7 +103,7 @@ class Qwen:
         from transformers import AutoProcessor, Qwen3_5ForConditionalGeneration
 
         env_dir = os.environ.get("OPENSKYDIVE_MODEL_DIR", "").strip()
-        if env_dir and Path(env_dir).is_dir():
+        if env_dir:
             path = Path(env_dir).resolve()
         else:
             path = ROOT / "models" / "Qwen3.5-4B"
@@ -159,49 +183,26 @@ class Qwen:
         return torch.stack(features).view(len(images), h // 2, w // 2, -1)
 
     @torch.inference_mode()
-    def _generate_one(self, message, max_new_tokens=20, constrained=False):
+    def _generate_one(
+        self, message, max_new_tokens=32, constrained=False, cancel_check=None
+    ):
         prompt = self.tok.apply_chat_template(
-            [{"role": "system", "content": SYSTEM}, {"role": "user", "content": message}],
+            [
+                {"role": "system", "content": SYSTEM},
+                {"role": "user", "content": message},
+            ],
             tokenize=False,
             add_generation_prompt=True,
             enable_thinking=False,
         )
-        u = self.tok(prompt, return_tensors="pt", add_special_tokens=False).to("cuda")
-        out = self._lm(
-            input_ids=u.input_ids,
-            attention_mask=u.attention_mask,
-            use_cache=True,
+        text, _ = self._decode(
+            prompt,
+            max_new_tokens,
+            cancel_check=cancel_check,
+            plan=True,
+            constrained=constrained,
         )
-        logits = self._head(out.last_hidden_state[:, -1:])[0, 0]
-        if constrained:
-            logits = logits + self._allowed_mask
-        tok = int(logits.argmax())
-        generated = []
-        att = u.attention_mask
-        cur = int(u.input_ids.shape[1])
-        cache = out.past_key_values
-        while tok not in self._eos_ids and len(generated) < max_new_tokens:
-            if tok in self._nl_ids and generated:
-                break
-            generated.append(tok)
-            nt = torch.tensor([[tok]], device="cuda")
-            att = torch.cat(
-                [att, torch.ones((1, 1), dtype=torch.long, device="cuda")], dim=1
-            )
-            out = self._lm(
-                input_ids=nt,
-                attention_mask=att,
-                cache_position=torch.tensor([cur], device="cuda"),
-                past_key_values=cache,
-                use_cache=True,
-            )
-            logits = self._head(out.last_hidden_state[:, -1:])[0, 0]
-            if constrained:
-                logits = logits + self._allowed_mask
-            tok = int(logits.argmax())
-            cache = out.past_key_values
-            cur += 1
-        return self.tok.decode(generated, skip_special_tokens=True)
+        return text
 
     def encode_goal(self, text: str) -> torch.Tensor:
         """Return an L2-normalized goal embedding vector on CPU with caching."""
@@ -232,50 +233,59 @@ class Qwen:
         cancel_check: Callable[[], bool] | None = None,
     ) -> tuple[str, int]:
         """Fast greedy decode loop with optional early-stop and cancellation checks."""
+        return self._decode(prompt, max_new_tokens, stop_fn, cancel_check)
+
+    def _decode(
+        self,
+        prompt,
+        max_new_tokens,
+        stop_fn=None,
+        cancel_check=None,
+        *,
+        plan=False,
+        constrained=False,
+    ):
         if max_new_tokens <= 0 or (cancel_check is not None and cancel_check()):
             return "", 0
         device = self._device()
         u = self.tok(prompt, return_tensors="pt", add_special_tokens=False)
         input_ids = u["input_ids"].to(device)
         att = u["attention_mask"].to(device)
-        out = self._lm(
-            input_ids=input_ids,
-            attention_mask=att,
-            use_cache=True,
-        )
-        tok = int(self._head(out.last_hidden_state[:, -1:])[0, 0].argmax())
+        cache = None
         generated: list[int] = []
-        cur = int(input_ids.shape[1])
-        cache = out.past_key_values
-        while tok not in self._eos_ids and len(generated) < max_new_tokens:
+        for _ in range(max_new_tokens):
+            out = self._lm(
+                input_ids=input_ids, attention_mask=att, cache=cache, use_cache=True
+            )
+            logits = self._head(out.last_hidden_state[:, -1:])[0, 0]
+            if constrained:
+                logits = logits + self._allowed_mask
+            tok = int(logits.argmax())
             if cancel_check is not None and cancel_check():
+                break
+            if tok in self._eos_ids or (plan and tok in self._nl_ids and generated):
                 break
             generated.append(tok)
             if stop_fn is not None:
                 decoded = self.tok.decode(generated, skip_special_tokens=True)
                 if stop_fn(decoded):
                     return decoded, len(generated)
-            if len(generated) >= max_new_tokens:
+            if len(generated) == max_new_tokens:
+                # Never execute a valid-looking prefix of a truncated plan.
+                if plan:
+                    raise ValueError("incomplete plan")
                 break
-            nt = torch.tensor([[tok]], dtype=input_ids.dtype, device=device)
-            att = torch.cat(
-                [att, torch.ones((1, 1), dtype=att.dtype, device=device)], dim=1
-            )
-            out = self._lm(
-                input_ids=nt,
-                attention_mask=att,
-                cache_position=torch.tensor([cur], dtype=torch.long, device=device),
-                past_key_values=cache,
-                use_cache=True,
-            )
-            tok = int(self._head(out.last_hidden_state[:, -1:])[0, 0].argmax())
-            cache = out.past_key_values
-            cur += 1
+            cache = out.cache if hasattr(out, "cache") else out.past_key_values
+            input_ids = input_ids.new_tensor([[tok]])
+            att = torch.cat([att, att.new_ones((1, 1))], dim=1)
         return self.tok.decode(generated, skip_special_tokens=True), len(generated)
 
     @torch.inference_mode()
-    def generate(self, messages, constrained=False):
-        return [self._generate_one(s, constrained=constrained) for s in messages]
+    def generate(self, messages, constrained=False, *, cancel_check=None):
+        return [
+            self._generate_one(s, constrained=constrained, cancel_check=cancel_check)
+            for s in messages
+        ]
 
 
 def parse(raw):

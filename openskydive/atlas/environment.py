@@ -64,6 +64,9 @@ class Panel:
     async def observe(self):
         return await self.feed.get(after=self.boundary)
 
+    async def observe_next(self, seq):
+        return await self.feed.get(after=self.boundary, seq=seq)
+
     async def cancel_active(self):
         await self.executor.cancel_active()
 

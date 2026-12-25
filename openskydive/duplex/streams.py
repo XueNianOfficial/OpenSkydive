@@ -1,0 +1,1043 @@
+"""Stage 15 full-duplex perception & dual-speed speculative/streaming language streams.
+
+Eliminates Stage 14's parallel GPU contention via:
+1. Subsampled ``::4, ::4`` pixel-delta gating (``frame_delta_fast``, ``< 0.1 ms``) reusing
+   cached ``ViewPrediction`` on static desktop frames with zero GPU launches.
+2. LLM-aware dynamic GPU pacing (``llm_active`` flag) capping vision GPU re-encodes while
+   ``Qwen3.5-4B`` decodes tokens, then boosting back to full frame-rate immediately on
+   action dispatch or decode completion.
+3. Dual-speed ``LanguageStream`` combining ``FastSpeculativePlanner`` (``< 3 ms`` calibrated
+   fast prefix emission) with token-streamed ``Qwen3.5-4B`` fallback checking cancellation
+   on every token.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import inspect
+import re
+import threading
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from time import perf_counter as now
+from typing import Any
+
+import numpy as np
+
+from ..atlas.actions import FastInterrupt
+from ..studio.capture import Frame
+from . import (
+    APP_CODES,
+    APP_NAMES,
+    APP_SYNONYMS,
+    CALC_SYMBOL_TO_TARGET,
+    MEMORIZE,
+    MODE_NAMES,
+    RECALL,
+    TARGETS,
+    TOGGLE_SYNONYMS,
+    ViewPrediction,
+)
+
+try:
+    import cv2
+except ImportError:  # pragma: no cover
+    cv2 = None
+
+
+@dataclass(frozen=True)
+class Mode:
+    """Execution mode configuration for controlled paired Stage 15 ablations."""
+
+    name: str = "duplex_full"
+    continuous: bool = True
+    delta_gate: bool = True
+    llm_pacing: bool = True
+    streaming: bool = True
+    use_fast_planner: bool = True
+    lookahead: bool = True
+    preempt: bool = True
+    verify: str = "learned"  # "learned" | "none" | "pixel"
+    fast_threshold: float = 0.85
+    delta_threshold: float = 0.20
+    paced_interval: float = 0.050
+
+    def __post_init__(self) -> None:
+        if self.name not in MODE_NAMES:
+            raise ValueError(f"Unknown mode {self.name!r}; expected one of {MODE_NAMES}")
+
+
+MODES: dict[str, Mode] = {
+    "duplex_full": Mode(name="duplex_full"),
+    "naive_parallel": Mode(
+        name="naive_parallel",
+        continuous=True,
+        delta_gate=False,
+        llm_pacing=False,
+        streaming=True,
+        use_fast_planner=False,
+        lookahead=False,
+        preempt=True,
+        verify="learned",
+    ),
+    "serial_ondemand": Mode(
+        name="serial_ondemand",
+        continuous=False,
+        delta_gate=False,
+        llm_pacing=False,
+        streaming=False,
+        use_fast_planner=False,
+        lookahead=False,
+        preempt=True,
+        verify="learned",
+    ),
+    "no_verify": Mode(
+        name="no_verify",
+        verify="none",
+    ),
+    "no_preempt": Mode(
+        name="no_preempt",
+        preempt=False,
+    ),
+}
+
+
+_EXTRA_HARD_STOP_PATTERNS = (
+    re.compile(
+        r"^\s*(?:算了|停|停止|暂停|取消|等一下|等等)?[，,、\s]*"
+        r"(?:别动|先别动|不要动|别操作|先别操作|停下|停手|住手|立刻停|马上停|立刻停止|马上停止|全部取消|停止操作)"
+        r"[！!。.\s]*$"
+    ),
+)
+
+
+class DuplexInterrupt(FastInterrupt):
+    """Sub-millisecond hard-stop and preemption cue detector for real-time Chinese input."""
+
+    @staticmethod
+    def is_hard_stop(text: str) -> bool:
+        s = text.strip()
+        if FastInterrupt.is_hard_stop(s):
+            return True
+        return any(p.match(s) for p in _EXTRA_HARD_STOP_PATTERNS)
+
+    @staticmethod
+    def is_preempt_cue(text: str) -> bool:
+        s = text.strip()
+        return DuplexInterrupt.is_hard_stop(s) or FastInterrupt.is_preempt_cue(s)
+
+
+def frame_delta_fast(
+    prev_rgb: np.ndarray | None,
+    curr_rgb: np.ndarray | None,
+    threshold: float = 0.20,
+    pixel_diff: int = 12,
+    min_changed_values: int = 4,
+) -> tuple[bool, float]:
+    """Subsampled ``::4, ::4`` RGB pixel-delta gate running in ``< 0.1 ms`` on CPU.
+
+    Checks both global mean L1 and count of locally changed subsampled channel values
+    so even a single newly typed character or toggle flip invalidates the cache while
+    genuinely static lossless ``mss`` frames hit the cache 100% of the time.
+    """
+    if (
+        prev_rgb is None
+        or curr_rgb is None
+        or prev_rgb.shape != curr_rgb.shape
+    ):
+        return True, 255.0
+    if prev_rgb is curr_rgb:
+        return False, 0.0
+    a = prev_rgb[::4, ::4]
+    b = curr_rgb[::4, ::4]
+    if cv2 is not None and a.dtype == np.uint8 and b.dtype == np.uint8:
+        diff = cv2.absdiff(a, b)
+    else:
+        diff = np.abs(a.astype(np.int16) - b.astype(np.int16))
+    mean_l1 = float(diff.mean())
+    if mean_l1 >= threshold:
+        return True, mean_l1
+    if min_changed_values >= 0:
+        hot = int(np.count_nonzero(diff >= pixel_diff))
+        if hot > min_changed_values:
+            return True, mean_l1
+    return False, mean_l1
+
+
+@dataclass(frozen=True)
+class PlanStep:
+    """Canonical high-level execution step emitted into ``GoalBuffer``."""
+
+    op: str  # "open", "click_target", "write_text", "hotkey", "drag_slider", "memorize", "recall"
+    target: str = ""
+    text: str = ""
+    value: float | None = None
+    save: bool = True
+
+
+DUPLEX_SYSTEM = (
+    "你是桌面操作规划器。按最终意图按顺序列出操作步骤，只输出步骤词，以竖线|分隔，不解释。"
+    "可用步骤词："
+    "打开应用：记事本、便签、计算器、设置、云盘、日历、邮件、终端、常用；"
+    "文本操作：保存文本1、保存文本2、输入文本1、输入文本2、清空便签；"
+    "计算与滑块：计算:<算式>（仅含0-9+-*=C，如计算:12+35=）、清零、滑块:<0到100整数>（如滑块:65）；"
+    "设置开关：同步开关、提醒开关、加速开关。"
+    "规则：重复操作必须重复写出；若目标控件所属窗口尚未打开，先写出对应应用（如计算或滑块先写计算器，开关先写设置）；"
+    "用户中途改口、反悔、说不对/算了/改成时，丢弃前面作废部分，只保留最终确认的步骤；忽略被否定的动作；暂停或未知功能只输出 - 。"
+    "示例："
+    "先打开记事本写入保存文本1，再去邮件→记事本|保存文本1|邮件。"
+    "先点设置，不对算了，改成打开计算器算 24 加 18→计算器|计算:24+18=。"
+    "去计算器把滑块拉到 70%→计算器|滑块:70。"
+    "不要打开日历，去设置开启云同步和极速模式→设置|同步开关|加速开关。"
+    "打开便签只输入文本1不要保存→便签|输入文本1。"
+    "打开常用应用→常用。"
+)
+
+_MEMORY_CUES = (
+    "设为常用",
+    "设成常用",
+    "改成常用",
+    "当成常用",
+    "作为常用",
+    "默认工具",
+    "默认应用",
+    "默认窗口",
+    "默认入口",
+    "默认设置",
+    "默认项",
+    "记住刚才",
+    "记住这个",
+    "记住当前",
+    "把刚才",
+    "记下来",
+    "记好了",
+    "保留之前",
+    "保留旧",
+    "保留原来",
+    "不要替换常用",
+    "别替换常用",
+    "不要覆盖常用",
+    "别覆盖常用",
+    "不改常用",
+    "覆盖旧",
+    "替换旧",
+    "更新常用",
+    "更新我的常用",
+    "以后设为常用",
+    "设成默认",
+    "更新之前的记忆",
+    "常用项保持",
+    "替换成新的常用",
+    "当常用工具",
+    "改常用工具",
+)
+
+_ACTION_VERB_RE = re.compile(
+    r"打开|启动|进入|查看|回到|返回|前往|点击|切换到|切到|去看|去|计算|算一下|输入|记录|写下|写入|保存|拖动|拉到|调到|调节|开启|关闭|切换|清空"
+)
+_BACKREF_RE = re.compile(
+    r"(?:刚才|刚刚|刚|之前|上次|已经|当前|眼前)(?:打开|启动|进入|查看|点击|选|用|去过)?(?:了|过)?的?"
+    r"(?:工具|应用|窗口|程序|软件|那个|这个)?"
+)
+_DRAFT_ONLY_RE = re.compile(r"不要保存|不保存|别保存|暂不保存|不用保存|只写草稿|只输入|仅输入|先别发")
+_QUOTE_VERB_RE = re.compile(
+    r"(?:只输入|仅输入|只写草稿|只写|记录|写下|写入|保存便签|保存文本|保存|输入|填写|键入)?\s*「([^「」\r\n]*)」"
+)
+
+
+def is_memory_utterance(text: str) -> bool:
+    s = text.strip()
+    return s.startswith(MEMORIZE) or any(cue in s for cue in _MEMORY_CUES)
+
+
+def extract_instruction(text: str) -> tuple[str, list[tuple[str, bool]]]:
+    """Isolate ``「...」`` literal payloads from planner instructions.
+
+    Prevents quoted payload text (e.g. ``记录「不要点设置」``) from leaking into intent
+    planning while supporting multiple quotes across mid-sentence self-corrections.
+    Returns ``(sanitized_command, [(literal_text, should_save), ...])``.
+    """
+    raw = text.strip()
+    if raw.count("「") != raw.count("」"):
+        raise ValueError("引号「」不匹配，请使用完整的「文本内容」")
+
+    payloads: list[tuple[str, bool]] = []
+    pos = 0
+    pieces: list[str] = []
+    for match in re.finditer(r"「([^「」\r\n]*)」", raw):
+        start, end = match.span()
+        content = match.group(1)
+        if not content:
+            raise ValueError("文本内容不能为空")
+        if len(content) > 64:
+            raise ValueError("文本内容超出长度上限（64 字）")
+
+        before_seg = raw[pos:start]
+        after_window = raw[end : min(len(raw), end + 16)]
+        local_context = raw[max(0, start - 16) : min(len(raw), end + 16)]
+        # Verify the quote is attached to a write/input/record verb, not e.g. 点击「邮件」
+        verb_check = raw[max(0, start - 12) : start]
+        if re.search(r"(?:点击|打开|切换到|进入)\s*$", verb_check):
+            raise ValueError("「」仅用于输入或记录的文本字面量，请勿包裹目标窗口名")
+
+        draft_only = bool(
+            _DRAFT_ONLY_RE.search(local_context) or _DRAFT_ONLY_RE.search(after_window)
+        )
+        should_save = not draft_only
+        payloads.append((content, should_save))
+        idx = len(payloads)
+
+        # Strip immediate write verb at tail of before_seg so placeholder reads cleanly.
+        cleaned_before = re.sub(
+            r"(?:只输入|仅输入|只写草稿|只写|记录|写下|写入|保存便签|保存文本|保存|输入|填写|键入)\s*$",
+            "",
+            before_seg,
+        )
+        token = f"写入保存文本{idx}" if should_save else f"只输入文本{idx}"
+        pieces.append(cleaned_before + token)
+        pos = end
+
+    pieces.append(raw[pos:])
+    sanitized = "".join(pieces).strip()
+    return sanitized, payloads
+
+
+def split_memory_instruction(text: str) -> tuple[str, str | None]:
+    """Split an utterance into ``(planner_command, memory_request_or_None)``."""
+    s = text.strip()
+    if s.startswith(MEMORIZE):
+        body = s[len(MEMORIZE) :].strip()
+        if not body:
+            raise ValueError("记忆指令不能为空")
+        return "", body
+    if not is_memory_utterance(s):
+        return s, None
+
+    cue_positions = [s.index(c) for c in _MEMORY_CUES if c in s]
+    first = min(cue_positions)
+    prefix = s[:first]
+    stripped_prefix = _BACKREF_RE.sub("", prefix)
+    if not _ACTION_VERB_RE.search(stripped_prefix):
+        return "", s
+
+    # Action followed by memory clause (e.g. "打开日历并设为常用").
+    clauses = re.split(r"[，,。；;]|然后|并且|并|接着", prefix)
+    while clauses and not _ACTION_VERB_RE.search(_BACKREF_RE.sub("", clauses[-1])):
+        clauses.pop()
+    if not clauses:
+        return "", s
+    return "，".join(c.strip() for c in clauses if c.strip()), s
+
+
+_DIRECT_TARGET_ALIASES: dict[str, str] = {
+    "清空便签": "notes_clear",
+    "notes_clear": "notes_clear",
+    "notes_save": "notes_save",
+    "点击保存": "notes_save",
+    "notepad_editor": "notepad_editor",
+    "notes_input": "notes_input",
+    "page_flip": "page_flip",
+    "翻页": "page_flip",
+    "清零": "calc_clear",
+    "计算器清零": "calc_clear",
+    "calc_clear": "calc_clear",
+    "同步开关": "toggle_sync",
+    "提醒开关": "toggle_notify",
+    "通知开关": "toggle_notify",
+    "加速开关": "toggle_turbo",
+    **TOGGLE_SYNONYMS,
+}
+for _t in TARGETS:
+    if _t.startswith(("calc_", "toggle_", "notes_", "notepad_", "modal_")):
+        _DIRECT_TARGET_ALIASES[_t] = _t
+
+_CHINESE_CALC_OPS = (
+    ("乘以", "*"),
+    ("乘", "*"),
+    ("×", "*"),
+    ("加上", "+"),
+    ("加", "+"),
+    ("减去", "-"),
+    ("减", "-"),
+    ("等于", "="),
+)
+
+
+def _expand_calc_expression(expr: str, auto_equals: bool = True) -> list[PlanStep]:
+    s = expr.strip()
+    for zh, sym in _CHINESE_CALC_OPS:
+        s = s.replace(zh, sym)
+    s = s.replace(" ", "")
+    if not s:
+        raise ValueError("empty calculator expression")
+    steps: list[PlanStep] = []
+    for ch in s:
+        if ch not in CALC_SYMBOL_TO_TARGET:
+            raise ValueError(f"Unsupported calculator symbol {ch!r} in {expr!r}")
+        steps.append(PlanStep(op="click_target", target=CALC_SYMBOL_TO_TARGET[ch]))
+    if (
+        auto_equals
+        and steps
+        and steps[-1].target != "calc_eq"
+        and any(st.target in ("calc_plus", "calc_minus", "calc_mul") for st in steps)
+    ):
+        steps.append(PlanStep(op="click_target", target="calc_eq"))
+    return steps
+
+
+def parse_clause(
+    clause: str,
+    payloads: list[tuple[str, bool]] | None = None,
+) -> list[PlanStep]:
+    """Parse a single ``|``-delimited planner clause into one or more ``PlanStep``s."""
+    token = clause.strip()
+    if not token or token == "-":
+        return []
+
+    # 1. Recall alias ("常用" / "常用应用" / "常用项" / "recall")
+    if token in (RECALL, "常用项", "常用应用", "常用工具", "常用窗口", "recall"):
+        return [PlanStep(op="recall", target=RECALL)]
+
+    # 2. Memory write step ("@" / "记住" / "memorize")
+    if token in (MEMORIZE, "记住", "设为常用", "memorize"):
+        return [PlanStep(op="memorize", target=RECALL, text=token)]
+
+    # 3. Application launch/focus (Chinese name, synonym, English code, or app_<code>)
+    if token in APP_SYNONYMS:
+        return [PlanStep(op="open", target=APP_SYNONYMS[token])]
+    if token in APP_CODES:
+        return [PlanStep(op="open", target=token)]
+    if token.startswith("app_") and token[4:] in APP_CODES:
+        return [PlanStep(op="open", target=token[4:])]
+    for prefix in ("打开", "进入", "切换到", "前往", "查看"):
+        if token.startswith(prefix):
+            rest = token[len(prefix) :].strip()
+            if rest in (RECALL, "常用项", "常用应用", "常用工具", "常用窗口"):
+                return [PlanStep(op="recall", target=RECALL)]
+            if rest in APP_SYNONYMS:
+                return [PlanStep(op="open", target=APP_SYNONYMS[rest])]
+
+    # 4. Text write / save reference ("保存文本1", "输入文本1", "写入保存", "只写草稿", "write:...")
+    m_text = re.fullmatch(
+        r"(保存文本|写入保存文本|写入保存|保存便签|记录文本|记录|输入文本|只输入文本|只写草稿)(\d*)",
+        token,
+    )
+    if m_text:
+        kind_word, idx_str = m_text.group(1), m_text.group(2)
+        idx = (int(idx_str) - 1) if idx_str else 0
+        if not payloads or idx < 0 or idx >= len(payloads):
+            raise ValueError(f"Text clause {token!r} references missing literal payload")
+        lit_text, lit_save = payloads[idx]
+        save_flag = lit_save and not kind_word.startswith(("输入", "只输入", "只写"))
+        if kind_word.startswith(("保存", "写入保存", "记录")):
+            save_flag = lit_save
+        return [PlanStep(op="write_text", text=lit_text, save=save_flag)]
+
+    for prefix, default_save in (("save_text:", True), ("write_text:", True), ("type_text:", False), ("draft_text:", False)):
+        if token.startswith(prefix):
+            lit = token[len(prefix) :]
+            if not lit:
+                raise ValueError(f"Empty text in {token!r}")
+            return [PlanStep(op="write_text", text=lit, save=default_save)]
+
+    # 5. Hotkey ("ctrl+s" / "保存快捷键")
+    if token.lower() in ("ctrl+s", "保存快捷键", "hotkey:ctrl+s"):
+        return [PlanStep(op="hotkey", target="notepad_editor", text="ctrl+s")]
+
+    # 6. Slider drag ("滑块:65", "滑块:65%", "slider:65")
+    m_slider = re.fullmatch(r"(?:滑块|拖动滑块|slider)\s*[:：=]?\s*(\d{1,3}(?:\.\d+)?)\s*%?", token, re.IGNORECASE)
+    if m_slider:
+        pct = float(m_slider.group(1))
+        if not (0.0 <= pct <= 100.0):
+            raise ValueError(f"Slider percentage out of [0, 100]: {pct}")
+        return [PlanStep(op="drag_slider", target="slider_knob", value=pct)]
+
+    # 7. Calculator expression ("计算:12+35=", "算式:7*8=", "calc:12+35=")
+    m_calc = re.fullmatch(r"(?:计算|算式|按键|calc)\s*[:：]\s*(.+)", token, re.IGNORECASE)
+    if m_calc:
+        return _expand_calc_expression(m_calc.group(1), auto_equals=True)
+
+    # 8. Direct UI widget targets (toggles, calc keys, notes buttons)
+    if token in _DIRECT_TARGET_ALIASES:
+        return [PlanStep(op="click_target", target=_DIRECT_TARGET_ALIASES[token])]
+    for toggle_prefix in ("开启", "关闭", "切换", "点击"):
+        if token.startswith(toggle_prefix):
+            rest = token[len(toggle_prefix) :].strip()
+            if rest in _DIRECT_TARGET_ALIASES:
+                return [PlanStep(op="click_target", target=_DIRECT_TARGET_ALIASES[rest])]
+
+    raise ValueError(f"Unsupported plan clause: {clause!r}")
+
+
+def parse_duplex_plan(
+    raw: str,
+    payloads: list[tuple[str, bool]] | None = None,
+    max_clauses: int = 12,
+) -> list[PlanStep]:
+    """Parse a full or prefix ``|``-separated plan string into validated ``PlanStep``s."""
+    s = raw.strip()
+    if s == "-":
+        return []
+    if not s:
+        raise ValueError("empty plan")
+    parts = [p.strip() for p in s.split("|")]
+    if any(not p for p in parts):
+        raise ValueError(f"Malformed delimiter in plan: {raw!r}")
+    if len(parts) > max_clauses:
+        raise ValueError(f"Plan exceeds {max_clauses} clauses: {len(parts)}")
+    if len(parts) == 1 and parts[0] == "-":
+        return []
+    steps: list[PlanStep] = []
+    for part in parts:
+        if part == "-":
+            raise ValueError(f"Stop token '-' mixed with actions in {raw!r}")
+        steps.extend(parse_clause(part, payloads=payloads))
+    return steps
+
+
+class GoalBuffer:
+    """Async lookahead buffer streaming validated ``PlanStep`` items from language to action."""
+
+    def __init__(self, version: int) -> None:
+        self.version = version
+        self._items: list[PlanStep] = []
+        self._closed = False
+        self._changed = asyncio.Event()
+
+    @property
+    def items(self) -> tuple[PlanStep, ...]:
+        return tuple(self._items)
+
+    @property
+    def closed(self) -> bool:
+        return self._closed
+
+    def put(self, step: PlanStep) -> None:
+        if not self._closed:
+            self._items.append(step)
+            self._changed.set()
+
+    def extend(self, steps: list[PlanStep] | tuple[PlanStep, ...]) -> None:
+        if not self._closed and steps:
+            self._items.extend(steps)
+            self._changed.set()
+
+    def close(self) -> None:
+        self._closed = True
+        self._changed.set()
+
+    def peek(self, index: int) -> PlanStep | None:
+        """Non-blocking lookahead for step ``index`` while step ``index - 1`` verifies."""
+        if 0 <= index < len(self._items):
+            return self._items[index]
+        return None
+
+    async def get(self, index: int, cancel_check: Callable[[], bool] | None = None) -> PlanStep | None:
+        """Await step ``index``, returning ``None`` once closed and exhausted or cancelled."""
+        while True:
+            if cancel_check is not None and cancel_check():
+                return None
+            if index < len(self._items):
+                return self._items[index]
+            if self._closed:
+                return None
+            self._changed.clear()
+            if index < len(self._items) or self._closed:
+                continue
+            await self._changed.wait()
+
+
+@dataclass
+class Observation:
+    """Timestamped visual observation produced by ``DuplexEyes``."""
+
+    frame: Frame
+    view: ViewPrediction | Any
+    start: float
+    end: float
+    cached: bool = False
+    delta_l1: float = 0.0
+
+
+class DuplexEyes:
+    """Adaptive frame-delta gated & LLM-paced continuous vision producer."""
+
+    def __init__(
+        self,
+        feed: Any,
+        vision: Any,
+        mode: Mode = MODES["duplex_full"],
+        llm_active: threading.Event | None = None,
+    ) -> None:
+        self.feed = feed
+        self.vision = vision
+        self.mode = mode
+        self.llm_active = llm_active if llm_active is not None else threading.Event()
+        self.latest: Observation | None = None
+        self.signal = asyncio.Event()
+        self._wake_event = asyncio.Event()
+        self.spans: list[tuple[float, float]] = []
+        self.cache_hits: int = 0
+        self.gpu_calls: int = 0
+        self.paced_waits: int = 0
+        self.total_observations: int = 0
+        self.worker: asyncio.Task[None] | None = None
+        self.seq: int = 0
+        self.closing: bool = False
+        self._last_encoded_rgb: np.ndarray | None = None
+        self._last_view: Any = None
+        self._last_gpu_end: float = 0.0
+        self._force_fresh: bool = False
+        self._action_boost: bool = False
+
+    async def __aenter__(self) -> DuplexEyes:
+        if self.mode.continuous:
+            self.worker = asyncio.create_task(self.produce())
+        return self
+
+    async def __aexit__(self, *args: Any) -> None:
+        self.closing = True
+        self._wake_event.set()
+        self.signal.set()
+        if self.worker is not None:
+            await self.worker
+
+    def set_llm_active(self, active: bool) -> None:
+        """Toggle LLM decode state; clearing immediately wakes paced vision back to full FPS."""
+        if active:
+            self._action_boost = False
+            self.llm_active.set()
+        else:
+            self.llm_active.clear()
+            self._wake_event.set()
+
+    def notify_action_dispatched(self) -> None:
+        """Immediately wake vision out of LLM-pacing sleep as soon as an OS action fires."""
+        self._action_boost = True
+        self._wake_event.set()
+
+    def request_fresh(self) -> None:
+        """Force the next frame observation to run a fresh GPU vision pass."""
+        self._force_fresh = True
+        self._wake_event.set()
+
+    async def _pace_if_llm_active(self) -> None:
+        if not (self.mode.llm_pacing and self.llm_active.is_set() and not self._action_boost):
+            return
+        if self._last_gpu_end <= 0.0:
+            return
+        elapsed = now() - self._last_gpu_end
+        remaining = self.mode.paced_interval - elapsed
+        if remaining <= 0.0:
+            return
+        self.paced_waits += 1
+        self._wake_event.clear()
+        if not self.llm_active.is_set() or self._action_boost or self.closing:
+            return
+        try:
+            await asyncio.wait_for(self._wake_event.wait(), timeout=remaining)
+        except TimeoutError:
+            pass
+
+    async def encode(self, frame: Frame, allow_cache: bool = True) -> Observation:
+        t0 = now()
+        use_cache = (
+            allow_cache
+            and self.mode.delta_gate
+            and not self._force_fresh
+            and self._last_view is not None
+            and self._last_encoded_rgb is not None
+        )
+        delta_l1 = 255.0
+        if use_cache:
+            changed, delta_l1 = frame_delta_fast(
+                self._last_encoded_rgb,
+                frame.rgb,
+                threshold=self.mode.delta_threshold,
+            )
+            if not changed:
+                t1 = now()
+                self.cache_hits += 1
+                self.total_observations += 1
+                return Observation(
+                    frame=frame,
+                    view=self._last_view,
+                    start=t0,
+                    end=t1,
+                    cached=True,
+                    delta_l1=delta_l1,
+                )
+
+        if self.mode.continuous:
+            await self._pace_if_llm_active()
+            # Re-fetch newest frame if a fresher one arrived while paced!
+            newest = getattr(self.feed, "latest", None)
+            if newest is not None and newest.seq > frame.seq:
+                frame = newest
+                self.seq = frame.seq
+
+        gpu_start = now()
+        self._force_fresh = False
+        self._action_boost = False
+        view = await asyncio.to_thread(self.vision.see, frame.rgb)
+        gpu_end = now()
+        self._last_gpu_end = gpu_end
+        self._last_encoded_rgb = frame.rgb
+        self._last_view = view
+        self.gpu_calls += 1
+        self.total_observations += 1
+        self.spans.append((gpu_start, gpu_end))
+        return Observation(
+            frame=frame,
+            view=view,
+            start=gpu_start,
+            end=gpu_end,
+            cached=False,
+            delta_l1=delta_l1,
+        )
+
+    async def produce(self) -> None:
+        try:
+            while not self.closing:
+                try:
+                    frame = await self.feed.get(seq=self.seq)
+                except EOFError:
+                    break
+                if self.closing:
+                    break
+                self.seq = frame.seq
+                self.latest = await self.encode(frame, allow_cache=True)
+                self.signal.set()
+        finally:
+            self.signal.set()
+
+    async def _acquire_ondemand(self) -> Frame:
+        start = now()
+        if hasattr(self.feed, "acquire") and callable(self.feed.acquire):
+            res = self.feed.acquire()
+            rgb_or_frame = await res if inspect.isawaitable(res) else res
+            if isinstance(rgb_or_frame, Frame):
+                self.seq = max(self.seq + 1, rgb_or_frame.seq)
+                return rgb_or_frame
+            self.seq += 1
+            return Frame(self.seq, start, now(), rgb_or_frame)
+        frame = await self.feed.get(after=start, seq=self.seq)
+        self.seq = frame.seq
+        return frame
+
+    async def get(self, after: float, seq: int = 0, timeout: float = 5.0) -> Observation:
+        if not self.mode.continuous:
+            frame = await self._acquire_ondemand()
+            return await self.encode(frame, allow_cache=False)
+
+        async with asyncio.timeout(timeout):
+            while True:
+                obs = self.latest
+                if obs is not None and obs.frame.start >= after and obs.frame.seq > seq:
+                    return obs
+                if self.worker is not None and self.worker.done():
+                    self.worker.result()
+                    raise EOFError("DuplexEyes producer stopped")
+                self.signal.clear()
+                obs = self.latest
+                if obs is not None and obs.frame.start >= after and obs.frame.seq > seq:
+                    return obs
+                await self.signal.wait()
+
+
+def _normalize_fast_prediction(
+    pred: Any,
+    payloads: list[tuple[str, bool]],
+    threshold: float,
+) -> tuple[bool, float, list[PlanStep], str]:
+    """Adapt ``FastSpeculativePlanner.predict(...)`` return values into ``PlanStep``s."""
+    if pred is None:
+        return False, 0.0, [], ""
+
+    accepted: bool | None = None
+    conf: float = 0.0
+    raw_or_steps: Any = None
+    is_stop = False
+
+    if isinstance(pred, dict):
+        conf = float(pred.get("confidence", 0.0))
+        accepted = pred.get("accepted", pred.get("confident"))
+        is_stop = bool(pred.get("is_stop", False))
+        raw_or_steps = pred.get("steps", pred.get("plan", pred.get("raw", pred.get("targets"))))
+    elif isinstance(pred, tuple):
+        if len(pred) == 2:
+            raw_or_steps, conf = pred[0], float(pred[1])
+        elif len(pred) >= 3:
+            raw_or_steps, conf, accepted = pred[0], float(pred[1]), bool(pred[2])
+    else:
+        conf = float(getattr(pred, "confidence", 0.0))
+        accepted = getattr(pred, "accepted", getattr(pred, "confident", None))
+        is_stop = bool(getattr(pred, "is_stop", False))
+        for attr in ("steps", "plan", "raw", "targets"):
+            val = getattr(pred, attr, None)
+            if val is not None:
+                raw_or_steps = val
+                break
+
+    if accepted is None:
+        accepted = conf >= threshold
+    else:
+        accepted = bool(accepted) and (conf >= threshold)
+
+    if not accepted:
+        return False, conf, [], ""
+    if is_stop:
+        return True, conf, [], "-"
+
+    steps: list[PlanStep] = []
+    raw_repr = ""
+    if isinstance(raw_or_steps, str):
+        raw_repr = raw_or_steps.strip()
+        steps = parse_duplex_plan(raw_repr, payloads=payloads)
+    elif isinstance(raw_or_steps, (list, tuple)):
+        parts_repr: list[str] = []
+        for item in raw_or_steps:
+            if isinstance(item, PlanStep):
+                steps.append(item)
+                parts_repr.append(f"{item.op}:{item.target or item.text}")
+            elif isinstance(item, str):
+                steps.extend(parse_clause(item, payloads=payloads))
+                parts_repr.append(item)
+            elif isinstance(item, dict):
+                op = item.get("op", "open")
+                target = item.get("target", "")
+                text = item.get("text", "")
+                val = item.get("value")
+                save = bool(item.get("save", True))
+                steps.append(PlanStep(op=op, target=target, text=text, value=val, save=save))
+                parts_repr.append(f"{op}:{target or text}")
+            else:
+                return False, conf, [], ""
+        raw_repr = "|".join(parts_repr)
+    else:
+        return False, conf, [], ""
+
+    # If FastSpeculativePlanner returned app-only steps when the prompt had a trailing literal
+    # payload (and fast planner didn't emit write_text itself), bind any explicit note attribute
+    # or trailing single payload if fast_planner attached `.note` / `.payload`.
+    extra_note = (
+        pred.get("note", pred.get("payload"))
+        if isinstance(pred, dict)
+        else getattr(pred, "note", getattr(pred, "payload", None))
+    )
+    if extra_note and not any(st.op == "write_text" for st in steps):
+        save_flag = payloads[-1][1] if payloads else True
+        steps.append(PlanStep(op="write_text", text=str(extra_note), save=save_flag))
+
+    # Safety check: if input prompt had literal payloads ("记录「...」") that were completely
+    # dropped by fast_planner, abstain cleanly to Qwen3.5-4B rather than losing user data!
+    if payloads and not any(st.op == "write_text" for st in steps):
+        return False, conf, [], ""
+
+    return True, conf, steps, raw_repr
+
+
+def stream_qwen_plan(
+    qwen: Any,
+    command: str,
+    payloads: list[tuple[str, bool]],
+    streaming: bool,
+    emit_step: Callable[[PlanStep], None],
+    cancelled: Callable[[], bool],
+    max_new_tokens: int = 64,
+) -> tuple[str, int]:
+    """Stream validated ``PlanStep`` prefixes from ``Qwen3.5-4B`` token-by-token.
+
+    Defers ``write_text(save=True)`` commit steps until the full plan validates without
+    truncation so a truncated/malformed suffix can never commit corrupt text to disk.
+    """
+    if hasattr(qwen, "tok") and hasattr(qwen.tok, "apply_chat_template"):
+        prompt = qwen.tok.apply_chat_template(
+            [
+                {"role": "system", "content": DUPLEX_SYSTEM},
+                {"role": "user", "content": command},
+            ],
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=False,
+        )
+    else:
+        prompt = command
+
+    emitted_steps: list[PlanStep] = []
+
+    def _publish(steps: list[PlanStep], final: bool) -> None:
+        nonlocal emitted_steps
+        if len(steps) < len(emitted_steps) or steps[: len(emitted_steps)] != emitted_steps:
+            raise ValueError("Non-monotonic streamed plan prefix")
+        # During streaming (final=False), hold back any write_text(save=True) step
+        # until final=True confirms the entire plan was not truncated!
+        safe_end = len(steps)
+        if not final:
+            for idx in range(len(emitted_steps), len(steps)):
+                if steps[idx].op == "write_text" and steps[idx].save:
+                    safe_end = idx
+                    break
+        for step in steps[len(emitted_steps) : safe_end]:
+            if not cancelled():
+                emit_step(step)
+        emitted_steps = list(steps[:safe_end])
+
+    def _on_prefix(raw_so_far: str) -> bool:
+        if "|" in raw_so_far:
+            completed_prefix = raw_so_far.rsplit("|", 1)[0].strip()
+            if completed_prefix:
+                parsed = parse_duplex_plan(completed_prefix, payloads=payloads)
+                _publish(parsed, final=False)
+        return False
+
+    raw, n_tokens = qwen.generate_stream_json(
+        prompt,
+        max_new_tokens,
+        _on_prefix if streaming else None,
+        cancelled,
+    )
+    if not cancelled():
+        if n_tokens >= max_new_tokens:
+            raise ValueError("truncated plan")
+        final_steps = parse_duplex_plan(raw, payloads=payloads)
+        _publish(final_steps, final=True)
+    return raw.strip(), int(n_tokens)
+
+
+class LanguageStream:
+    """Dual-speed speculative + streaming language producer."""
+
+    def __init__(
+        self,
+        qwen: Any,
+        fast_planner: Any = None,
+        mode: Mode = MODES["duplex_full"],
+        eyes: DuplexEyes | None = None,
+    ) -> None:
+        self.qwen = qwen
+        self.fast_planner = fast_planner
+        self.mode = mode
+        self.eyes = eyes
+        self._lock = asyncio.Lock()
+
+    async def produce(self, req: Any, buffer: GoalBuffer) -> None:
+        """Populate ``buffer`` asynchronously via hard-stop, memory gate, fast planner, or Qwen."""
+        start = now()
+        try:
+            text = req.text.strip()
+            if req.cancel.is_set():
+                return
+
+            # 1. Sub-millisecond hard-stop fast path.
+            if DuplexInterrupt.is_hard_stop(text):
+                req.planner_route = "hard_stop"
+                req.raw = "-"
+                req.language = (start, now())
+                return
+
+            # 2. Extract literal payloads & separate trailing/standalone memory request.
+            sanitized, payloads = extract_instruction(text)
+            action_command, memory_text = split_memory_instruction(sanitized)
+
+            if not action_command and memory_text is not None:
+                req.planner_route = "memory_gate"
+                req.raw = MEMORIZE
+                req.first_prefix = now()
+                buffer.put(PlanStep(op="memorize", target=RECALL, text=text))
+                req.language = (start, now())
+                return
+
+            # 3. Speculative Fast Planner (< 3 ms calibrated fast path).
+            if self.mode.use_fast_planner and self.fast_planner is not None:
+                threshold = float(
+                    getattr(self.fast_planner, "tau", getattr(self.fast_planner, "threshold", self.mode.fast_threshold))
+                )
+                pred = self.fast_planner.predict(text)
+                if inspect.isawaitable(pred):
+                    pred = await pred
+                accepted, conf, fast_steps, fast_raw = _normalize_fast_prediction(
+                    pred, payloads=payloads, threshold=threshold
+                )
+                req.fast_confidence = round(float(conf), 4)
+                if accepted and not req.cancel.is_set():
+                    req.planner_route = "fast_speculative"
+                    req.raw = fast_raw or "|".join(
+                        st.target or st.op for st in fast_steps
+                    ) or "-"
+                    if memory_text is not None and not any(st.op == "memorize" for st in fast_steps):
+                        fast_steps.append(PlanStep(op="memorize", target=RECALL, text=text))
+                    if fast_steps:
+                        req.first_prefix = now()
+                        buffer.extend(fast_steps)
+                    req.language = (start, now())
+                    return
+
+            # 4. Streaming Qwen3.5-4B fallback with LLM-active pacing signal.
+            if self.qwen is None:
+                raise ValueError("Qwen fallback required for low-confidence/novel command, but qwen is None")
+
+            loop = asyncio.get_running_loop()
+
+            def _emit_from_thread(step: PlanStep) -> None:
+                def _push() -> None:
+                    if not req.cancel.is_set():
+                        if not req.first_prefix:
+                            req.first_prefix = now()
+                        buffer.put(step)
+
+                loop.call_soon_threadsafe(_push)
+
+            async with self._lock:
+                if req.cancel.is_set():
+                    return
+                req.planner_route = "qwen_stream"
+                qwen_start = now()
+                if self.eyes is not None:
+                    self.eyes.set_llm_active(True)
+                try:
+                    raw, n_tok = await asyncio.to_thread(
+                        stream_qwen_plan,
+                        self.qwen,
+                        action_command,
+                        payloads,
+                        self.mode.streaming,
+                        _emit_from_thread,
+                        req.cancel.is_set,
+                    )
+                    req.raw = raw
+                    req.tokens = n_tok
+                    if not req.cancel.is_set() and memory_text is not None and raw != "-":
+                        if not req.first_prefix:
+                            req.first_prefix = now()
+                        buffer.put(PlanStep(op="memorize", target=RECALL, text=text))
+                finally:
+                    if self.eyes is not None:
+                        self.eyes.set_llm_active(False)
+                    req.language = (qwen_start, now())
+        except ValueError as exc:
+            req.error = str(exc)
+            if not req.language:
+                req.language = (start, now())
+        finally:
+            buffer.close()
+
+
+__all__ = [
+    "DUPLEX_SYSTEM",
+    "DuplexEyes",
+    "DuplexInterrupt",
+    "GoalBuffer",
+    "LanguageStream",
+    "MODES",
+    "Mode",
+    "Observation",
+    "PlanStep",
+    "extract_instruction",
+    "frame_delta_fast",
+    "is_memory_utterance",
+    "parse_clause",
+    "parse_duplex_plan",
+    "split_memory_instruction",
+    "stream_qwen_plan",
+]

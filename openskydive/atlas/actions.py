@@ -6,7 +6,9 @@ import numpy as np
 
 # Pure stop utterances that can halt execution immediately without waiting for Qwen.
 _HARD_STOP_PATTERNS = (
-    re.compile(r"^\s*(停|停止|暂停|算了|取消|别点了|不要点了|不用了|先别动|先别操作|停下|停手|住手|中止)[！!。.\s]*$"),
+    re.compile(
+        r"^\s*(停|停止|暂停|算了|取消|别点了|不要点了|不用了|先别动|先别操作|停下|停手|住手|中止)[！!。.\s]*$"
+    ),
     re.compile(r"^\s*(现在先不要做操作|暂停，?不要点击任何东西)[！!。.\s]*$"),
 )
 
@@ -79,9 +81,13 @@ class ActionExecutor:
         self.mouse_down = True
         try:
             await self.page.mouse.move(end_xy[0], end_xy[1], steps=steps)
-            await self.page.mouse.up()
+        except BaseException:
+            await self.cancel_active()
+            raise
         finally:
-            self.mouse_down = False
+            if self.mouse_down:
+                await self.page.mouse.up()
+                self.mouse_down = False
 
     async def type_text(self, xy, text, submit=True):
         await self.click(xy)
@@ -102,21 +108,26 @@ class ActionExecutor:
         """Release any held pointer or modifier keys safely upon user preemption."""
         try:
             if self.mouse_down:
-                await self.page.keyboard.press("Escape")
-                await self.page.mouse.up()
-        finally:
-            self.mouse_down = False
-            for key in list(self.held_keys):
                 try:
-                    await self.page.keyboard.up(key)
+                    await self.page.keyboard.press("Escape")
                 finally:
-                    self.held_keys.discard(key)
+                    await self.page.mouse.up()
+                    self.mouse_down = False
+        finally:
+            for key in list(self.held_keys):
+                await self.page.keyboard.up(key)
+                self.held_keys.discard(key)
 
 
 def frame_delta(before_rgb, after_rgb, threshold: float = 1.5) -> dict:
     """Compute global pixel L1 delta and changed-pixel ratio between two RGB frames."""
     if before_rgb is None or after_rgb is None or before_rgb.shape != after_rgb.shape:
-        return {"changed": True, "global_l1": 0.0, "changed_ratio": 0.0, "skipped": True}
+        return {
+            "changed": False,
+            "global_l1": 0.0,
+            "changed_ratio": 0.0,
+            "skipped": True,
+        }
     diff = np.abs(after_rgb.astype(np.float32) - before_rgb.astype(np.float32))
     global_l1 = float(diff.mean())
     changed_ratio = float((diff.mean(axis=-1) > 8.0).mean())
@@ -168,7 +179,7 @@ class StagnationTracker:
 def verify_transition(before_rgb, after_rgb, xy, radius=36, threshold=1.5):
     """Verify whether an action produced observable visual change on screen."""
     if before_rgb is None or after_rgb is None or before_rgb.shape != after_rgb.shape:
-        return True, {"global_l1": 0.0, "local_l1": 0.0, "skipped": True}
+        return False, {"global_l1": 0.0, "local_l1": 0.0, "skipped": True}
     diff = np.abs(after_rgb.astype(np.float32) - before_rgb.astype(np.float32))
     global_l1 = float(diff.mean())
     h, w = before_rgb.shape[:2]

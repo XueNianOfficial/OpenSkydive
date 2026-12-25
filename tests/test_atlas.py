@@ -87,8 +87,7 @@ def test_session_preempt_and_verify_retry(monkeypatch):
     clicks = []
     frames = [
         np.zeros((100, 100, 3), dtype=np.uint8),
-        np.zeros((100, 100, 3), dtype=np.uint8),  # unchanged -> triggers retry
-        np.zeros((100, 100, 3), dtype=np.uint8),
+        np.zeros((100, 100, 3), dtype=np.uint8),  # unchanged -> observe again
         np.full((100, 100, 3), 255, dtype=np.uint8),  # changed -> commits
     ]
 
@@ -114,14 +113,14 @@ def test_session_preempt_and_verify_retry(monkeypatch):
     )
     asyncio.run(run.one())
     assert len(clicks) == 1
-    assert run.agent.pending == "D"
+    assert run.env.idx == 3
     assert run.events[-1]["type"] == "verify_retry"
-    asyncio.run(run.one())
-    assert len(clicks) == 2
     assert run.agent.pending == ""
     assert run.history[-1]["verified"] is True
+    assert run.history[-1]["verify_ms"] >= 0
 
     epoch, ms = asyncio.run(run.preempt("算了"))
+    assert epoch == run.agent.epoch
     assert cancelled == [True]
     assert ms < 50.0
     assert run.events[-1]["type"] == "preempt" and run.events[-1]["hard_stop"] is True

@@ -1,0 +1,793 @@
+{
+  "scope": "One fresh strict-f43 bounded 10/6 reliability pilot, failed before validation fold; diagnostic prefix only, no training or retry.",
+  "pre_run_commit": "ef33df1",
+  "run_id": "84b30f26e4154a749e2a05d1c967e6cc",
+  "helper_sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+  "frozen_plan_sha256": "0f5d4507b8d94baee28969e84ae861655c161de7e63cb5beec380e6633a066b4",
+  "planned_count": 16,
+  "planned_train": 10,
+  "planned_val": 6,
+  "exit_code": 2,
+  "outer_timeout": false,
+  "final_manifest_present": true,
+  "complete": false,
+  "accepted_diagnostic_prefix": 7,
+  "ack_journal_count": 7,
+  "train_frames": 7,
+  "val_frames": 0,
+  "training_admissible": false,
+  "diagnostic_failed": false,
+  "worker_still_live_at_shutdown": false,
+  "abort_reason": "TimeoutError: Capture ACK deadline; Incomplete durable accepted record set",
+  "gui_duration_ms": 5534.88,
+  "accepted_prefix_unique_rgb": 7,
+  "accepted_prefix_visible_target_labels": 65,
+  "accepted_prefix_target_class_counts": {
+    "app_notepad": 4,
+    "app_notes": 4,
+    "app_calc": 4,
+    "app_settings": 4,
+    "page_flip": 7,
+    "app_files": 3,
+    "app_calendar": 3,
+    "app_mail": 3,
+    "app_terminal": 3,
+    "notepad_editor": 1,
+    "notes_input": 1,
+    "notes_save": 1,
+    "notes_clear": 1,
+    "calc_0": 1,
+    "calc_1": 1,
+    "calc_2": 1,
+    "calc_3": 1,
+    "calc_4": 1,
+    "calc_5": 1,
+    "calc_6": 1,
+    "calc_7": 1,
+    "calc_8": 1,
+    "calc_9": 1,
+    "calc_plus": 1,
+    "calc_minus": 1,
+    "calc_mul": 1,
+    "calc_eq": 1,
+    "calc_clear": 1,
+    "slider_start": 2,
+    "slider_end": 2,
+    "slider_knob": 2,
+    "toggle_sync": 1,
+    "toggle_notify": 1,
+    "toggle_turbo": 1,
+    "modal_dismiss": 1,
+    "modal_confirm": 1
+  },
+  "accepted_prefix": [
+    {
+      "generation": 1,
+      "spec": {
+        "scene_id": "wgc-balanced-train-83000",
+        "split": "train",
+        "seed": 83000,
+        "layout_family": "left_wide",
+        "font_family": "Segoe UI",
+        "app": "none",
+        "state": "unfocused",
+        "page": 0,
+        "theme": 0,
+        "slider_value": 85,
+        "toggles": [
+          false,
+          true,
+          false
+        ]
+      },
+      "rgb_sha256": "f61bbd734619f5d79643bb58fa1aebb276561afab936b5217097c66c89711b86",
+      "ack_journal_sha256": "6462d5d52719905b507b6f2576c85b9b185205ebcbd56ce5c0af1413621a1041",
+      "strict_qpc_pass": true,
+      "frame_before_end_ms": 8.3109,
+      "capture_span_ms": 19.2062,
+      "provider_call_ms": 194.602,
+      "ready_to_ack_ms": 217.097,
+      "ack_to_durable_ms": 37.362,
+      "target_count": 5,
+      "duplicate_vs_prior_reviewed_smoke_diagnostic_old_prefix": false
+    },
+    {
+      "generation": 2,
+      "spec": {
+        "scene_id": "wgc-balanced-train-83001",
+        "split": "train",
+        "seed": 83001,
+        "layout_family": "left_wide",
+        "font_family": "Tahoma",
+        "app": "notepad",
+        "state": "saved",
+        "page": 1,
+        "theme": 2,
+        "slider_value": 48,
+        "toggles": [
+          true,
+          true,
+          false
+        ]
+      },
+      "rgb_sha256": "9c459c351d790cc00a3e105f429a6736cfb0bed89be466e1aba221386e419889",
+      "ack_journal_sha256": "2823dcf4c5f88b1917b34e2b2e6f26a2645433a60670bedb25d33e12367fa5ca",
+      "strict_qpc_pass": true,
+      "frame_before_end_ms": 14.8502,
+      "capture_span_ms": 22.594,
+      "provider_call_ms": 146.079,
+      "ready_to_ack_ms": 185.51,
+      "ack_to_durable_ms": 22.46,
+      "target_count": 6,
+      "duplicate_vs_prior_reviewed_smoke_diagnostic_old_prefix": false
+    },
+    {
+      "generation": 3,
+      "spec": {
+        "scene_id": "wgc-balanced-train-83002",
+        "split": "train",
+        "seed": 83002,
+        "layout_family": "left_narrow",
+        "font_family": "Segoe UI",
+        "app": "notes",
+        "state": "ready",
+        "page": 0,
+        "theme": 2,
+        "slider_value": 40,
+        "toggles": [
+          false,
+          true,
+          true
+        ]
+      },
+      "rgb_sha256": "288cfef53910f0d77bdd34ed2add47d4f9163188660688a866df02dde9df1a73",
+      "ack_journal_sha256": "cbfb2acb19d253c6c9a70efa7fd9fb02a80aa671ad1ecc23d3a0a5716943ac13",
+      "strict_qpc_pass": true,
+      "frame_before_end_ms": 11.3362,
+      "capture_span_ms": 22.1817,
+      "provider_call_ms": 147.246,
+      "ready_to_ack_ms": 170.831,
+      "ack_to_durable_ms": 43.32,
+      "target_count": 8,
+      "duplicate_vs_prior_reviewed_smoke_diagnostic_old_prefix": false
+    },
+    {
+      "generation": 4,
+      "spec": {
+        "scene_id": "wgc-balanced-train-83003",
+        "split": "train",
+        "seed": 83003,
+        "layout_family": "left_wide",
+        "font_family": "Tahoma",
+        "app": "calc",
+        "state": "busy",
+        "page": 1,
+        "theme": 1,
+        "slider_value": 50,
+        "toggles": [
+          true,
+          false,
+          true
+        ]
+      },
+      "rgb_sha256": "dd0e8b6285b330d6b697e93e7e5cca46c26d8aa0c9b2b86febaf49f193137f21",
+      "ack_journal_sha256": "86cc12800557ce82006d4ec5e42eaa15481084f07561d4bea56f7827b9e89319",
+      "strict_qpc_pass": true,
+      "frame_before_end_ms": 14.288,
+      "capture_span_ms": 22.238,
+      "provider_call_ms": 145.761,
+      "ready_to_ack_ms": 169.305,
+      "ack_to_durable_ms": 23.636,
+      "target_count": 23,
+      "duplicate_vs_prior_reviewed_smoke_diagnostic_old_prefix": false
+    },
+    {
+      "generation": 5,
+      "spec": {
+        "scene_id": "wgc-balanced-train-83004",
+        "split": "train",
+        "seed": 83004,
+        "layout_family": "left_narrow",
+        "font_family": "Tahoma",
+        "app": "settings",
+        "state": "ready",
+        "page": 0,
+        "theme": 2,
+        "slider_value": 77,
+        "toggles": [
+          false,
+          true,
+          true
+        ]
+      },
+      "rgb_sha256": "06f53479f2cffa63d81755385b61732d7b1d0baf29921d2ab4bad325846d5aaf",
+      "ack_journal_sha256": "5bc80136eb9a8429b452f6eab800c4ca4dfc63b5546d382c37cec62b08e51acb",
+      "strict_qpc_pass": true,
+      "frame_before_end_ms": 10.2889,
+      "capture_span_ms": 20.5764,
+      "provider_call_ms": 148.421,
+      "ready_to_ack_ms": 171.638,
+      "ack_to_durable_ms": 39.981,
+      "target_count": 11,
+      "duplicate_vs_prior_reviewed_smoke_diagnostic_old_prefix": false
+    },
+    {
+      "generation": 6,
+      "spec": {
+        "scene_id": "wgc-balanced-train-83005",
+        "split": "train",
+        "seed": 83005,
+        "layout_family": "left_wide",
+        "font_family": "Tahoma",
+        "app": "files",
+        "state": "modal",
+        "page": 1,
+        "theme": 2,
+        "slider_value": 43,
+        "toggles": [
+          true,
+          false,
+          false
+        ]
+      },
+      "rgb_sha256": "9b6f8c9d918e96d3c57399d94512c4aba0a1812b5ce8f3a7d31d409bd1699cc4",
+      "ack_journal_sha256": "8e9116df743f47e2dae5c06ef4a2c59890e84238e444673242bdc4496d70eff6",
+      "strict_qpc_pass": true,
+      "frame_before_end_ms": 12.0154,
+      "capture_span_ms": 18.3254,
+      "provider_call_ms": 145.102,
+      "ready_to_ack_ms": 169.298,
+      "ack_to_durable_ms": 43.648,
+      "target_count": 7,
+      "duplicate_vs_prior_reviewed_smoke_diagnostic_old_prefix": false
+    },
+    {
+      "generation": 7,
+      "spec": {
+        "scene_id": "wgc-balanced-train-83006",
+        "split": "train",
+        "seed": 83006,
+        "layout_family": "left_wide",
+        "font_family": "Segoe UI",
+        "app": "calendar",
+        "state": "saved",
+        "page": 0,
+        "theme": 1,
+        "slider_value": 65,
+        "toggles": [
+          false,
+          false,
+          false
+        ]
+      },
+      "rgb_sha256": "33d6577b60618c1bf4309f8cb66ee9dcb2bb738d07e858d0915d625897831607",
+      "ack_journal_sha256": "d21ca68af8d718e0533733a6c93d168dea3176bbfbb1d883b22846a10ceb5aba",
+      "strict_qpc_pass": true,
+      "frame_before_end_ms": 6.6531,
+      "capture_span_ms": 13.6273,
+      "provider_call_ms": 141.971,
+      "ready_to_ack_ms": 166.793,
+      "ack_to_durable_ms": 22.321,
+      "target_count": 5,
+      "duplicate_vs_prior_reviewed_smoke_diagnostic_old_prefix": false
+    }
+  ],
+  "gen8_trace": {
+    "ready_at": 1131.8110596,
+    "provider_capture_start": 1131.8113405,
+    "gui_abort_at": 1134.8116336,
+    "provider_failure_at": 1134.8350742,
+    "ready_to_gui_abort_ms": 3000.574,
+    "provider_transaction_ms": 3023.734,
+    "provider_failure_after_gui_abort_ms": 23.441,
+    "provider_failure_detail": "WgcBoundaryError: Owned WGC helper deadline exceeded",
+    "frame_received": false,
+    "candidate_persisted": false,
+    "ack_queued": false,
+    "structured_qpc_rejection": false,
+    "typed_strict_helper_future_error": false
+  },
+  "provider_events": [
+    {
+      "stage": "provider_arm_start",
+      "generation": 0,
+      "at": 1129.2458631,
+      "detail": ""
+    },
+    {
+      "stage": "provider_armed",
+      "generation": 0,
+      "at": 1129.2669057,
+      "detail": ""
+    },
+    {
+      "stage": "provider_capture_start",
+      "generation": 1,
+      "at": 1129.4011542,
+      "detail": ""
+    },
+    {
+      "stage": "provider_frame_received",
+      "generation": 1,
+      "at": 1129.5957563,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_write_start",
+      "generation": 1,
+      "at": 1129.6006877,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_persisted",
+      "generation": 1,
+      "at": 1129.6161343,
+      "detail": ""
+    },
+    {
+      "stage": "ack_queued",
+      "generation": 1,
+      "at": 1129.6162669,
+      "detail": "candidate"
+    },
+    {
+      "stage": "accepted_journal_durable",
+      "generation": 1,
+      "at": 1129.6553234,
+      "detail": ""
+    },
+    {
+      "stage": "provider_capture_start",
+      "generation": 2,
+      "at": 1129.7896242,
+      "detail": ""
+    },
+    {
+      "stage": "provider_frame_received",
+      "generation": 2,
+      "at": 1129.9357032,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_write_start",
+      "generation": 2,
+      "at": 1129.9405193,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_persisted",
+      "generation": 2,
+      "at": 1129.9599692,
+      "detail": ""
+    },
+    {
+      "stage": "ack_queued",
+      "generation": 2,
+      "at": 1129.9600936,
+      "detail": "candidate"
+    },
+    {
+      "stage": "accepted_journal_durable",
+      "generation": 2,
+      "at": 1129.99698,
+      "detail": ""
+    },
+    {
+      "stage": "provider_capture_start",
+      "generation": 3,
+      "at": 1130.1302455,
+      "detail": ""
+    },
+    {
+      "stage": "provider_frame_received",
+      "generation": 3,
+      "at": 1130.2774914,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_write_start",
+      "generation": 3,
+      "at": 1130.2824279,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_persisted",
+      "generation": 3,
+      "at": 1130.2958561,
+      "detail": ""
+    },
+    {
+      "stage": "ack_queued",
+      "generation": 3,
+      "at": 1130.2959723,
+      "detail": "candidate"
+    },
+    {
+      "stage": "accepted_journal_durable",
+      "generation": 3,
+      "at": 1130.3440236,
+      "detail": ""
+    },
+    {
+      "stage": "provider_capture_start",
+      "generation": 4,
+      "at": 1130.4738251,
+      "detail": ""
+    },
+    {
+      "stage": "provider_frame_received",
+      "generation": 4,
+      "at": 1130.6195865,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_write_start",
+      "generation": 4,
+      "at": 1130.6247509,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_persisted",
+      "generation": 4,
+      "at": 1130.6363155,
+      "detail": ""
+    },
+    {
+      "stage": "ack_queued",
+      "generation": 4,
+      "at": 1130.6364339,
+      "detail": "candidate"
+    },
+    {
+      "stage": "accepted_journal_durable",
+      "generation": 4,
+      "at": 1130.6662488,
+      "detail": ""
+    },
+    {
+      "stage": "provider_capture_start",
+      "generation": 5,
+      "at": 1130.8009377,
+      "detail": ""
+    },
+    {
+      "stage": "provider_frame_received",
+      "generation": 5,
+      "at": 1130.9493586,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_write_start",
+      "generation": 5,
+      "at": 1130.9542935,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_persisted",
+      "generation": 5,
+      "at": 1130.9655098,
+      "detail": ""
+    },
+    {
+      "stage": "ack_queued",
+      "generation": 5,
+      "at": 1130.9656181,
+      "detail": "candidate"
+    },
+    {
+      "stage": "accepted_journal_durable",
+      "generation": 5,
+      "at": 1131.0117882,
+      "detail": ""
+    },
+    {
+      "stage": "provider_capture_start",
+      "generation": 6,
+      "at": 1131.1449037,
+      "detail": ""
+    },
+    {
+      "stage": "provider_frame_received",
+      "generation": 6,
+      "at": 1131.2900054,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_write_start",
+      "generation": 6,
+      "at": 1131.2944249,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_persisted",
+      "generation": 6,
+      "at": 1131.3058935,
+      "detail": ""
+    },
+    {
+      "stage": "ack_queued",
+      "generation": 6,
+      "at": 1131.3060134,
+      "detail": "candidate"
+    },
+    {
+      "stage": "accepted_journal_durable",
+      "generation": 6,
+      "at": 1131.3571525,
+      "detail": ""
+    },
+    {
+      "stage": "provider_capture_start",
+      "generation": 7,
+      "at": 1131.488196,
+      "detail": ""
+    },
+    {
+      "stage": "provider_frame_received",
+      "generation": 7,
+      "at": 1131.6301668,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_write_start",
+      "generation": 7,
+      "at": 1131.6350517,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_persisted",
+      "generation": 7,
+      "at": 1131.6467163,
+      "detail": ""
+    },
+    {
+      "stage": "ack_queued",
+      "generation": 7,
+      "at": 1131.6468365,
+      "detail": "candidate"
+    },
+    {
+      "stage": "accepted_journal_durable",
+      "generation": 7,
+      "at": 1131.6765882,
+      "detail": ""
+    },
+    {
+      "stage": "provider_capture_start",
+      "generation": 8,
+      "at": 1131.8113405,
+      "detail": ""
+    },
+    {
+      "stage": "provider_failure",
+      "generation": 8,
+      "at": 1134.8350742,
+      "detail": "WgcBoundaryError: Owned WGC helper deadline exceeded"
+    },
+    {
+      "stage": "provider_close_start",
+      "generation": 7,
+      "at": 1134.8350897,
+      "detail": ""
+    },
+    {
+      "stage": "provider_closed",
+      "generation": 7,
+      "at": 1134.8350925,
+      "detail": ""
+    }
+  ],
+  "gui_events": [
+    {
+      "kind": "schedule_start",
+      "generation": 1,
+      "at": 1129.2767533,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 1,
+      "at": 1129.2803032,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 1,
+      "at": 1129.3395002,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 1,
+      "at": 1129.4009112,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 1,
+      "at": 1129.6179836,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 2,
+      "at": 1129.6712022,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 2,
+      "at": 1129.7280105,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 2,
+      "at": 1129.7890686,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 2,
+      "at": 1129.9745387,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 3,
+      "at": 1130.0070791,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 3,
+      "at": 1130.0678645,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 3,
+      "at": 1130.129899,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 3,
+      "at": 1130.3007179,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 4,
+      "at": 1130.3582313,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 4,
+      "at": 1130.4114416,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 4,
+      "at": 1130.4733495,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 4,
+      "at": 1130.6426259,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 5,
+      "at": 1130.6766132,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 5,
+      "at": 1130.7385449,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 5,
+      "at": 1130.8002384,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 5,
+      "at": 1130.9718226,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 6,
+      "at": 1131.0226137,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 6,
+      "at": 1131.0814264,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 6,
+      "at": 1131.1442749,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 6,
+      "at": 1131.3135195,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 7,
+      "at": 1131.3615375,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 7,
+      "at": 1131.4252789,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 7,
+      "at": 1131.487541,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 7,
+      "at": 1131.6542805,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 8,
+      "at": 1131.6873609,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 8,
+      "at": 1131.7500676,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 8,
+      "at": 1131.8110596,
+      "detail": ""
+    },
+    {
+      "kind": "abort",
+      "generation": 8,
+      "at": 1134.8116336,
+      "detail": "TimeoutError: Capture ACK deadline"
+    }
+  ],
+  "postflight": {
+    "remaining_owned_capture_processes": 0,
+    "gpu_temperature_c": 48.44,
+    "gpu_memory_used_mib": 1255,
+    "gpu_util_percent": 8,
+    "post_boot_relevant_warning_events": 0
+  },
+  "interpretation": "GUI remained responsive and aborted exactly at READY ACK deadline. Parent provider helper transaction timed out before any returned FRAME/validation/NPZ/ACK, so observed stall is upstream helper/transport, not proven GUI or disk persistence. Exact native D3D/item/framepool/readback/pipe or future-discard substage is unknown; no structured future error received, and parent timeout can win race. No data admission.",
+  "next_architecture_proposal": {
+    "device_reuse": "Lazy D3D device/context/fixed staging shared only inside one exact owned helper; create/close owned item, framepool and session per READY; no capture between READY and all owner/input/Job gates unchanged. Device churn hypothesis unproven.",
+    "bounded_stage_trace": "Separate drained bounded numeric stderr stage/timing stream (device/item/start/get-frame/readback/close/emit), no token/pixels, no stdout FRAME mixing; retain last stage on timeout.",
+    "absolute_deadline": "Transmit shared QPC READY absolute deadline and subtract fixed response reserve inside original parent3s/outer14s; do not extend. Helper computes remaining at receive, exact Job terminates any native stall. CPU mocks/independent review before any further native test."
+  }
+}

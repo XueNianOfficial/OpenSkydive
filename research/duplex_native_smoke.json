@@ -153,6 +153,26 @@
       "complete": false,
       "result": "aborted_on_owned_worker_reply_timeout",
       "usable_for_meaningful_training": false
+    },
+    "post_ipc_fix": {
+      "path": "artifacts/duplex/native_targeted_ipcfix_20261225",
+      "planned_train": 48,
+      "planned_val": 24,
+      "actual_train": 2,
+      "actual_val": 1,
+      "train_seeds": [
+        41000,
+        41001
+      ],
+      "val_seeds": [
+        91000
+      ],
+      "app": "calc",
+      "transition_pairs": 0,
+      "receipt_pairs": 0,
+      "complete": false,
+      "result": "reset failed after 8.002s: workbench request expired before GUI execution",
+      "usable_for_meaningful_training": false
     }
   },
   "conclusion": "Owned-window native capture and one physical guarded launcher page flip passed in the live local Windows test after manual user focus. Two targeted native message routes produced no effect, and the incomplete passive corpus is not sufficient for training. Physical smoke used an oracle target coordinate, not model inference; it is not an autonomous benchmark or trainable causal example.",

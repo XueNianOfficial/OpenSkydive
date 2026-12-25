@@ -1,0 +1,209 @@
+{
+  "scope": "One fresh planned 10/6 WGC reliability pilot after four-scene smoke; failed closed at generation 2; no training, no retry, no input/actions.",
+  "pre_run_commit": "dfab723",
+  "run_id": "f97b3ac947ba46e9b34fbda4e8bdabe3",
+  "domain": "native_singlewindow_wgc_passive_v1",
+  "helper_sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+  "planned_count": 16,
+  "planned_train": 10,
+  "planned_val": 6,
+  "exit_code": 2,
+  "outer_timeout": false,
+  "final_manifest_present": true,
+  "complete": false,
+  "accepted_diagnostic_prefix": 1,
+  "durable_ack_journal_count": 1,
+  "training_admissible": false,
+  "worker_still_live_at_shutdown": false,
+  "diagnostic_failed": false,
+  "abort_reason": "RuntimeError: Capture writer failed generation 2: WgcBoundaryError: WGC frame stale or QPC causality invalid; Incomplete durable accepted record set",
+  "gui_protocol_duration_ms": 666.245,
+  "candidate_files": [
+    "generation-00001.npz"
+  ],
+  "first_accepted": {
+    "generation": 1,
+    "spec": {
+      "scene_id": "wgc-balanced-train-82000",
+      "split": "train",
+      "seed": 82000,
+      "layout_family": "left_narrow",
+      "font_family": "Tahoma",
+      "app": "none",
+      "state": "unfocused",
+      "page": 0,
+      "theme": 2,
+      "slider_value": 63,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    "rgb_sha256": "5468e327cab966072b55dfd4f37c58199a00f51df7ca7f32edaf9ed120c2ff6a",
+    "ack_journal_sha256": "36f6c4391143c7183a64c4d4900014e302bfdb053c81abad0263c817f94f88b3",
+    "unique_vs_prior_smoke": true,
+    "native_qpc_capture_ms": 21.802,
+    "ready_to_ack_ms": 215.0,
+    "qpc_proof": {
+      "ready_published_at": 2380.8682508,
+      "qpc_frame_100ns": 23810412770,
+      "qpc_capture_start_100ns": 23810327965,
+      "qpc_capture_end_100ns": 23810545989,
+      "received_at": 2381.0567408
+    }
+  },
+  "gui_events": [
+    {
+      "kind": "schedule_start",
+      "generation": 1,
+      "at": 2380.7415351,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 1,
+      "at": 2380.7426442,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 1,
+      "at": 2380.8051475,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 1,
+      "at": 2380.8682693,
+      "detail": ""
+    },
+    {
+      "kind": "ack_accepted",
+      "generation": 1,
+      "at": 2381.0832734,
+      "detail": ""
+    },
+    {
+      "kind": "render_applied",
+      "generation": 2,
+      "at": 2381.1332138,
+      "detail": ""
+    },
+    {
+      "kind": "witness_rendered",
+      "generation": 2,
+      "at": 2381.1902337,
+      "detail": ""
+    },
+    {
+      "kind": "ready_published",
+      "generation": 2,
+      "at": 2381.2530069,
+      "detail": ""
+    },
+    {
+      "kind": "abort",
+      "generation": 2,
+      "at": 2381.4077803,
+      "detail": "RuntimeError: Capture writer failed generation 2: WgcBoundaryError: WGC frame stale or QPC causality invalid"
+    }
+  ],
+  "provider_events": [
+    {
+      "stage": "provider_arm_start",
+      "generation": 0,
+      "at": 2380.7108151,
+      "detail": ""
+    },
+    {
+      "stage": "provider_armed",
+      "generation": 0,
+      "at": 2380.7316083,
+      "detail": ""
+    },
+    {
+      "stage": "provider_capture_start",
+      "generation": 1,
+      "at": 2380.8683913,
+      "detail": ""
+    },
+    {
+      "stage": "provider_frame_received",
+      "generation": 1,
+      "at": 2381.0607062,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_write_start",
+      "generation": 1,
+      "at": 2381.0652845,
+      "detail": ""
+    },
+    {
+      "stage": "candidate_persisted",
+      "generation": 1,
+      "at": 2381.0807676,
+      "detail": ""
+    },
+    {
+      "stage": "ack_queued",
+      "generation": 1,
+      "at": 2381.0809491,
+      "detail": "candidate"
+    },
+    {
+      "stage": "accepted_journal_durable",
+      "generation": 1,
+      "at": 2381.1185491,
+      "detail": ""
+    },
+    {
+      "stage": "provider_capture_start",
+      "generation": 2,
+      "at": 2381.2531551,
+      "detail": ""
+    },
+    {
+      "stage": "provider_failure",
+      "generation": 2,
+      "at": 2381.4070471,
+      "detail": "WgcBoundaryError: WGC frame stale or QPC causality invalid"
+    },
+    {
+      "stage": "ack_queued",
+      "generation": 2,
+      "at": 2381.4071773,
+      "detail": "failure"
+    },
+    {
+      "stage": "provider_close_start",
+      "generation": 1,
+      "at": 2381.4071797,
+      "detail": ""
+    },
+    {
+      "stage": "provider_closed",
+      "generation": 1,
+      "at": 2381.4071823,
+      "detail": ""
+    }
+  ],
+  "rejection_analysis": {
+    "proven_stage": "Parsed FRAME reached Python compound QPC gate before separate last-stamp monotonicity and before witness/NPZ acceptance.",
+    "existing_gate": "ready_qpc <= frame_stamp <= capture_end AND ready_qpc <= capture_begin <= capture_end <= parent_receive_qpc + 100000",
+    "rejected_header_values_persisted": false,
+    "exact_failed_subpredicate": "unknown: previous generic error lacks rejected FRAME timing values",
+    "hypothesis_not_proven": "C++ helper allows frame_stamp <= capture_end + 100000; Python requires frame_stamp <= capture_end. This stricter boundary mismatch is one plausible predicate failure, not established as actual gen2 cause.",
+    "diagnostic_change": "Post-run provider logs failed named inequality/inequalities and raw numeric QPC timing in error; no pixels, challenge or window metadata, exact original acceptance/tolerance preserved. Separate monotonic rejection now names frame and previous stamp. No native retry.",
+    "future_direction": "Align helper emission with strict Python predicate, discard future-timestamp frame within existing deadline, and verify exact timebase through diagnostics; do not relax Python gate or promote stale frames."
+  },
+  "postflight": {
+    "remaining_owned_capture_processes": 0,
+    "gpu_temperature_c": 47.39,
+    "gpu_memory_used_mib": 1218,
+    "gpu_util_percent": 2,
+    "post_boot_relevant_warning_events": 0
+  },
+  "independent_audit": "e7b5bd3: valid one diagnostic prefix only; incomplete, 0 training-eligible records"
+}

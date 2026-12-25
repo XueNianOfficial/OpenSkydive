@@ -40,6 +40,26 @@ class WgcBoundaryError(RuntimeError):
     """A live owned-session or freshness boundary could not be proved."""
 
 
+def _validate_frame_qpc(ready_qpc: int, stamp: int, begin: int, end: int, received_at: float) -> None:
+    """Same original compound gate, with safe numeric diagnostics on rejection.
+
+    No tolerance, freshness or acceptance behavior is relaxed. The five checks
+    are exactly the original ready<=stamp<=end and ready<=begin<=end<=recv+100000.
+    Logging occurs only for a rejected owned helper FRAME, without raw pixels,
+    private challenge or window information.
+    """
+    recv_qpc=int(received_at*QPC_TICKS_PER_SECOND)
+    bad=[]
+    if stamp<ready_qpc:bad.append("frame_before_ready")
+    if stamp>end:bad.append("frame_after_capture_end")
+    if begin<ready_qpc:bad.append("capture_begin_before_ready")
+    if end<begin:bad.append("capture_end_before_begin")
+    if end>recv_qpc+100_000:bad.append("capture_end_after_receive_tolerance")
+    if bad:
+        raise WgcBoundaryError("WGC frame stale or QPC causality invalid ["+",".join(bad)+
+            f"] ready={ready_qpc} frame={stamp} begin={begin} end={end} recv={recv_qpc} tol=100000")
+
+
 @dataclass(frozen=True)
 class WindowAttestation:
     hwnd: int
@@ -503,11 +523,9 @@ class OwnedWgcProvider:
             stamp,w,h,n,begin,end=(int(x) for x in fields[1:])
             if (w,h,n)!=(ARENA_W,FULL_H,MAX_RGB_BYTES) or len(payload)!=n:
                 raise WgcBoundaryError("Exact 960x624 WGC RGB frame mismatch")
-            if not (ready_qpc<=stamp<=end and ready_qpc<=begin<=end
-                    <=int(received_at*QPC_TICKS_PER_SECOND)+100_000):
-                raise WgcBoundaryError("WGC frame stale or QPC causality invalid")
+            _validate_frame_qpc(ready_qpc,stamp,begin,end,received_at)
             if self._last_stamp is not None and stamp<=self._last_stamp:
-                raise WgcBoundaryError("Duplicate or nonmonotonic WGC frame QPC stamp")
+                raise WgcBoundaryError(f"Duplicate or nonmonotonic WGC frame QPC stamp frame={stamp} previous={self._last_stamp}")
             self._check_live(owner)
             full=np.frombuffer(payload,dtype=np.uint8).reshape(FULL_H,ARENA_W,3)
             marker=np.ascontiguousarray(full[:WITNESS_H]).copy()

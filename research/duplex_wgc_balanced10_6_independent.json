@@ -1,0 +1,42 @@
+{
+  "artifact": "artifacts/duplex/native_singlewindow_wgc_balanced10_6_20261226_v1",
+  "audit_command_exit_code": 1,
+  "scope": "Independent offline audit of a failed native passive WGC pilot; no retrial or data admission",
+  "helper_binary_hash_reverified": true,
+  "manifest_complete": false,
+  "planned_records": 16,
+  "verified_diagnostic_prefix_records": 1,
+  "unique_diagnostic_rgb_records": 1,
+  "orphan_frames": 0,
+  "orphan_journals": 0,
+  "accepted_prefix_integrity_faults": {},
+  "training_admitted_by_auditor": false,
+  "complete_provenance_for_localization": false,
+  "provenance_verified_localization_records": 0,
+  "visual_training_eligible_records": 0,
+  "causal_action_pairs": 0,
+  "causal_receipt_pairs": 0,
+  "abort": {
+    "generation": 2,
+    "reason": "RuntimeError: Capture writer failed generation 2: WgcBoundaryError: WGC frame stale or QPC causality invalid; Incomplete durable accepted record set",
+    "worker_still_live": false,
+    "diagnostic_failed": false,
+    "second_generation_persisted": false,
+    "exact_failing_QPC_predicate": "not established by persisted evidence; remain fail closed"
+  },
+  "diagnostic_prefix": {
+    "generation": 1,
+    "split": "train",
+    "seed": 82000,
+    "app": "none",
+    "state": "unfocused",
+    "layout_family": "left_narrow",
+    "font_family": "Tahoma",
+    "target_roi_count": 5,
+    "rgb_sha256": "5468e327cab966072b55dfd4f37c58199a00f51df7ca7f32edaf9ed120c2ff6a",
+    "exact_smoke_rgb_duplicates": 0,
+    "frame_after_ready_ms": 173.0262,
+    "ack_after_ready_ms": 215.0003
+  },
+  "interpretation": "The accepted prefix is valid diagnostic evidence only; the incomplete run is rejected as a whole. No held-out validation frames, no training promotion, no implicit retry."
+}

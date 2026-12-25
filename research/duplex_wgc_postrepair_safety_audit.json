@@ -88,5 +88,34 @@
       "explicit renewed parent authorization for one bounded four-scene diagnostic; no replay/retry, training disabled on prefix or rejected capture"
     ],
     "limitations": "No raw crash dumps, broad personal logs, system setting changes, or causality claims."
+  },
+  "candidate_followup_review": {
+    "review_scope": "Independent actual candidate diff, SHA256 verification, API-only native metadata/factory probe, pure C++ CPU policy test, Python fake transport/QPC regression and final parser. No real WGC session, D3D device, window, GPU workload, or user-input action.",
+    "strict_candidate": {
+      "artifact_relpath": "artifacts/duplex/wgc_owned_bridge_strict_qpc_v1/openskydive_wgc_owned.exe",
+      "sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+      "old_artifact_sha256_verified_unchanged": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+      "build_switch": "/DOPENSKYDIVE_WGC_STRICT_QPC_EMISSION=1",
+      "api_probe_flags": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "pure_policy_cases_passed": 4096
+    },
+    "independent_cpu_tests": {
+      "provider_qpc_and_strict_fake_passed": 40,
+      "final_integer_cap_strict_fake_passed": 8,
+      "note": "Final eight overlap the earlier subset; do not add to claim 48 distinct tests."
+    },
+    "static_review": "Strict native candidate enforces ready<=begin<=end and ready<=actual SystemRelativeTime<=end. Future candidate readback is discarded after closing owned frame; no FRAME/ACK, no retiming/artificial wait, same fixed native deadline, outer deadline and parent original five conditions unchanged. Ownership, exact own-window capture, no global input/force-focus/monitor fallback, input/occlusion/geometry guards, Job Object lifecycle and hash pin unchanged. Typed strict helper ERROR always rejects before any FRAME admission, verifies exact READY, fixed numeric fields and uint64 bounds; no retry.",
+    "evidence_limitations": [
+      "If future timestamp candidate rejected then a later candidate passes, current success FRAME protocol does not retain discarded count; success cannot prove discard occurred or identify old generation-2 predicate.",
+      "Parent transaction timeout may beat helper timeout ERROR arrival; generic timeout remains possible. No deadline extension.",
+      "Pure policy enumeration and API metadata probe are not a real native WGC reliability test."
+    ],
+    "conditional_verdict": "PASS for future separately authorized one bounded diagnostic only under stable postrepair PC and verified user idle: exact original 2+2 frozen scenes, <=14s, no retries/replay, non-training. Live HOLD remains in effect without renewed root authorization; no later health claim was sampled."
   }
 }

@@ -60,6 +60,10 @@ struct OwnedHandle {
 
 [[noreturn]] static void fail(char const* msg) { throw std::runtime_error(msg); }
 
+#ifdef OPENSKYDIVE_WGC_STRICT_QPC_EMISSION
+#include "strict_qpc_policy.h"
+#endif
+
 static uint64_t qpc100ns() {
     LARGE_INTEGER q{}, f{};
     if (!QueryPerformanceCounter(&q) || !QueryPerformanceFrequency(&f) || q.QuadPart < 0 || f.QuadPart <= 0)
@@ -308,8 +312,15 @@ public:
                                  uint64_t& started,uint64_t& ended) {
         owner.check();
         started=qpc100ns();
+#ifdef OPENSKYDIVE_WGC_STRICT_QPC_EMISSION
+        if (ready>started || started-ready>3*kTicksPerSecond || timeout_ms<1||timeout_ms>3000)
+            fail("Invalid fresh READY time or capture budget");
+        uint64_t last_future_stamp=0,last_future_end=0;
+        unsigned future_discard_count=0;
+#else
         if (ready>started+100000ULL || started-ready>3*kTicksPerSecond || timeout_ms<1||timeout_ms>3000)
             fail("Invalid fresh READY time or capture budget");
+#endif
         auto deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(timeout_ms);
         while (std::chrono::steady_clock::now()<deadline) {
             owner.check();
@@ -359,10 +370,33 @@ public:
             latest.Close();
             owner.check();
             ended=qpc100ns();
+#ifdef OPENSKYDIVE_WGC_STRICT_QPC_EMISSION
+            if (ended<started) fail("WGC frame missed capture deadline");
+            const bool expired=std::chrono::steady_clock::now()>=deadline;
+            const auto decision=wgc_strict_qpc::decide(ready,stamp,started,ended);
+            if (decision==wgc_strict_qpc::Decision::frame_after_end) {
+                // This RGB candidate has already been read back and its owned
+                // frame closed. Never emit it, alter QPC, or wait to relabel end.
+                // The same original deadline bounds any next compositor frame.
+                last_future_stamp=stamp;last_future_end=ended;++future_discard_count;
+                if (expired) break;
+                continue;
+            }
+            if (expired||decision!=wgc_strict_qpc::Decision::accept)
+                fail("WGC frame missed capture deadline");
+#else
             if (stamp>ended+100000ULL||ended<started||std::chrono::steady_clock::now()>=deadline)
                 fail("WGC frame missed capture deadline");
+#endif
             return rgb;
         }
+#ifdef OPENSKYDIVE_WGC_STRICT_QPC_EMISSION
+        if (future_discard_count) {
+            throw std::runtime_error(std::string("WGC strict_future_frame_timeout ready=")+std::to_string(ready)+
+                " frame="+std::to_string(last_future_stamp)+" begin="+std::to_string(started)+
+                " end="+std::to_string(last_future_end)+" discarded="+std::to_string(future_discard_count));
+        }
+#endif
         fail("No fresh exact-owned WGC frame before deadline");
     }
 };

@@ -57,6 +57,16 @@ def status_event(stage:str,generation:int,detail:str|dict,at:float)->dict:
                 (detail['previous_frame_qpc_100ns'] is not None and type(detail['previous_frame_qpc_100ns']) is not int)):
             raise ValueError('Malformed structured WGC QPC rejection diagnostic')
         event.update(detail='strict QPC rejection; numeric fields retained',qpc_rejection={**detail,'reason_codes':list(detail['reason_codes'])})
+    elif stage=='provider_helper_future_rejection':
+        fields={'schema_version','reason_code','ready_qpc_100ns','last_frame_qpc_100ns','capture_begin_qpc_100ns',
+                'capture_end_qpc_100ns','discarded_count','parent_receive_qpc_100ns','received_after_ready_deadline'}
+        if (not isinstance(detail,dict) or set(detail)!=fields or type(detail['schema_version']) is not int or detail['schema_version']!=1
+                or detail['reason_code']!='helper_future_frame_discard_timeout' or
+                any(type(detail[k]) is not int for k in fields-{'schema_version','reason_code','received_after_ready_deadline'}) or
+                type(detail['received_after_ready_deadline']) is not bool or
+                not detail['ready_qpc_100ns']<=detail['capture_begin_qpc_100ns']<=detail['capture_end_qpc_100ns']<detail['last_frame_qpc_100ns'] or
+                not 1<=detail['discarded_count']<=100000):raise ValueError('Malformed strict helper future rejection diagnostic')
+        event.update(detail='strict helper rejected future frame(s); numeric fields retained',helper_future_rejection=dict(detail))
     else:
         if not isinstance(detail,str):raise ValueError('Unexpected structured status payload')
         event['detail']=detail[:300]

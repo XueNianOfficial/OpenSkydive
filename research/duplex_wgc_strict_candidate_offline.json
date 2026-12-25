@@ -1,0 +1,47 @@
+{
+  "scope": "Offline strict QPC helper compile and independent API-only probe; no WGC capture, D3D session/device, model training or UI.",
+  "original_helper": {
+    "path": "artifacts/duplex/wgc_owned_bridge/openskydive_wgc_owned.exe",
+    "sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+    "preserved": true
+  },
+  "strict_candidate": {
+    "path": "artifacts/duplex/wgc_owned_bridge_strict_qpc_v1/openskydive_wgc_owned.exe",
+    "sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+    "build_switch": "-StrictQpcCandidate",
+    "compile_macro": "OPENSKYDIVE_WGC_STRICT_QPC_EMISSION=1",
+    "pure_cpp_policy_cases_passed": 4096,
+    "independent_api_probe_passed": 5,
+    "independent_api_probe_scope": "API metadata/activation factory only, no capture/device/session",
+    "source_sha256": {
+      "tools/native_wgc_helper/wgc_owned_helper.cpp": "6bd912c2527d86984eda10913f817cc6f8fa5eed7becc3f05bdd265e7ae5a3de",
+      "tools/native_wgc_helper/strict_qpc_policy.h": "87664aea42bd397ad26566f85aac186d9414359def2caeb0de5a7c2578b69a55",
+      "tools/native_wgc_helper/strict_qpc_policy_test.cpp": "2d9ed51ade95addb2b176ad16762f390f6f1447ea63a7699ae9e4e56aee048ca",
+      "tools/native_wgc_helper/build.ps1": "71f575a9d6cc63c88b52557bea57b5bfb334b90592689e3916a1fef7c497b923",
+      "openskydive/duplex/wgc_owned_provider.py": "fa98776ad44f4479e5c73c32838e81b97ef9577cb47b367cb503eea5d27c83c4",
+      "openskydive/duplex/passive_scene_wgc.py": "d26b7809731f2ed1bb54bcbe1d8bc26a3beb2455ca3f5b54b256cf15ff7bc39f",
+      "openskydive/duplex/passive_scene_wgc_tk.py": "cc488dc656a392a89fce180e65948861bf565a667a374a8a3c2c473c2d995076"
+    }
+  },
+  "strict_semantics": "Discard stamp>end without emitting FRAME; no QPC modification, tolerance relaxation, deadline extension or scene retry. Same original capture deadline and exact parent gate.",
+  "controlled_timeout_diagnostics": "Fixed numeric helper ERROR validated and emitted as separate structured reject-only status; parent hard timeout can win first, yielding unresolved generic timeout. A successful FRAME does not publish prior discard count and cannot prove old root cause.",
+  "clock_probe_reports": [
+    "research/duplex_wgc_qpc_clock_probe.json",
+    "research/duplex_wgc_qpc_clock_probe_refined.json"
+  ],
+  "clock_summary": {
+    "frequency_hz": 10000000,
+    "same_process_native_bracket_passes_per_run": [
+      256,
+      256
+    ],
+    "cross_process_bracket_passes_per_run": [
+      32,
+      32
+    ],
+    "refined_float_floor_max_outside_ticks": 1,
+    "refined_float_ceil_max_outside_ticks": 0
+  },
+  "historical_diagnostic_plan": "research/duplex_wgc_qpc_diagnostic_plan.json (2 train/2 val original exact indices 1,2,11,12, no training)",
+  "recommendation": "First separately authorized diagnostic should use old b65 to reproduce unknown historical predicate with newly structured timing; strict f43 remains candidate for evidence-driven comparison. No live trial herein."
+}

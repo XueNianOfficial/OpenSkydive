@@ -1,0 +1,596 @@
+{
+  "scope": "CPU-only actual QPC/perf_counter timebase; no capture, WGC helper, D3D or GPU",
+  "clock_implementation": "QueryPerformanceCounter()",
+  "local_frequency_hz": [
+    10000000
+  ],
+  "local_samples": 256,
+  "local_native_bracket_passes": 256,
+  "local_float_floor_bracket_passes": 240,
+  "local_float_ceil_bracket_passes": 256,
+  "local_bracket_width_ticks_median": 2.0,
+  "local_bracket_width_ticks_max": 23.0,
+  "cross_process_samples": 32,
+  "cross_native_parent_bracket_passes": 32,
+  "cross_child_native_bracket_passes": 32,
+  "cross_parent_bracket_width_ticks_median": 747.0,
+  "cross_rows": [
+    {
+      "round": 1,
+      "parent_before_ns": 399182094200,
+      "parent_after_ns": 399182248500,
+      "child": {
+        "native_100ns": 3991821862,
+        "frequency": 10000000,
+        "counter": 3991821862,
+        "before_ns": 399182183900,
+        "after_ns": 399182186300,
+        "float_floor_100ns": 3991821840,
+        "float_ceil_100ns": 3991821841,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 2,
+      "parent_before_ns": 399182250300,
+      "parent_after_ns": 399182366600,
+      "child": {
+        "native_100ns": 3991822668,
+        "frequency": 10000000,
+        "counter": 3991822668,
+        "before_ns": 399182266300,
+        "after_ns": 399182267000,
+        "float_floor_100ns": 3991822665,
+        "float_ceil_100ns": 3991822666,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 3,
+      "parent_before_ns": 399182368000,
+      "parent_after_ns": 399182472100,
+      "child": {
+        "native_100ns": 3991823810,
+        "frequency": 10000000,
+        "counter": 3991823810,
+        "before_ns": 399182380600,
+        "after_ns": 399182381100,
+        "float_floor_100ns": 3991823807,
+        "float_ceil_100ns": 3991823807,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 4,
+      "parent_before_ns": 399182473400,
+      "parent_after_ns": 399182550100,
+      "child": {
+        "native_100ns": 3991824875,
+        "frequency": 10000000,
+        "counter": 3991824875,
+        "before_ns": 399182487100,
+        "after_ns": 399182487600,
+        "float_floor_100ns": 3991824872,
+        "float_ceil_100ns": 3991824873,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 5,
+      "parent_before_ns": 399182550600,
+      "parent_after_ns": 399182630700,
+      "child": {
+        "native_100ns": 3991825603,
+        "frequency": 10000000,
+        "counter": 3991825603,
+        "before_ns": 399182559900,
+        "after_ns": 399182560500,
+        "float_floor_100ns": 3991825601,
+        "float_ceil_100ns": 3991825601,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 6,
+      "parent_before_ns": 399182631400,
+      "parent_after_ns": 399182709900,
+      "child": {
+        "native_100ns": 3991826414,
+        "frequency": 10000000,
+        "counter": 3991826414,
+        "before_ns": 399182641000,
+        "after_ns": 399182641500,
+        "float_floor_100ns": 3991826411,
+        "float_ceil_100ns": 3991826411,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 7,
+      "parent_before_ns": 399182710300,
+      "parent_after_ns": 399182782300,
+      "child": {
+        "native_100ns": 3991827191,
+        "frequency": 10000000,
+        "counter": 3991827191,
+        "before_ns": 399182718800,
+        "after_ns": 399182719300,
+        "float_floor_100ns": 3991827189,
+        "float_ceil_100ns": 3991827189,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 8,
+      "parent_before_ns": 399182782600,
+      "parent_after_ns": 399182857200,
+      "child": {
+        "native_100ns": 3991827917,
+        "frequency": 10000000,
+        "counter": 3991827917,
+        "before_ns": 399182791300,
+        "after_ns": 399182791900,
+        "float_floor_100ns": 3991827914,
+        "float_ceil_100ns": 3991827914,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 9,
+      "parent_before_ns": 399182857400,
+      "parent_after_ns": 399182929000,
+      "child": {
+        "native_100ns": 3991828659,
+        "frequency": 10000000,
+        "counter": 3991828659,
+        "before_ns": 399182865600,
+        "after_ns": 399182866000,
+        "float_floor_100ns": 3991828657,
+        "float_ceil_100ns": 3991828657,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 10,
+      "parent_before_ns": 399182930000,
+      "parent_after_ns": 399183011600,
+      "child": {
+        "native_100ns": 3991829411,
+        "frequency": 10000000,
+        "counter": 3991829411,
+        "before_ns": 399182940700,
+        "after_ns": 399182941200,
+        "float_floor_100ns": 3991829408,
+        "float_ceil_100ns": 3991829408,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 11,
+      "parent_before_ns": 399183012200,
+      "parent_after_ns": 399183089500,
+      "child": {
+        "native_100ns": 3991830212,
+        "frequency": 10000000,
+        "counter": 3991830212,
+        "before_ns": 399183020800,
+        "after_ns": 399183021300,
+        "float_floor_100ns": 3991830208,
+        "float_ceil_100ns": 3991830209,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 12,
+      "parent_before_ns": 399183090800,
+      "parent_after_ns": 399183177000,
+      "child": {
+        "native_100ns": 3991830998,
+        "frequency": 10000000,
+        "counter": 3991830998,
+        "before_ns": 399183099400,
+        "after_ns": 399183100000,
+        "float_floor_100ns": 3991830995,
+        "float_ceil_100ns": 3991830996,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 13,
+      "parent_before_ns": 399183177700,
+      "parent_after_ns": 399183257500,
+      "child": {
+        "native_100ns": 3991831874,
+        "frequency": 10000000,
+        "counter": 3991831874,
+        "before_ns": 399183187200,
+        "after_ns": 399183187600,
+        "float_floor_100ns": 3991831872,
+        "float_ceil_100ns": 3991831872,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 14,
+      "parent_before_ns": 399183258000,
+      "parent_after_ns": 399183334300,
+      "child": {
+        "native_100ns": 3991832677,
+        "frequency": 10000000,
+        "counter": 3991832677,
+        "before_ns": 399183267300,
+        "after_ns": 399183267800,
+        "float_floor_100ns": 3991832674,
+        "float_ceil_100ns": 3991832674,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 15,
+      "parent_before_ns": 399183335800,
+      "parent_after_ns": 399183402300,
+      "child": {
+        "native_100ns": 3991833450,
+        "frequency": 10000000,
+        "counter": 3991833450,
+        "before_ns": 399183344600,
+        "after_ns": 399183345200,
+        "float_floor_100ns": 3991833447,
+        "float_ceil_100ns": 3991833447,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 16,
+      "parent_before_ns": 399183402900,
+      "parent_after_ns": 399183477000,
+      "child": {
+        "native_100ns": 3991834120,
+        "frequency": 10000000,
+        "counter": 3991834120,
+        "before_ns": 399183411700,
+        "after_ns": 399183412100,
+        "float_floor_100ns": 3991834118,
+        "float_ceil_100ns": 3991834118,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 17,
+      "parent_before_ns": 399183478100,
+      "parent_after_ns": 399183555300,
+      "child": {
+        "native_100ns": 3991834864,
+        "frequency": 10000000,
+        "counter": 3991834864,
+        "before_ns": 399183486100,
+        "after_ns": 399183486600,
+        "float_floor_100ns": 3991834862,
+        "float_ceil_100ns": 3991834862,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 18,
+      "parent_before_ns": 399183555900,
+      "parent_after_ns": 399183635000,
+      "child": {
+        "native_100ns": 3991835638,
+        "frequency": 10000000,
+        "counter": 3991835638,
+        "before_ns": 399183563500,
+        "after_ns": 399183563900,
+        "float_floor_100ns": 3991835635,
+        "float_ceil_100ns": 3991835635,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 19,
+      "parent_before_ns": 399183635700,
+      "parent_after_ns": 399183714400,
+      "child": {
+        "native_100ns": 3991836439,
+        "frequency": 10000000,
+        "counter": 3991836439,
+        "before_ns": 399183643600,
+        "after_ns": 399183644100,
+        "float_floor_100ns": 3991836437,
+        "float_ceil_100ns": 3991836437,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 20,
+      "parent_before_ns": 399183714800,
+      "parent_after_ns": 399183787900,
+      "child": {
+        "native_100ns": 3991837234,
+        "frequency": 10000000,
+        "counter": 3991837234,
+        "before_ns": 399183723200,
+        "after_ns": 399183723600,
+        "float_floor_100ns": 3991837231,
+        "float_ceil_100ns": 3991837232,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": false,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 21,
+      "parent_before_ns": 399183788200,
+      "parent_after_ns": 399183860600,
+      "child": {
+        "native_100ns": 3991837976,
+        "frequency": 10000000,
+        "counter": 3991837976,
+        "before_ns": 399183797200,
+        "after_ns": 399183797700,
+        "float_floor_100ns": 3991837973,
+        "float_ceil_100ns": 3991837973,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 22,
+      "parent_before_ns": 399183861900,
+      "parent_after_ns": 399183936700,
+      "child": {
+        "native_100ns": 3991838705,
+        "frequency": 10000000,
+        "counter": 3991838705,
+        "before_ns": 399183870200,
+        "after_ns": 399183870600,
+        "float_floor_100ns": 3991838703,
+        "float_ceil_100ns": 3991838703,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 23,
+      "parent_before_ns": 399183937800,
+      "parent_after_ns": 399184015000,
+      "child": {
+        "native_100ns": 3991839466,
+        "frequency": 10000000,
+        "counter": 3991839466,
+        "before_ns": 399183946200,
+        "after_ns": 399183946700,
+        "float_floor_100ns": 3991839463,
+        "float_ceil_100ns": 3991839463,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 24,
+      "parent_before_ns": 399184015700,
+      "parent_after_ns": 399184088700,
+      "child": {
+        "native_100ns": 3991840250,
+        "frequency": 10000000,
+        "counter": 3991840250,
+        "before_ns": 399184024700,
+        "after_ns": 399184025200,
+        "float_floor_100ns": 3991840247,
+        "float_ceil_100ns": 3991840248,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 25,
+      "parent_before_ns": 399184089800,
+      "parent_after_ns": 399184159800,
+      "child": {
+        "native_100ns": 3991840993,
+        "frequency": 10000000,
+        "counter": 3991840993,
+        "before_ns": 399184099000,
+        "after_ns": 399184099500,
+        "float_floor_100ns": 3991840990,
+        "float_ceil_100ns": 3991840990,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 26,
+      "parent_before_ns": 399184160300,
+      "parent_after_ns": 399184231900,
+      "child": {
+        "native_100ns": 3991841712,
+        "frequency": 10000000,
+        "counter": 3991841712,
+        "before_ns": 399184170800,
+        "after_ns": 399184171400,
+        "float_floor_100ns": 3991841709,
+        "float_ceil_100ns": 3991841710,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 27,
+      "parent_before_ns": 399184233000,
+      "parent_after_ns": 399184302100,
+      "child": {
+        "native_100ns": 3991842410,
+        "frequency": 10000000,
+        "counter": 3991842410,
+        "before_ns": 399184240800,
+        "after_ns": 399184241100,
+        "float_floor_100ns": 3991842408,
+        "float_ceil_100ns": 3991842408,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 28,
+      "parent_before_ns": 399184303600,
+      "parent_after_ns": 399184367500,
+      "child": {
+        "native_100ns": 3991843112,
+        "frequency": 10000000,
+        "counter": 3991843112,
+        "before_ns": 399184310900,
+        "after_ns": 399184311400,
+        "float_floor_100ns": 3991843110,
+        "float_ceil_100ns": 3991843110,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 29,
+      "parent_before_ns": 399184367800,
+      "parent_after_ns": 399184441500,
+      "child": {
+        "native_100ns": 3991843787,
+        "frequency": 10000000,
+        "counter": 3991843787,
+        "before_ns": 399184378300,
+        "after_ns": 399184378800,
+        "float_floor_100ns": 3991843784,
+        "float_ceil_100ns": 3991843784,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 30,
+      "parent_before_ns": 399184442900,
+      "parent_after_ns": 399184517000,
+      "child": {
+        "native_100ns": 3991844513,
+        "frequency": 10000000,
+        "counter": 3991844513,
+        "before_ns": 399184451100,
+        "after_ns": 399184451500,
+        "float_floor_100ns": 3991844511,
+        "float_ceil_100ns": 3991844511,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 31,
+      "parent_before_ns": 399184517500,
+      "parent_after_ns": 399184585000,
+      "child": {
+        "native_100ns": 3991845269,
+        "frequency": 10000000,
+        "counter": 3991845269,
+        "before_ns": 399184526600,
+        "after_ns": 399184527100,
+        "float_floor_100ns": 3991845267,
+        "float_ceil_100ns": 3991845267,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    },
+    {
+      "round": 32,
+      "parent_before_ns": 399184585400,
+      "parent_after_ns": 399184648200,
+      "child": {
+        "native_100ns": 3991845933,
+        "frequency": 10000000,
+        "counter": 3991845933,
+        "before_ns": 399184593000,
+        "after_ns": 399184593500,
+        "float_floor_100ns": 3991845930,
+        "float_ceil_100ns": 3991845930,
+        "native_in_ns_bracket": true,
+        "float_floor_in_ns_bracket": true,
+        "float_ceil_in_ns_bracket": true
+      },
+      "native_in_parent_bracket": true
+    }
+  ],
+  "interpretation": "Brackets test common QPC epoch/conversion; they do not validate WGC SystemRelativeTime relative to capture end or diagnose historical rejected FRAME."
+}

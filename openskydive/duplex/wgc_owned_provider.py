@@ -59,6 +59,38 @@ class WgcQpcRejection(WgcBoundaryError):
                 "receive_tolerance_100ns":100_000,"previous_frame_qpc_100ns":self.previous}
 
 
+class WgcHelperFutureTimeout(WgcBoundaryError):
+    """Strict helper discarded future-timestamp candidates; emitted no FRAME."""
+    def __init__(self,ready:int,stamp:int,begin:int,end:int,count:int,received_qpc:int,late:bool):
+        self.ready=ready;self.stamp=stamp;self.begin=begin;self.end=end;self.count=count
+        self.received_qpc=received_qpc;self.late=late
+        super().__init__(f"Owned strict WGC helper discarded future frame(s) until deadline: ready={ready} frame={stamp} begin={begin} end={end} discarded={count}")
+    def diagnostic_record(self)->dict[str,Any]:
+        return {"schema_version":1,"reason_code":"helper_future_frame_discard_timeout","ready_qpc_100ns":self.ready,
+                "last_frame_qpc_100ns":self.stamp,"capture_begin_qpc_100ns":self.begin,"capture_end_qpc_100ns":self.end,
+                "discarded_count":self.count,"parent_receive_qpc_100ns":self.received_qpc,"received_after_ready_deadline":self.late}
+
+
+def _check_strict_helper_error(header:str,ready_qpc:int,received_at:float,deadline:float)->None:
+    """Recognize only the candidate's fixed numeric ERROR; never a success path."""
+    prefix="ERROR WGC strict_future_frame_timeout "
+    if not header.startswith(prefix):return
+    fields=header[len(prefix):].split();names=("ready","frame","begin","end","discarded")
+    if len(fields)!=len(names):raise WgcBoundaryError("Malformed strict WGC helper future timeout diagnostic")
+    values=[]
+    for name,field in zip(names,fields):
+        key,sep,value=field.partition("=")
+        if key!=name or sep!="=" or not 1<=len(value)<=20 or any(c not in "0123456789" for c in value):
+            raise WgcBoundaryError("Malformed strict WGC helper future timeout diagnostic")
+        numeric=int(value)
+        if numeric>(1<<64)-1:raise WgcBoundaryError("Out-of-range strict WGC helper future timeout diagnostic")
+        values.append(numeric)
+    ready,stamp,begin,end,count=values
+    if ready!=ready_qpc or not ready<=begin<=end<stamp or not 1<=count<=100_000:
+        raise WgcBoundaryError("Invalid strict WGC helper future timeout diagnostic")
+    raise WgcHelperFutureTimeout(ready,stamp,begin,end,count,int(received_at*QPC_TICKS_PER_SECOND),received_at>=deadline)
+
+
 def _validate_frame_qpc(ready_qpc: int, stamp: int, begin: int, end: int, received_at: float) -> None:
     """Same original compound gate, with safe numeric diagnostics on rejection.
 
@@ -530,6 +562,9 @@ class OwnedWgcProvider:
             header,payload=transport.transaction(
                 f"CAPTURE {challenge} {ready_qpc} {timeout_ms}",timeout=remaining)
             received_at=self.clock()
+            # A fixed numeric helper ERROR is always rejected; recording it
+            # before the generic deadline error cannot admit a late FRAME.
+            _check_strict_helper_error(header,ready_qpc,received_at,ready.deadline)
             if received_at>=ready.deadline:
                 raise WgcBoundaryError("WGC missed the frozen READY deadline")
             fields=header.split()

@@ -27,7 +27,7 @@ from .passive_scene_runner import (
 )
 from .wgc_owned_provider import (
     BACKEND, INPUT_BACKEND, MAX_NATIVE_FRAMES, QPC_TICKS_PER_SECOND,
-    WgcOwnedFrame, WindowAttestation, WgcQpcRejection,
+    WgcOwnedFrame, WindowAttestation, WgcQpcRejection, WgcHelperFutureTimeout,
 )
 
 DOMAIN="native_singlewindow_wgc_passive_v1"
@@ -208,6 +208,7 @@ def writer_worker(session: WgcWriterSession,ready_queue: queue.Queue,ack_queue: 
             try:ack=session.persist(ready)
             except Exception as exc:
                 if isinstance(exc,WgcQpcRejection):session.status('provider_qpc_rejection',ready.generation,exc.diagnostic_record())
+                elif isinstance(exc,WgcHelperFutureTimeout):session.status('provider_helper_future_rejection',ready.generation,exc.diagnostic_record())
                 session.status('provider_failure',ready.generation,f'{type(exc).__name__}: {exc}'[:240])
                 ack=CaptureFailure(ready.generation,f'{type(exc).__name__}: {exc}'[:240])
             if session.stopped.is_set():return

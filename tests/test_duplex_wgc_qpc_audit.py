@@ -10,7 +10,8 @@ import pytest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/"tools")]
 from duplex_wgc_qpc_audit import (parse_failure,parse_structured,recompute,inspect_failure_trace,
-    verify_diagnostic_selection,COMPOUND_TITLE,STAMP_TITLE,compare_hashes,PREDICATE_ORDER)
+    verify_diagnostic_selection,COMPOUND_TITLE,STAMP_TITLE,compare_hashes,PREDICATE_ORDER,
+    parse_helper_future,HELPER_FUTURE_TITLE,STRICT_HELPER_SHA256)
 
 
 def structured(codes,ready=10_000_000,frame=10_100_000,begin=10_050_000,
@@ -193,3 +194,109 @@ def test_actual_numeric_sideband_generator_agrees_cpu():
     r=inspect_failure_trace(m,p,g)
     assert not r["trace_consistency_issues"]
     assert r["rejections"][0]["classification"]["numeric_verified"]
+
+
+def helper_future(**kwargs):
+    return {"schema_version":1,"reason_code":"helper_future_frame_discard_timeout",
+            "ready_qpc_100ns":10_000_000,"last_frame_qpc_100ns":10_160_000,
+            "capture_begin_qpc_100ns":10_050_000,"capture_end_qpc_100ns":10_150_000,
+            "discarded_count":3,"parent_receive_qpc_100ns":10_170_000,
+            "received_after_ready_deadline":False,**kwargs}
+
+
+def helper_text(count=3):
+    return HELPER_FUTURE_TITLE+f": ready=10000000 frame=10160000 begin=10050000 end=10150000 discarded={count}"
+
+
+def fake_helper_trace(obj=None,reason_text=None):
+    m,p,g=fake_trace(reason_text or helper_text(),diagnostic=True)
+    m["helper_sha256"]=STRICT_HELPER_SHA256
+    p.insert(1,{"stage":"provider_helper_future_rejection","generation":2,"at":1.15,
+                "detail":"strict helper rejected future frame(s); numeric fields retained",
+                "helper_future_rejection":obj if obj is not None else helper_future()})
+    return m,p,g
+
+
+def test_helper_future_distinct_class_no_parent_frame_acceptance():
+    d=parse_helper_future(helper_future())
+    assert d["class"]=="helper_future_frame_discard_timeout" and d["numeric_verified"]
+    assert d["frame_after_capture_end_ms"]==1 and d["discarded_count"]==3
+    assert d["no_FRAME_acceptance_from_this_receipt"]
+    assert not d["deadline_flag_independently_verified"]
+    text=parse_failure(helper_text())
+    assert text["class"]=="helper_future_timeout_partial_text" and not text["numeric_verified"]
+
+
+@pytest.mark.parametrize("bad",[
+    {"discarded_count":0},{"discarded_count":100001},{"discarded_count":True},
+    {"last_frame_qpc_100ns":10_150_000},{"capture_begin_qpc_100ns":9_999_999},
+    {"capture_end_qpc_100ns":10_049_999},{"received_after_ready_deadline":1},
+    {"reason_code":"frame_after_capture_end"},
+])
+def test_helper_future_malformed_numeric_never_verified(bad):
+    assert not parse_helper_future(helper_future(**bad))["numeric_verified"]
+
+
+def test_helper_future_equal_begin_end_allowed_but_frame_strictly_future():
+    d=parse_helper_future(helper_future(capture_begin_qpc_100ns=10_150_000))
+    assert d["numeric_verified"]
+    assert not parse_helper_future(helper_future(last_frame_qpc_100ns=10_150_000))["numeric_verified"]
+
+
+def test_actual_helper_future_structured_event_generator_cpu():
+    from openskydive.duplex.wgc_owned_provider import WgcHelperFutureTimeout
+    from openskydive.duplex.passive_scene_wgc_tk import status_event
+    obj=WgcHelperFutureTimeout(10_000_000,10_160_000,10_050_000,10_150_000,3,10_170_000,False)
+    side=status_event("provider_helper_future_rejection",2,obj.diagnostic_record(),1.15)
+    m,p,g=fake_trace(str(obj),diagnostic=True)
+    m["helper_sha256"]=STRICT_HELPER_SHA256
+    p.insert(1,side)
+    r=inspect_failure_trace(m,p,g)
+    assert not r["trace_consistency_issues"]
+    assert r["structured_helper_future_rejection_count"]==1 and r["structured_qpc_rejection_count"]==0
+    q=r["rejections"][0]
+    assert q["classification"]["numeric_verified"] and q["classification"]["rejection_family"]=="helper_discard_not_parent_frame"
+    assert q["diagnostic_source"]=="structured_provider_helper_future_rejection"
+    assert not q["helper_rejection_has_FRAME_or_candidate"]
+
+
+def test_helper_future_requires_pinned_candidate_no_relabel_old_helper():
+    m,p,g=fake_helper_trace()
+    m["helper_sha256"]="b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96"
+    r=inspect_failure_trace(m,p,g)
+    assert "strict_helper_rejection_not_bound_to_pinned_candidate" in r["trace_consistency_issues"]
+
+
+def test_helper_future_frame_or_candidate_trace_rejected():
+    m,p,g=fake_helper_trace()
+    p.insert(1,{"stage":"provider_frame_received","generation":2,"at":1.14,"detail":""})
+    r=inspect_failure_trace(m,p,g)
+    assert "helper_rejection_has_FRAME_or_candidate_stage" in r["trace_consistency_issues"]
+    assert r["rejections"][0]["helper_rejection_has_FRAME_or_candidate"]
+
+
+def test_helper_future_text_count_mismatch_and_missing_sideband():
+    m,p,g=fake_helper_trace(reason_text=helper_text(4))
+    r=inspect_failure_trace(m,p,g)
+    assert "numeric_rejection_disagrees_across_provider_gui_manifest" in r["trace_consistency_issues"]
+    m,p,g=fake_trace(helper_text(),diagnostic=True)
+    m["helper_sha256"]=STRICT_HELPER_SHA256
+    r=inspect_failure_trace(m,p,g)
+    assert "instrumented_qpc_rejection_missing_structured_sideband" in r["trace_consistency_issues"]
+    assert not r["rejections"][0]["classification"]["numeric_verified"]
+
+
+def test_helper_vs_parent_sideband_not_interchangeable():
+    m,p,g=fake_helper_trace(reason_text=COMPOUND_TITLE)
+    r=inspect_failure_trace(m,p,g)
+    assert "helper_vs_parent_rejection_type_conflict" in r["trace_consistency_issues"]
+    p.insert(1,{"stage":"provider_qpc_rejection","generation":2,"at":1.14,"detail":"",
+                "qpc_rejection":structured(["frame_after_capture_end"],frame=10_160_000)})
+    r=inspect_failure_trace(m,p,g)
+    assert "duplicate_structured_rejection_sideband" in r["trace_consistency_issues"]
+
+
+def test_helper_future_parent_receive_after_failure_inconsistent():
+    m,p,g=fake_helper_trace(obj=helper_future(parent_receive_qpc_100ns=11_700_000))
+    r=inspect_failure_trace(m,p,g)
+    assert "reported_receive_tick_after_failure_event" in r["trace_consistency_issues"]

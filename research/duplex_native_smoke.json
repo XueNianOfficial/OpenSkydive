@@ -18,8 +18,79 @@
         "detail": "Windows did not give the background-launched owned test root foreground"
       }
     ],
-    "accepted_global_input_events": 0,
-    "actual_gui_success": false
+    "accepted_global_input_events": 3,
+    "actual_gui_success": true,
+    "manual_focus_smoke": {
+      "input_backend": "sendinput",
+      "capture_backend": "owned_hwnd_printwindow",
+      "target_selection": "private test harness oracle coordinate, not autonomous model",
+      "command": {
+        "kind": "flip_page",
+        "target": "page_flip",
+        "arena_xy": [
+          203.0,
+          487.0
+        ]
+      },
+      "before": {
+        "frame_seq": 1,
+        "rgb_shape": [
+          600,
+          960,
+          3
+        ],
+        "oracle_page": 0
+      },
+      "input_events": [
+        {
+          "at": 49265.3246961,
+          "issued_at": 49265.3244833,
+          "type": "mouse_move",
+          "count": 1,
+          "cleanup": false
+        },
+        {
+          "at": 49265.4417549,
+          "issued_at": 49265.434586,
+          "type": "mouse_down",
+          "count": 1,
+          "cleanup": false
+        },
+        {
+          "at": 49265.5604659,
+          "issued_at": 49265.5602163,
+          "type": "mouse_up",
+          "count": 1,
+          "cleanup": false
+        }
+      ],
+      "first_effect_input_at": 49265.4417549,
+      "last_input_at": 49265.5604659,
+      "after": {
+        "frame_seq": 2,
+        "fresh_after_driver_return": true,
+        "changed_pixels": 38174,
+        "oracle_page": 1,
+        "oracle_event_delta": [
+          {
+            "kind": "flip_page",
+            "page": 1,
+            "outcome": "applied"
+          }
+        ]
+      },
+      "dispatched": true,
+      "safety_blocked": false,
+      "interrupted": false,
+      "held_after": {
+        "mouse_buttons": [],
+        "modifier_vks": [],
+        "unicode_units": []
+      },
+      "raw_rgb_saved": false,
+      "full_frame_capture_timestamps_saved": false,
+      "provenance": "live local Windows, exact user-focused owned Tk, actual Win32 SendInput, independent app oracle; diagnostic smoke only"
+    }
   },
   "passive_own_capture": {
     "complete": true,
@@ -84,7 +155,7 @@
       "usable_for_meaningful_training": false
     }
   },
-  "conclusion": "Native owned-window capture demonstrated a real GUI pixel difference after controlled app reset. Neither targeted input route produced a semantic change. Physical SendInput was never issued because foreground proof failed. Manual-focus handshake remains opt-in and untested physically.",
+  "conclusion": "Owned-window native capture and one physical guarded launcher page flip passed in the live local Windows test after manual user focus. Two targeted native message routes produced no effect, and the incomplete passive corpus is not sufficient for training. Physical smoke used an oracle target coordinate, not model inference; it is not an autonomous benchmark or trainable causal example.",
   "manual_focus_attempts": [
     {
       "result": "blocked_before_launch_active_operator",
@@ -96,6 +167,18 @@
       "window_opened_briefly": true,
       "global_input_events": 0,
       "owned_frames": 0
+    },
+    {
+      "result": "deliberate_logged_manual_focus_confirmed_then_post_handoff_reset_foreground_lost",
+      "window_opened": true,
+      "global_input_events": 0,
+      "owned_frames": 0
+    },
+    {
+      "result": "deliberate_manual_focus_confirmed_existing_scene_page_flip_passed",
+      "window_opened": true,
+      "global_input_events": 3,
+      "owned_frames": 2
     }
   ],
   "manual_focus_revision": {

@@ -199,6 +199,9 @@ def audit_trial(row):
         "case": row.get("case"), "mode": row.get("mode"), "seed": row.get("seed"),
         "eventual": row.get("success") if type(row.get("success")) is bool else None,
         "strict": row.get("strict") if type(row.get("strict")) is bool else None,
+        "held_inputs_at_end": row.get("held_inputs_at_end") if type(row.get("held_inputs_at_end")) is int else None,
+        "modal_confirmed_count": row.get("modal_confirmed_count") if type(row.get("modal_confirmed_count")) is int else None,
+        "final_request_status": requests[-1].get("status") if requests else None,
         "e2e_ms": end-start if timed else None,
         "first_semantic_input_ms": min(semantic)-start if timed and semantic and semantic_known else None,
         "accepted_batches": len(events) if recorded else None,
@@ -217,6 +220,55 @@ def audit_trial(row):
         "unknown_prediction_source_checks": unknown_prediction_sources,
         "gaps": sorted(gaps),
     }
+
+
+def paired_modes(rows, candidate="duplex_full", baseline="serial_ondemand"):
+    """Pair only matching case+seed; expose missing/duplicate rows, never cherry-pick."""
+    indexed = defaultdict(lambda: defaultdict(list))
+    unkeyed = []
+    for row in rows:
+        if row["mode"] not in (candidate, baseline):
+            continue
+        if row["case"] is None or row["seed"] is None:
+            unkeyed.append(row["mode"])
+            continue
+        indexed[(row["case"], row["seed"])][row["mode"]].append(row)
+    paired, incomplete = [], []
+    for (case, seed), modes in sorted(indexed.items(), key=lambda kv: repr(kv[0])):
+        counts = {m: len(modes[m]) for m in (candidate, baseline)}
+        if counts != {candidate: 1, baseline: 1}:
+            incomplete.append({"case": case, "seed": seed, "rows": counts,
+                               "reason": "duplicate" if max(counts.values()) > 1 else "missing mode"})
+            continue
+        a, b = modes[candidate][0], modes[baseline][0]
+        one = {"case": case, "seed": seed,
+               "candidate_eventual": a["eventual"], "baseline_eventual": b["eventual"],
+               "candidate_strict": a["strict"], "baseline_strict": b["strict"]}
+        for name in ("e2e_ms", "first_semantic_input_ms"):
+            one[name + "_candidate_minus_baseline"] = (
+                round(a[name] - b[name], 4) if number(a[name]) and number(b[name]) else None)
+        paired.append(one)
+
+    def outcome(field):
+        cells = defaultdict(int)
+        for row in paired:
+            a, b = row["candidate_" + field], row["baseline_" + field]
+            key = ("unknown" if a is None or b is None else
+                   "both" if a and b else "candidate_only" if a else
+                   "baseline_only" if b else "neither")
+            cells[key] += 1
+        return {k: cells[k] for k in ("both", "candidate_only", "baseline_only", "neither", "unknown")}
+
+    return {"candidate": candidate, "baseline": baseline,
+            "paired_case_seeds": len(paired), "incomplete_or_duplicate_pairs": incomplete,
+            "unkeyed_mode_rows": unkeyed, "eventual": outcome("eventual"), "strict": outcome("strict"),
+            "all_pair_e2e_delta": dist(r["e2e_ms_candidate_minus_baseline"] for r in paired),
+            "both_success_e2e_delta": dist(r["e2e_ms_candidate_minus_baseline"] for r in paired
+                                          if r["candidate_eventual"] is True and r["baseline_eventual"] is True),
+            "paired_semantic_first_input_delta": dist(r["first_semantic_input_ms_candidate_minus_baseline"]
+                                                       for r in paired),
+            "pairs": paired,
+            "note": "Signed deltas are candidate minus baseline; negative is faster. Quantiles descriptive only, especially for small or repeated task families."}
 
 
 def audit(report):
@@ -243,6 +295,8 @@ def audit(report):
             "accepted_host_send_bracket_overlap": dist(
                 r["accepted_host_send_bracket_overlap_ms"] for r in trials),
             "stale_batches": counts("stale_batches_at_or_after_interrupt"),
+            "held_inputs_at_end": counts("held_inputs_at_end"),
+            "modal_confirmations": counts("modal_confirmed_count"),
             "fresh_capture_after_dispatch": dist(x for r in trials for x in r["captured_after_dispatch_ms"]),
             "fresh_check_after_dispatch": dist(x for r in trials for x in r["checked_after_dispatch_ms"]),
             "stale_or_unordered_checks": sum(r["stale_or_unordered_verification_checks"] for r in trials),
@@ -252,7 +306,10 @@ def audit(report):
             "trials_with_gaps": sum(bool(r["gaps"]) for r in trials),
         }
     return {"metric_note": "Accepted host input receipt instants and, where available, per-send call/accounting brackets intersect vision and language host spans; not GPU kernel overlap or physical delivery duration. Feedback attempts without inference-specific timestamps use a broader host planning envelope. Equal cutoff timestamps use reported precision. Missing evidence is null.",
-            "summary": summary, "trials": rows}
+            "summary": summary, "paired_mode_comparisons": [
+                paired_modes(rows, m, "serial_ondemand") for m in ("duplex_full", "naive_parallel")
+                if m in groups or "serial_ondemand" in groups
+            ], "trials": rows}
 
 
 def main():

@@ -133,6 +133,25 @@ class TestTraceAudit(unittest.TestCase):
         self.assertEqual(r["unknown_prediction_source_checks"], 1)
         self.assertIn("missing visual prediction provenance", r["gaps"])
 
+    def test_paired_mode_metrics_do_not_hide_unpaired_duplicate_or_failed_trials(self):
+        a, b, missing, dup1, dup2 = row(), row(), row(), row(), row()
+        a.update(mode="duplex_full", case=1, seed=11, success=False)
+        b.update(mode="serial_ondemand", case=1, seed=11, success=True, strict=True)
+        b["requests"][-1]["end"] = 60
+        missing.update(mode="duplex_full", case=1, seed=99)
+        dup1.update(mode="duplex_full", case=2, seed=22)
+        dup2.update(mode="duplex_full", case=2, seed=22)
+        result = audit({"stage": 15, "trials": [a, b, missing, dup1, dup2]})
+        pair = result["paired_mode_comparisons"][0]
+        self.assertEqual(pair["paired_case_seeds"], 1)
+        self.assertEqual(pair["eventual"]["baseline_only"], 1)
+        self.assertEqual(pair["strict"]["baseline_only"], 1)
+        self.assertEqual(pair["all_pair_e2e_delta"]["p50_ms"], -10)
+        self.assertEqual(pair["both_success_e2e_delta"]["n"], 0)
+        self.assertEqual({p["reason"] for p in pair["incomplete_or_duplicate_pairs"]},
+                         {"missing mode", "duplicate"})
+        self.assertEqual(result["summary"]["duplex_full"]["n_trials"], 4)
+
     def test_no_other_stage_accepted(self):
         with self.assertRaises(ValueError):
             audit({"stage": 14, "trials": []})

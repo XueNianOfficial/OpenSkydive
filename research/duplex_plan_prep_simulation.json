@@ -1,0 +1,378 @@
+{
+  "scope": "Pure deterministic CPU fake timeline; no model inference, capture, GUI input, or real resolver benchmark.",
+  "assumptions": {
+    "release_anchor_ms": 738,
+    "release_is_not_accelerated": true,
+    "required_guard_ms_hypothetical": 5,
+    "lookup_cost_scenarios_ms": [
+      1,
+      5,
+      20,
+      40,
+      80
+    ],
+    "source_age_cap_ms": 250,
+    "warning": "Artificial scenarios not an empirical distribution. Real runtime's simple coordinate lookup may be much faster; extra prep competes for CPU and may be a net loss. No claim of desktop speed-up."
+  },
+  "valid_scenarios": 12,
+  "hit_scenarios": 6,
+  "nonready_scenarios": 3,
+  "nonready_advisory_hits": 0,
+  "cases": [
+    {
+      "case": "stable_cost_1ms",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 1,
+      "lookup_attempts": 1,
+      "attempts_completed_before_gate": 1,
+      "prep_work_budget_ms_if_all_started": 1,
+      "complete_gate_ready_with_target": true,
+      "advisory_hit": true,
+      "advisory_source_age_ms": 138,
+      "baseline_hypothetical_readiness_ms": 744,
+      "prep_hypothetical_readiness_ms": 743,
+      "hypothetical_savings_ms": 1,
+      "timeline": [
+        {
+          "ready_ms": 621,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "stable_cost_5ms",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 5,
+      "lookup_attempts": 1,
+      "attempts_completed_before_gate": 1,
+      "prep_work_budget_ms_if_all_started": 5,
+      "complete_gate_ready_with_target": true,
+      "advisory_hit": true,
+      "advisory_source_age_ms": 138,
+      "baseline_hypothetical_readiness_ms": 748,
+      "prep_hypothetical_readiness_ms": 743,
+      "hypothetical_savings_ms": 5,
+      "timeline": [
+        {
+          "ready_ms": 625,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "stable_cost_20ms",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 20,
+      "lookup_attempts": 1,
+      "attempts_completed_before_gate": 1,
+      "prep_work_budget_ms_if_all_started": 20,
+      "complete_gate_ready_with_target": true,
+      "advisory_hit": true,
+      "advisory_source_age_ms": 138,
+      "baseline_hypothetical_readiness_ms": 763,
+      "prep_hypothetical_readiness_ms": 743,
+      "hypothetical_savings_ms": 20,
+      "timeline": [
+        {
+          "ready_ms": 640,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "stable_cost_80ms",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 80,
+      "lookup_attempts": 1,
+      "attempts_completed_before_gate": 1,
+      "prep_work_budget_ms_if_all_started": 80,
+      "complete_gate_ready_with_target": true,
+      "advisory_hit": true,
+      "advisory_source_age_ms": 138,
+      "baseline_hypothetical_readiness_ms": 823,
+      "prep_hypothetical_readiness_ms": 743,
+      "hypothetical_savings_ms": 80,
+      "timeline": [
+        {
+          "ready_ms": 700,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "fresh_cached_frame_same_encoder",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 20,
+      "lookup_attempts": 2,
+      "attempts_completed_before_gate": 2,
+      "prep_work_budget_ms_if_all_started": 40,
+      "complete_gate_ready_with_target": true,
+      "advisory_hit": true,
+      "advisory_source_age_ms": 138,
+      "baseline_hypothetical_readiness_ms": 763,
+      "prep_hypothetical_readiness_ms": 743,
+      "hypothetical_savings_ms": 20,
+      "timeline": [
+        {
+          "ready_ms": 640,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        },
+        {
+          "ready_ms": 730,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "new_encoded_source_before_gate_no_finished_lookup",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 20,
+      "lookup_attempts": 2,
+      "attempts_completed_before_gate": 1,
+      "prep_work_budget_ms_if_all_started": 40,
+      "complete_gate_ready_with_target": true,
+      "advisory_hit": false,
+      "advisory_source_age_ms": null,
+      "baseline_hypothetical_readiness_ms": 763,
+      "prep_hypothetical_readiness_ms": 763,
+      "hypothetical_savings_ms": 0,
+      "timeline": [
+        {
+          "ready_ms": 640,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "new_encoded_source_refreshed_in_time",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 20,
+      "lookup_attempts": 2,
+      "attempts_completed_before_gate": 2,
+      "prep_work_budget_ms_if_all_started": 40,
+      "complete_gate_ready_with_target": true,
+      "advisory_hit": true,
+      "advisory_source_age_ms": 68,
+      "baseline_hypothetical_readiness_ms": 763,
+      "prep_hypothetical_readiness_ms": 743,
+      "hypothetical_savings_ms": 20,
+      "timeline": [
+        {
+          "ready_ms": 640,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        },
+        {
+          "ready_ms": 710,
+          "source_seq": 5,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "new_generation_before_gate",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 20,
+      "lookup_attempts": 2,
+      "attempts_completed_before_gate": 1,
+      "prep_work_budget_ms_if_all_started": 40,
+      "complete_gate_ready_with_target": true,
+      "advisory_hit": false,
+      "advisory_source_age_ms": null,
+      "baseline_hypothetical_readiness_ms": 763,
+      "prep_hypothetical_readiness_ms": 763,
+      "hypothetical_savings_ms": 0,
+      "timeline": [
+        {
+          "ready_ms": 640,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "previous_writer_boundary_advanced",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 20,
+      "lookup_attempts": 1,
+      "attempts_completed_before_gate": 1,
+      "prep_work_budget_ms_if_all_started": 20,
+      "complete_gate_ready_with_target": true,
+      "advisory_hit": false,
+      "advisory_source_age_ms": null,
+      "baseline_hypothetical_readiness_ms": 763,
+      "prep_hypothetical_readiness_ms": 763,
+      "hypothetical_savings_ms": 0,
+      "timeline": [
+        {
+          "ready_ms": 640,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "new_screenshot_but_old_encoder_source",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 20,
+      "lookup_attempts": 2,
+      "attempts_completed_before_gate": 1,
+      "prep_work_budget_ms_if_all_started": 40,
+      "complete_gate_ready_with_target": true,
+      "advisory_hit": false,
+      "advisory_source_age_ms": null,
+      "baseline_hypothetical_readiness_ms": 763,
+      "prep_hypothetical_readiness_ms": 763,
+      "hypothetical_savings_ms": 0,
+      "timeline": [
+        {
+          "ready_ms": 440,
+          "source_seq": 2,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "target_disappeared",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 20,
+      "lookup_attempts": 2,
+      "attempts_completed_before_gate": 1,
+      "prep_work_budget_ms_if_all_started": 40,
+      "complete_gate_ready_with_target": true,
+      "advisory_hit": false,
+      "advisory_source_age_ms": null,
+      "baseline_hypothetical_readiness_ms": 763,
+      "prep_hypothetical_readiness_ms": 763,
+      "hypothetical_savings_ms": 0,
+      "timeline": [
+        {
+          "ready_ms": 640,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "late_symbolic_prefix_cannot_finish_lookup",
+      "prefix_at_ms": 720,
+      "release_ms": 738,
+      "assumed_lookup_ms": 40,
+      "lookup_attempts": 1,
+      "attempts_completed_before_gate": 0,
+      "prep_work_budget_ms_if_all_started": 40,
+      "complete_gate_ready_with_target": true,
+      "advisory_hit": false,
+      "advisory_source_age_ms": null,
+      "baseline_hypothetical_readiness_ms": 783,
+      "prep_hypothetical_readiness_ms": 783,
+      "hypothetical_savings_ms": 0,
+      "timeline": []
+    },
+    {
+      "case": "malformed_suffix_no_action",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 20,
+      "lookup_attempts": 1,
+      "attempts_completed_before_gate": 1,
+      "prep_work_budget_ms_if_all_started": 20,
+      "complete_gate_ready_with_target": false,
+      "advisory_hit": false,
+      "advisory_source_age_ms": null,
+      "baseline_hypothetical_readiness_ms": null,
+      "prep_hypothetical_readiness_ms": null,
+      "hypothetical_savings_ms": null,
+      "timeline": [
+        {
+          "ready_ms": 640,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "cancelled_epoch_no_action",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 20,
+      "lookup_attempts": 1,
+      "attempts_completed_before_gate": 1,
+      "prep_work_budget_ms_if_all_started": 20,
+      "complete_gate_ready_with_target": false,
+      "advisory_hit": false,
+      "advisory_source_age_ms": null,
+      "baseline_hypothetical_readiness_ms": null,
+      "prep_hypothetical_readiness_ms": null,
+      "hypothetical_savings_ms": null,
+      "timeline": [
+        {
+          "ready_ms": 640,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    },
+    {
+      "case": "truncated_transport_no_action",
+      "prefix_at_ms": 180,
+      "release_ms": 738,
+      "assumed_lookup_ms": 20,
+      "lookup_attempts": 1,
+      "attempts_completed_before_gate": 1,
+      "prep_work_budget_ms_if_all_started": 20,
+      "complete_gate_ready_with_target": false,
+      "advisory_hit": false,
+      "advisory_source_age_ms": null,
+      "baseline_hypothetical_readiness_ms": null,
+      "prep_hypothetical_readiness_ms": null,
+      "hypothetical_savings_ms": null,
+      "timeline": [
+        {
+          "ready_ms": 640,
+          "source_seq": 4,
+          "generation": 1,
+          "stored": true
+        }
+      ]
+    }
+  ],
+  "regression_tests": {
+    "passed": 43,
+    "failed": 0,
+    "wall_seconds": 0.09
+  }
+}

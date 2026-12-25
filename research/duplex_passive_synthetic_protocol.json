@@ -1,0 +1,35 @@
+{
+  "scope": "Frozen before synthetic generation/training and before any candidate native pilot inference. No native pixels in optimizer or design tuning. Native smoke fixture immutable and used once only post checkpoint.",
+  "training_domain": "synthetic_canvas_domain_randomized_v1",
+  "renderer": "Pillow backend replaying source-defined Tk Canvas primitive records/geometry; different native rasterizer; independent font/palette/translation nuisances",
+  "train_seed_range": [
+    310000,
+    310143
+  ],
+  "val_seed_range": [
+    470000,
+    470047
+  ],
+  "train_count": 144,
+  "val_count": 48,
+  "steps": 120,
+  "batch": 6,
+  "training_seed": 151629,
+  "checkpoint_steps": [
+    40,
+    80,
+    120
+  ],
+  "model": "SpatialBackbone from scratch, heatmap+subgrid offsets+foreground/state labels, no causal verifier",
+  "native_smoke_manifest_sha256": "7f5dc3115cac8374cc1e283b9fffa8f71a4db770abcd3a16ee3c3eb382181837",
+  "source_sha256": {
+    "openskydive/duplex/passive_scene_synthetic.py": "c0176ee7fc437895fbca284f1b06f16cec0c0c7e45df7cb991837938c7ebc2c7",
+    "openskydive/duplex/passive_scene_tk.py": "6e889a64d2283f0c4f384f1e6a842c6e62307cc9086a6b88400cf6a3cb135d54",
+    "openskydive/duplex/passive_scene_runner.py": "af942f4adb724e8ee3e1ebcc990794896c76fd49231558acd1e867e3359a6e61",
+    "openskydive/duplex/model.py": "0c943e2e236c3bb3b0c08225feb9c05f6f0d8e952403d3f5596f1115ba1200f7",
+    "openskydive/duplex/train.py": "fbb6c40d9920cce4bcde6acd63d847afa6e23eb811c3a3d07fdb4a2950b89243",
+    "tools/duplex_native_localization_train.py": "f1e2f78df623b70764ce8f0017f2f61cbd1952d4b2d36b9cf74a94bef5b8f781",
+    "tools/duplex_passive_synthetic_train.py": "beb1620958a1efcdbe03e8a13bd45c347d0a7533846877cf2c179ff86556d291"
+  },
+  "native_release": false
+}

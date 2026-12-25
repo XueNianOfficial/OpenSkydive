@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "purpose": "Read-only native/WGC safety checkpoint after unexpected Windows reboots; no GUI, WGC session, D3D device, workload, or settings changes.",
+  "machine_timestamps": "local UTC+08:00, 2026-12-26",
+  "operator_report": {
+    "cause_reported": "unstable overclock",
+    "repair_reported": true,
+    "attribution": "user-reported; no system-level root cause or repair efficacy independently established"
+  },
+  "pre_repair_checkpoint": {
+    "latest_boot_local": "07:09:22",
+    "kernel_power_41": {
+      "event_local": "07:09:26",
+      "bugcheck_code": 0,
+      "sleep_in_progress": 0,
+      "power_button_timestamp": 0
+    },
+    "wer_bugcheck_1001": "not present in scoped query",
+    "new_nvlddmkm_event": {
+      "local": "07:18:45",
+      "id": 153,
+      "level": "error",
+      "message_or_data": "not renderable in scoped query"
+    },
+    "user_active": true,
+    "gpu_snapshot": {
+      "temperature_C": 46.08,
+      "utilization_percent": 3,
+      "memory_used_MiB": 2055,
+      "memory_total_MiB": 32607
+    },
+    "decision": "No live WGC/GPU."
+  },
+  "post_repair_checkpoint": {
+    "sample_local": "07:34:17",
+    "latest_boot_local": "07:31:23",
+    "uptime_minutes": 2.9,
+    "kernel_power_41": {
+      "event_local": "07:31:27",
+      "bugcheck_code_dec": 257,
+      "sleep_in_progress": 0,
+      "power_button_timestamp": 0,
+      "boot_app_status": 0,
+      "checkpoint": 0,
+      "bugcheck_info_from_efi": false
+    },
+    "wer_bugcheck_1001": {
+      "event_local": "07:31:45",
+      "reported_code": "0x00000101",
+      "code_label": "CLOCK_WATCHDOG_TIMEOUT"
+    },
+    "matched_current_boot_other_critical_or_error_events": {
+      "nvlddmkm": 0,
+      "Display": 0,
+      "Microsoft-Windows-WHEA-Logger": 0
+    },
+    "gpu_snapshot": {
+      "temperature_C": 43.86,
+      "utilization_percent": 9,
+      "memory_used_MiB": 1171,
+      "memory_total_MiB": 32607
+    },
+    "user_idle": "not independently measured in post-repair checkpoint",
+    "interpretation": "41/1001 describe the latest preceding shutdown; no matching new events only to the 2.9-minute observation, too short to establish stability. The stop code is compatible with many CPU/clock faults and does not independently prove the user's overclock attribution."
+  },
+  "code_checkpoint": {
+    "source_commit": "6cafae6",
+    "provider_with_job": "42e9225",
+    "diagnostic_commit": "73e4bdc",
+    "observed_HEAD_after_reconnect": "0df9b12",
+    "old_probe_binary_sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+    "old_probe_binary_size_bytes": 343040,
+    "prior_cpu_mock_result": {
+      "passed": 83,
+      "failures": 0,
+      "scope": "provider/adapter/independent audit; before further candidate changes, no native capture"
+    },
+    "strict_parent_qpc_gate": "ready <= frame <= capture_end and ready <= capture_begin <= capture_end <= parent_receive + 100000 (existing receiver allowance, 10 MHz observed).",
+    "native_future_stamp_mismatch": "Old helper accepts stamp <= end+100000. Candidate should discard future stamp > end within same READY deadline; not proven cause of failed gen2.",
+    "candidate_status": "Not observed or approved in this checkpoint. Previously reported separate candidate hash could not be verified after reconnect. Preserve original binary; independently review actual reconstructed source, hash, and CPU tests once provided."
+  },
+  "decision": {
+    "status": "HOLD_LIVE_WGC_AND_GPU",
+    "allowed": "Light CPU-only source reconstruction/verification and existing mocks, no actual capture/device/UI/input.",
+    "future_minimum_gate": [
+      "actual candidate source/hash verified; original strict parent timestamp/witness/ownership gates unchanged",
+      "no recurrence in a meaningful stable interval after repair, current health read-only and user explicitly idle",
+      "explicit renewed parent authorization for one bounded four-scene diagnostic; no replay/retry, training disabled on prefix or rejected capture"
+    ],
+    "limitations": "No raw crash dumps, broad personal logs, system setting changes, or causality claims."
+  }
+}

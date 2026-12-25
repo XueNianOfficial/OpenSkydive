@@ -1,0 +1,392 @@
+{
+  "scope": "Prospective one fresh strict-f43 10/6 balanced reliability/coverage pilot; NOT executed and requires separate explicit approval. No training or independent-run holdout claim.",
+  "strict_helper_sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+  "previous_strict_diagnostic_report_sha256": "4ed074e990ac2d477c9210143dd4e08d5003a604ee1ab41bc9381b74ccd6cb68",
+  "max_seconds": 14,
+  "train_seed_base": 83000,
+  "val_seed_base": 129000,
+  "scenes": [
+    {
+      "scene_id": "wgc-balanced-train-83000",
+      "split": "train",
+      "seed": 83000,
+      "layout_family": "left_wide",
+      "font_family": "Segoe UI",
+      "app": "none",
+      "state": "unfocused",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 85,
+      "toggles": [
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83001",
+      "split": "train",
+      "seed": 83001,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "notepad",
+      "state": "saved",
+      "page": 1,
+      "theme": 2,
+      "slider_value": 48,
+      "toggles": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83002",
+      "split": "train",
+      "seed": 83002,
+      "layout_family": "left_narrow",
+      "font_family": "Segoe UI",
+      "app": "notes",
+      "state": "ready",
+      "page": 0,
+      "theme": 2,
+      "slider_value": 40,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83003",
+      "split": "train",
+      "seed": 83003,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "calc",
+      "state": "busy",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 50,
+      "toggles": [
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83004",
+      "split": "train",
+      "seed": 83004,
+      "layout_family": "left_narrow",
+      "font_family": "Tahoma",
+      "app": "settings",
+      "state": "ready",
+      "page": 0,
+      "theme": 2,
+      "slider_value": 77,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83005",
+      "split": "train",
+      "seed": 83005,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "files",
+      "state": "modal",
+      "page": 1,
+      "theme": 2,
+      "slider_value": 43,
+      "toggles": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83006",
+      "split": "train",
+      "seed": 83006,
+      "layout_family": "left_wide",
+      "font_family": "Segoe UI",
+      "app": "calendar",
+      "state": "saved",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 65,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83007",
+      "split": "train",
+      "seed": 83007,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "mail",
+      "state": "unfocused",
+      "page": 1,
+      "theme": 2,
+      "slider_value": 36,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83008",
+      "split": "train",
+      "seed": 83008,
+      "layout_family": "left_wide",
+      "font_family": "Segoe UI",
+      "app": "terminal",
+      "state": "busy",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 35,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83009",
+      "split": "train",
+      "seed": 83009,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "calc",
+      "state": "ready",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 26,
+      "toggles": [
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129000",
+      "split": "val",
+      "seed": 129000,
+      "layout_family": "right_wide",
+      "font_family": "Arial",
+      "app": "notepad",
+      "state": "ready",
+      "page": 1,
+      "theme": 0,
+      "slider_value": 44,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129001",
+      "split": "val",
+      "seed": 129001,
+      "layout_family": "right_narrow",
+      "font_family": "Calibri",
+      "app": "notes",
+      "state": "busy",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 68,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129002",
+      "split": "val",
+      "seed": 129002,
+      "layout_family": "right_narrow",
+      "font_family": "Arial",
+      "app": "calc",
+      "state": "ready",
+      "page": 1,
+      "theme": 0,
+      "slider_value": 67,
+      "toggles": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129003",
+      "split": "val",
+      "seed": 129003,
+      "layout_family": "right_wide",
+      "font_family": "Calibri",
+      "app": "settings",
+      "state": "busy",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 30,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129004",
+      "split": "val",
+      "seed": 129004,
+      "layout_family": "right_wide",
+      "font_family": "Arial",
+      "app": "mail",
+      "state": "modal",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 64,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129005",
+      "split": "val",
+      "seed": 129005,
+      "layout_family": "right_narrow",
+      "font_family": "Arial",
+      "app": "none",
+      "state": "unfocused",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 28,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    }
+  ],
+  "expected_target_counts": {
+    "train": {
+      "app_notepad": 5,
+      "app_notes": 5,
+      "app_calc": 5,
+      "app_settings": 5,
+      "app_files": 5,
+      "app_calendar": 5,
+      "app_mail": 5,
+      "app_terminal": 5,
+      "page_flip": 10,
+      "notepad_editor": 1,
+      "notes_input": 1,
+      "notes_save": 1,
+      "notes_clear": 1,
+      "calc_0": 2,
+      "calc_1": 2,
+      "calc_2": 2,
+      "calc_3": 2,
+      "calc_4": 2,
+      "calc_5": 2,
+      "calc_6": 2,
+      "calc_7": 2,
+      "calc_8": 2,
+      "calc_9": 2,
+      "calc_plus": 2,
+      "calc_minus": 2,
+      "calc_mul": 2,
+      "calc_eq": 2,
+      "calc_clear": 2,
+      "slider_start": 3,
+      "slider_end": 3,
+      "slider_knob": 3,
+      "toggle_sync": 1,
+      "toggle_notify": 1,
+      "toggle_turbo": 1,
+      "modal_dismiss": 1,
+      "modal_confirm": 1
+    },
+    "val": {
+      "app_notepad": 3,
+      "app_notes": 3,
+      "app_calc": 3,
+      "app_settings": 3,
+      "app_files": 3,
+      "app_calendar": 3,
+      "app_mail": 3,
+      "app_terminal": 3,
+      "page_flip": 6,
+      "notepad_editor": 1,
+      "notes_input": 1,
+      "notes_save": 1,
+      "notes_clear": 1,
+      "calc_0": 1,
+      "calc_1": 1,
+      "calc_2": 1,
+      "calc_3": 1,
+      "calc_4": 1,
+      "calc_5": 1,
+      "calc_6": 1,
+      "calc_7": 1,
+      "calc_8": 1,
+      "calc_9": 1,
+      "calc_plus": 1,
+      "calc_minus": 1,
+      "calc_mul": 1,
+      "calc_eq": 1,
+      "calc_clear": 1,
+      "slider_start": 2,
+      "slider_end": 2,
+      "slider_knob": 2,
+      "toggle_sync": 1,
+      "toggle_notify": 1,
+      "toggle_turbo": 1,
+      "modal_dismiss": 1,
+      "modal_confirm": 1
+    }
+  },
+  "expected_active_apps": {
+    "train": [
+      "calc",
+      "calendar",
+      "files",
+      "mail",
+      "none",
+      "notepad",
+      "notes",
+      "settings",
+      "terminal"
+    ],
+    "val": [
+      "calc",
+      "mail",
+      "none",
+      "notepad",
+      "notes",
+      "settings"
+    ]
+  },
+  "seed_overlap_prior_balanced_or_diagnostic": 0,
+  "estimated_fsm_seconds_from_previous_four": 5.645,
+  "qualification_limit": "All 36 target channels planned in both folds, min1 observation per target, val six active apps only; one run, insufficient independent data for training admission. RGB duplicate audit remains necessary.",
+  "source_sha256": {
+    "openskydive/duplex/passive_scene_wgc_manifest.py": "1e4f1d78fb41ea991a88c985471a1897688ab426d77cc6eac3f9d5397db2b1b7",
+    "openskydive/duplex/passive_scene_wgc_tk.py": "cc488dc656a392a89fce180e65948861bf565a667a374a8a3c2c473c2d995076",
+    "openskydive/duplex/passive_scene_wgc.py": "d26b7809731f2ed1bb54bcbe1d8bc26a3beb2455ca3f5b54b256cf15ff7bc39f",
+    "openskydive/duplex/wgc_owned_provider.py": "fa98776ad44f4479e5c73c32838e81b97ef9577cb47b367cb503eea5d27c83c4"
+  },
+  "training_admissible": false,
+  "executed": false
+}

@@ -1,0 +1,378 @@
+{
+  "scope": "Exactly one strict-f43 same frozen four-scene real comparison, diagnostic-only, no training or motor action. Success does not reveal any discarded candidate count or prove historical gen2 cause.",
+  "pre_run_commit": "f34b957",
+  "run_id": "cc1fabe7389b467d9c75a103f13342a0",
+  "helper_sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+  "diagnostic": {
+    "purpose": "qpc_rejection_diagnostic_only",
+    "source_plan_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+    "source_scene_indices_1based": [
+      1,
+      2,
+      11,
+      12
+    ],
+    "source_scene_ids": [
+      "wgc-balanced-train-82000",
+      "wgc-balanced-train-82001",
+      "wgc-balanced-val-128000",
+      "wgc-balanced-val-128001"
+    ],
+    "source_seeds": [
+      82000,
+      82001,
+      128000,
+      128001
+    ],
+    "training_admissible": false
+  },
+  "manifest_sha256": "0db387ca38867673eb7fb6b8f83f37cb46e7e66a498daa969cade92c98f820fa",
+  "planned_manifest_sha256": "846c9e31f9a3a95bc69a6cc23c7b93f850437b2c08ff39980b1ac2ac6cfc81c8",
+  "exit_code": 0,
+  "outer_timeout": false,
+  "complete": true,
+  "accepted_count": 4,
+  "ack_journal_count": 4,
+  "training_admissible": false,
+  "diagnostic_failed": false,
+  "worker_still_live_at_shutdown": false,
+  "unique_cropped_hashes": 4,
+  "strict_parent_gate_all_rows_verified": true,
+  "gui_protocol_duration_ms": 1411.266,
+  "provider_trace_duration_ms": 1485.77,
+  "provider_arm_ms": 22.911,
+  "scene_rows": [
+    {
+      "generation": 1,
+      "spec": {
+        "scene_id": "wgc-balanced-train-82000",
+        "split": "train",
+        "seed": 82000,
+        "layout_family": "left_narrow",
+        "font_family": "Tahoma",
+        "app": "none",
+        "state": "unfocused",
+        "page": 0,
+        "theme": 2,
+        "slider_value": 63,
+        "toggles": [
+          true,
+          true,
+          true
+        ]
+      },
+      "rgb_sha256": "5468e327cab966072b55dfd4f37c58199a00f51df7ca7f32edaf9ed120c2ff6a",
+      "matches_prior_four_scene_smoke": false,
+      "matches_prior_balanced_diagnostic_prefix": true,
+      "ack_journal_sha256": "aee20cc68174b37532a27defc36f9b9f188421dcea00351a690563f1c23178db",
+      "witness_hex": "d30001352bca",
+      "witness_in_crop": false,
+      "qpc_frame_100ns": 9696656499,
+      "qpc_capture_begin_100ns": 9696570497,
+      "qpc_capture_end_100ns": 9696746359,
+      "ready_qpc_100ns": 9694856310,
+      "parent_receive_ms": 969677.0753,
+      "frame_before_capture_end_ms": 8.986,
+      "capture_span_ms": 17.5862,
+      "provider_call_ms": 195.461,
+      "ready_to_ack_ms": 233.094,
+      "ack_to_durable_ms": 19.339,
+      "target_count": 5,
+      "all_expanded_target_patches_nonuniform": true,
+      "targets": [
+        {
+          "name": "app_notepad",
+          "distinct_rgb": 47,
+          "dynamic_range": 213
+        },
+        {
+          "name": "app_notes",
+          "distinct_rgb": 44,
+          "dynamic_range": 213
+        },
+        {
+          "name": "app_calc",
+          "distinct_rgb": 52,
+          "dynamic_range": 213
+        },
+        {
+          "name": "app_settings",
+          "distinct_rgb": 53,
+          "dynamic_range": 213
+        },
+        {
+          "name": "page_flip",
+          "distinct_rgb": 51,
+          "dynamic_range": 213
+        }
+      ]
+    },
+    {
+      "generation": 2,
+      "spec": {
+        "scene_id": "wgc-balanced-train-82001",
+        "split": "train",
+        "seed": 82001,
+        "layout_family": "left_narrow",
+        "font_family": "Segoe UI",
+        "app": "notepad",
+        "state": "saved",
+        "page": 1,
+        "theme": 1,
+        "slider_value": 33,
+        "toggles": [
+          true,
+          true,
+          true
+        ]
+      },
+      "rgb_sha256": "52b8692be6ac25f1f4864454afac319f0b4bd06a6d5065342b61b54138f74bd6",
+      "matches_prior_four_scene_smoke": false,
+      "matches_prior_balanced_diagnostic_prefix": false,
+      "ack_journal_sha256": "add39143edd7de67ffb52e2e10d72ca2100168b5a6548b42e45ec5062ffef07b",
+      "witness_hex": "d30002427fac",
+      "witness_in_crop": false,
+      "qpc_frame_100ns": 9700110421,
+      "qpc_capture_begin_100ns": 9700046090,
+      "qpc_capture_end_100ns": 9700138719,
+      "ready_qpc_100ns": 9698889504,
+      "parent_receive_ms": 970015.8393,
+      "frame_before_capture_end_ms": 2.8298,
+      "capture_span_ms": 9.2629,
+      "provider_call_ms": 130.904,
+      "ready_to_ack_ms": 153.707,
+      "ack_to_durable_ms": 37.06,
+      "target_count": 6,
+      "all_expanded_target_patches_nonuniform": true,
+      "targets": [
+        {
+          "name": "app_files",
+          "distinct_rgb": 48,
+          "dynamic_range": 221
+        },
+        {
+          "name": "app_calendar",
+          "distinct_rgb": 55,
+          "dynamic_range": 221
+        },
+        {
+          "name": "app_mail",
+          "distinct_rgb": 44,
+          "dynamic_range": 221
+        },
+        {
+          "name": "app_terminal",
+          "distinct_rgb": 52,
+          "dynamic_range": 221
+        },
+        {
+          "name": "page_flip",
+          "distinct_rgb": 59,
+          "dynamic_range": 221
+        },
+        {
+          "name": "notepad_editor",
+          "distinct_rgb": 71,
+          "dynamic_range": 221
+        }
+      ]
+    },
+    {
+      "generation": 3,
+      "spec": {
+        "scene_id": "wgc-balanced-val-128000",
+        "split": "val",
+        "seed": 128000,
+        "layout_family": "right_narrow",
+        "font_family": "Calibri",
+        "app": "notepad",
+        "state": "ready",
+        "page": 1,
+        "theme": 0,
+        "slider_value": 62,
+        "toggles": [
+          true,
+          true,
+          false
+        ]
+      },
+      "rgb_sha256": "5c90747d197f5ae50c554686b09ce72f91f106a93ba3b672a5f98e17af75e6ee",
+      "matches_prior_four_scene_smoke": false,
+      "matches_prior_balanced_diagnostic_prefix": false,
+      "ack_journal_sha256": "becf82c3048b8b8d269e5e061d563fff3a3f30512c1130ba3727cae67c819459",
+      "witness_hex": "d30003bc4e48",
+      "witness_in_crop": false,
+      "qpc_frame_100ns": 9703503937,
+      "qpc_capture_begin_100ns": 9703442101,
+      "qpc_capture_end_100ns": 9703550160,
+      "ready_qpc_100ns": 9702291119,
+      "parent_receive_ms": 970356.872,
+      "frame_before_capture_end_ms": 4.6223,
+      "capture_span_ms": 10.8059,
+      "provider_call_ms": 132.177,
+      "ready_to_ack_ms": 155.156,
+      "ack_to_durable_ms": 39.296,
+      "target_count": 6,
+      "all_expanded_target_patches_nonuniform": true,
+      "targets": [
+        {
+          "name": "app_files",
+          "distinct_rgb": 48,
+          "dynamic_range": 231
+        },
+        {
+          "name": "app_calendar",
+          "distinct_rgb": 56,
+          "dynamic_range": 231
+        },
+        {
+          "name": "app_mail",
+          "distinct_rgb": 44,
+          "dynamic_range": 231
+        },
+        {
+          "name": "app_terminal",
+          "distinct_rgb": 54,
+          "dynamic_range": 231
+        },
+        {
+          "name": "page_flip",
+          "distinct_rgb": 56,
+          "dynamic_range": 231
+        },
+        {
+          "name": "notepad_editor",
+          "distinct_rgb": 66,
+          "dynamic_range": 231
+        }
+      ]
+    },
+    {
+      "generation": 4,
+      "spec": {
+        "scene_id": "wgc-balanced-val-128001",
+        "split": "val",
+        "seed": 128001,
+        "layout_family": "right_narrow",
+        "font_family": "Calibri",
+        "app": "notes",
+        "state": "busy",
+        "page": 0,
+        "theme": 0,
+        "slider_value": 35,
+        "toggles": [
+          false,
+          false,
+          false
+        ]
+      },
+      "rgb_sha256": "4ab07975ea9990717a2c9688c4a10d9ab502ac61b40fb18ce816af8365ef1d90",
+      "matches_prior_four_scene_smoke": false,
+      "matches_prior_balanced_diagnostic_prefix": false,
+      "ack_journal_sha256": "f7f6b4c2ced3847d16d53ec1f0e21cff1055a58fc72ef3ea4082aa88a7b7add3",
+      "witness_hex": "d30004b70a94",
+      "witness_in_crop": false,
+      "qpc_frame_100ns": 9706837185,
+      "qpc_capture_begin_100ns": 9706750132,
+      "qpc_capture_end_100ns": 9706975097,
+      "ready_qpc_100ns": 9705558593,
+      "parent_receive_ms": 970699.2377,
+      "frame_before_capture_end_ms": 13.7912,
+      "capture_span_ms": 22.4965,
+      "provider_call_ms": 147.384,
+      "ready_to_ack_ms": 170.278,
+      "ack_to_durable_ms": 42.627,
+      "target_count": 8,
+      "all_expanded_target_patches_nonuniform": true,
+      "targets": [
+        {
+          "name": "app_notepad",
+          "distinct_rgb": 51,
+          "dynamic_range": 231
+        },
+        {
+          "name": "app_notes",
+          "distinct_rgb": 53,
+          "dynamic_range": 231
+        },
+        {
+          "name": "app_calc",
+          "distinct_rgb": 56,
+          "dynamic_range": 231
+        },
+        {
+          "name": "app_settings",
+          "distinct_rgb": 56,
+          "dynamic_range": 231
+        },
+        {
+          "name": "page_flip",
+          "distinct_rgb": 58,
+          "dynamic_range": 231
+        },
+        {
+          "name": "notes_input",
+          "distinct_rgb": 66,
+          "dynamic_range": 231
+        },
+        {
+          "name": "notes_save",
+          "distinct_rgb": 55,
+          "dynamic_range": 231
+        },
+        {
+          "name": "notes_clear",
+          "distinct_rgb": 54,
+          "dynamic_range": 231
+        }
+      ]
+    }
+  ],
+  "pairwise_crop_changes": [
+    {
+      "a": 1,
+      "b": 2,
+      "changed_pixels": 575797,
+      "changed_over8_pixels": 523160
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "changed_pixels": 575825,
+      "changed_over8_pixels": 392545
+    },
+    {
+      "a": 1,
+      "b": 4,
+      "changed_pixels": 575832,
+      "changed_over8_pixels": 424475
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "changed_pixels": 575910,
+      "changed_over8_pixels": 385036
+    },
+    {
+      "a": 2,
+      "b": 4,
+      "changed_pixels": 575914,
+      "changed_over8_pixels": 381798
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "changed_pixels": 54140,
+      "changed_over8_pixels": 54140
+    }
+  ],
+  "observed_discard_count": null,
+  "observed_discard_count_reason": "Successful FRAME protocol intentionally does not report prior discarded future candidates.",
+  "postflight": {
+    "remaining_owned_capture_processes": 0,
+    "gpu_temperature_c": 46.52,
+    "gpu_memory_used_mib": 1250,
+    "gpu_util_percent": 4,
+    "post_boot_relevant_warning_events": 0
+  }
+}

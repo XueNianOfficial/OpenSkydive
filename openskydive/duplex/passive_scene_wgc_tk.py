@@ -1,0 +1,246 @@
+"""Optional, separately armed WGC passive collector adapter.
+
+The existing PrintWindow collector remains unchanged/default. This module may
+be imported/tested without a window, capture item, D3D device or GPU work. A
+future explicitly authorized CLI invocation uses its own bounded exact child
+supervisor and hash-pinned WGC helper. No capture has yet been validated here.
+"""
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import queue
+import subprocess
+import sys
+import sysconfig
+import threading
+import time
+import uuid
+from typing import Any
+
+from . import ARENA_H,ARENA_W,ARENA_X,ARENA_Y,OUT,ROOT
+from .passive_scene_runner import FULL_H,WITNESS_H,CollectionResult,PassiveController,SceneSpec,manifest_scenes,is_hash
+from .passive_scene_tk import TkSceneRenderer,wait_owned_child
+from .passive_scene_wgc import AckJournal,WgcWriterSession,prepare_output,write_result,writer_worker
+from .wgc_owned_provider import HELPNAME,MAX_NATIVE_FRAMES,OwnedWgcProvider
+
+JOURNAL_DEADLINE_SECONDS=1.5
+ARM_DEADLINE_SECONDS=5.
+
+
+def journal_gate(phase: str,accepted: tuple,durable_count: int,now: float) -> str:
+    """Pure decision only: never take journal's disk/lock on a Tk callback."""
+    if phase not in ('next','finalize') or durable_count==len(accepted):return 'advance'
+    if durable_count<0 or durable_count>len(accepted) or not accepted:return 'invalid'
+    return 'timeout' if now-accepted[-1].accepted_at>=JOURNAL_DEADLINE_SECONDS else 'wait'
+
+
+def verified_helper(path: Path,expected_sha256: str) -> Path:
+    resolved=path.resolve(strict=True)
+    if (resolved.name.casefold()!=HELPNAME.casefold() or not resolved.is_file() or not is_hash(expected_sha256)
+            or sha256(resolved.read_bytes()).hexdigest()!=expected_sha256):
+        raise ValueError('Unreviewed WGC helper identity')
+    return resolved
+
+
+def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,helper_sha256: str,*,
+                   max_seconds: float,hard_exit_on_stall: bool=False) -> dict:
+    """Only the separately reviewed, dedicated CLI is permitted to call this live."""
+    if (os.name!='nt' or not 5<=max_seconds<=30 or not 1<=len(specs)<=MAX_NATIVE_FRAMES
+            or output.resolve().parent!=OUT.resolve() or output.exists()):
+        raise ValueError('WGC run requires fresh scoped output and bounded Windows frame/time limit')
+    helper=verified_helper(helper_path,helper_sha256)
+    from .native_guard import (OwnedDesktopGuard,SafetyViolationError,external_held_input,root_of,
+                               session_input_idle_ms,session_last_input_tick,window_identity,window_rect)
+    from .win32_driver import enable_dpi_awareness
+    tick=session_last_input_tick()
+    if session_input_idle_ms()<5000 or external_held_input() or session_last_input_tick()!=tick:
+        raise SafetyViolationError('Passive WGC requires untouched input and idle preflight')
+    run_id=uuid.uuid4().hex
+    stop,armed,worker_failed,diagnostic_failed,abort_requested,logger_done,watchdog_done=[threading.Event() for _ in range(7)]
+    ready_q: queue.Queue=queue.Queue(maxsize=1);ack_q: queue.Queue=queue.Queue(maxsize=1)
+    status_q: queue.Queue=queue.Queue(maxsize=512)
+    controller: PassiveController|None=None;session: WgcWriterSession|None=None
+    root=worker=journal=None;result:CollectionResult|None=None
+    heartbeat=[time.perf_counter()];started=heartbeat[0];durable_count=[0];watchdog_reason=[''];worker_stage=['none',0]
+    def status(stage: str,g: int,detail: str=''):
+        # No filesystem or blocking wait; callable from GUI, worker or watchdog.
+        worker_stage[:]=[stage,g]
+        try:status_q.put_nowait({'stage':stage,'generation':g,'at':time.perf_counter(),'detail':detail[:300]})
+        except queue.Full:diagnostic_failed.set()
+    def input_changed():return session_last_input_tick()!=tick or external_held_input()
+    def passive_live():return (not stop.is_set() and not abort_requested.is_set() and not worker_failed.is_set()
+                               and not diagnostic_failed.is_set() and time.perf_counter()-started<max_seconds and not input_changed())
+    def mark():heartbeat[0]=time.perf_counter()
+    def watchdog():
+        while not watchdog_done.wait(.1):
+            now=time.perf_counter()
+            try:external=not stop.is_set() and input_changed()
+            except Exception:external=True
+            reason=('external input/session tick changed' if external else 'overall WGC deadline' if now-started>=max_seconds else
+                    'GUI heartbeat expired' if now-heartbeat[0]>=8 else '')
+            if reason:
+                watchdog_reason[0]=reason;abort_requested.set()
+                current=controller;stage,g=worker_stage.copy()
+                status('watchdog_abort_requested',current.generation if current else 0,
+                       f'{reason}; heartbeat_age_ms={(now-heartbeat[0])*1000:.1f}; phase={current.phase if current else "startup"}; prior_writer_stage={stage}/{g}')
+                active=session
+                if active is not None:
+                    # Provider owns only its exact helper; close is idempotent.
+                    # Never block watchdog on helper teardown.
+                    def close_helper():
+                        try:active.provider.close()
+                        except Exception as e:status('watchdog_helper_close_error',0,str(e))
+                    threading.Thread(target=close_helper,daemon=True,name='wgc-watchdog-helper-close').start()
+                if watchdog_done.wait(2):return
+                if hard_exit_on_stall:os._exit(70)  # dedicated owning child only; supervisor also bounded
+                return
+    def sideband():
+        gui_index=0
+        try:
+            with (output/'gui_trace.jsonl').open('x',encoding='utf-8') as gf,(output/'provider_trace.jsonl').open('x',encoding='utf-8') as sf:
+                while True:
+                    current=controller
+                    if current is not None:
+                        events=tuple(current.events[gui_index:])
+                        for e in events:gf.write(json.dumps(asdict(e),ensure_ascii=False)+'\n')
+                        if events:gf.flush();gui_index+=len(events)
+                        snapshot=tuple(current.accepted)
+                        if len(snapshot)>durable_count[0]:
+                            journal.flush(snapshot)
+                            durable_count[0]=len(journal.rows())
+                            status('accepted_journal_durable',durable_count[0],'')
+                    while True:
+                        try:e=status_q.get_nowait()
+                        except queue.Empty:break
+                        sf.write(json.dumps(e,ensure_ascii=False)+'\n')
+                    sf.flush()
+                    if logger_done.is_set():return
+                    logger_done.wait(.02)
+        except Exception as exc:
+            diagnostic_failed.set()
+            # A diagnostic failure is never converted to a complete run.
+            watchdog_reason[0]=f'diagnostic sideband failure: {type(exc).__name__}: {exc}'[:240]
+    wt=threading.Thread(target=watchdog,daemon=True,name='wgc-passive-watchdog');lt=threading.Thread(target=sideband,daemon=True,name='wgc-passive-sideband')
+    wt.start();logger_started=False
+    try:
+        prepare_output(output,run_id,helper_sha256,specs);journal=AckJournal(output,run_id,helper_sha256);mark()
+        lt.start();logger_started=True
+        enable_dpi_awareness()
+        import tkinter as tk
+        import tkinter.font as tkfont
+        if not passive_live():raise SafetyViolationError('External input before WGC owned window creation')
+        root=tk.Tk();root.withdraw();root.title('OpenSkydive owned WGC passive test window');root.overrideredirect(True)
+        root.geometry(f'{ARENA_W}x{FULL_H}+{ARENA_X}+{ARENA_Y-WITNESS_H}');root.resizable(False,False)
+        renderer=TkSceneRenderer(root,tk,tkfont)
+        def finish(value: CollectionResult):
+            nonlocal result
+            if not value.complete and watchdog_reason[0]:value=CollectionResult(False,value.reason+'; '+watchdog_reason[0],value.accepted,value.events)
+            result=value;stop.set();mark();root.quit()
+        def abort(reason: str):
+            if controller is not None:controller.abort(reason)
+            elif result is None:finish(CollectionResult(False,reason,(),()))
+        def schedule(delay: int,callback):
+            def turn():
+                mark()
+                current=controller
+                if current is not None and current.result is None:
+                    decision=journal_gate(current.phase,tuple(current.accepted),durable_count[0],time.perf_counter())
+                    if decision!='advance':
+                        if not passive_live():current.abort('Input/session/diagnostic changed awaiting WGC journal');return
+                        if decision in ('timeout','invalid'):current.abort('WGC accepted journal durability deadline/invalid count');return
+                        root.after(10,turn);return
+                callback();mark()
+            return root.after(delay,turn)
+        def take_ack():
+            try:return ack_q.get_nowait()
+            except queue.Empty:return None
+        def bootstrap():
+            nonlocal controller,worker,session
+            mark()
+            try:
+                if not passive_live():raise SafetyViolationError('Input changed before WGC arming')
+                hwnd=root_of(int(root.winfo_id()));identity=window_identity(hwnd)
+                expected=(ARENA_X,ARENA_Y-WITNESS_H,ARENA_X+ARENA_W,ARENA_Y+ARENA_H)
+                if identity is None or identity.pid!=os.getpid() or window_rect(hwnd)!=expected:raise SafetyViolationError('Exact owned WGC root/geometry mismatch')
+                guard=OwnedDesktopGuard([hwnd],hwnd,os.getpid(),(expected[0],expected[1],ARENA_W,FULL_H),lambda:not stop.is_set(),targeted_only=True,input_tick=tick)
+                def live_writer():
+                    if not passive_live():raise SafetyViolationError('WGC passive session changed')
+                    guard.require_live_session()
+                provider=OwnedWgcProvider(helper,guard,expected_helper_sha256=helper_sha256,run_id=run_id,allow_native_capture=True)
+                session=WgcWriterSession(provider,output,run_id,helper_sha256,live_writer,stop,status)
+                worker=threading.Thread(target=writer_worker,args=(session,ready_q,ack_q,armed,worker_failed),daemon=True,name='wgc-passive-capture-worker')
+                controller=PassiveController(specs,schedule,time.perf_counter,renderer,ready_q.put_nowait,take_ack,passive_live,finish,
+                                             settle_ms=50,poll_ms=10,render_timeout_s=3,capture_timeout_s=3)
+                deadline=time.perf_counter()+ARM_DEADLINE_SECONDS
+                worker.start()
+                def wait_arm():
+                    if not passive_live():abort('WGC arm failed/input changed');return
+                    if armed.is_set():controller.start();return
+                    if time.perf_counter()>=deadline:abort('WGC arming deadline');return
+                    schedule(10,wait_arm)
+                schedule(10,wait_arm)
+            except Exception as exc:abort(f'{type(exc).__name__}: {exc}')
+        root.protocol('WM_DELETE_WINDOW',lambda:abort('Owned WGC window closed'))
+        root.bind('<Escape>',lambda _e:abort('Operator stopped WGC passive window'))
+        if not passive_live():raise SafetyViolationError('External input before showing WGC owned window')
+        root.deiconify();schedule(120,bootstrap);root.mainloop()
+        if result is None:result=CollectionResult(False,'Owned WGC GUI exited without terminal state',(),())
+    except Exception as exc:
+        if result is None:result=CollectionResult(False,f'{type(exc).__name__}: {exc}',(),())
+    finally:
+        stop.set();mark()
+        if root is not None:
+            try:root.destroy()
+            except Exception:pass
+        if worker is not None:worker.join(timeout=.5)
+        # If worker is still blocked, request cleanup of only its exact helper.
+        if worker is not None and worker.is_alive() and session is not None:
+            def close_late():
+                try:session.provider.close()
+                except Exception as exc:status('late_provider_close_error',0,str(exc))
+            threading.Thread(target=close_late,daemon=True,name='wgc-late-helper-close').start()
+        mark();logger_done.set()
+        if logger_started:lt.join(timeout=.5)
+        if logger_started and lt.is_alive():diagnostic_failed.set()
+    try:
+        if journal is None:raise RuntimeError('WGC output preparation failed; no final record')
+        assert result is not None
+        return write_result(output,run_id,helper_sha256,specs,result,journal,
+                            bool(worker and worker.is_alive()),diagnostic_failed.is_set() or worker_failed.is_set())
+    finally:
+        watchdog_done.set();wt.join(timeout=.3)
+
+
+def run_supervised_wgc(output: Path,train_count: int,val_count: int,max_seconds: float,helper_path: Path,helper_sha256: str):
+    if os.name!='nt' or not 5<=max_seconds<=30 or output.resolve().parent!=OUT.resolve() or output.exists():raise ValueError('Invalid bounded WGC supervisor output/time')
+    if len(manifest_scenes(train_count,val_count))>MAX_NATIVE_FRAMES:raise ValueError('WGC prototype frame cap')
+    helper=verified_helper(helper_path,helper_sha256);base=Path(sys._base_executable).resolve()
+    if not base.is_file() or base.name.casefold()!='python.exe':raise RuntimeError('Direct base interpreter unavailable')
+    token=uuid.uuid4().hex;env=dict(os.environ);env.update({'PYTHONPATH':os.pathsep.join((str(ROOT),sysconfig.get_path('purelib'))),
+        'PYTHONNOUSERSITE':'1','PYTHONDONTWRITEBYTECODE':'1','CUDA_VISIBLE_DEVICES':'-1','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1','OPENSKYDIVE_WGC_COLLECTOR_TOKEN':token})
+    args=[str(base),'-m','openskydive.duplex.passive_scene_wgc_tk','--execute-wgc-native','--output',str(output.resolve()),
+          '--train-count',str(train_count),'--val-count',str(val_count),'--max-seconds',str(max_seconds),'--helper',str(helper),
+          '--helper-sha256',helper_sha256,'--worker-parent',str(os.getpid()),'--worker-token',token]
+    with output.with_name(output.name+'.supervisor.log').open('xb') as log:
+        process=subprocess.Popen(args,cwd=ROOT,env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
+        return wait_owned_child(process,max_seconds+3)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,required=True);p.add_argument('--helper',type=Path,required=True);p.add_argument('--helper-sha256',required=True)
+    p.add_argument('--train-count',type=int,default=2);p.add_argument('--val-count',type=int,default=2);p.add_argument('--max-seconds',type=float,default=14)
+    p.add_argument('--execute-wgc-native',action='store_true');p.add_argument('--worker-parent',type=int,help=argparse.SUPPRESS);p.add_argument('--worker-token',help=argparse.SUPPRESS);a=p.parse_args()
+    if not a.execute_wgc_native:p.error('Explicit reviewed WGC native authorization required')
+    if a.worker_parent is None and a.worker_token is None:
+        rc,timed=run_supervised_wgc(a.output,a.train_count,a.val_count,a.max_seconds,a.helper,a.helper_sha256)
+        print('WGC_PASSIVE_SUPERVISOR '+json.dumps({'exit_code':rc,'outer_timeout':timed,'manifest':(a.output/'manifest.json').is_file()}),flush=True);raise SystemExit(70 if timed else rc)
+    if a.worker_parent!=os.getppid() or not a.worker_token or a.worker_token!=os.environ.pop('OPENSKYDIVE_WGC_COLLECTOR_TOKEN',None):p.error('WGC worker requires exact owning supervisor/token')
+    result=run_wgc_native(a.output,manifest_scenes(a.train_count,a.val_count),a.helper,a.helper_sha256,max_seconds=a.max_seconds,hard_exit_on_stall=True)
+    print('WGC_PASSIVE_RESULT '+json.dumps({k:result[k] for k in ('complete','accepted_count','train_frames','val_frames','abort_reason','worker_still_live_at_shutdown')}),flush=True);raise SystemExit(0 if result['complete'] else 2)
+
+if __name__=='__main__':main()

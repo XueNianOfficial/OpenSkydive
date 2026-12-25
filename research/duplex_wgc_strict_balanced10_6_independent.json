@@ -1,0 +1,646 @@
+{
+  "artifact": "artifacts/duplex/native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+  "scope": "Independent offline verification of latest actual strict f43 16-scene balanced pilot; no new capture or training",
+  "auditor_commit": "76ed568",
+  "helper_sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+  "audit_exit_code": 1,
+  "actual_result": "incomplete_fail_closed_gen8",
+  "audit": {
+    "schema": "wgc_qpc_diagnostics_73e4bdc_v2_helper_discard",
+    "preregistration": {
+      "provider_compound_failure_predicates_in_order": {
+        "frame_before_ready": "frame < ready",
+        "frame_after_capture_end": "frame > end",
+        "capture_begin_before_ready": "begin < ready",
+        "capture_end_before_begin": "end < begin",
+        "capture_end_after_receive_tolerance": "end > recv + 100000"
+      },
+      "provider_monotonic_failure": "frame <= previous_accepted_provider_stamp",
+      "helper_future_timeout": {
+        "source": "strict candidate's ERROR, not a FRAME or parent compound gate",
+        "pinned_candidate_sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+        "condition": "ready <= capture_begin <= capture_end < last_frame; 1 <= discarded_count <= 100000",
+        "deadline_flag": "parent boolean recorded; failed generation's exact deadline not persisted for independent verification",
+        "policy": "Rejection only; no provider_frame_received/candidate write/ACK accepted or later capture."
+      },
+      "provider_recv_ticks": "floor/truncation int(received_at * 10000000)",
+      "ready_ticks": "ceil(immutable_ready_at * 10000000)",
+      "adapter_persistence_stricter": "ready<=frame<=end; ready<=begin<end; end/1e7<=received_at<=persisted_at<=accepted_at<deadline",
+      "tick_unit": "100ns; positive violation margins divided by 10000 report milliseconds",
+      "diagnostic_frozen_source_plan_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+      "diagnostic_frozen_indices_1based": [
+        1,
+        2,
+        11,
+        12
+      ],
+      "policy": "Classifies rejected diagnostics only. Incomplete or inconsistent provenance stays excluded; no retry, threshold change or training admission."
+    },
+    "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+    "training_admitted": false,
+    "training_eligible_records": 0,
+    "accepted_provenance": {
+      "manifest_complete": false,
+      "declared_accepted_records": 7,
+      "verified_acknowledged_records": 7,
+      "unique_rgb_records": 7,
+      "orphan_frames": 0,
+      "orphan_journals": 0,
+      "faults": {},
+      "helper_binary_hash_reverified": true,
+      "complete_provenance_for_localization": false,
+      "visual_training_eligible_records": 0,
+      "causal_action_pairs": 0,
+      "causal_receipt_pairs": 0
+    },
+    "diagnostic_selection": {
+      "status": "not_a_declared_diagnostic_selection",
+      "verified": false,
+      "required": false
+    },
+    "trace_status": {
+      "provider": "read",
+      "gui": "read"
+    },
+    "provider_failure_count": 1,
+    "structured_qpc_rejection_count": 0,
+    "structured_helper_future_rejection_count": 0,
+    "gui_abort_count": 1,
+    "rejections": [
+      {
+        "generation": 8,
+        "classification": {
+          "class": "other_or_unclassified_capture_failure",
+          "numeric_verified": false
+        },
+        "diagnostic_source": "provider_failure_text",
+        "failed_ack_seen": false,
+        "gui_abort_seen": false,
+        "accepted_rejected_or_later_generation": false,
+        "later_capture_count": 0,
+        "layer_numeric_consistency": true,
+        "helper_rejection_has_FRAME_or_candidate": false,
+        "failure_event_at": 1134.8350742
+      }
+    ],
+    "trace_consistency_issues": [
+      "rejection_not_uniquely_linked_to_ready_capture_failure_ack_abort"
+    ],
+    "diagnostic_status": "inconsistent_trace",
+    "hash_comparison": {
+      "comparisons": [
+        {
+          "artifact": "native_singlewindow_wgc_qpc_diagnostic_old_20261226_v1",
+          "manifest_complete": false,
+          "unique_claimed_hashes": 0,
+          "overlap_with_current_claimed_hashes": 0
+        },
+        {
+          "artifact": "native_singlewindow_wgc_qpc_diagnostic_strict_20261226_v1",
+          "manifest_complete": true,
+          "unique_claimed_hashes": 4,
+          "overlap_with_current_claimed_hashes": 0
+        },
+        {
+          "artifact": "native_singlewindow_wgc_balanced10_6_20261226_v1",
+          "manifest_complete": false,
+          "unique_claimed_hashes": 1,
+          "overlap_with_current_claimed_hashes": 0
+        },
+        {
+          "artifact": "native_singlewindow_wgc_smoke_20261226_v1",
+          "manifest_complete": true,
+          "unique_claimed_hashes": 4,
+          "overlap_with_current_claimed_hashes": 0
+        },
+        {
+          "artifact": "native_singlewindow_pilot24_12_20261225_v1",
+          "status": "not_readable"
+        }
+      ],
+      "current_claimed_hashes": 7,
+      "exact_duplicate_hashes_across_specified_comparisons": 0,
+      "current_claimed_hashes_not_seen_in_specified_comparisons": 7,
+      "note": "Hash comparison only; repeated or incomplete samples are never promoted, comparison inventory not exhaustive."
+    }
+  },
+  "inventory_and_frozen_plan": {
+    "artifact": "artifacts/duplex/native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+    "frozen_plan_sha256": "0f5d4507b8d94baee28969e84ae861655c161de7e63cb5beec380e6633a066b4",
+    "frozen_scene_count": 16,
+    "actual_scene_count": 16,
+    "exact_scene_array": true,
+    "train_seeds": [
+      83000,
+      83001,
+      83002,
+      83003,
+      83004,
+      83005,
+      83006,
+      83007,
+      83008,
+      83009
+    ],
+    "val_seeds": [
+      129000,
+      129001,
+      129002,
+      129003,
+      129004,
+      129005
+    ],
+    "complete": false,
+    "training_admissible": false,
+    "accepted": 7,
+    "durable": 7,
+    "train": 7,
+    "val": 0,
+    "abort_reason": "TimeoutError: Capture ACK deadline; Incomplete durable accepted record set",
+    "diagnostic_failed": false,
+    "worker_still_live": false,
+    "frame_files": 7,
+    "journal_files": 7,
+    "gui_tail": [
+      {
+        "kind": "ready_published",
+        "generation": 6,
+        "at": 1131.1442749,
+        "detail": ""
+      },
+      {
+        "kind": "ack_accepted",
+        "generation": 6,
+        "at": 1131.3135195,
+        "detail": ""
+      },
+      {
+        "kind": "render_applied",
+        "generation": 7,
+        "at": 1131.3615375,
+        "detail": ""
+      },
+      {
+        "kind": "witness_rendered",
+        "generation": 7,
+        "at": 1131.4252789,
+        "detail": ""
+      },
+      {
+        "kind": "ready_published",
+        "generation": 7,
+        "at": 1131.487541,
+        "detail": ""
+      },
+      {
+        "kind": "ack_accepted",
+        "generation": 7,
+        "at": 1131.6542805,
+        "detail": ""
+      },
+      {
+        "kind": "render_applied",
+        "generation": 8,
+        "at": 1131.6873609,
+        "detail": ""
+      },
+      {
+        "kind": "witness_rendered",
+        "generation": 8,
+        "at": 1131.7500676,
+        "detail": ""
+      },
+      {
+        "kind": "ready_published",
+        "generation": 8,
+        "at": 1131.8110596,
+        "detail": ""
+      },
+      {
+        "kind": "abort",
+        "generation": 8,
+        "at": 1134.8116336,
+        "detail": "TimeoutError: Capture ACK deadline"
+      }
+    ],
+    "provider_tail": [
+      {
+        "stage": "provider_frame_received",
+        "generation": 6,
+        "at": 1131.2900054,
+        "detail": ""
+      },
+      {
+        "stage": "candidate_write_start",
+        "generation": 6,
+        "at": 1131.2944249,
+        "detail": ""
+      },
+      {
+        "stage": "candidate_persisted",
+        "generation": 6,
+        "at": 1131.3058935,
+        "detail": ""
+      },
+      {
+        "stage": "ack_queued",
+        "generation": 6,
+        "at": 1131.3060134,
+        "detail": "candidate"
+      },
+      {
+        "stage": "accepted_journal_durable",
+        "generation": 6,
+        "at": 1131.3571525,
+        "detail": ""
+      },
+      {
+        "stage": "provider_capture_start",
+        "generation": 7,
+        "at": 1131.488196,
+        "detail": ""
+      },
+      {
+        "stage": "provider_frame_received",
+        "generation": 7,
+        "at": 1131.6301668,
+        "detail": ""
+      },
+      {
+        "stage": "candidate_write_start",
+        "generation": 7,
+        "at": 1131.6350517,
+        "detail": ""
+      },
+      {
+        "stage": "candidate_persisted",
+        "generation": 7,
+        "at": 1131.6467163,
+        "detail": ""
+      },
+      {
+        "stage": "ack_queued",
+        "generation": 7,
+        "at": 1131.6468365,
+        "detail": "candidate"
+      },
+      {
+        "stage": "accepted_journal_durable",
+        "generation": 7,
+        "at": 1131.6765882,
+        "detail": ""
+      },
+      {
+        "stage": "provider_capture_start",
+        "generation": 8,
+        "at": 1131.8113405,
+        "detail": ""
+      },
+      {
+        "stage": "provider_failure",
+        "generation": 8,
+        "at": 1134.8350742,
+        "detail": "WgcBoundaryError: Owned WGC helper deadline exceeded"
+      },
+      {
+        "stage": "provider_close_start",
+        "generation": 7,
+        "at": 1134.8350897,
+        "detail": ""
+      },
+      {
+        "stage": "provider_closed",
+        "generation": 7,
+        "at": 1134.8350925,
+        "detail": ""
+      }
+    ]
+  },
+  "accepted_prefix_pixels_and_qpc": {
+    "accepted_prefix": 7,
+    "strict_predicate_pass_count": 7,
+    "owner_count": 1,
+    "session_count": 1,
+    "records": [
+      {
+        "generation": 1,
+        "seed": 83000,
+        "app": "none",
+        "state": "unfocused",
+        "split": "train",
+        "hash": "f61bbd734619f5d79643bb58fa1aebb276561afab936b5217097c66c89711b86",
+        "marker_in_crop": false,
+        "end_minus_frame_ms": 8.3109,
+        "frame_after_ready_ms": 180.4263,
+        "capture_span_ms": 19.2062,
+        "recv_after_end_ms": 2.2252999999636813,
+        "ready_to_ack_ms": 217.09729999997762,
+        "deadline_margin_ms": 2782.9027000000224,
+        "strict_conditions": true,
+        "target_count": 5,
+        "visible_targets": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip"
+        ]
+      },
+      {
+        "generation": 2,
+        "seed": 83001,
+        "app": "notepad",
+        "state": "saved",
+        "split": "train",
+        "hash": "9c459c351d790cc00a3e105f429a6736cfb0bed89be466e1aba221386e419889",
+        "marker_in_crop": false,
+        "end_minus_frame_ms": 14.8502,
+        "frame_after_ready_ms": 125.5561,
+        "capture_span_ms": 22.594,
+        "recv_after_end_ms": 2.0504000001437817,
+        "ready_to_ack_ms": 185.51030000003266,
+        "deadline_margin_ms": 2814.4896999999673,
+        "strict_conditions": true,
+        "target_count": 6,
+        "visible_targets": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip",
+          "notepad_editor"
+        ]
+      },
+      {
+        "generation": 3,
+        "seed": 83002,
+        "app": "notes",
+        "state": "ready",
+        "split": "train",
+        "hash": "288cfef53910f0d77bdd34ed2add47d4f9163188660688a866df02dde9df1a73",
+        "marker_in_crop": false,
+        "end_minus_frame_ms": 11.3362,
+        "frame_after_ready_ms": 130.1105,
+        "capture_span_ms": 22.1817,
+        "recv_after_end_ms": 1.9429999999829306,
+        "ready_to_ack_ms": 170.83069999989675,
+        "deadline_margin_ms": 2829.1693000001032,
+        "strict_conditions": true,
+        "target_count": 8,
+        "visible_targets": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip",
+          "notes_input",
+          "notes_save",
+          "notes_clear"
+        ]
+      },
+      {
+        "generation": 4,
+        "seed": 83003,
+        "app": "calc",
+        "state": "busy",
+        "split": "train",
+        "hash": "dd0e8b6285b330d6b697e93e7e5cca46c26d8aa0c9b2b86febaf49f193137f21",
+        "marker_in_crop": false,
+        "end_minus_frame_ms": 14.288,
+        "frame_after_ready_ms": 126.0443,
+        "capture_span_ms": 22.238,
+        "recv_after_end_ms": 1.8376999998963583,
+        "ready_to_ack_ms": 169.3051000002015,
+        "deadline_margin_ms": 2830.6948999997985,
+        "strict_conditions": true,
+        "target_count": 23,
+        "visible_targets": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip",
+          "calc_0",
+          "calc_1",
+          "calc_2",
+          "calc_3",
+          "calc_4",
+          "calc_5",
+          "calc_6",
+          "calc_7",
+          "calc_8",
+          "calc_9",
+          "calc_plus",
+          "calc_minus",
+          "calc_mul",
+          "calc_eq",
+          "calc_clear",
+          "slider_start",
+          "slider_end",
+          "slider_knob"
+        ]
+      },
+      {
+        "generation": 5,
+        "seed": 83004,
+        "app": "settings",
+        "state": "ready",
+        "split": "train",
+        "hash": "06f53479f2cffa63d81755385b61732d7b1d0baf29921d2ab4bad325846d5aaf",
+        "marker_in_crop": false,
+        "end_minus_frame_ms": 10.2889,
+        "frame_after_ready_ms": 132.5192,
+        "capture_span_ms": 20.5764,
+        "recv_after_end_ms": 2.188199999864082,
+        "ready_to_ack_ms": 171.63750000008804,
+        "deadline_margin_ms": 2828.362499999912,
+        "strict_conditions": true,
+        "target_count": 11,
+        "visible_targets": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip",
+          "slider_start",
+          "slider_end",
+          "slider_knob",
+          "toggle_sync",
+          "toggle_notify",
+          "toggle_turbo"
+        ]
+      },
+      {
+        "generation": 6,
+        "seed": 83005,
+        "app": "files",
+        "state": "modal",
+        "split": "train",
+        "hash": "9b6f8c9d918e96d3c57399d94512c4aba0a1812b5ce8f3a7d31d409bd1699cc4",
+        "marker_in_crop": false,
+        "end_minus_frame_ms": 12.0154,
+        "frame_after_ready_ms": 127.9011,
+        "capture_span_ms": 18.3254,
+        "recv_after_end_ms": 1.86359999997876,
+        "ready_to_ack_ms": 169.29780000009487,
+        "deadline_margin_ms": 2830.702199999905,
+        "strict_conditions": true,
+        "target_count": 7,
+        "visible_targets": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip",
+          "modal_dismiss",
+          "modal_confirm"
+        ]
+      },
+      {
+        "generation": 7,
+        "seed": 83006,
+        "app": "calendar",
+        "state": "saved",
+        "split": "train",
+        "hash": "33d6577b60618c1bf4309f8cb66ee9dcb2bb738d07e858d0915d625897831607",
+        "marker_in_crop": false,
+        "end_minus_frame_ms": 6.6531,
+        "frame_after_ready_ms": 130.1007,
+        "capture_span_ms": 13.6273,
+        "recv_after_end_ms": 1.8428999999287043,
+        "ready_to_ack_ms": 166.79290000001856,
+        "deadline_margin_ms": 2833.2070999999814,
+        "strict_conditions": true,
+        "target_count": 5,
+        "visible_targets": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip"
+        ]
+      }
+    ],
+    "pairwise_count": 21,
+    "pairwise_changed_over8_min": 0.12236111111111111,
+    "pairwise_changed_over8_max": 0.8851302083333333,
+    "target_roi_count": 65,
+    "roi_nonuniform": 65,
+    "roi_distinct_ring": 63,
+    "min_roi_range": 89,
+    "min_roi_ring_distinct_frac": 0.0638,
+    "markers_in_crop": 0,
+    "timing_ms": {
+      "end_minus_frame_ms": {
+        "min": 6.6531,
+        "median": 11.3362,
+        "max": 14.8502
+      },
+      "frame_after_ready_ms": {
+        "min": 125.5561,
+        "median": 130.1007,
+        "max": 180.4263
+      },
+      "capture_span_ms": {
+        "min": 13.6273,
+        "median": 20.5764,
+        "max": 22.594
+      },
+      "recv_after_end_ms": {
+        "min": 1.8377,
+        "median": 1.943,
+        "max": 2.2253
+      },
+      "ready_to_ack_ms": {
+        "min": 166.7929,
+        "median": 170.8307,
+        "max": 217.0973
+      },
+      "deadline_margin_ms": {
+        "min": 2782.9027,
+        "median": 2829.1693,
+        "max": 2833.2071
+      }
+    },
+    "prior_hash_comparison": [
+      {
+        "artifact": "native_singlewindow_wgc_qpc_diagnostic_old_20261226_v1",
+        "complete": false,
+        "compared_unique_hashes": 0,
+        "overlap": 0
+      },
+      {
+        "artifact": "native_singlewindow_wgc_qpc_diagnostic_strict_20261226_v1",
+        "complete": true,
+        "compared_unique_hashes": 4,
+        "overlap": 0
+      },
+      {
+        "artifact": "native_singlewindow_wgc_balanced10_6_20261226_v1",
+        "complete": false,
+        "compared_unique_hashes": 1,
+        "overlap": 0
+      },
+      {
+        "artifact": "native_singlewindow_wgc_smoke_20261226_v1",
+        "complete": true,
+        "compared_unique_hashes": 4,
+        "overlap": 0
+      },
+      {
+        "artifact": "native_singlewindow_smoke_20261225_v1",
+        "complete": true,
+        "compared_unique_hashes": 4,
+        "overlap": 0
+      },
+      {
+        "artifact": "native_singlewindow_pilot24_12_20261225_v1",
+        "status": "no_final_manifest_comparison_unavailable"
+      },
+      {
+        "artifact": "native_targeted_incremental_20261225",
+        "complete": false,
+        "compared_unique_hashes": 2,
+        "overlap": 0
+      },
+      {
+        "artifact": "native_targeted_ipcfix_20261225",
+        "complete": false,
+        "compared_unique_hashes": 3,
+        "overlap": 0
+      }
+    ]
+  },
+  "weaker_rois": [
+    {
+      "generation": 6,
+      "target": "modal_dismiss",
+      "fraction": 0.06375764313507504,
+      "channel_range": 208
+    },
+    {
+      "generation": 6,
+      "target": "modal_confirm",
+      "fraction": 0.0678710394663702,
+      "channel_range": 208
+    }
+  ],
+  "deadline_analysis": {
+    "gui_ready_generation8_at": 1131.8110596,
+    "gui_abort_generation8_at": 1134.8116336,
+    "gui_wait_ms": 3000.574,
+    "provider_capture_start_generation8_at": 1131.8113405,
+    "provider_failure_generation8_at": 1134.8350742,
+    "provider_wait_ms": 3023.7337,
+    "provider_failure_after_gui_abort_ms": 23.4406,
+    "gui_reason": "TimeoutError: Capture ACK deadline",
+    "provider_reason": "WgcBoundaryError: Owned WGC helper deadline exceeded",
+    "provider_received_FRAME": false,
+    "candidate_written": false,
+    "failed_ACK_queued": false,
+    "structured_QPC_rejection": false,
+    "structured_helper_future_rejection": false,
+    "interpretation": "The GUI deadline abort precedes the later worker timeout/close. The existing QPC trace auditor conservatively flags missing provider-first failed-ACK/abort linkage, so its diagnostic_status is inconsistent_trace; raw trace chronology instead supports a GUI-originated deadline followed by clean worker termination. This is not a measured named QPC inequality or confirmed helper future discard. Exact internal cause/discard count remains unknown. No actual retry nor acceptance change."
+  },
+  "training": "Seven diagnostic train-prefix records are individually valid but the 16-scene run is incomplete, zero validation samples; whole-run provenance-complete and training-eligible counts are 0. No causal labels, no held-out or deployment assertion. Earlier conflicting 16-complete claims do not match the actual current artifact."
+}

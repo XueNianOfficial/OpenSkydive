@@ -643,6 +643,8 @@ class Win32Driver:
     # --- Exact test-window safety boundary ---
 
     def bind_guard(self, guard: OwnedDesktopGuard) -> None:
+        if getattr(guard, "targeted_only", False):
+            raise SafetyViolationError("Global SendInput cannot bind a targeted-only guard")
         if guard.bounds != (self.left, self.top, self.right, self.bottom):
             raise SafetyViolationError("Driver arena differs from registered workbench")
         with self._lock:

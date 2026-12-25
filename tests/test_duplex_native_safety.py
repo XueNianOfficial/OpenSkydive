@@ -298,3 +298,97 @@ def test_passive_capture_deadline_latches_session(monkeypatch):
         assert guard.fault and feed.latest is None and feed._error is not None
     finally:
         release.set()
+
+
+def test_worker_pid_requires_live_creation_identity_and_direct_parent(monkeypatch):
+    import os
+    import sys
+    import psutil
+    from openskydive.duplex import desktop_env as de
+    launch = de._ProcessWitness(71, 100., os.getpid())
+    child = de._ProcessWitness(72, 100.1, 71)
+    foreign = de._ProcessWitness(73, 99., 999)
+    values = {71: launch, 72: child, 73: foreign}
+    monkeypatch.setattr(de, "_process_witness", lambda pid: values[pid])
+    monkeypatch.setattr(psutil, "Process", lambda pid: SimpleNamespace(
+        cmdline=lambda: [sys._base_executable, "-m", "openskydive.duplex.desktop_env", "--worker"],
+        exe=lambda: sys._base_executable,
+    ))
+    assert de._attest_worker(launch, 71) == launch
+    assert de._attest_worker(launch, 72) == child
+    with pytest.raises(ng.SafetyViolationError):
+        de._attest_worker(launch, 73)
+    values[71] = de._ProcessWitness(71, 120., os.getpid())
+    with pytest.raises(ng.SafetyViolationError):
+        de._attest_worker(launch, 72)
+
+
+def test_targeted_capture_not_foreground_but_no_foreign_occlusion(native, monkeypatch):
+    _, fg, top, _, _, _, _, captured=native
+    tick=[123]
+    monkeypatch.setattr(ng,"session_last_input_tick",lambda:tick[0])
+    monkeypatch.setattr(ng,"external_held_input",lambda *_:False)
+    guard=ng.OwnedDesktopGuard([10,11],10,7,(100,100,100,100),lambda:True,
+                               targeted_only=True,input_tick=123)
+    fg[0]=99
+    top.append(99)  # foreign foreground behind owned backdrop, not sampled
+    img=guard.capture()
+    assert img.shape==(100,100,3) and captured==[10,11]
+    d=wd.Win32Driver(rect=(100,100,100,100))
+    with pytest.raises(ng.SafetyViolationError):
+        d.bind_guard(guard)
+    d.close()
+    tick[0]=124
+    with pytest.raises(ng.SafetyViolationError):
+        guard.capture()
+
+
+def test_targeted_messages_never_global_and_revalidate_epoch(monkeypatch):
+    from openskydive.duplex import targeted_driver as td
+    class Guard(FakeGuard):
+        targeted_only=True
+        _fault=None
+        def targeted_child(self,*_,**__): return (101,10)
+        def require_targeted_child(self,*_): self.require_live_session()
+    d=td.TargetedNativeDriver(rect=(100,100,100,100))
+    d.bind_guard(Guard())
+    sent=[]
+    monkeypatch.setattr(wd,"_send_inputs",lambda *_:pytest.fail("global injection forbidden"))
+    monkeypatch.setattr(td,"_client_lparam",lambda *_:123)
+    monkeypatch.setattr(td,"visible_window",lambda _:True)
+    monkeypatch.setattr(td,"_send_targeted",lambda hwnd,msg,wp,lp:sent.append((hwnd,msg)))
+    assert d.execute(ActionCommand(kind="click",xy=(20,20))).dispatched
+    assert sent==[(101,td.WM_MOUSEMOVE),(101,td.WM_LBUTTONDOWN),(101,td.WM_LBUTTONUP)]
+    sent.clear()
+    d.on_input_sent=lambda _:d.cancel_active()
+    outcome=d.execute(ActionCommand(kind="click",xy=(22,22)))
+    assert outcome.interrupted and not outcome.dispatched
+    assert sent==[(101,td.WM_MOUSEMOVE),(101,td.WM_LBUTTONDOWN)]
+    d.close()
+
+
+def test_manual_focus_only_exact_owned_and_released_controls(monkeypatch):
+    from openskydive.duplex import desktop_env as de
+    class Guard:
+        identities={10:object()}
+        owner_pid=7
+        alive=lambda self:True
+        checks=0
+        def require_root(self,hwnd): assert hwnd==10
+        def scene(self): self.checks+=1
+    g=Guard()
+    foreground=iter([(99,9),(10,7),(10,7)])
+    monkeypatch.setattr(de,"foreground_window_pid",lambda:next(foreground))
+    released=iter([True,False])
+    monkeypatch.setattr(de,"external_held_input",lambda:next(released))
+    monkeypatch.setattr(de,"session_input_idle_ms",lambda:1000)
+    de._wait_for_manual_owned_focus(g,.25)
+    assert g.checks==1
+
+
+def test_manual_focus_foreign_until_timeout(monkeypatch):
+    from openskydive.duplex import desktop_env as de
+    sentinel=SimpleNamespace(identities={10:object()},owner_pid=7,alive=lambda:True)
+    monkeypatch.setattr(de,"foreground_window_pid",lambda:(99,9))
+    with pytest.raises(ng.SafetyViolationError):
+        de._wait_for_manual_owned_focus(sentinel,.01)

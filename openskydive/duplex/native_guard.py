@@ -244,9 +244,14 @@ class OwnedDesktopGuard:
     def __init__(
         self, hwnds: Iterable[int], backdrop: int, owner_pid: int,
         rect: tuple[int, int, int, int], alive: Callable[[], bool],
+        *, targeted_only: bool = False, input_tick: int | None = None,
     ) -> None:
         self.owner_pid = int(owner_pid)
         self.alive = alive
+        self.targeted_only = bool(targeted_only)
+        self.input_tick = input_tick
+        if self.targeted_only and self.input_tick is None:
+            raise SafetyViolationError("Targeted native guard requires a passive input-session witness")
         self.backdrop = int(backdrop)
         x, y, w, h = (int(v) for v in rect)
         self.bounds = (x, y, x + w, y + h)
@@ -271,6 +276,10 @@ class OwnedDesktopGuard:
         with self._fault_lock:
             if self._fault is not None:
                 raise SafetyViolationError("Native session stopped after a prior safety boundary failure")
+        if self.targeted_only and (
+            session_last_input_tick() != self.input_tick or external_held_input()
+        ):
+            self._deny("External Windows input during targeted native workbench")
     
     def _deny(self, reason: str) -> None:
         self.trip(reason)
@@ -317,6 +326,30 @@ class OwnedDesktopGuard:
             self._deny("Point no longer hits its original workbench window")
         return root
 
+    def targeted_child(self, sx: int, sy: int, expected: int | None = None) -> tuple[int, int]:
+        if not self.targeted_only:
+            raise SafetyViolationError("Direct HWND messages require targeted-only guard")
+        self.scene()
+        root = self.point(sx, sy, expected)
+        child = int(user32.WindowFromPoint(wintypes.POINT(sx, sy)) or 0)
+        ident = self.require_root(root)
+        child_id = window_identity(child)
+        if root_of(child) != root or not child_id or (
+            child_id.pid != ident.pid or child_id.tid != ident.tid
+        ):
+            self._deny("Targeted child is not owned by the registered workbench")
+        return child, root
+
+    def require_targeted_child(self, hwnd: int, root: int) -> None:
+        if not self.targeted_only:
+            raise SafetyViolationError("Direct HWND messages require targeted-only guard")
+        self.require_live_session()
+        ident = self.require_root(root)
+        child = window_identity(hwnd)
+        if (not child or root_of(hwnd) != root or child.pid != ident.pid
+                or child.tid != ident.tid or not visible_window(hwnd)):
+            self._deny("Targeted HWND identity changed before native message")
+
     def scene(self) -> tuple[tuple[int, tuple[int, int, int, int]], ...]:
         try:
             return self._scene()
@@ -325,7 +358,11 @@ class OwnedDesktopGuard:
             raise
 
     def _scene(self) -> tuple[tuple[int, tuple[int, int, int, int]], ...]:
-        self.foreground()
+        self.require_live_session()
+        # Only the separate direct-HWND backend may observe its own surfaces
+        # without owning the OS foreground; it never calls global SendInput.
+        if not self.targeted_only:
+            self.foreground()
         seen: list[tuple[int, tuple[int, int, int, int]]] = []
         for hwnd in top_level_windows():
             if not visible_window(hwnd):

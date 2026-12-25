@@ -1,0 +1,88 @@
+{
+  "schema": "openskydive-native-smoke-v1",
+  "machine": "local Windows",
+  "scope": "owned Tk workbench only; no unrelated desktop pixels, no replay, no system Notepad",
+  "capture_backend": "owned_hwnd_printwindow",
+  "physical_sendinput": {
+    "attempts": [
+      {
+        "result": "blocked_initial_process_attestation",
+        "detail": "Windows venv launcher PID differed from actual interpreter PID"
+      },
+      {
+        "result": "blocked_initial_executable_identity",
+        "detail": "uv base interpreter junction canonicalization mismatch"
+      },
+      {
+        "result": "blocked_initial_foreground",
+        "detail": "Windows did not give the background-launched owned test root foreground"
+      }
+    ],
+    "accepted_global_input_events": 0,
+    "actual_gui_success": false
+  },
+  "passive_own_capture": {
+    "complete": true,
+    "shape": [
+      600,
+      960,
+      3
+    ],
+    "before_oracle_calc": "",
+    "after_oracle_calc": "7",
+    "before_rgb_std": 87.37252550334767,
+    "after_rgb_std": 87.35540779664193,
+    "changed_pixels": 302,
+    "frame_seq_before": 2,
+    "frame_seq_after": 3,
+    "provenance": "independent app-owned reset states, not a motor action"
+  },
+  "targeted_message_smoke": [
+    {
+      "route": "SendMessageTimeoutW",
+      "accepted_native_messages": 3,
+      "global_input_events": 0,
+      "before_oracle_calc": "",
+      "after_oracle_calc": "",
+      "changed_pixels": 0,
+      "fresh_post_capture": true,
+      "actual_gui_success": false
+    },
+    {
+      "route": "PostMessageW",
+      "accepted_queue_messages": 3,
+      "child_class": "TkChild",
+      "root_class": "TkTopLevel",
+      "global_input_events": 0,
+      "before_oracle_calc": "",
+      "after_oracle_calc": "",
+      "changed_pixels": 0,
+      "fresh_post_capture": true,
+      "actual_gui_success": false
+    }
+  ],
+  "passive_corpus": {
+    "first_attempt": {
+      "planned_train": 128,
+      "planned_val": 64,
+      "result": "aborted_on_owned_reset_RPC_timeout",
+      "saved_frames": 0
+    },
+    "incremental": {
+      "path": "artifacts/duplex/native_targeted_incremental_20261225",
+      "planned_train": 48,
+      "planned_val": 24,
+      "actual_train": 1,
+      "actual_val": 1,
+      "train_seed": 41000,
+      "val_seed": 91000,
+      "app": "calc",
+      "transition_pairs": 0,
+      "receipt_pairs": 0,
+      "complete": false,
+      "result": "aborted_on_owned_worker_reply_timeout",
+      "usable_for_meaningful_training": false
+    }
+  },
+  "conclusion": "Native owned-window capture demonstrated a real GUI pixel difference after controlled app reset. Neither targeted input route produced a semantic change. Physical SendInput was never issued because foreground proof failed. Manual-focus handshake remains opt-in and untested physically."
+}

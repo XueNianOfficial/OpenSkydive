@@ -366,17 +366,121 @@ def _read_worker_ready(proc: subprocess.Popen[str], timeout: float = 8.0) -> str
     return result[0]
 
 
+@dataclass(frozen=True)
+class _ProcessWitness:
+    pid: int
+    created: float
+    parent_pid: int
+
+
+def _process_witness(pid: int) -> _ProcessWitness:
+    """Kernel-backed process identity, including creation time against PID reuse."""
+    try:
+        import psutil
+        proc = psutil.Process(int(pid))
+        if not proc.is_running():
+            raise SafetyViolationError("Owned process has exited")
+        return _ProcessWitness(proc.pid, proc.create_time(), proc.ppid())
+    except SafetyViolationError:
+        raise
+    except Exception as exc:
+        raise SafetyViolationError("Cannot verify owned Windows process identity") from exc
+
+
+def _attest_worker(launcher: _ProcessWitness, reported_pid: int) -> _ProcessWitness:
+    if _process_witness(launcher.pid) != launcher or launcher.parent_pid != os.getpid():
+        raise SafetyViolationError("The exact owned launcher is no longer live")
+    worker = _process_witness(reported_pid)
+    if worker == launcher:
+        return worker
+    # Windows venv/uv python.exe can be a launcher waiting on a direct base
+    # interpreter child. Never admit an unrelated process or a pre-existing PID.
+    if worker.parent_pid != launcher.pid or not (launcher.created <= worker.created <= launcher.created + 8.0):
+        raise SafetyViolationError("READY worker is not the exact launcher's fresh direct child")
+    try:
+        import psutil
+        proc = psutil.Process(worker.pid)
+        cmd = proc.cmdline()
+        expected_exe = os.path.normcase(os.path.realpath(sys._base_executable))
+        actual_exe = os.path.normcase(os.path.realpath(proc.exe()))
+        if actual_exe != expected_exe or "openskydive.duplex.desktop_env" not in cmd or "--worker" not in cmd:
+            raise SafetyViolationError("READY child is not the expected workbench interpreter")
+        if _process_witness(worker.pid) != worker:
+            raise SafetyViolationError("READY child identity changed")
+    except SafetyViolationError:
+        raise
+    except Exception as exc:
+        raise SafetyViolationError("Cannot verify direct workbench child executable") from exc
+    return worker
+
+
+def _witness_live(witness: _ProcessWitness) -> bool:
+    try:
+        return _process_witness(witness.pid) == witness
+    except SafetyViolationError:
+        return False
+
+
+def _terminate_witness(witness: _ProcessWitness) -> None:
+    """Terminate only an already-attested exact child, never a PID by itself."""
+    if not _witness_live(witness):
+        return
+    import psutil
+    child = psutil.Process(witness.pid)
+    if child.create_time() != witness.created or child.ppid() != witness.parent_pid:
+        return
+    child.terminate()
+    try:
+        child.wait(timeout=1.0)
+    except psutil.TimeoutExpired:
+        if _witness_live(witness):
+            child.kill()
+            child.wait(timeout=1.0)
+
+
+def _wait_for_manual_owned_focus(guard: OwnedDesktopGuard, timeout: float) -> None:
+    """Wait for an operator's click on an exact owned root; issue no input/capture.
+
+    Foreign foreground during this explicit handoff is expected and is never
+    activated, inspected or admitted to the guard. After the user releases the
+    controls and settles on an exact root, the normal global guard takes over.
+    """
+    deadline = time.perf_counter() + min(60., max(0., float(timeout)))
+    print("OWNED_WORKBENCH_AWAITING_MANUAL_FOCUS", flush=True)
+    while time.perf_counter() < deadline:
+        hwnd, pid = foreground_window_pid()
+        if hwnd in guard.identities and pid == guard.owner_pid and guard.alive():
+            guard.require_root(hwnd)
+            if not external_held_input() and session_input_idle_ms() >= 750:
+                # Only now use the ordinary foreground/occlusion guard.
+                guard.scene()
+                print("OWNED_WORKBENCH_MANUAL_FOCUS_CONFIRMED", flush=True)
+                return
+        time.sleep(.05)
+    raise SafetyViolationError("Timed out waiting for manual focus of the exact owned test window")
+
+
 class RealDesktopEnv:
     """Sandboxed real Windows 11 multi-window environment inside ARENA_RECT."""
 
-    def __init__(self, seed: int = 0, use_notepad: bool = False) -> None:
+    def __init__(self, seed: int = 0, use_notepad: bool = False, *,
+                 input_backend: str = "sendinput", manual_focus_timeout: float = 0.) -> None:
         self.initial_seed = int(seed)
         if use_notepad:
             raise SafetyViolationError("System Notepad integration disabled; use the isolated owned Tk editor")
         self.use_notepad = False
+        if input_backend not in ("sendinput", "targeted_native"):
+            raise ValueError("Unknown native input backend")
+        self.input_backend = input_backend
+        self.manual_focus_timeout = min(60., max(0., float(manual_focus_timeout)))
+        if self.manual_focus_timeout and input_backend != "sendinput":
+            raise ValueError("Manual focus is only for physical SendInput backend")
+        self._input_tick: int | None = None
         self._worker_proc: subprocess.Popen[str] | None = None
         self._worker_port: int = 0
         self._worker_pid: int = 0
+        self._launcher_witness: _ProcessWitness | None = None
+        self._worker_witness: _ProcessWitness | None = None
 
         self._temp_dir: Path | None = None
         self.notepad_file: Path | None = None
@@ -417,8 +521,15 @@ class RealDesktopEnv:
     def start(self) -> RealDesktopEnv:
         if self._started:
             return self
-        if session_input_idle_ms() < 5000 or external_held_input():
+        if self.manual_focus_timeout:
+            idle_deadline = time.perf_counter() + 10.
+            while session_input_idle_ms() < 5000 or external_held_input():
+                if time.perf_counter() >= idle_deadline:
+                    raise SafetyViolationError("Windows session not idle before manual-focus workbench launch")
+                time.sleep(.1)
+        elif session_input_idle_ms() < 5000 or external_held_input():
             raise SafetyViolationError("Windows test session is not idle; do not open a native workbench")
+        self._input_tick = session_last_input_tick()
         enable_dpi_awareness()
         _ACTIVE_ENVS.add(self)
         try:
@@ -428,6 +539,9 @@ class RealDesktopEnv:
 
             env_vars = os.environ.copy()
             env_vars["OPENSKYDIVE_WORKBENCH_TOKEN"] = self._rpc_token
+            env_vars["OPENSKYDIVE_WORKBENCH_BACKEND"] = self.input_backend
+            env_vars["OPENSKYDIVE_WORKBENCH_INPUT_TICK"] = str(self._input_tick)
+            env_vars["OPENSKYDIVE_WORKBENCH_MANUAL_FOCUS"] = "1" if self.manual_focus_timeout else "0"
             root_str = str(Path(__file__).resolve().parents[2])
             existing_pp = env_vars.get("PYTHONPATH", "")
             env_vars["PYTHONPATH"] = (
@@ -448,19 +562,25 @@ class RealDesktopEnv:
                 text=True,
                 env=env_vars,
             )
+            self._launcher_witness = _process_witness(self._worker_proc.pid)
+            if self._launcher_witness.parent_pid != os.getpid():
+                raise SafetyViolationError("Popen launcher identity does not belong to this parent")
             ready_line = _read_worker_ready(self._worker_proc)
             _, port_s, pid_s = ready_line.split()
-            self._worker_port = int(port_s)
             self._worker_pid = int(pid_s)
-            if self._worker_pid != self._worker_proc.pid:
-                raise SafetyViolationError("Worker PID handshake differs from owned subprocess")
+            self._worker_witness = _attest_worker(self._launcher_witness, self._worker_pid)
+            self._worker_port = int(port_s)
             self._allowed_pids.add(self._worker_pid)
 
             roots = self._rpc({"cmd": "owned_windows"})
             proc = self._worker_proc
+            launcher = self._launcher_witness
+            worker = self._worker_witness
             self._capture_guard = OwnedDesktopGuard(
                 roots["hwnds"], roots["backdrop"], self._worker_pid, ARENA_RECT,
-                lambda: self._worker_proc is proc and proc.poll() is None,
+                lambda: (self._worker_proc is proc and proc.poll() is None
+                         and _witness_live(launcher) and _witness_live(worker)),
+                targeted_only=self.input_backend == "targeted_native", input_tick=self._input_tick,
             )
             self._started = True
             if self._driver is not None:
@@ -473,7 +593,7 @@ class RealDesktopEnv:
             self.close()
             raise
 
-    def _rpc(self, payload: dict[str, Any], timeout: float = 5.0) -> dict[str, Any]:
+    def _rpc(self, payload: dict[str, Any], timeout: float = 8.5) -> dict[str, Any]:
         if not self._worker_port:
             raise RuntimeError("Workbench worker is not running")
         raw_req = (json.dumps({**payload, "token": self._rpc_token}, ensure_ascii=False) + "\n").encode("utf-8")
@@ -541,7 +661,10 @@ class RealDesktopEnv:
             }
         )
         dwm_flush(1)
-        self.capture_guard.scene()
+        if not self._initial_reset_done and self.manual_focus_timeout:
+            _wait_for_manual_owned_focus(self.capture_guard, self.manual_focus_timeout)
+        else:
+            self.capture_guard.scene()
         self._initial_reset_done = True
 
     async def areset(self, *args: Any, **kwargs: Any) -> None:
@@ -598,7 +721,16 @@ class RealDesktopEnv:
             try:
                 self._worker_proc.wait(timeout=1.5)
             except subprocess.TimeoutExpired:
-                self._worker_proc.kill()
+                # The launcher may be waiting on a separately attested base
+                # interpreter. Close only that exact child, then the Popen handle.
+                if (self._worker_witness is not None and self._launcher_witness is not None
+                        and self._worker_witness != self._launcher_witness):
+                    try:
+                        _terminate_witness(self._worker_witness)
+                    except Exception:
+                        pass
+                if self._worker_proc.poll() is None:
+                    self._worker_proc.kill()
                 self._worker_proc.wait(timeout=1.0)
             for pipe in (self._worker_proc.stdout, self._worker_proc.stderr):
                 if pipe is not None:
@@ -607,6 +739,8 @@ class RealDesktopEnv:
                     except Exception:
                         pass
             self._worker_proc = None
+        self._launcher_witness = None
+        self._worker_witness = None
 
         if self._temp_dir is not None and self._temp_dir.exists():
             shutil.rmtree(self._temp_dir, ignore_errors=True)
@@ -642,6 +776,11 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
     token = os.environ.pop("OPENSKYDIVE_WORKBENCH_TOKEN", "")
     if not token:
         raise SafetyViolationError("Workbench worker requires a private parent handshake")
+    targeted_only = os.environ.pop("OPENSKYDIVE_WORKBENCH_BACKEND", "sendinput") == "targeted_native"
+    input_tick = int(os.environ.pop("OPENSKYDIVE_WORKBENCH_INPUT_TICK", "0"))
+    manual_focus = os.environ.pop("OPENSKYDIVE_WORKBENCH_MANUAL_FOCUS", "0") == "1"
+    def owned_session_unchanged() -> bool:
+        return not targeted_only or (session_last_input_tick() == input_tick and not external_held_input())
     notepad_file = Path(notepad_file_str) if notepad_file_str else None
     cmd_queue: queue.Queue[tuple[dict[str, Any], queue.Queue[dict[str, Any]]]] = (
         queue.Queue()
@@ -1402,7 +1541,10 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
 
     def _sync_window_z_and_visibility(focus_active: bool = True) -> None:
         nonlocal initial_focus
-        if not initial_focus and foreground_window_pid()[1] != os.getpid():
+        if targeted_only:
+            if not owned_session_unchanged():
+                return
+        elif not initial_focus and foreground_window_pid()[1] != os.getpid():
             return
         lx, ly = state["launcher_pos"]
         wx, wy = state["workspace_pos"]
@@ -1498,14 +1640,14 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
                 ARENA_Y + my,
                 MODAL_W,
                 MODAL_H,
-                SWP_SHOWWINDOW,
+                SWP_NOACTIVATE | SWP_SHOWWINDOW,
             )
-            if focus_active:
+            if focus_active and not targeted_only and not (manual_focus and initial_focus):
                 if force_foreground_hwnd(m_hwnd, initial=initial_focus):
                     win_modal.focus_force()
         else:
             win_modal.withdraw()
-            if focus_active:
+            if focus_active and not targeted_only and not (manual_focus and initial_focus):
                 target_focus_hwnd = target_focus_hwnd or _hwnd_of(root)
                 if force_foreground_hwnd(target_focus_hwnd, initial=initial_focus):
                     if active in note_windows:
@@ -1801,7 +1943,9 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
 
         def _focus_entry(e: Any, c: str = code) -> None:
             w_top = note_windows[c]["win"]
-            if force_foreground_hwnd(_hwnd_of(w_top)):
+            if targeted_only and owned_session_unchanged():
+                note_windows[c]["entry"].focus_set()
+            elif not targeted_only and force_foreground_hwnd(_hwnd_of(w_top)):
                 w_top.focus_force()
                 note_windows[c]["entry"].focus_set()
             if state["status"] == "saved":
@@ -1924,7 +2068,10 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
                     "backdrop": _hwnd_of(root)}
 
         if cmd == "reset":
-            if not initial_focus and foreground_window_pid()[1] != os.getpid():
+            if targeted_only:
+                if not owned_session_unchanged():
+                    raise SafetyViolationError("Targeted workbench reset refused after external input")
+            elif not initial_focus and foreground_window_pid()[1] != os.getpid():
                 raise SafetyViolationError("Workbench reset refused after foreign foreground")
             _cancel_busy_timer()
             seed = int(req.get("seed", 0))
@@ -2339,10 +2486,10 @@ def _capture_split(
         if unchanged_input is not None:
             unchanged_input()
         dwm_flush(1)
+        snap = env.evaluator.snapshot()
         rgb = feed.grab_once().rgb
         if unchanged_input is not None:
             unchanged_input()
-        snap = env.evaluator.snapshot()
         rgbs[slot_i] = rgb
         states_arr[slot_i] = STATE_INDEX[snap.state]
         fg_arr[slot_i] = FOREGROUND_APPS.index(snap.active_app)
@@ -2513,6 +2660,14 @@ def _capture_split(
     transitions = _build_transition_pairs(
         present, states_arr, fg_arr, count=transition_pairs, seed=seed_start + 777
     )
+    # With zero requested transitions this is strictly passive localization
+    # data; independently reset states are NOT causal receipt examples.
+    if transition_pairs == 0:
+        receipt_before.clear()
+        receipt_after.clear()
+        receipt_rois.clear()
+        receipt_changed.clear()
+        receipt_corrupted.clear()
 
     return {
         "rgb": torch.from_numpy(rgbs),
@@ -2525,13 +2680,15 @@ def _capture_split(
         "receipts": {
             "before_idx": torch.tensor(receipt_before, dtype=torch.int64),
             "after_idx": torch.tensor(receipt_after, dtype=torch.int64),
-            "roi_boxes": torch.tensor(receipt_rois, dtype=torch.float32),
+            "roi_boxes": torch.tensor(receipt_rois, dtype=torch.float32).reshape(-1,4),
             "changed": torch.tensor(receipt_changed, dtype=torch.float32),
             "corrupted": torch.tensor(receipt_corrupted, dtype=torch.float32),
         },
         "meta": metas,
         "capture_backend": "owned_hwnd_printwindow",
         "editor_backend": "owned_tk_editor",
+        "input_backend": env.input_backend,
+        "pair_provenance": "none_passive_localization" if transition_pairs == 0 else "independently_reset_noncausal",
     }
 
 
@@ -2544,6 +2701,7 @@ def generate_real_desktop_corpus(
     transition_pairs_train: int = 24000,
     transition_pairs_val: int = 4000,
     screenshot_paths: Sequence[str | Path] = (),
+    input_backend: str = "sendinput",
 ) -> dict[str, Any]:
     """Launch owned Tk desktop suite and capture its native window surfaces for training/validation."""
     import torch
@@ -2554,7 +2712,7 @@ def generate_real_desktop_corpus(
 
     # Corpus never sends motor input: any session input tick change is external.
     input_tick = session_last_input_tick()
-    with RealDesktopEnv(seed=train_seed_start, use_notepad=False) as env:
+    with RealDesktopEnv(seed=train_seed_start, use_notepad=False, input_backend=input_backend) as env:
         def unchanged_input() -> None:
             if session_last_input_tick() != input_tick or external_held_input():
                 env.capture_guard.trip("External Windows input during passive corpus capture")
@@ -2637,6 +2795,8 @@ def generate_real_desktop_corpus(
     manifest = {
         "capture_backend": "owned_hwnd_printwindow",
         "editor_backend": "owned_tk_editor",
+        "input_backend": input_backend,
+        "pair_provenance": "none_passive_localization" if transition_pairs_train == transition_pairs_val == 0 else "independently_reset_noncausal",
         "arena_rect": list(ARENA_RECT),
         "rgb_shape": [ARENA_H, ARENA_W, 3],
         "train_frames": int(train_count),

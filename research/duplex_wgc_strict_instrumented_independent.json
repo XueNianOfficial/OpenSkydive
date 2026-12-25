@@ -1,0 +1,443 @@
+{
+  "artifact": "artifacts/duplex/native_singlewindow_wgc_qpc_diagnostic_strict_20261226_v1",
+  "scope": "Independent offline real strict-helper diagnostic verification; no further capture/GUI/GPU, no model training or deployment result",
+  "auditor_commit": "76ed568",
+  "helper_sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+  "audit_exit_code": 0,
+  "audit": {
+    "schema": "wgc_qpc_diagnostics_73e4bdc_v2_helper_discard",
+    "preregistration": {
+      "provider_compound_failure_predicates_in_order": {
+        "frame_before_ready": "frame < ready",
+        "frame_after_capture_end": "frame > end",
+        "capture_begin_before_ready": "begin < ready",
+        "capture_end_before_begin": "end < begin",
+        "capture_end_after_receive_tolerance": "end > recv + 100000"
+      },
+      "provider_monotonic_failure": "frame <= previous_accepted_provider_stamp",
+      "helper_future_timeout": {
+        "source": "strict candidate's ERROR, not a FRAME or parent compound gate",
+        "pinned_candidate_sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+        "condition": "ready <= capture_begin <= capture_end < last_frame; 1 <= discarded_count <= 100000",
+        "deadline_flag": "parent boolean recorded; failed generation's exact deadline not persisted for independent verification",
+        "policy": "Rejection only; no provider_frame_received/candidate write/ACK accepted or later capture."
+      },
+      "provider_recv_ticks": "floor/truncation int(received_at * 10000000)",
+      "ready_ticks": "ceil(immutable_ready_at * 10000000)",
+      "adapter_persistence_stricter": "ready<=frame<=end; ready<=begin<end; end/1e7<=received_at<=persisted_at<=accepted_at<deadline",
+      "tick_unit": "100ns; positive violation margins divided by 10000 report milliseconds",
+      "diagnostic_frozen_source_plan_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+      "diagnostic_frozen_indices_1based": [
+        1,
+        2,
+        11,
+        12
+      ],
+      "policy": "Classifies rejected diagnostics only. Incomplete or inconsistent provenance stays excluded; no retry, threshold change or training admission."
+    },
+    "artifact": "native_singlewindow_wgc_qpc_diagnostic_strict_20261226_v1",
+    "training_admitted": false,
+    "training_eligible_records": 0,
+    "accepted_provenance": {
+      "manifest_complete": true,
+      "declared_accepted_records": 4,
+      "verified_acknowledged_records": 4,
+      "unique_rgb_records": 4,
+      "orphan_frames": 0,
+      "orphan_journals": 0,
+      "faults": {},
+      "helper_binary_hash_reverified": true,
+      "complete_provenance_for_localization": true,
+      "visual_training_eligible_records": 0,
+      "causal_action_pairs": 0,
+      "causal_receipt_pairs": 0
+    },
+    "diagnostic_selection": {
+      "status": "verified_frozen_replay_only",
+      "verified": true,
+      "required": true,
+      "source_plan_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+      "selected_indices_1based": [
+        1,
+        2,
+        11,
+        12
+      ],
+      "selected_seeds": [
+        82000,
+        82001,
+        128000,
+        128001
+      ],
+      "training_eligible_records": 0
+    },
+    "trace_status": {
+      "provider": "read",
+      "gui": "read"
+    },
+    "provider_failure_count": 0,
+    "structured_qpc_rejection_count": 0,
+    "structured_helper_future_rejection_count": 0,
+    "gui_abort_count": 0,
+    "rejections": [],
+    "trace_consistency_issues": [],
+    "diagnostic_status": "consistent_trace",
+    "hash_comparison": {
+      "comparisons": [
+        {
+          "artifact": "native_singlewindow_wgc_qpc_diagnostic_old_20261226_v1",
+          "manifest_complete": false,
+          "unique_claimed_hashes": 0,
+          "overlap_with_current_claimed_hashes": 0
+        },
+        {
+          "artifact": "native_singlewindow_wgc_balanced10_6_20261226_v1",
+          "manifest_complete": false,
+          "unique_claimed_hashes": 1,
+          "overlap_with_current_claimed_hashes": 1
+        },
+        {
+          "artifact": "native_singlewindow_wgc_smoke_20261226_v1",
+          "manifest_complete": true,
+          "unique_claimed_hashes": 4,
+          "overlap_with_current_claimed_hashes": 0
+        }
+      ],
+      "current_claimed_hashes": 4,
+      "exact_duplicate_hashes_across_specified_comparisons": 1,
+      "current_claimed_hashes_not_seen_in_specified_comparisons": 3,
+      "note": "Hash comparison only; repeated or incomplete samples are never promoted, comparison inventory not exhaustive."
+    }
+  },
+  "pixel_timing_and_scene_comparison": {
+    "same_frozen_scene_array": true,
+    "old_manifest_complete": false,
+    "old_accepted": 0,
+    "strict_manifest_complete": true,
+    "strict_accepted": 4,
+    "strict_predicate_pass_count": 4,
+    "owner_count": 1,
+    "session_count": 1,
+    "owner_bounds": [
+      80,
+      56,
+      960,
+      624
+    ],
+    "frames": [
+      {
+        "generation": 1,
+        "spec": {
+          "scene_id": "wgc-balanced-train-82000",
+          "split": "train",
+          "seed": 82000,
+          "layout_family": "left_narrow",
+          "font_family": "Tahoma",
+          "app": "none",
+          "state": "unfocused",
+          "page": 0,
+          "theme": 2,
+          "slider_value": 63,
+          "toggles": [
+            true,
+            true,
+            true
+          ]
+        },
+        "rgb_sha256": "5468e327cab966072b55dfd4f37c58199a00f51df7ca7f32edaf9ed120c2ff6a",
+        "marker_in_crop": false,
+        "ready_qpc": 9694856310,
+        "frame_qpc": 9696656499,
+        "begin_qpc": 9696570497,
+        "end_qpc": 9696746359,
+        "frame_after_ready_ms": 180.0189,
+        "begin_after_ready_ms": 171.4187,
+        "end_minus_frame_ms": 8.986,
+        "capture_span_ms": 17.5862,
+        "receive_minus_end_ms": 2.439399999957459,
+        "ready_to_accepted_ms": 233.09410000001662,
+        "deadline_margin_ms": 2766.9058999999834,
+        "strict_conditions": true,
+        "target_count": 5,
+        "visible_targets": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip"
+        ]
+      },
+      {
+        "generation": 2,
+        "spec": {
+          "scene_id": "wgc-balanced-train-82001",
+          "split": "train",
+          "seed": 82001,
+          "layout_family": "left_narrow",
+          "font_family": "Segoe UI",
+          "app": "notepad",
+          "state": "saved",
+          "page": 1,
+          "theme": 1,
+          "slider_value": 33,
+          "toggles": [
+            true,
+            true,
+            true
+          ]
+        },
+        "rgb_sha256": "52b8692be6ac25f1f4864454afac319f0b4bd06a6d5065342b61b54138f74bd6",
+        "marker_in_crop": false,
+        "ready_qpc": 9698889504,
+        "frame_qpc": 9700110421,
+        "begin_qpc": 9700046090,
+        "end_qpc": 9700138719,
+        "frame_after_ready_ms": 122.0917,
+        "begin_after_ready_ms": 115.6586,
+        "end_minus_frame_ms": 2.8298,
+        "capture_span_ms": 9.2629,
+        "receive_minus_end_ms": 1.967400000012276,
+        "ready_to_accepted_ms": 153.70710000001964,
+        "deadline_margin_ms": 2846.2928999999804,
+        "strict_conditions": true,
+        "target_count": 6,
+        "visible_targets": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip",
+          "notepad_editor"
+        ]
+      },
+      {
+        "generation": 3,
+        "spec": {
+          "scene_id": "wgc-balanced-val-128000",
+          "split": "val",
+          "seed": 128000,
+          "layout_family": "right_narrow",
+          "font_family": "Calibri",
+          "app": "notepad",
+          "state": "ready",
+          "page": 1,
+          "theme": 0,
+          "slider_value": 62,
+          "toggles": [
+            true,
+            true,
+            false
+          ]
+        },
+        "rgb_sha256": "5c90747d197f5ae50c554686b09ce72f91f106a93ba3b672a5f98e17af75e6ee",
+        "marker_in_crop": false,
+        "ready_qpc": 9702291119,
+        "frame_qpc": 9703503937,
+        "begin_qpc": 9703442101,
+        "end_qpc": 9703550160,
+        "frame_after_ready_ms": 121.2818,
+        "begin_after_ready_ms": 115.0982,
+        "end_minus_frame_ms": 4.6223,
+        "capture_span_ms": 10.8059,
+        "receive_minus_end_ms": 1.8559999999752108,
+        "ready_to_accepted_ms": 155.1564999999755,
+        "deadline_margin_ms": 2844.8435000000245,
+        "strict_conditions": true,
+        "target_count": 6,
+        "visible_targets": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip",
+          "notepad_editor"
+        ]
+      },
+      {
+        "generation": 4,
+        "spec": {
+          "scene_id": "wgc-balanced-val-128001",
+          "split": "val",
+          "seed": 128001,
+          "layout_family": "right_narrow",
+          "font_family": "Calibri",
+          "app": "notes",
+          "state": "busy",
+          "page": 0,
+          "theme": 0,
+          "slider_value": 35,
+          "toggles": [
+            false,
+            false,
+            false
+          ]
+        },
+        "rgb_sha256": "4ab07975ea9990717a2c9688c4a10d9ab502ac61b40fb18ce816af8365ef1d90",
+        "marker_in_crop": false,
+        "ready_qpc": 9705558593,
+        "frame_qpc": 9706837185,
+        "begin_qpc": 9706750132,
+        "end_qpc": 9706975097,
+        "frame_after_ready_ms": 127.8592,
+        "begin_after_ready_ms": 119.1539,
+        "end_minus_frame_ms": 13.7912,
+        "capture_span_ms": 22.4965,
+        "receive_minus_end_ms": 1.728000000071006,
+        "ready_to_accepted_ms": 170.27840000002925,
+        "deadline_margin_ms": 2829.7215999999707,
+        "strict_conditions": true,
+        "target_count": 8,
+        "visible_targets": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip",
+          "notes_input",
+          "notes_save",
+          "notes_clear"
+        ]
+      }
+    ],
+    "pairwise": [
+      {
+        "gens": [
+          1,
+          2
+        ],
+        "changed_over8_frac": 0.908264,
+        "mean_channel_abs": 17.5599
+      },
+      {
+        "gens": [
+          1,
+          3
+        ],
+        "changed_over8_frac": 0.681502,
+        "mean_channel_abs": 17.5135
+      },
+      {
+        "gens": [
+          1,
+          4
+        ],
+        "changed_over8_frac": 0.736936,
+        "mean_channel_abs": 18.6015
+      },
+      {
+        "gens": [
+          2,
+          3
+        ],
+        "changed_over8_frac": 0.668465,
+        "mean_channel_abs": 16.0268
+      },
+      {
+        "gens": [
+          2,
+          4
+        ],
+        "changed_over8_frac": 0.662844,
+        "mean_channel_abs": 17.4052
+      },
+      {
+        "gens": [
+          3,
+          4
+        ],
+        "changed_over8_frac": 0.093993,
+        "mean_channel_abs": 2.7525
+      }
+    ],
+    "all_target_rois": 25,
+    "nonuniform_over12": 25,
+    "roi_distinct_ring": 25,
+    "min_channel_range": 208,
+    "min_ring_distinct_frac": 0.9998,
+    "markers_in_crop": 0,
+    "same_pixel_as_incomplete_pilot": [
+      {
+        "strict_generation": 1,
+        "pilot_generation": 1,
+        "array_equal": true
+      }
+    ],
+    "timing_ms": {
+      "frame_after_ready_ms": {
+        "min": 121.2818,
+        "median": 124.9754,
+        "max": 180.0189
+      },
+      "begin_after_ready_ms": {
+        "min": 115.0982,
+        "median": 117.4062,
+        "max": 171.4187
+      },
+      "end_minus_frame_ms": {
+        "min": 2.8298,
+        "median": 6.8041,
+        "max": 13.7912
+      },
+      "capture_span_ms": {
+        "min": 9.2629,
+        "median": 14.196,
+        "max": 22.4965
+      },
+      "receive_minus_end_ms": {
+        "min": 1.728,
+        "median": 1.9117,
+        "max": 2.4394
+      },
+      "ready_to_accepted_ms": {
+        "min": 153.7071,
+        "median": 162.7175,
+        "max": 233.0941
+      },
+      "deadline_margin_ms": {
+        "min": 2766.9059,
+        "median": 2837.2825,
+        "max": 2846.2929
+      }
+    },
+    "discard_count": "not_recorded_by_success path; no inference"
+  },
+  "canonical_same_scene_pair": {
+    "old_artifact": "artifacts/duplex/native_singlewindow_wgc_qpc_diagnostic_old_20261226_v1",
+    "old_helper_sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+    "old_independent_report_commit": "28b6fb9",
+    "old_audit_exit_code": 1,
+    "old_accepted_records": 0,
+    "failed_generation": 1,
+    "old_exact_predicate": {
+      "class": "compound_qpc_rejection",
+      "numeric_verified": true,
+      "claimed_predicates": [
+        "frame_after_capture_end"
+      ],
+      "recomputed_predicates": [
+        "frame_after_capture_end"
+      ],
+      "ticks": {
+        "ready": 8465723301,
+        "frame": 8467622567,
+        "begin": 8467528591,
+        "end": 8467609444,
+        "recv": 8467632889,
+        "tol": 100000
+      },
+      "signed_margins_ms": {
+        "frame_before_ready": -189.9266,
+        "frame_after_capture_end": 1.3123,
+        "capture_begin_before_ready": -180.529,
+        "capture_end_before_begin": -8.0853,
+        "capture_end_after_receive_tolerance": -12.3445
+      }
+    },
+    "old_end_minus_frame_ms": -1.3123,
+    "strict_first_end_minus_frame_ms": 8.986,
+    "strict_accepted_records": 4,
+    "exact_planned_scene_arrays_equal": true,
+    "note": "One bounded run per build. This is a matched observed diagnostic improvement, not a reliability estimate or proof of internal discarded count. The strict gate remains unchanged; no frame timestamp rewriting."
+  },
+  "training": "Diagnostic exact replay only. All records training_admissible=false/zero training eligible; one crop exactly duplicates the previous incomplete pilot's diagnostic prefix; remaining three are new hashes versus explicitly compared artifacts, not training samples. No causal action or receipt labels."
+}

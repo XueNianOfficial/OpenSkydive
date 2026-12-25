@@ -33,7 +33,7 @@ import cv2
 import numpy as np
 from .native_guard import (OwnedDesktopGuard, SafetyViolationError, root_of, window_identity,
                            session_input_idle_ms, session_last_input_tick, external_held_input)
-from .workbench_ipc import (RpcEnvelope, RpcDeadlineExceeded, recv_json_line,
+from .workbench_ipc import (GuiRpcPump, RpcEnvelope, RpcDeadlineExceeded, recv_json_line,
                            MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES)
 
 from . import (
@@ -637,7 +637,10 @@ class RealDesktopEnv:
                     sock.sendall(raw_req)
                     resp=recv_json_line(sock,MAX_RESPONSE_BYTES)
             if not resp.get("ok",False):
-                raise RuntimeError(f"Workbench RPC error: {resp.get('error') or 'unspecified worker failure'}")
+                detail = resp.get("error") or "unspecified worker failure"
+                if isinstance(resp.get("pump"), dict):
+                    detail += " | GUI pump: "+json.dumps(resp["pump"],ensure_ascii=False,separators=(",",":"))
+                raise RuntimeError(f"Workbench RPC error: {detail}")
             return resp
         except (OSError, ValueError, EOFError, RuntimeError) as exc:
             # Unknown worker state is not a recoverable action outcome. Trip
@@ -825,6 +828,7 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
     port = server_sock.getsockname()[1]
 
     stop_flag = threading.Event()
+    pump: GuiRpcPump | None = None
 
     def _accept_loop() -> None:
         while not stop_flag.is_set():
@@ -851,7 +855,8 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
             except RpcDeadlineExceeded as exc:
                 try:
                     conn.sendall((json.dumps({"ok":False,"error":str(exc),
-                                                "timeout_started":exc.started})+"\n").encode("utf8"))
+                                                "timeout_started":exc.started,
+                                                "pump":pump.diagnostics() if pump is not None else {"not_started":True}})+"\n").encode("utf8"))
                 except OSError:
                     pass
             except Exception as exc:
@@ -2257,18 +2262,10 @@ def _run_workbench_worker(notepad_file_str: str) -> None:
 
         return {"ok": False, "error": f"Unknown command {cmd!r}"}
 
-    def _drain_rpc() -> None:
-        while True:
-            try:
-                envelope = cmd_queue.get_nowait()
-            except queue.Empty:
-                break
-            envelope.run(_handle_rpc)
-        if not stop_flag.is_set():
-            root.after(8, _drain_rpc)
-
     _refresh_all(focus_active=False)
-    root.after(8, _drain_rpc)
+    pump=GuiRpcPump(cmd_queue,root.after,_handle_rpc,stop_flag.is_set,
+                    interval_ms=8,max_per_tick=4,budget_ms=5.)
+    pump.start()
     print(f"READY {port} {os.getpid()}", flush=True)
     root.mainloop()
     try:

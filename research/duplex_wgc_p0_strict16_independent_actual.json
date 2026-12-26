@@ -1,0 +1,454 @@
+{
+  "artifact": "native_singlewindow_wgc_stage_p0_strict16_replay_20261226_v1",
+  "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+  "source_plan_sha256": "ca347466e5c522ca7ce64c67e47001a5e0e19bf30b45a7d1efaa8560e996c2b8",
+  "source_file_hashes_match_plan": {
+    "tools/native_wgc_helper/wgc_owned_helper.cpp": true,
+    "tools/native_wgc_helper/stage_trace_policy.h": true,
+    "tools/native_wgc_helper/stage_trace_policy_test.cpp": true,
+    "tools/native_wgc_helper/build.ps1": true,
+    "openskydive/duplex/wgc_owned_provider.py": true,
+    "openskydive/duplex/wgc_owned_stage_provider.py": true,
+    "openskydive/duplex/passive_scene_wgc.py": true,
+    "openskydive/duplex/passive_scene_wgc_tk.py": true,
+    "openskydive/duplex/__init__.py": true,
+    "openskydive/duplex/passive_scene_wgc_manifest.py": true,
+    "openskydive/duplex/passive_scene_runner.py": true,
+    "openskydive/duplex/passive_scene_tk.py": true,
+    "openskydive/duplex/passive_scene_capture.py": true,
+    "openskydive/duplex/native_guard.py": true,
+    "tools/native_wgc_helper/strict_qpc_policy.h": true,
+    "tools/native_wgc_helper/strict_qpc_policy_test.cpp": true
+  },
+  "trace_manifest_sha256": "5de7dc081ca7ac6e776fbad38e394722650756b0fde0db5f5da5bb02e2110774",
+  "trace_file_sha256": "29500d5f52cc782d3855d658806bf91f6cf9589bab122b5c45b1b94c7a2d063a",
+  "planned_count": 16,
+  "accepted_count": 1,
+  "ack_journal_count": 1,
+  "actual_frame_count": 1,
+  "actual_journal_count": 1,
+  "manifest_complete": false,
+  "trace_complete_means_all_2_attempted_generations_terminal_not_16_plan": true,
+  "planned_scenes_exact": true,
+  "historical_plan_scenes_exact": true,
+  "attempted_generations": [
+    1,
+    2
+  ],
+  "reached_old_generation8": false,
+  "accepted_prefix": {
+    "scene_id": "wgc-balanced-train-83000",
+    "seed": 83000,
+    "split": "train",
+    "rgb_sha256": "f61bbd734619f5d79643bb58fa1aebb276561afab936b5217097c66c89711b86",
+    "content_shape": [
+      600,
+      960,
+      3
+    ],
+    "witness_shape": [
+      24,
+      960,
+      3
+    ],
+    "frame_slack_after_stamp_ms": 14.6741,
+    "ready_to_accepted_ms": 232.41070000040054,
+    "same_scene_as_old_generation1": true,
+    "prior_exact_array_hash_matches": [
+      {
+        "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+        "generation": 1,
+        "same_scene_spec": true,
+        "exact_array_equal": true
+      }
+    ],
+    "prior_inventory_scanned": 24,
+    "new_rgb_vs_prior": 0
+  },
+  "trace_audit": {
+    "variant": "wgc_stage_p0_v1",
+    "artifact": "native_singlewindow_wgc_stage_p0_strict16_replay_20261226_v1",
+    "training_eligible_records": 0,
+    "training_admitted": false,
+    "scope": "offline native trace integrity, no new captures or causal action labels",
+    "accepted_provenance": {
+      "manifest_complete": false,
+      "verified_acknowledged_records": 1,
+      "orphan_frames": 0,
+      "orphan_journals": 0,
+      "faults": {},
+      "complete_provenance_for_localization": false,
+      "visual_training_eligible_records": 0,
+      "helper_binary_hash_reverified": true
+    },
+    "parent_boundary": {
+      "generation": 2,
+      "gui_abort_at": 3379.2757749,
+      "gui_abort_reason": "RuntimeError: Capture writer failed generation 2: WgcHelperFutureTimeout: Owned strict WGC helper discarded future frame(s) until deadline: ready=33762902980 frame=33764192529 begin=33764080199 end=33764176487 discarded=1",
+      "provider_failure_stages": [
+        {
+          "at": 3379.2752794,
+          "detail": "WgcHelperFutureTimeout: Owned strict WGC helper discarded future frame(s) until deadline: ready=33762902980 frame=33764192529 begin=33764080199 end=33764176487 discarded=1"
+        }
+      ],
+      "provider_frame_received_count": 0,
+      "persisted_candidate_count": 0,
+      "accepted_at_or_after_abort_generation": 0,
+      "later_capture_count": 0,
+      "gui_ready_to_abort_ms": 2985.451500000181,
+      "provider_capture_start_at": 3376.2904971,
+      "kind": "other_GUI_abort"
+    },
+    "trace_status": "verified_numeric_stage_trace",
+    "trace_records": 49,
+    "trace_summary": {
+      "trace_stream_drained": true,
+      "trace_all_expected_generations_terminal": true,
+      "expected_generation_count": 2,
+      "terminal_generation_count": 2,
+      "source_plan_sha256": "ca347466e5c522ca7ce64c67e47001a5e0e19bf30b45a7d1efaa8560e996c2b8",
+      "parent_stage_manifest_binding_verified": true
+    },
+    "generation_reports": [
+      {
+        "generation": 1,
+        "record_count": 25,
+        "terminal": "frame_emitted",
+        "last_stage": "emit_frame",
+        "last_phase": "E",
+        "last_completed_stage": "emit_frame",
+        "last_observed_open_stage": null,
+        "future_discard_records": 0,
+        "ready_qpc_100ns": 33758871268,
+        "deadline_qpc_100ns": 33788871267,
+        "work_deadline_qpc_100ns": 33788371267,
+        "last_qpc_100ns": 33760895500,
+        "last_sequence": 25,
+        "scope": "Recorded lifecycle prefix only; BEGIN without END is not proof of a blocked native call."
+      },
+      {
+        "generation": 2,
+        "record_count": 24,
+        "terminal": "failure",
+        "last_stage": "failure",
+        "last_phase": "X",
+        "last_completed_stage": "frame_close",
+        "last_observed_open_stage": "frame_wait",
+        "future_discard_records": 1,
+        "ready_qpc_100ns": 33762902980,
+        "deadline_qpc_100ns": 33792902980,
+        "work_deadline_qpc_100ns": 33792402980,
+        "last_qpc_100ns": 33792467072,
+        "last_sequence": 49,
+        "scope": "Recorded lifecycle prefix only; BEGIN without END is not proof of a blocked native call."
+      }
+    ],
+    "helper_future_timeout_evidence": [
+      {
+        "generation": 2,
+        "classification": "native_helper_future_discard_timeout_verified",
+        "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+        "native_discard_sequences": [
+          47
+        ],
+        "native_failure_sequence": 49,
+        "last_discard_frame_qpc_100ns": 33764192529,
+        "last_discard_capture_end_qpc_100ns": 33764176487,
+        "capture_begin_qpc_100ns": 33764080199,
+        "future_margin_ticks": 16042,
+        "future_margin_ms": 1.6042,
+        "discarded_count": 1,
+        "repeat_wait_begin_sequence": 48,
+        "repeat_wait_BEGIN_to_failure_ms": 2828.9994,
+        "ready_qpc_100ns": 33762902980,
+        "work_deadline_qpc_100ns": 33792402980,
+        "absolute_deadline_qpc_100ns": 33792902980,
+        "native_failure_qpc_100ns": 33792467072,
+        "parent_ERROR_receive_qpc_100ns": 33792472533,
+        "failure_minus_work_deadline_ms": 6.4092,
+        "absolute_deadline_margin_at_ERROR_receive_ms": 43.0447,
+        "received_after_ready_deadline": false,
+        "deadline_flag_independently_verified": true,
+        "no_FRAME_candidate_accepted_ACK_or_later_capture": true,
+        "scope": "Observed strict future discard and terminal helper timeout only; no cause inferred for no next eligible frame or older gen8."
+      }
+    ],
+    "timeout_classification": {
+      "kind": "native_helper_future_discard_timeout_verified",
+      "native_stage_known": true,
+      "last_confirmed_native_stage": "failure",
+      "last_confirmed_phase": "X",
+      "last_completed_stage": "frame_close",
+      "last_observed_open_stage": "frame_wait",
+      "parent_boundary": "other_GUI_abort",
+      "causal_claim": "No underlying failing syscall or GPU/D3D cause established. Last stage means recorded observation only."
+    }
+  },
+  "legacy_QPC_numeric_family_scope": {
+    "numeric_classification": {
+      "class": "helper_future_frame_discard_timeout",
+      "numeric_verified": true,
+      "rejection_family": "helper_discard_not_parent_frame",
+      "ticks": {
+        "ready": 33762902980,
+        "frame": 33764192529,
+        "begin": 33764080199,
+        "end": 33764176487,
+        "recv": 33792472533
+      },
+      "discarded_count": 1,
+      "frame_after_capture_end_ms": 1.6042,
+      "received_after_ready_deadline": false,
+      "deadline_flag_independently_verified": false,
+      "no_FRAME_acceptance_from_this_receipt": true
+    },
+    "trace_consistency_issues": [
+      "strict_helper_rejection_not_bound_to_pinned_candidate"
+    ],
+    "legacy_status": "inconsistent_trace",
+    "note": "Legacy QPC audit deliberately pins helper-future family to old f43; legacy family mismatch expected for 75093 P0. No old pin was changed. Independent P0 audit cross-binds exact native trace and failed READY deadline, verifying structured rejection."
+  },
+  "generation2_trace_records": [
+    {
+      "sequence": 26,
+      "stage": "command",
+      "phase": "E",
+      "qpc_100ns": 33762916427,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.2916655
+    },
+    {
+      "sequence": 27,
+      "stage": "item",
+      "phase": "B",
+      "qpc_100ns": 33762916584,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.2917333
+    },
+    {
+      "sequence": 28,
+      "stage": "item",
+      "phase": "E",
+      "qpc_100ns": 33763112039,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.3112281
+    },
+    {
+      "sequence": 29,
+      "stage": "device",
+      "phase": "B",
+      "qpc_100ns": 33763112179,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.3113036
+    },
+    {
+      "sequence": 30,
+      "stage": "device",
+      "phase": "E",
+      "qpc_100ns": 33764024813,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4025083
+    },
+    {
+      "sequence": 31,
+      "stage": "pool_session",
+      "phase": "B",
+      "qpc_100ns": 33764024964,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.402587
+    },
+    {
+      "sequence": 32,
+      "stage": "pool_session",
+      "phase": "E",
+      "qpc_100ns": 33764072007,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4072183
+    },
+    {
+      "sequence": 33,
+      "stage": "start_capture",
+      "phase": "B",
+      "qpc_100ns": 33764072118,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4072773
+    },
+    {
+      "sequence": 34,
+      "stage": "start_capture",
+      "phase": "E",
+      "qpc_100ns": 33764077733,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4077986
+    },
+    {
+      "sequence": 35,
+      "stage": "frame_wait",
+      "phase": "B",
+      "qpc_100ns": 33764080200,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4080365
+    },
+    {
+      "sequence": 36,
+      "stage": "frame_wait",
+      "phase": "E",
+      "qpc_100ns": 33764157937,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4158108
+    },
+    {
+      "sequence": 37,
+      "stage": "surface",
+      "phase": "B",
+      "qpc_100ns": 33764158046,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4158631
+    },
+    {
+      "sequence": 38,
+      "stage": "surface",
+      "phase": "E",
+      "qpc_100ns": 33764159353,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4159446
+    },
+    {
+      "sequence": 39,
+      "stage": "staging",
+      "phase": "B",
+      "qpc_100ns": 33764159398,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4159711
+    },
+    {
+      "sequence": 40,
+      "stage": "staging",
+      "phase": "E",
+      "qpc_100ns": 33764160178,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4160285
+    },
+    {
+      "sequence": 41,
+      "stage": "copy_map",
+      "phase": "B",
+      "qpc_100ns": 33764160222,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4160524
+    },
+    {
+      "sequence": 42,
+      "stage": "copy_map",
+      "phase": "E",
+      "qpc_100ns": 33764167410,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4167508
+    },
+    {
+      "sequence": 43,
+      "stage": "rgb_copy",
+      "phase": "B",
+      "qpc_100ns": 33764167473,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4167667
+    },
+    {
+      "sequence": 44,
+      "stage": "rgb_copy",
+      "phase": "E",
+      "qpc_100ns": 33764174424,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4174531
+    },
+    {
+      "sequence": 45,
+      "stage": "frame_close",
+      "phase": "B",
+      "qpc_100ns": 33764174473,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4174762
+    },
+    {
+      "sequence": 46,
+      "stage": "frame_close",
+      "phase": "E",
+      "qpc_100ns": 33764176488,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.4176577
+    },
+    {
+      "sequence": 47,
+      "stage": "future_discard",
+      "phase": "X",
+      "qpc_100ns": 33764176544,
+      "arg0": 33764192529,
+      "arg1": 33764176487,
+      "parent_received_at": 3376.4176695
+    },
+    {
+      "sequence": 48,
+      "stage": "frame_wait",
+      "phase": "B",
+      "qpc_100ns": 33764177078,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3376.417714
+    },
+    {
+      "sequence": 49,
+      "stage": "failure",
+      "phase": "X",
+      "qpc_100ns": 33792467072,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 3379.2467725
+    }
+  ],
+  "relative_ms": {
+    "failed_READY_to_native_first_wait_ms": 117.722,
+    "failed_READY_to_discard_ms": 127.3564,
+    "failed_READY_to_native_failure_ms": 2956.4092,
+    "native_failure_to_ERROR_receive_ms": 0.5461,
+    "ERROR_receive_to_provider_failure_ms": 28.0261,
+    "provider_failure_to_GUI_abort_ms": 0.4955,
+    "GUI_abort_before_absolute_ms": 14.5231
+  },
+  "diagnostic_failed": false,
+  "worker_still_live_at_shutdown": false,
+  "training": {
+    "admissible": false,
+    "eligible_records": 0,
+    "causal_transition_pairs": 0,
+    "receipt_pairs": 0
+  },
+  "conclusion": "One verified strict future candidate discard, followed by observed repeat-wait BEGIN with no END and native terminal typed helper timeout before original absolute deadline. No explanation for missing eligible subsequent compositor frame or the historical uninstrumented generation8 timeout. No new capture, GPU, input or training during independent audit.",
+  "independent_checker": {
+    "base_commit": "dc3a72d",
+    "extension": "P0-only typed helper-future timeout cross-binding; 70 CPU tests verified",
+    "legacy_tool_modified": false
+  },
+  "stage_audit_cli_exit_code": 1,
+  "legacy_qpc_cli_exit_code": 1
+}

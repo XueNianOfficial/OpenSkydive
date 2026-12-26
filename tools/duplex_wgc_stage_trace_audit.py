@@ -14,6 +14,7 @@ from collections import defaultdict
 from hashlib import sha256
 import json
 import math
+import re
 from pathlib import Path
 import sys
 
@@ -24,6 +25,7 @@ from duplex_passive_audit import InvalidPassiveRecord
 
 SCHEMA_VERSION=1
 TRACE_VARIANT="wgc_stage_p0_v1"
+P0_HELPER_FUTURE_SHA256="75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029"
 TICKS=10_000_000
 WORK_RESERVE=500_000
 MAX_TOTAL=1024
@@ -291,6 +293,100 @@ def cross_bind(manifest,records,reports,provider,gui):
     return abort
 
 
+
+def verify_helper_future_timeout(manifest,records,reports,provider,gui,expected_hash):
+    """P0-only cross-binding of a typed helper ERROR to actual discard and failure rows.
+
+    The legacy f43 QPC diagnostic's pin is intentionally not changed. This
+    independent check is scoped to the reviewed P0 stage helper, whose
+    native ledger records the failed READY's exact absolute deadline.
+    """
+    side=[x for x in provider if x["stage"]=="provider_helper_future_rejection"]
+    typed=[x for x in provider if x["stage"]=="provider_failure" and "WgcHelperFutureTimeout" in x["detail"]]
+    if not side and not typed:
+        return []
+    need(expected_hash==P0_HELPER_FUTURE_SHA256 and manifest.get("helper_sha256")==expected_hash,
+         "P0_helper_future_rejection_wrong_reviewed_helper")
+    need(len(side)==len(typed)==1 and side[0]["generation"]==typed[0]["generation"],
+         "P0_helper_future_timeout_missing_duplicate_or_wrong_generation_sideband")
+    e,fail=side[0],typed[0]; g=e["generation"]
+    rr=[x for x in records if x["generation"]==g]
+    report=next((x for x in reports if x["generation"]==g),None)
+    need(bool(rr) and report is not None and report["terminal"]=="failure"
+         and (rr[-1]["stage"],rr[-1]["phase"])==("failure","X"),"P0_helper_future_without_native_failure_terminal")
+    discards=[x for x in rr if (x["stage"],x["phase"])==("future_discard","X")]
+    need(bool(discards),"P0_helper_future_without_actual_native_discard")
+    d=discards[-1];last_idx=rr.index(d)
+    post_discard=rr[last_idx+1:]
+    # The exact helper may expire immediately upon discarding the last
+    # candidate, or enter another waiting phase and then expire.
+    tail=[(x["stage"],x["phase"]) for x in post_discard]
+    need(tail in [[("failure","X")],[("frame_wait","B"),("failure","X")]],
+         "P0_helper_future_terminal_not_last_discard_or_next_wait")
+    data=e.get("helper_future_rejection")
+    keys=("ready_qpc_100ns","last_frame_qpc_100ns","capture_begin_qpc_100ns","capture_end_qpc_100ns",
+          "discarded_count","parent_receive_qpc_100ns")
+    need(isinstance(data,dict) and set(data)=={"schema_version","reason_code","received_after_ready_deadline",*keys}
+         and type(data["schema_version"]) is int and data["schema_version"]==1
+         and data["reason_code"]=="helper_future_frame_discard_timeout"
+         and all(type(data[k]) is int and 0<=data[k]<=2**64-1 for k in keys)
+         and type(data["received_after_ready_deadline"]) is bool,"P0_helper_future_bad_typed_numeric_schema")
+    ready,frame,begin,end,count,recv=(data[k] for k in keys)
+    deadline=report["deadline_qpc_100ns"];work=report["work_deadline_qpc_100ns"];terminal=rr[-1]
+    need(ready==report["ready_qpc_100ns"] and ready<=begin<=end<frame
+         and (frame,end)==(d["arg0"],d["arg1"]) and count==len(discards),
+         "P0_helper_future_numeric_mismatch_with_native_discard")
+    start_capture=next(x for x in rr if (x["stage"],x["phase"])==("start_capture","E"))
+    first_wait=next(x for x in rr if (x["stage"],x["phase"])==("frame_wait","B"))
+    need(last_idx>=2 and (rr[last_idx-2]["stage"],rr[last_idx-2]["phase"])==("frame_close","B")
+         and (rr[last_idx-1]["stage"],rr[last_idx-1]["phase"])==("frame_close","E")
+         and start_capture["qpc_100ns"]<=begin<=first_wait["qpc_100ns"]
+         and rr[last_idx-2]["qpc_100ns"]<=end<=rr[last_idx-1]["qpc_100ns"],
+         "P0_helper_future_capture_bounds_not_bound_to_native_stages")
+    # ERROR receive timestamp is parent QPC truncated to ticks; equality
+    # with floor(READY deadline) cannot distinguish the fractional boundary.
+    need(terminal["qpc_100ns"]<=recv<=math.floor(e["at"]*TICKS) and recv!=deadline
+         and data["received_after_ready_deadline"] is (recv>deadline),
+         "P0_helper_future_ERROR_receive_or_deadline_flag_mismatch")
+    starts=[x for x in provider if x["generation"]==g and x["stage"]=="provider_capture_start"]
+    failures=[x for x in provider if x["generation"]==g and x["stage"]=="provider_failure"]
+    failed_ack=[x for x in provider if x["generation"]==g and x["stage"]=="ack_queued" and x["detail"]=="failure"]
+    aborts=[x for x in gui if x["generation"]==g and x["kind"]=="abort"]
+    need(len(starts)==len(failures)==len(failed_ack)==len(aborts)==1
+         and starts[0]["at"]<=e["at"]<=fail["at"]<=failed_ack[0]["at"]<=aborts[0]["at"],
+         "P0_helper_future_parent_failure_ACK_abort_order_mismatch")
+    # The provider, GUI and final reason retain the exact controlled numbers.
+    pattern=r"ready=(\d+) frame=(\d+) begin=(\d+) end=(\d+) discarded=(\d+)"
+    for detail in (fail["detail"],aborts[0]["detail"],str(manifest.get("abort_reason",""))):
+        match=re.search(pattern,detail)
+        need("WgcHelperFutureTimeout" in detail and match is not None
+             and tuple(map(int,match.groups()))==(ready,frame,begin,end,count),
+             "P0_helper_future_numeric_mismatch_between_failure_layers")
+    forbidden={"provider_frame_received","candidate_write_start","candidate_persisted",
+               "accepted_journal_durable","provider_qpc_rejection"}
+    need(manifest.get("complete") is False and manifest.get("training_admissible") is False
+         and not any(x["generation"]==g and (x["stage"] in forbidden
+                     or (x["stage"]=="ack_queued" and x["detail"]!="failure")) for x in provider)
+         and not any(x["generation"]>=g for x in manifest.get("accepted_frames",[]))
+         and not any(x["generation"]==g and x["kind"]=="ack_accepted" for x in gui)
+         and not any(x["generation"]>g and x["stage"]=="provider_capture_start" for x in provider),
+         "P0_helper_future_FRAME_candidate_acceptance_or_later_generation_present")
+    wait=post_discard[0] if len(post_discard)==2 else None
+    return [{"generation":g,"classification":"native_helper_future_discard_timeout_verified",
+             "helper_sha256":expected_hash,"native_discard_sequences":[x["sequence"] for x in discards],
+             "native_failure_sequence":terminal["sequence"],"last_discard_frame_qpc_100ns":frame,
+             "last_discard_capture_end_qpc_100ns":end,"capture_begin_qpc_100ns":begin,
+             "future_margin_ticks":frame-end,"future_margin_ms":(frame-end)/10000,
+             "discarded_count":count,"repeat_wait_begin_sequence":wait["sequence"] if wait else None,
+             "repeat_wait_BEGIN_to_failure_ms":(terminal["qpc_100ns"]-wait["qpc_100ns"])/10000 if wait else None,
+             "ready_qpc_100ns":ready,"work_deadline_qpc_100ns":work,"absolute_deadline_qpc_100ns":deadline,
+             "native_failure_qpc_100ns":terminal["qpc_100ns"],"parent_ERROR_receive_qpc_100ns":recv,
+             "failure_minus_work_deadline_ms":(terminal["qpc_100ns"]-work)/10000,
+             "absolute_deadline_margin_at_ERROR_receive_ms":(deadline-recv)/10000,
+             "received_after_ready_deadline":data["received_after_ready_deadline"],
+             "deadline_flag_independently_verified":True,"no_FRAME_candidate_accepted_ACK_or_later_capture":True,
+             "scope":"Observed strict future discard and terminal helper timeout only; no cause inferred for no next eligible frame or older gen8."}]
+
 def classify_timeout(abort,reports,trace_valid):
     if abort.get("kind")=="no_gui_abort":
         return {"kind":"no_timeout_or_abort_observed","native_stage_known":False}
@@ -422,8 +518,16 @@ def stage_audit(root,expected_hash,helper=None,source_plan=None):
         summary=verify_trace_manifest(meta,records,raw,expected_hash,manifest,read_json(root/"planned_manifest.json"),
                                       source_plan,provider,gui,reports,meta_bytes)
         cross_bind(manifest,records,reports,provider,gui)
+        future_evidence=verify_helper_future_timeout(manifest,records,reports,provider,gui,expected_hash)
+        if future_evidence:
+            need(result["accepted_provenance"].get("helper_binary_hash_reverified") is True,
+                 "P0_helper_future_reviewed_binary_not_reverified")
+        classification=classify_timeout(abort,reports,True)
+        if future_evidence:
+            classification["kind"]="native_helper_future_discard_timeout_verified"
         result.update(trace_status="verified_numeric_stage_trace",trace_records=len(records),trace_summary=summary,
-                      generation_reports=reports,timeout_classification=classify_timeout(abort,reports,True))
+                      generation_reports=reports,helper_future_timeout_evidence=future_evidence,
+                      timeout_classification=classification)
     except (TraceRejected,OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
         result.update(trace_status="unknown_due_trace_integrity_or_lifecycle_failure",trace_error=str(exc),
                       timeout_classification=classify_timeout(abort,[],False))

@@ -355,3 +355,78 @@ def test_close_and_emit_begin_must_precede_work_budget(stage,phase):
         r["qpc_100ns"]=q;r["parent_received_at"]=(q+1)/10_000_000
     with pytest.raises(TraceRejected,match="work_deadline"):
         validate_records(rs,HELPER)
+
+
+def helper_future_fixture(*,repeat_wait=True,two_discards=False):
+    from duplex_wgc_stage_trace_audit import P0_HELPER_FUTURE_SHA256
+    event=[("command","E")]+pairs(OWNER_PREFIX)+pairs(FRAME_LOOP)+[("future_discard","X")]
+    if two_discards:
+        event+=pairs(REPEAT_FRAME_LOOP)+[("future_discard","X")]
+    if repeat_wait:event.append(("frame_wait","B"))
+    event.append(("failure","X"))
+    rs=records(event)
+    for i,x in enumerate(rs):
+        x["helper_sha256"]=P0_HELPER_FUTURE_SHA256
+        if x["stage"]=="future_discard":
+            x["arg1"]=rs[i-1]["qpc_100ns"]-1
+            x["arg0"]=x["arg1"]+16_042
+    ds=[x for x in rs if x["stage"]=="future_discard"];last=ds[-1]
+    first=next(x for x in rs if (x["stage"],x["phase"])==("frame_wait","B"))
+    ready=rs[0]["ready_qpc_100ns"];begin=first["qpc_100ns"]-1;recv=rs[-1]["qpc_100ns"]+30_000
+    data={"schema_version":1,"reason_code":"helper_future_frame_discard_timeout","ready_qpc_100ns":ready,
+          "last_frame_qpc_100ns":last["arg0"],"capture_begin_qpc_100ns":begin,"capture_end_qpc_100ns":last["arg1"],
+          "discarded_count":len(ds),"parent_receive_qpc_100ns":recv,"received_after_ready_deadline":False}
+    detail=f"WgcHelperFutureTimeout: Owned strict WGC helper discarded future frame(s) until deadline: ready={ready} frame={last['arg0']} begin={begin} end={last['arg1']} discarded={len(ds)}"
+    at=(recv+10_000)/10_000_000
+    provider=[{"stage":"provider_capture_start","generation":1,"at":1.01,"detail":""},
+              {"stage":"provider_helper_future_rejection","generation":1,"at":at,"detail":"numeric","helper_future_rejection":data},
+              {"stage":"provider_failure","generation":1,"at":at+.001,"detail":detail},
+              {"stage":"ack_queued","generation":1,"at":at+.002,"detail":"failure"}]
+    gui=[{"kind":"ready_published","generation":1,"at":1.0,"detail":""},
+         {"kind":"abort","generation":1,"at":at+.003,"detail":detail}]
+    manifest={"helper_sha256":P0_HELPER_FUTURE_SHA256,"accepted_frames":[],"complete":False,
+              "training_admissible":False,"abort_reason":detail}
+    reports=validate_records(rs,P0_HELPER_FUTURE_SHA256)[0]
+    return manifest,rs,reports,provider,gui,P0_HELPER_FUTURE_SHA256
+
+
+@pytest.mark.parametrize("repeat_wait,two_discards",[(True,False),(False,False),(True,True)])
+def test_p0_helper_future_timeout_exact_native_cross_binding(repeat_wait,two_discards):
+    from duplex_wgc_stage_trace_audit import verify_helper_future_timeout
+    fixture=helper_future_fixture(repeat_wait=repeat_wait,two_discards=two_discards)
+    cross_bind(*fixture[:-1])
+    e=verify_helper_future_timeout(*fixture)[0]
+    assert e["future_margin_ticks"]==16_042 and e["future_margin_ms"]==1.6042
+    assert e["discarded_count"]==(2 if two_discards else 1)
+    assert e["deadline_flag_independently_verified"] and not e["received_after_ready_deadline"]
+    assert bool(e["repeat_wait_begin_sequence"]) is repeat_wait
+
+
+@pytest.mark.parametrize("mutate,error",[
+    (lambda m,r,t,p,g:p.pop(1),"missing_duplicate_or_wrong_generation"),
+    (lambda m,r,t,p,g:p.insert(1,deepcopy(p[1])),"missing_duplicate_or_wrong_generation"),
+    (lambda m,r,t,p,g:m.update(helper_sha256="b"*64),"wrong_reviewed_helper"),
+    (lambda m,r,t,p,g:p[1]["helper_future_rejection"].update(discarded_count=2),"numeric_mismatch"),
+    (lambda m,r,t,p,g:p[1]["helper_future_rejection"].update(last_frame_qpc_100ns=1),"numeric_mismatch"),
+    (lambda m,r,t,p,g:p[1]["helper_future_rejection"].update(capture_begin_qpc_100ns=10_000_000),"capture_bounds"),
+    (lambda m,r,t,p,g:p[1]["helper_future_rejection"].update(ready_qpc_100ns=10_000_001),"numeric_mismatch"),
+    (lambda m,r,t,p,g:p[1]["helper_future_rejection"].update(received_after_ready_deadline=True),"ERROR_receive_or_deadline"),
+    (lambda m,r,t,p,g:p[1]["helper_future_rejection"].update(parent_receive_qpc_100ns=1),"ERROR_receive_or_deadline"),
+    (lambda m,r,t,p,g:g[-1].update(detail="WgcHelperFutureTimeout: ready=1 frame=2 begin=1 end=1 discarded=1"),"numeric_mismatch_between_failure_layers"),
+    (lambda m,r,t,p,g:p.append({"stage":"provider_frame_received","generation":1,"at":p[-1]["at"],"detail":""}),"FRAME_candidate_acceptance"),
+    (lambda m,r,t,p,g:m.update(accepted_frames=[{"generation":1}]),"FRAME_candidate_acceptance"),
+    (lambda m,r,t,p,g:p.append({"stage":"provider_capture_start","generation":2,"at":p[-1]["at"],"detail":""}),"later_generation_present"),
+    (lambda m,r,t,p,g:t[0].update(terminal="prefix"),"without_native_failure_terminal"),
+])
+def test_p0_helper_future_fail_closed_on_mismatch(mutate,error):
+    from duplex_wgc_stage_trace_audit import verify_helper_future_timeout
+    m,r,t,p,g,h=helper_future_fixture()
+    mutate(m,r,t,p,g)
+    with pytest.raises(TraceRejected,match=error):
+        verify_helper_future_timeout(m,r,t,p,g,h)
+
+
+def test_p0_future_recoveries_without_typed_ERROR_not_reclassified():
+    from duplex_wgc_stage_trace_audit import verify_helper_future_timeout
+    m,r,t,p,g,h=helper_future_fixture()
+    assert verify_helper_future_timeout(m,r,t,[],[],h)==[]

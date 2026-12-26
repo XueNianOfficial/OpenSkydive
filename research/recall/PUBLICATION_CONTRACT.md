@@ -1,5 +1,11 @@
 # Optional live receipt publication contract
 
+## Integration checks for reader entry
+
+When any entry frame ID is present, each consumed observation and each original cache source must identify its reader entry frame. That frame must follow the preceding observation, be no newer than the encoded frame, and have finished capture by entry. The validator also compares that evidence across staging. Older timestamp-only records retain their original interpretation. Full-session coverage still requires the separate archive audit.
+
+In replay of memory05–07 the 12 committed deliveries were repeated under both queue modes and four evidence representations. All 96 runs reproduced the corresponding command outputs. The paired v2 representation here is a mapping of already published rows, without new producer measurements. On test copies both explicit formats rejected all 48 future-entry substitutions.
+
 A valid capture, completed encoding, terminal content match and current request
 are necessary for a saved work bookmark. They do not alone prove that the
 particular observation was published by a live producer before it was read.

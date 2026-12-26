@@ -187,7 +187,7 @@ def add_cached_read(e):
     cache = dict(original, seq=3, reason="cache", start=9.2, end=9.4)
     del cache["scores"]
     j["readings"].append(cache)
-    j["captures"].append(dict(seq=3, start=9.1, end=9.2))
+    j["captures"].append({"seq": 3, "start": 9.1, "end": 9.2})
     j["reads"][-1].update(seq=3, source=2, end=9.5)
     j["actions"][-1]["checks"][-1]["seq"] = 3
     j["receipts"][-1]["start"] = 9.5
@@ -223,7 +223,7 @@ def test_unconsumed_v2_terminal_does_not_make_prior_valid_read_unpublished():
         original = j["readings"][-1]
         j["readings"].append(dict(original, seq=3, source=3, source_start=9.1,
                                   start=9.2, end=9.3))
-        j["captures"].append(dict(seq=3, start=9.1, end=9.2))
+        j["captures"].append({"seq": 3, "start": 9.1, "end": 9.2})
         attach(j, PAIRED_PUBLICATION)
         terminal = pub(j, PAIRED_PUBLICATION)
         terminal.update(status="terminal_unpublished", closing=True,
@@ -335,12 +335,12 @@ def test_wait_chain_requires_intermediate_publication(schema, invalid_wait):
         wait.update(at=10, verdict="wait", raw=[0, 1, 0])
         del wait["mismatch"]
         j["actions"][0]["checks"].append(
-            dict(seq=3, at=11, verdict="accept", raw=[1, 0, 0], mismatch=0)
+            {"seq": 3, "at": 11, "verdict": "accept", "raw": [1, 0, 0], "mismatch": 0}
         )
         original = j["readings"][-1]
         j["readings"].append(dict(original, seq=3, source=3, source_start=10.1,
                                   start=10.2, end=10.3))
-        j["captures"].append(dict(seq=3, start=10.1, end=10.2))
+        j["captures"].append({"seq": 3, "start": 10.1, "end": 10.2})
         j["reads"].append(dict(j["reads"][-1], seq=3, source=3, min_seq=2,
                                start=10, end=10.4))
         j["receipts"][0].update(start=10.5, end=10.6)
@@ -395,8 +395,8 @@ def test_inline_reliable_closing_edge_not_guessed_and_rechecked(
         ticket = e.add()
         j = e.journal
         attach(j, ONLINE_PUBLICATION)
-        lifecycle = dict(closing_at=closing_at, drained_at=10,
-                         generation=1, latest=2, unpublished=[])
+        lifecycle = {"closing_at": closing_at, "drained_at": 10,
+                         "generation": 1, "latest": 2, "unpublished": []}
         if not during_candidate:
             j["producer_end"] = lifecycle
             e.gate.release.set()
@@ -448,10 +448,10 @@ def test_inline_final_disposition_cannot_contradict_consumed_publication(
         ticket = e.add()
         j = e.journal
         attach(j, ONLINE_PUBLICATION)
-        lifecycle = dict(
-            closing_at=j["reads"][-1]["end"] + 0.05,
-            drained_at=e.now, generation=1, latest=2, unpublished=[],
-        )
+        lifecycle = {
+            "closing_at": j["reads"][-1]["end"] + 0.05,
+            "drained_at": e.now, "generation": 1, "latest": 2, "unpublished": [],
+        }
         if change in ("latest", "both"):
             lifecycle["latest"] = 1
         if change in ("discarded", "both"):
@@ -488,7 +488,7 @@ def test_inline_final_summary_allows_prior_published_read(discarded):
         original = j["readings"][-1]
         j["readings"].append(dict(original, seq=3, source=3, source_start=9.1,
                                   start=9.2, end=9.4))
-        j["captures"].append(dict(seq=3, start=9.1, end=9.2))
+        j["captures"].append({"seq": 3, "start": 9.1, "end": 9.2})
         attach(j, ONLINE_PUBLICATION)
         if discarded:
             # Real lifecycle format: the final completed, never published
@@ -496,12 +496,12 @@ def test_inline_final_summary_allows_prior_published_read(discarded):
             terminal = j["readings"][-1]
             for key in ("published_at", "signal_generation", "signal_closing"):
                 del terminal[key]
-        j["producer_end"] = dict(
-            closing_at=9.3 if discarded else 9.5,
-            drained_at=10, generation=1,
-            latest=2 if discarded else 3,
-            unpublished=[3] if discarded else [],
-        )
+        j["producer_end"] = {
+            "closing_at": 9.3 if discarded else 9.5,
+            "drained_at": 10, "generation": 1,
+            "latest": 2 if discarded else 3,
+            "unpublished": [3] if discarded else [],
+        }
         assert await e.memory.consume(ticket, j) == "committed"
         assert e.memory.session.tick == 1
         await e.memory.close_staging()
@@ -516,9 +516,9 @@ def test_inline_final_disposition_cannot_relabel_cache_source_unpublished():
         ticket = e.add()
         add_cached_read(e)
         attach(e.journal, ONLINE_PUBLICATION)
-        e.journal["producer_end"] = dict(
-            closing_at=9.6, drained_at=10, generation=1, latest=3, unpublished=[2],
-        )
+        e.journal["producer_end"] = {
+            "closing_at": 9.6, "drained_at": 10, "generation": 1, "latest": 3, "unpublished": [2],
+        }
         assert await e.memory.consume(ticket, e.journal) == "publication_lifecycle"
         assert e.memory.session.tick == 0 and e.gate.started == 0
 
@@ -562,7 +562,7 @@ def prefetch_wait(e, case):
         start=start, end=end, entry=entry, generation=generation,
     )
     j["readings"].append(original)
-    j["captures"].append(dict(seq=src, start=source_start, end=capture_end))
+    j["captures"].append({"seq": src, "start": source_start, "end": capture_end})
     seq = src
     if case.startswith("cache_"):
         seq = src + 1
@@ -571,11 +571,11 @@ def prefetch_wait(e, case):
                       start=10, end=10.1)
         del cached["scores"]
         j["readings"].append(cached)
-        j["captures"].append(dict(seq=seq, start=9.97, end=10))
+        j["captures"].append({"seq": seq, "start": 9.97, "end": 10})
     j["reads"].append(dict(j["reads"][-1], seq=seq, source=src, min_seq=2,
                            start=10, end=10.4, generation=generation))
     j["actions"][0]["checks"].append(
-        dict(seq=seq, at=11, verdict="accept", raw=[1, 0, 0], mismatch=0)
+        {"seq": seq, "at": 11, "verdict": "accept", "raw": [1, 0, 0], "mismatch": 0}
     )
     j["receipts"][0].update(start=10.5, end=10.6)
 
@@ -635,9 +635,9 @@ def test_paired_v2_rejects_inline_evidence_fields(bounded, conflict):
 
 
 def lifecycle_for(e):
-    return dict(closing_at=e.journal["reads"][-1]["end"] + 0.05,
-                drained_at=e.now, generation=e.journal["reads"][-1]["generation"],
-                latest=e.journal["readings"][-1]["seq"], unpublished=[])
+    return {"closing_at": e.journal["reads"][-1]["end"] + 0.05,
+                "drained_at": e.now, "generation": e.journal["reads"][-1]["generation"],
+                "latest": e.journal["readings"][-1]["seq"], "unpublished": []}
 
 
 @pytest.mark.parametrize("bounded", [False, True])
@@ -671,6 +671,7 @@ def test_observed_online_terminal_summary_is_immutable_until_commit(bounded, cha
 
 def test_online_lifecycle_first_seen_on_admission_cannot_disappear_afterwards():
     import threading
+
     import torch
 
     class TwoBarriers:
@@ -726,5 +727,119 @@ def test_legacy_default_does_not_enable_chain_publication_validation():
         attach(e.journal, ONLINE_PUBLICATION)
         pub(e.journal, ONLINE_PUBLICATION, 2)["published_at"] = 9.8
         assert await e.memory.consume(ticket, e.journal) == "committed"
+
+    asyncio.run(run())
+
+
+def identified_prefetch(e, schema):
+    """Frame 3 enters while WAIT is pending. Pacing replaces it with frame 5."""
+    ticket = e.add()
+    prefetch_wait(e, "jump_generation")
+    j = e.journal
+    j["captures"][-1:-1] = [
+        {"seq": 3, "start": 9.4, "end": 9.5},
+        {"seq": 4, "start": 9.55, "end": 9.6},
+    ]
+    for row in j["readings"]:
+        row.update(entry_seq=row["seq"], entry=row.get("entry", row["start"]))
+    j["readings"][-1]["entry_seq"] = 3
+    attach(j, schema)
+    pub(j, schema, 2)["published_at"] = 9.8
+    return ticket
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+@pytest.mark.parametrize("bounded", [False, True])
+@pytest.mark.parametrize(
+    "case",
+    ["valid", "future", "reused", "boolean", "missing_id", "missing_time",
+     "pending", "missing_frame", "duplicate_frame", "skipped_reading"],
+)
+def test_identified_entry_binds_the_frame_at_entry(schema, bounded, case):
+    async def run():
+        e = episode(schema, bounded)
+        e.gate.release.set()
+        ticket = identified_prefetch(e, schema)
+        j = e.journal
+        row = j["readings"][-1]
+        if case == "future":
+            row["entry_seq"] = 6
+            j["captures"].append({"seq": 6, "start": 10, "end": 10.1})
+        elif case == "reused":
+            row["entry_seq"] = 2
+        elif case == "boolean":
+            j["readings"][0]["entry_seq"] = True
+        elif case == "missing_id":
+            del row["entry_seq"]
+        elif case == "missing_time":
+            del row["entry"]
+        elif case == "pending":
+            row["entry_seq"] = 5
+            j["captures"][-1]["end"] = 9.83
+        elif case == "missing_frame":
+            del j["captures"][2]
+        elif case == "duplicate_frame":
+            j["captures"].append(j["captures"][2].copy())
+        elif case == "skipped_reading":
+            j["readings"].insert(-1, dict(row, seq=3, source=3))
+        # Legacy consumers still use their original observation contract.
+        assert validate(j, ticket, e.now).shape
+        result = await e.memory.consume(ticket, j)
+        valid = case == "valid"
+        assert result == ("committed" if valid else "publication_entry")
+        assert e.gate.started == e.memory.session.tick == int(valid)
+        await e.memory.close_staging()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+@pytest.mark.parametrize("bounded", [False, True])
+@pytest.mark.parametrize("target", ["source", "cache", "valid"])
+def test_identified_cache_binds_both_entry_frames(schema, bounded, target):
+    async def run():
+        e = episode(schema, bounded)
+        e.gate.release.set()
+        ticket = e.add()
+        prefetch_wait(e, "cache_ordered")
+        j = e.journal
+        for row in j["readings"]:
+            row.update(entry_seq=row["seq"], entry=row["start"])
+        if target == "source":
+            j["readings"][-2]["entry_seq"] = 2
+        elif target == "cache":
+            j["readings"][-1]["entry_seq"] = 3
+        attach(j, schema)
+        result = await e.memory.consume(ticket, j)
+        valid = target == "valid"
+        assert result == ("committed" if valid else "publication_entry")
+        assert e.gate.started == e.memory.session.tick == int(valid)
+        await e.memory.close_staging()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+@pytest.mark.parametrize("bounded", [False, True])
+@pytest.mark.parametrize("change", ["id", "capture_end"])
+def test_entry_cannot_be_rebound_during_inference(schema, bounded, change):
+    async def run():
+        e = episode(schema, bounded)
+        ticket = identified_prefetch(e, schema)
+        j = e.journal
+        task = asyncio.create_task(e.memory.consume(ticket, j))
+        try:
+            await until(lambda: e.gate.started == 1)
+            if change == "id":
+                j["readings"][-1]["entry_seq"] = 4
+            else:
+                j["captures"][2]["end"] = 9.51
+            # Either snapshot in isolation is possible. The binding changed.
+            assert validate(j, ticket, e.now, publication_schema=schema).shape
+        finally:
+            e.gate.release.set()
+        assert await task == "changed_publication"
+        assert e.memory.session.tick == 0
+        await e.memory.close_staging()
 
     asyncio.run(run())

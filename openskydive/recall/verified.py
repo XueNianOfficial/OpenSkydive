@@ -172,10 +172,33 @@ def _published(journal, row, generation, deadline, schema, lifecycle):
     return seq, source, generation, stamp
 
 
-def _publication_entry(row):
+def _publication_entry(journal, row, previous, *, identified):
+    """Bind the frame at reader entry, which pacing may replace before encode."""
     entry = number(row.get("entry", row["start"]))
     require(entry <= number(row["start"]), "publication_order")
-    return entry
+    if not identified:
+        # Older journals can contain only timestamps or no entry fields.
+        return entry, None
+    seq = row.get("entry_seq")
+    # A skipped producer result may also have advanced the entry frame floor.
+    previous = max(
+        (o["seq"] for o in journal["readings"]
+         if type(o["seq"]) is int and previous < o["seq"] < row["seq"]),
+        default=previous,
+    )
+    require(
+        "entry" in row and type(seq) is int and previous < seq <= row["seq"],
+        "publication_entry",
+    )
+    frame = one(
+        (f for f in journal["captures"] if f["seq"] == seq), "publication_entry"
+    )
+    start, end = number(frame["start"]), number(frame["end"])
+    require(
+        type(frame["seq"]) is int and 0 <= start <= end <= entry,
+        "publication_entry",
+    )
+    return entry, (seq, start, end)
 
 def _read(
     journal,
@@ -247,8 +270,17 @@ def _read(
         "encoding_time",
     )
     if publication_schema is not None:
-        reading_entry = _publication_entry(reading)
-        source_entry = _publication_entry(encoded)
+        # Once entry IDs are recorded, missing IDs on a consumed row or its
+        # source cannot fall back to the older, timestamp-only representation.
+        identified = any("entry_seq" in o for o in journal["readings"])
+        source_entry, source_frame = _publication_entry(
+            journal, encoded, previous, identified=identified
+        )
+        reading_entry, reading_frame = source_entry, source_frame
+        if source != seq:
+            reading_entry, reading_frame = _publication_entry(
+                journal, reading, source, identified=identified
+            )
         published = _published(
             journal, reading, gen, number(read["end"]), publication_schema, lifecycle
         )
@@ -272,7 +304,7 @@ def _read(
         proof.append(
             (published, original, read["start"], read["end"],
              reading_entry, reading["start"], reading["end"],
-             source_entry, encoded["end"])
+              source_entry, encoded["end"], reading_frame, source_frame)
         )
     scores = _probabilities(encoded["scores"], CLASSES - 1)
     foreground = scores[len(BUTTONS) : len(BUTTONS) + len(APPS)]

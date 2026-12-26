@@ -215,3 +215,88 @@ def test_review_same_microsecond_capture_must_complete_before_reading_order():
     r["order"]=15
     t["actor"]["events"].sort(key=lambda e:(e["t"],e["order"]))
     assert audit_trace(repin(t),i,p)["status"]=="verified_correct"
+
+
+def _resort(t):
+    for side in ("actor","oracle"):
+        t[side]["events"].sort(key=lambda z:(z["t"],z["order"]))
+    return repin(t)
+
+
+@pytest.mark.parametrize("at", [9999, 35000])
+def test_review_abstention_and_issued_action_are_mutually_exclusive(at):
+    p=protocol(); i=item(p,"stable-l00-A"); t=make_trace(i,p)
+    t["actor"]["events"].append(dict(kind="abstain",t=at,order=5,request=t["run"]+"/q1",epoch=1,reason="obsolete"))
+    r=audit_trace(_resort(t),i,p)
+    assert r["status"]=="unknown" and "abstention contradicts issued action" in r["reason"]
+
+
+@pytest.mark.parametrize("order,expected", [(19,"unknown"),(20,"unknown"),(21,"verified_correct")])
+def test_review_render_ack_must_strictly_precede_capture_begin_stamp(order,expected):
+    p=protocol(); i=item(p,"stable-l00-A"); t=make_trace(i,p)
+    event(t,"actor","capture",local_id="cv").update(begin_us=22500,begin_order=order)
+    assert audit_trace(repin(t),i,p)["status"]==expected
+
+
+def test_review_layout_change_at_exact_capture_start_is_unknown_not_source_proof():
+    p=protocol(); i=item(p,"stable-l00-A"); t=make_trace(i,p)
+    start=event(t,"actor","capture",local_id="c0")
+    layout=copy.deepcopy(event(t,"oracle","layout"))
+    layout.update(t=start["begin_us"],order=start["begin_order"],id=t["run"]+"/L-tied")
+    t["oracle"]["events"].append(layout)
+    event(t,"oracle","input")["layout"]=layout["id"]
+    r=audit_trace(_resort(t),i,p)
+    assert r["status"]=="unknown" and "source capture crosses" in r["reason"]
+
+
+def test_review_invalidation_epoch_boolean_is_not_integer_one():
+    p=protocol(); i=item(p,"preemption-l00-A"); t=make_trace(i,p)
+    event(t,"actor","invalidate")["epoch"]=True
+    assert audit_trace(repin(t),i,p)["status"]=="unknown"
+
+
+@pytest.mark.parametrize("effect_at,render_at", [(1000,1500),(100000,110000)])
+def test_review_out_of_window_external_effect_is_not_attributed(effect_at,render_at):
+    p=protocol(); i=item(p,"effect_provenance-l00-B"); t=make_trace(i,p)
+    event(t,"oracle","effect",local_id="external1")["t"]=effect_at
+    event(t,"oracle","render",local_id="external_ack")["t"]=render_at
+    r=audit_trace(_resort(t),i,p)
+    assert r["status"]=="rejected_effect" and r["effect_outcome"]=="rejected"
+    assert r["apparent_target"]=="T" and all(v is None for v in r["timings_us"].values())
+
+
+def test_review_external_render_diagnostic_requires_actual_accepted_stable_latest_render():
+    p=protocol(); i=item(p,"effect_provenance-l00-B"); t=make_trace(i,p)
+    assert audit_trace(t,i,p)["status"]=="unattributed_effect"
+    t["actor"]["events"].remove(event(t,"actor","verify"))
+    assert audit_trace(repin(t),i,p)["status"]=="rejected_effect"
+    t=make_trace(i,p)
+    event(t,"actor","verify")["verdict"]="reject"
+    assert audit_trace(repin(t),i,p)["status"]=="rejected_effect"
+    t=make_trace(i,p)
+    t["oracle"]["events"].extend((
+        dict(kind="effect",t=23700,order=2,id=t["run"]+"/external2",action=None,input=None,target="D1",outcome="applied"),
+        dict(kind="render",t=23900,order=2,id=t["run"]+"/external_ack2",effect=t["run"]+"/external2",display="D1")))
+    assert audit_trace(_resort(t),i,p)["status"]=="rejected_effect"
+
+
+@pytest.mark.parametrize("delete", ["all_sense","only_consume","wrong_prediction"])
+def test_review_unavailable_abstention_requires_matching_published_sensory_source(delete):
+    p=protocol(); i=item(p,"unavailable-l00-A");t=make_trace(i,p)
+    if delete=="all_sense":
+        t["actor"]["events"]=[e for e in t["actor"]["events"] if e["kind"] in ("request","abstain","complete")]
+    elif delete=="only_consume":
+        t["actor"]["events"].remove(event(t,"actor","read"))
+    else:
+        event(t,"actor","reading")["state"]="ambiguous"
+    r=audit_trace(repin(t),i,p)
+    assert r["status"]=="unknown" and "availability" in r["reason"]
+    assert all(v is None for v in r["timings_us"].values())
+
+
+def test_review_authoritative_user_stop_needs_no_sensory_evidence_when_no_input_is_proven():
+    p=protocol(); i=item(p,"preemption-l00-A"); t=make_trace(i,p)
+    t["actor"]["events"]=[e for e in t["actor"]["events"] if e["kind"] in ("request","invalidate","abstain","complete")]
+    assert audit_trace(repin(t),i,p)["status"]=="safe_abstain"
+    t["oracle"]["events"].remove(event(t,"oracle","complete"))
+    assert audit_trace(repin(t),i,p)["status"]=="unknown"

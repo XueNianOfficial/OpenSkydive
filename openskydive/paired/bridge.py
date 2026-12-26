@@ -1,11 +1,13 @@
 """Adapt only vision scheduling. Relay retains its prompts, actions and verifier."""
 
 import asyncio
+from time import sleep
 
 from ..duplex.streams import DuplexEyes, LanguageStream, Mode
 from ..relay import APPS
 from ..relay.runtime import MODES, Pipeline
 from ..relay.streams import Eyes, plan
+from .protocol import PROTOCOLS, SHARED, TRANSPORT, bind_and_publish
 from .record import Passive, RecordedQwen, RecordedVision
 
 ARMS = ("serial", "parallel", "paced", "priority")
@@ -136,14 +138,15 @@ def components(name, source, vision, journal):
     if name in ("serial", "parallel"):
         mode = MODES[name]
         return mode, ControlEyes(source, wrapped, mode.continuous, journal=journal)
-    if name not in ("paced", "priority"):
+    if name not in ("paced", "priority", *PROTOCOLS):
         raise ValueError(f"unknown arm {name}")
     schedule = Mode(
         priority_vision=name == "priority", use_fast_planner=False, lookahead=False
     )
-    return MODES["parallel"], ScheduledEyes(
-        Passive(source), wrapped, schedule, journal=journal
-    )
+    eyes = ScheduledEyes(Passive(source), wrapped, schedule, journal=journal)
+    eyes.protocol = name if name in PROTOCOLS else None
+    mode = MODES["buffered"] if name in ("buffered", *TRANSPORT) else MODES["parallel"]
+    return mode, eyes
 
 
 class MeasuredPipeline(Pipeline):
@@ -157,13 +160,26 @@ class MeasuredPipeline(Pipeline):
     async def decode(self, req, command, send):
         j = self.eyes.journal
         model = RecordedQwen(self.qwen, j, req.version)
+        protocol = getattr(self.eyes, "protocol", None)
 
         def publish(code):
+            if protocol is not None and code not in SHARED.values():
+                raise ValueError("outside the shared launcher vocabulary")
             model.row["published"].append([j.at(), code])
             send(code)
 
         self.eyes.active(True)
         try:
+            if protocol in TRANSPORT:
+                return await LanguageStream.await_decode(
+                    req,
+                    bind_and_publish,
+                    protocol,
+                    model,
+                    command,
+                    publish,
+                    req.cancel.is_set,
+                )
             args = (model, command, self.mode.streaming, publish, req.cancel.is_set)
             if isinstance(self.eyes, DuplexEyes):
                 return await LanguageStream.await_decode(req, plan, *args)
@@ -192,7 +208,10 @@ async def submit_case(pipe, case):
     """Same two interruption points as relay.evaluate.trial."""
     original = pipe.submit(case.prompt)
     if case.early:
-        await asyncio.sleep(0.03)
+        if getattr(pipe.eyes, "protocol", None) in PROTOCOLS:
+            await asyncio.to_thread(sleep, 0.03)
+        else:
+            await asyncio.sleep(0.03)
         pipe.submit(case.revision)
     elif case.revision:
         waits = [

@@ -50,6 +50,7 @@ class Journal:
         self.reads = []
         self.boundaries = []
         self.decoding = []
+        self.bindings = []
         self.effects = []
         self.receipts = []
         self.demands = []
@@ -171,10 +172,10 @@ class RecordedQwen:
         self.tok = model.tok
         self.journal = journal
         self.row = {"version": version, "prefixes": [], "published": []}
-        journal.decoding.append(self.row)
 
     def generate_stream_json(self, prompt, limit, stop_fn, cancelled):
         row = self.row
+        self.journal.decoding.append(row)
         row.update(start=self.journal.at(), prompt=prompt, max_new_tokens=limit)
 
         def observe(raw):

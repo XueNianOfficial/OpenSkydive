@@ -2,6 +2,36 @@
 
 [简体中文](./PAIRED.md) | English · [Scheduler review](./DUPLEX.en.md) · [Relay release](./RELAY.en.md) · [Source](../openskydive/paired/)
 
+## Prefix release, buffering and V3 · 2026-12-26
+
+**Waiting for a complete answer did not eliminate semantic errors.** We held regular pacing, visual weights and the action verifier fixed. The 16 tasks × four arms × four rounds used frozen Qwen3.5-4B and the project's headless Edge page. Only Mail, Calendar and Cloud Drive have shared navigation semantics. Notes were excluded because their execution differs. Both Chinese arms used identical prompts and a 32-token budget. Only the prefix arm could release early. Both V3 arms built a source ledger with a 96-token generation budget. Symbolic waited for a complete symbolic sequence; Complete additionally required a `PLAN` / `END` envelope. Both waited for transport completion before binding and release, with no fallback. Times are P50 / P95 in milliseconds.
+
+| Route | Final / strict (of 64) | First action (count) | Replacement to action (16) | Stop (4) | All trials | Successful trials |
+|---|---:|---:|---:|---:|---:|---:|
+| Chinese prefix | 60 / 56 | 150.0 / 263.0 (64) | 214.5 / 276.6 | 65.4 / 73.7 | 485.0 / 728.8 | 475.1 / 708.5 |
+| Chinese buffered | 60 / 56 | 411.0 / 568.9 (64) | 249.3 / 421.9 | 17.6 / 20.7 | 553.2 / 945.6 | 542.5 / 958.2 |
+| V3 symbolic | 56 / 52 | 640.8 / 803.9 (60) | 458.3 / 631.9 | 17.5 / 19.6 | 802.9 / 1428.6 | 827.9 / 1483.0 |
+| V3 complete | 56 / 52 | 870.4 / 1067.0 (60) | 697.0 / 973.8 | 17.6 / 21.2 | 1012.3 / 1849.5 | 1063.2 / 1872.2 |
+
+Every round produced the same failures. Each arm passed 20/20 replacements and stops with zero stale reads accepted and zero newly issued obsolete actions. A worker timer submitted the two early replacements at median offsets of 30.609, 30.632, 30.638 and 30.489 ms respectively. The prefix arm dispatched before its request's decode ended in 52/64 trials; others did so in zero trials. Median tokens for uncancelled decodes were 5, 5, 8 and 12. Each V3 arm had 68 `ready`, 8 `cancelled`, 4 `abstain`, no truncated model generation and no format failures. Stops arrived at the first open dispatch. Streaming was still decoding then and took longer to drain.
+
+- **204 · Missing repetition.** For `打开日历两次，然后打开邮件` (open Calendar twice, then Mail), V3 allowed and required only one Calendar visit. Both V3 arms emitted `OPEN:CALENDAR|OPEN:MAIL`, passed validation and executed two steps. Both Chinese arms executed three. The source ledger itself needs independent validation.
+- **205 · No action.** V3 rejected `先去云盘，算了，改成只打开邮件` (go to Drive; never mind, just open Mail) as ambiguous before decoding. This counts as a failure with no first action or Qwen invocation. Both Chinese arms opened Mail only.
+- **206 · Superseded steps executed.** Both Chinese arms generated `邮件 | 云盘 | 日历` and opened all three. V3 recognized the explicit cancellation of the previous plan and opened Calendar only. All three Chinese actions belonged to the current request, beyond the scope of version checks. Separately, case 210's injected misrouting was recovered in every arm every round and counted as a strict failure.
+- **Paired results.** Restricting each comparison to pairs where both arms succeeded, median end-to-end differences were +75.403 ms for buffered minus prefix (60 pairs; 95% whole-task bootstrap interval +22.471 to +136.879), +240.351 for symbolic minus buffered (52 pairs), +243.903 for complete minus symbolic (56 pairs) and +564.353 for complete minus prefix (52 pairs). Chinese versus V3 comparisons change prompts, verification and output lengths together. Board free memory fell from 16,795 to 8,136 MiB during `r03-c202-complete`. Pressure checks run between trials. The main table retains this trial. Removing the entire matched block from all four arms gives +76.687, +240.282, +243.021 and +564.210 ms respectively. Board telemetry cannot identify the responsible process.
+
+[Raw data](./paired/protocol01.jsonl.gz) · [Summary](./paired/protocol01.json) · [Frame age and rounds](./paired/protocol01-profile.json) · [Pressure sensitivity](./paired/protocol01-pressure.json) · [Tasks and checks](../openskydive/paired/protocol.py). `bindings` records the validation result and reason. Offline checks cover prompts, prefix releases, consumption order, per-forward CUDA records and replayed binding. Malformed suffixes, truncated generations and cancellations in CPU tests are synthetic. The failure filter shows all 24 failures with paired switching. No default changed.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py -B -m pytest -q tests/test_paired_protocol.py
+& $py -B -m openskydive.paired.archive --verify protocol01
+& $py -B -m openskydive.paired.sensitivity fixed01 heldout01 protocol01
+& $py -B -m openskydive.paired.run compare02 --suite protocol
+& $py -B -m openskydive.paired.audit compare02
+& $py -B -m openskydive.paired.replay compare02 --zip
+```
+
 ## Four live rounds · 2026-12-26
 
 **Decision: retain the Relay entry point and use regular pacing as an experimental control.** Pacing approximately halved Reader calls at unchanged completion rates on both sets. Priority scheduling helped with briefly displaced icons, but neither its target-region nor its watchdog path fired in either action suite. The evidence does not support changing the default.

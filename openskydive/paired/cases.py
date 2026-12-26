@@ -5,6 +5,7 @@ from dataclasses import asdict
 
 from ..relay.evaluate import CASES, Case
 from .bridge import ARMS
+from .protocol import PROTOCOLS, TASKS
 
 ORDER_SEED = 271828
 
@@ -68,7 +69,12 @@ SUITES = {
     "pilot": PILOT,
     "fixed": tuple(range(len(CASES))),
     "heldout": tuple(range(100, 100 + len(HELD_OUT))),
+    "protocol": tuple(range(200, 200 + len(TASKS))),
 }
+
+
+def arms_for(suite):
+    return PROTOCOLS if suite == "protocol" else ARMS
 
 
 def spec(index):
@@ -76,11 +82,15 @@ def spec(index):
         return CASES[index], 43170 + index * 47, bool(index % 2)
     if index in SUITES["heldout"]:
         return HELD_OUT[index - 100], 84391 + (index - 100) * 83, bool(index % 2)
+    if index in SUITES["protocol"]:
+        return TASKS[index - 200], 92371 + (index - 200) * 67, bool(index % 2)
     raise ValueError("case outside the fixed suites")
 
 
-def design(suite, rounds, arms=ARMS):
+def design(suite, rounds, arms=None):
     """Rotate positions and carry-over in complete four-round blocks."""
+    if arms is None:
+        arms = arms_for(suite)
     if rounds < 1 or not arms or len(set(arms)) != len(arms):
         raise ValueError("expected positive rounds and distinct arms")
     rng = random.Random(ORDER_SEED)

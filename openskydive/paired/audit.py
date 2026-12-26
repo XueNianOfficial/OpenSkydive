@@ -14,13 +14,9 @@ from ..relay.model import RESULTS
 from ..relay.streams import instruction
 from .bridge import ARMS
 from .cases import design, spec
-from .evidence import load, run_path, write
+from .evidence import load, require, run_path, write
+from .protocol import PROTOCOLS, route_stats, validate_route, verify_language_spans
 from .record import verify_rgb
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
 
 
 def stale_reads(row):
@@ -208,6 +204,7 @@ def verify_trial(row):
         "task configuration",
     )
     verify_time(row)
+    verify_language_spans(row)
     require(
         len(requests) in (1, 2)
         and (len(requests) == 1 or requests[-1]["text"] == case.revision),
@@ -236,7 +233,7 @@ def verify_trial(row):
     prev = float("-inf")
     latest_dispatch = float("-inf")
     last_generation = 0
-    scheduled = row["mode"] in ("priority", "paced")
+    scheduled = row["mode"] not in ("serial", "parallel")
     for i, act in enumerate(row["actions"]):
         require(
             1 <= act["version"] <= len(requests) and act["goal"] in set(APPS),
@@ -380,6 +377,8 @@ def verify_trial(row):
     )
     expected = score(mock, case, obsolete, completed, len(requests) == 2)
     require(expected == (row["success"], row["strict"]), "task score mismatch")
+    if row["mode"] in PROTOCOLS:
+        validate_route(row)
 
 
 def verify_design(doc):
@@ -465,7 +464,7 @@ def details(rows):
     }
 
 
-def paired(rows, left, right, field):
+def paired(rows, left, right, field, *, both_succeeded=False):
     """Resample whole tasks, keeping all repeat measurements together."""
     pairs = {(r["case"], r["round"], r["mode"]): r for r in rows}
     samples = {}
@@ -473,6 +472,8 @@ def paired(rows, left, right, field):
         if arm != left:
             continue
         b = pairs[case, repeat, right]
+        if both_succeeded and not (a["success"] and b["success"]):
+            continue
         if a[field] is not None and b[field] is not None:
             samples.setdefault(case, []).append(a[field] - b[field])
     groups = list(samples.values())
@@ -494,8 +495,22 @@ def paired(rows, left, right, field):
 
 
 def report(rows):
-    modes = {m: [r for r in rows if r["mode"] == m] for m in ARMS}
-    return {
+    arms = PROTOCOLS if rows[0]["mode"] in PROTOCOLS else ARMS
+    modes = {m: [r for r in rows if r["mode"] == m] for m in arms}
+    contrasts = (
+        ("priority", "paced"),
+        ("paced", "parallel"),
+        ("parallel", "serial"),
+        ("paced", "serial"),
+    )
+    if arms == PROTOCOLS:
+        contrasts = (
+            ("buffered", "prefix"),
+            ("symbolic", "buffered"),
+            ("complete", "symbolic"),
+            ("complete", "prefix"),
+        )
+    result = {
         "n": len(rows),
         "scope": "live Qwen3.5-4B + CUDA Reader; isolated virtual Relay desktop only",
         "arms": {k: details(v) for k, v in modes.items()},
@@ -516,14 +531,19 @@ def report(rows):
                     "vision_frames",
                 )
             }
-            for a, b in (
-                ("priority", "paced"),
-                ("paced", "parallel"),
-                ("parallel", "serial"),
-                ("paced", "serial"),
-            )
+            for a, b in contrasts
         },
     }
+    if arms == PROTOCOLS:
+        result["protocol"] = {arm: route_stats(group) for arm, group in modes.items()}
+        result["paired_completed"] = {
+            a + "_minus_" + b: {
+                field: paired(rows, a, b, field, both_succeeded=True)
+                for field in ("e2e_ms", "first_action_ms", "revision_to_new_action_ms")
+            }
+            for a, b in contrasts
+        }
+    return result
 
 
 if __name__ == "__main__":

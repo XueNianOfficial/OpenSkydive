@@ -18,10 +18,11 @@ from ..relay.model import Vision
 from ..relay.runtime import ms
 from ..studio.capture import browser_feed
 from . import ROOT
-from .bridge import ARMS, MeasuredPipeline, components, submit_case
-from .cases import ORDER_SEED, SUITES, design, spec
+from .bridge import MeasuredPipeline, components, submit_case
+from .cases import ORDER_SEED, SUITES, arms_for, design, spec
 from .evidence import digest, identify, new_run, write
 from .hardware import Board, DeviceSpans, smi, wait_idle
+from .protocol import PROTOCOLS, WARM_PLAN
 from .record import BrowserLatest, Journal, save_rgb
 
 WARM = Case("先进入日历，再打开邮件，记录「预热」", "ED", "预热")
@@ -29,7 +30,7 @@ WARM = Case("先进入日历，再打开邮件，记录「预热」", "ED", "预
 
 def sources():
     paths = list((ROOT / "openskydive/paired").glob("*.py"))
-    for group in ("relay", "duplex", "studio", "atlas"):
+    for group in ("relay", "duplex", "studio", "atlas", "fastdecode"):
         paths.extend((ROOT / "openskydive" / group).glob("*.py"))
     return {p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(paths)}
 
@@ -67,7 +68,8 @@ class Models:
 
 async def trial(folder, item, models, board, desk, cdp):
     """Measure from first submission through last request completion, before I/O."""
-    case = WARM if item["round"] == 0 else spec(item["case"])[0]
+    warm = WARM_PLAN if item["mode"] in PROTOCOLS else WARM
+    case = warm if item["round"] == 0 else spec(item["case"])[0]
     await desk.reset(item["seed"], item["flipped"], case.fault)
     j = Journal()
     source = BrowserLatest(browser_feed(cdp).acquire, j)
@@ -134,17 +136,24 @@ async def trial(folder, item, models, board, desk, cdp):
     return row
 
 
-def prepare(name, suite, order):
+def prepare(
+    name,
+    suite,
+    order,
+    *,
+    scope="isolated_headless_edge_live_qwen_cuda_reader_cpu_effect_receipt",
+    order_seed=ORDER_SEED,
+):
     os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
     torch.set_num_threads(1)
     folder = new_run(name)
     metadata = identify()
     metadata.update(
         {
-            "scope": "isolated_headless_edge_live_qwen_cuda_reader_cpu_effect_receipt",
+            "scope": scope,
             "sources": sources(),
             "suite": suite,
-            "order_seed": ORDER_SEED,
+            "order_seed": order_seed,
             "order": order,
             "board_fields": [
                 "ms",
@@ -179,7 +188,7 @@ async def run(name, suite, rounds):
         try:
             async with desktop(show=False) as (desk, cdp):
                 warmup = []
-                for arm in ARMS:
+                for arm in arms_for(suite):
                     board.check()
                     item = {
                         "run": f"warm-{arm}",
@@ -188,7 +197,7 @@ async def run(name, suite, rounds):
                         "seed": 71003,
                         "mode": arm,
                         "flipped": True,
-                        "task": asdict(WARM),
+                        "task": asdict(WARM_PLAN if arm in PROTOCOLS else WARM),
                     }
                     row = await trial(folder, item, models, board, desk, cdp)
                     warmup.append([arm, row["success"], row["e2e_ms"]])

@@ -12,8 +12,8 @@ import pytest
 import torch
 
 from openskydive.duplex.streams import Mode
-from openskydive.paired.bridge import ARMS, MeasuredPipeline, ScheduledEyes, components
-from openskydive.paired.cases import SUITES, design, spec
+from openskydive.paired.bridge import MeasuredPipeline, ScheduledEyes, components
+from openskydive.paired.cases import SUITES, arms_for, design, spec
 from openskydive.paired.evidence import write
 from openskydive.paired.hardware import Board
 from openskydive.paired.record import BrowserLatest, Journal, Passive, Prediction
@@ -235,7 +235,7 @@ def test_balanced_order_and_frozen_cases(suite):
             if a["round"] == b["round"]
         )
         assert len(pairs) == 12 and set(pairs.values()) == {1}
-        assert {r["mode"] for r in rows} == set(ARMS)
+        assert {r["mode"] for r in rows} == set(arms_for(suite))
 
 
 def test_no_overwrite_and_gpu_pressure_columns(tmp_path):

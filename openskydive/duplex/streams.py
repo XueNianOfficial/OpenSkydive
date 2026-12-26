@@ -793,12 +793,31 @@ class DuplexEyes:
             try:
                 h, w = rgb.shape[:2]
                 view = self._last_view
-                # An off-page navigation target may use the visible page-flip
-                # control for scheduling only. No oracle coordinates are accepted.
-                for target in (self._priority_target, "page_flip"):
+                # Follow the previous visual prediction's actual motor route.
+                # Relay and Duplex can have different locator thresholds. A
+                # scheduling-local duplicate threshold could pick the wrong ROI.
+                allowed = (self._priority_target, "page_flip")
+                locate = getattr(view, "locate", None)
+                routed = callable(locate)
+                if routed:
+                    resolved, xy = locate(self._priority_target)
+                    if resolved in ("page", ">"):
+                        resolved = "page_flip"
+                    elif resolved == "open":
+                        resolved = self._priority_target
+                    candidates = ((resolved, xy),) if resolved in allowed else ()
+                else:
+                    # Legacy visual mocks/adapters lacking a route cannot tell
+                    # which candidate is actionable. Check both plausible ROIs
+                    # only in this opt-in path, still subject to pacing bounds.
+                    candidates = ((target, view.xy_of(target)) for target in allowed)
+                for target, xy in candidates:
                     score = float(view.score_of(target))
-                    xy = view.xy_of(target)
-                    if not isfinite(score) or score < 0.45 or xy is None:
+                    if (
+                        not isfinite(score)
+                        or (not routed and score < 0.45)
+                        or xy is None
+                    ):
                         continue
                     x, y = map(float, xy)
                     if not (isfinite(x) and isfinite(y) and 0 <= x < w and 0 <= y < h):
@@ -810,8 +829,7 @@ class DuplexEyes:
                     ]
                     if not np.array_equal(prev[roi], rgb[roi]):
                         return "target_roi"
-                    break
-            except (AttributeError, TypeError, ValueError):
+            except (AttributeError, LookupError, TypeError, ValueError):
                 pass  # Unknown/unqualified target: global gate and watchdog only.
         if (
             frame.start - self._source_start >= self.mode.priority_watchdog_interval

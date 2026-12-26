@@ -1,0 +1,118 @@
+{
+  "window05": {
+    "reader_kernels_per_call": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+    ],
+    "ordinary_qwen_kernels_per_range": [
+      2,
+      0,
+      0,
+      0,
+      0
+    ],
+    "graph_children_per_launch": [
+      4080,
+      2705,
+      2705,
+      2705
+    ],
+    "reader_shared_ns_per_call": [
+      260956,
+      228639,
+      235807,
+      232765,
+      482683,
+      282909,
+      254910,
+      273534,
+      53663,
+      306719,
+      331134,
+      344316,
+      74624,
+      309408,
+      350205,
+      357503
+    ],
+    "ordinary_qwen_shared_ns_per_range": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "graph_shared_ns_per_launch": [
+      2265899,
+      1096760,
+      1017116,
+      0
+    ],
+    "observed_graph_child_intersection_ns": 4379775,
+    "observed_intersection_ns": 4379775,
+    "complete_intersection_ns": null
+  },
+  "window06": {
+    "reader_kernels_per_call": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+    ],
+    "ordinary_qwen_kernels_per_range": [
+      12620
+    ],
+    "graph_children_per_launch": [],
+    "reader_shared_ns_per_call": [
+      4032,
+      6368,
+      3520,
+      18080,
+      31552,
+      5632,
+      9920,
+      28192,
+      22016,
+      3232,
+      10304,
+      35455,
+      6048,
+      4128,
+      34783,
+      1568
+    ],
+    "ordinary_qwen_shared_ns_per_range": [
+      224830
+    ],
+    "graph_shared_ns_per_launch": [],
+    "observed_graph_child_intersection_ns": null,
+    "observed_intersection_ns": 224830,
+    "complete_intersection_ns": null
+  }
+}

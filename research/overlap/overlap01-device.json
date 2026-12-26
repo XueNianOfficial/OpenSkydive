@@ -1,0 +1,614 @@
+{
+  "format": "openskydive.overlap-device.v1",
+  "traced_device_uuid_equal": true,
+  "host_sha256": "ac7e6da7eb264e5796f9a288ba945b93ee702aee91c5d14f2929fab9de644981",
+  "incomplete_sha256": "a7f37bf00f058f0eed08db0d3b2d9f0f4eb280c56d113e575daf5663557b25f7",
+  "profiles": {
+    "window05": {
+      "db_sha256": "89aee398d14a696f2d6ed09b6ff7a411f624fc0bb1e2b45a1ef96de2e9457c51",
+      "manifest_sha256": "f1cd5578938f6cfe9c7f8c91747f27d536f3339d707aa33abe0895873a917df3",
+      "report_sha256": "f7d95c15b93434f0ffac0be74a0e4707bcc9df7ec3740b5a56f02b20e6434944",
+      "original_rejection": "duplicate scoped grid ID",
+      "diagnostics": {
+        "hardware_trace": true,
+        "node_mode": true,
+        "process_tree": true,
+        "skip_some_cuda_apis": true,
+        "time_sync_enabled": true,
+        "possible_missing_cuda_events": true,
+        "possible_missing_nvtx_events": true
+      },
+      "conditions": {
+        "complete": null,
+        "concurrent_kernel_activity": null,
+        "graph_node_level": true,
+        "warmup_drained": true,
+        "call_cap_hit": null,
+        "lost_records": null,
+        "diagnostics_reviewed": true,
+        "time_alignment_verified": null,
+        "homogeneous_graph_launch_roles_verified": true
+      },
+      "inventory": {
+        "stack_check": {
+          "threads": 3,
+          "closed_ranges": 26,
+          "native_depth_reported": false,
+          "thread_order_matched": true
+        },
+        "markers": {
+          "openskydive.qwen": 5,
+          "openskydive.qwen.graph": 4,
+          "openskydive.measure": 1,
+          "openskydive.reader": 16
+        },
+        "kernel_scopes": {
+          "included": 12901
+        },
+        "distinct_context_streams": 4,
+        "tables": {
+          "CUPTI_ACTIVITY_KIND_KERNEL": true,
+          "CUPTI_ACTIVITY_KIND_GRAPH_TRACE": false,
+          "CUPTI_ACTIVITY_KIND_RUNTIME": true,
+          "CUPTI_ACTIVITY_KIND_DRIVER": false,
+          "NVTX_EVENTS": true
+        }
+      },
+      "result": {
+        "schema": "openskydive.nsys-overlap.v1",
+        "evidence_kind": "normalized_profiler_export",
+        "scope": "named_processes_device_window",
+        "conditions_missing": [
+          "incomplete_capture",
+          "call_cap_hit"
+        ],
+        "scope_excluded_records": 0,
+        "unattributed_in_scope_records": 0,
+        "reader_union_ns": 5138614,
+        "qwen_union_ns": 52089397,
+        "observed_attributed_intersection_ns": 4379775,
+        "kernel_intersection_ns": null,
+        "device_result": "inconclusive",
+        "run": "window05",
+        "mode": "graph",
+        "nsys_clock": "nsys-export-ns",
+        "window_duration_ns": 60518963,
+        "import_conditions_missing": [
+          "capture_not_attested_complete",
+          "concurrent_kernel_activity_not_verified",
+          "call_cap_not_ruled_out",
+          "export_time_alignment_not_verified",
+          "record_loss_unknown",
+          "post_hoc_replay_grid_identity"
+        ],
+        "record_counts": {
+          "scope_excluded": 0,
+          "scope_unknown": 0,
+          "outside_window": 0,
+          "invalid_kernel_timestamps": 0,
+          "graph_children": 12195,
+          "graph_level_intervals": 0,
+          "kernel_table_missing": 0,
+          "replay_grid_identity": {
+            "distinct_graphs": 2,
+            "successful_replays": 4,
+            "repeated_grids": 2705,
+            "subsequent_executions": 5410
+          }
+        },
+        "unknown_attribution": {},
+        "host_marker_reader_union_ns": 45436796,
+        "host_marker_qwen_union_ns": 58646466,
+        "observed_host_marker_intersection_ns": 44837701,
+        "host_marker_intersection_ns": null
+      },
+      "occupancy": {
+        "kernel_counts": {
+          "reader": 704,
+          "qwen": 12197,
+          "unassigned": 0
+        },
+        "graph_launches_with_attributed_children": 4,
+        "bin_fields_ns": [
+          "reader",
+          "qwen",
+          "unassigned",
+          "reader_and_qwen"
+        ],
+        "bins": [
+          [
+            3168,
+            309506,
+            0,
+            1856
+          ],
+          [
+            196701,
+            1545557,
+            0,
+            173054
+          ],
+          [
+            92318,
+            1758929,
+            0,
+            86046
+          ],
+          [
+            211614,
+            1776726,
+            0,
+            187967
+          ],
+          [
+            179199,
+            1736305,
+            0,
+            166847
+          ],
+          [
+            127967,
+            1758740,
+            0,
+            109632
+          ],
+          [
+            260029,
+            1773330,
+            0,
+            232765
+          ],
+          [
+            158497,
+            1749905,
+            0,
+            135201
+          ],
+          [
+            365178,
+            1810195,
+            0,
+            352538
+          ],
+          [
+            302877,
+            1744913,
+            0,
+            277853
+          ],
+          [
+            245949,
+            1749621,
+            0,
+            214334
+          ],
+          [
+            104832,
+            1781426,
+            0,
+            94240
+          ],
+          [
+            236381,
+            1769746,
+            0,
+            219870
+          ],
+          [
+            197951,
+            1200183,
+            0,
+            27104
+          ],
+          [
+            194783,
+            1778545,
+            0,
+            176703
+          ],
+          [
+            171391,
+            1780083,
+            0,
+            156575
+          ],
+          [
+            331998,
+            1769490,
+            0,
+            300830
+          ],
+          [
+            247006,
+            1801713,
+            0,
+            229694
+          ],
+          [
+            161182,
+            1769938,
+            0,
+            144926
+          ],
+          [
+            230334,
+            1198773,
+            0,
+            74624
+          ],
+          [
+            215137,
+            1407927,
+            0,
+            183937
+          ],
+          [
+            136319,
+            1781779,
+            0,
+            125471
+          ],
+          [
+            373661,
+            1772658,
+            0,
+            340670
+          ],
+          [
+            228735,
+            1553685,
+            0,
+            218559
+          ],
+          [
+            165407,
+            1781649,
+            0,
+            148479
+          ],
+          [
+            0,
+            1430423,
+            0,
+            0
+          ],
+          [
+            0,
+            1534068,
+            0,
+            0
+          ],
+          [
+            0,
+            1794705,
+            0,
+            0
+          ],
+          [
+            0,
+            1479253,
+            0,
+            0
+          ],
+          [
+            0,
+            1790898,
+            0,
+            0
+          ],
+          [
+            0,
+            1784787,
+            0,
+            0
+          ],
+          [
+            0,
+            1413941,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "window06": {
+      "db_sha256": "5470ffa6f36f044b6ff80768f3e20f84432e91a94b7670d2d16d589cc21e0af9",
+      "manifest_sha256": "a015969add0fcd23931c812d7700829756b1ca382fb45ad432ec16591db2e0f4",
+      "report_sha256": "a3b5ffdee899bc3ff4b063f301857d59c12ecd822ae1cb5a3c2726ba1eb6d80d",
+      "original_rejection": null,
+      "diagnostics": {
+        "hardware_trace": true,
+        "node_mode": true,
+        "process_tree": true,
+        "skip_some_cuda_apis": true,
+        "time_sync_enabled": true,
+        "possible_missing_cuda_events": true,
+        "possible_missing_nvtx_events": true
+      },
+      "conditions": {
+        "complete": null,
+        "concurrent_kernel_activity": null,
+        "graph_node_level": true,
+        "warmup_drained": true,
+        "call_cap_hit": null,
+        "lost_records": null,
+        "diagnostics_reviewed": true,
+        "time_alignment_verified": null,
+        "homogeneous_graph_launch_roles_verified": null
+      },
+      "inventory": {
+        "stack_check": {
+          "threads": 3,
+          "closed_ranges": 18,
+          "native_depth_reported": false,
+          "thread_order_matched": true
+        },
+        "markers": {
+          "openskydive.reader": 16,
+          "openskydive.measure": 1,
+          "openskydive.qwen": 1
+        },
+        "kernel_scopes": {
+          "included": 13324
+        },
+        "distinct_context_streams": 2,
+        "tables": {
+          "CUPTI_ACTIVITY_KIND_KERNEL": true,
+          "CUPTI_ACTIVITY_KIND_GRAPH_TRACE": false,
+          "CUPTI_ACTIVITY_KIND_RUNTIME": true,
+          "CUPTI_ACTIVITY_KIND_DRIVER": false,
+          "NVTX_EVENTS": true
+        }
+      },
+      "result": {
+        "schema": "openskydive.nsys-overlap.v1",
+        "evidence_kind": "normalized_profiler_export",
+        "scope": "named_processes_device_window",
+        "conditions_missing": [
+          "incomplete_capture",
+          "call_cap_hit"
+        ],
+        "scope_excluded_records": 0,
+        "unattributed_in_scope_records": 0,
+        "reader_union_ns": 3416102,
+        "qwen_union_ns": 47358727,
+        "observed_attributed_intersection_ns": 224830,
+        "kernel_intersection_ns": null,
+        "device_result": "inconclusive",
+        "run": "window06",
+        "mode": "native",
+        "nsys_clock": "nsys-export-ns",
+        "window_duration_ns": 586565035,
+        "import_conditions_missing": [
+          "capture_not_attested_complete",
+          "concurrent_kernel_activity_not_verified",
+          "call_cap_not_ruled_out",
+          "export_time_alignment_not_verified",
+          "record_loss_unknown"
+        ],
+        "record_counts": {
+          "scope_excluded": 0,
+          "scope_unknown": 0,
+          "outside_window": 0,
+          "invalid_kernel_timestamps": 0,
+          "graph_children": 0,
+          "graph_level_intervals": 0,
+          "kernel_table_missing": 0
+        },
+        "unknown_attribution": {},
+        "host_marker_reader_union_ns": 61936210,
+        "host_marker_qwen_union_ns": 586264763,
+        "observed_host_marker_intersection_ns": 61936210,
+        "host_marker_intersection_ns": null
+      },
+      "occupancy": {
+        "kernel_counts": {
+          "reader": 704,
+          "qwen": 12620,
+          "unassigned": 0
+        },
+        "graph_launches_with_attributed_children": 0,
+        "bin_fields_ns": [
+          "reader",
+          "qwen",
+          "unassigned",
+          "reader_and_qwen"
+        ],
+        "bins": [
+          [
+            1034491,
+            668957,
+            0,
+            63552
+          ],
+          [
+            989460,
+            969207,
+            0,
+            65760
+          ],
+          [
+            1039272,
+            1124473,
+            0,
+            59167
+          ],
+          [
+            352879,
+            1578292,
+            0,
+            36351
+          ],
+          [
+            0,
+            1786517,
+            0,
+            0
+          ],
+          [
+            0,
+            1742387,
+            0,
+            0
+          ],
+          [
+            0,
+            2306478,
+            0,
+            0
+          ],
+          [
+            0,
+            1715220,
+            0,
+            0
+          ],
+          [
+            0,
+            1711062,
+            0,
+            0
+          ],
+          [
+            0,
+            1719252,
+            0,
+            0
+          ],
+          [
+            0,
+            1985649,
+            0,
+            0
+          ],
+          [
+            0,
+            1699889,
+            0,
+            0
+          ],
+          [
+            0,
+            2015953,
+            0,
+            0
+          ],
+          [
+            0,
+            1295160,
+            0,
+            0
+          ],
+          [
+            0,
+            1471192,
+            0,
+            0
+          ],
+          [
+            0,
+            1096183,
+            0,
+            0
+          ],
+          [
+            0,
+            1249368,
+            0,
+            0
+          ],
+          [
+            0,
+            1257044,
+            0,
+            0
+          ],
+          [
+            0,
+            2209261,
+            0,
+            0
+          ],
+          [
+            0,
+            1235350,
+            0,
+            0
+          ],
+          [
+            0,
+            1237560,
+            0,
+            0
+          ],
+          [
+            0,
+            1214360,
+            0,
+            0
+          ],
+          [
+            0,
+            1259544,
+            0,
+            0
+          ],
+          [
+            0,
+            1523732,
+            0,
+            0
+          ],
+          [
+            0,
+            1286262,
+            0,
+            0
+          ],
+          [
+            0,
+            1837522,
+            0,
+            0
+          ],
+          [
+            0,
+            1173912,
+            0,
+            0
+          ],
+          [
+            0,
+            1231704,
+            0,
+            0
+          ],
+          [
+            0,
+            1129848,
+            0,
+            0
+          ],
+          [
+            0,
+            1241687,
+            0,
+            0
+          ],
+          [
+            0,
+            1343062,
+            0,
+            0
+          ],
+          [
+            0,
+            2042640,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  }
+}

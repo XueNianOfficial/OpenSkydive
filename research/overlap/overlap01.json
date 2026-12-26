@@ -1,0 +1,493 @@
+{
+  "sha256": "ac7e6da7eb264e5796f9a288ba945b93ee702aee91c5d14f2929fab9de644981",
+  "host": {
+    "window01": [
+      {
+        "drained_ms": 287.0585,
+        "reader_host_ms": {
+          "n": 16,
+          "p50_p95": [
+            2.033,
+            66.027
+          ],
+          "under_30_ms": 15
+        },
+        "reader_span_ms": 286.7914,
+        "reader_stream_ms": {
+          "n": 16,
+          "p50_p95": [
+            1.388,
+            36.185
+          ],
+          "under_30_ms": 15
+        },
+        "qwen_ms": 58.0618,
+        "first_id_ms": 25.1342,
+        "qwen_stream_ms": [
+          23.931,
+          11.194,
+          10.5574,
+          10.2011
+        ],
+        "ids": [
+          98287,
+          91,
+          100853,
+          248046
+        ],
+        "raw": "搜索|邮件",
+        "pressure": false,
+        "host_submission_intersection_ns": 977000
+      },
+      {
+        "drained_ms": 57.6789,
+        "reader_host_ms": {
+          "n": 16,
+          "p50_p95": [
+            2.023,
+            2.826
+          ],
+          "under_30_ms": 16
+        },
+        "reader_span_ms": 33.6447,
+        "reader_stream_ms": {
+          "n": 16,
+          "p50_p95": [
+            1.377,
+            1.932
+          ],
+          "under_30_ms": 16
+        },
+        "qwen_ms": 57.5346,
+        "first_id_ms": 24.6233,
+        "qwen_stream_ms": [
+          23.7079,
+          10.3009,
+          10.7229,
+          10.603
+        ],
+        "ids": [
+          98287,
+          91,
+          100853,
+          248046
+        ],
+        "raw": "搜索|邮件",
+        "pressure": false,
+        "host_submission_intersection_ns": 1688000
+      },
+      {
+        "drained_ms": 57.7789,
+        "reader_host_ms": {
+          "n": 16,
+          "p50_p95": [
+            2.165,
+            3.038
+          ],
+          "under_30_ms": 16
+        },
+        "reader_span_ms": 36.4149,
+        "reader_stream_ms": {
+          "n": 16,
+          "p50_p95": [
+            1.586,
+            2.332
+          ],
+          "under_30_ms": 16
+        },
+        "qwen_ms": 57.6566,
+        "first_id_ms": 25.0515,
+        "qwen_stream_ms": [
+          23.9355,
+          10.5234,
+          10.3206,
+          10.3623
+        ],
+        "ids": [
+          98287,
+          91,
+          100853,
+          248046
+        ],
+        "raw": "搜索|邮件",
+        "pressure": false,
+        "host_submission_intersection_ns": 1706000
+      }
+    ],
+    "window05": [
+      {
+        "drained_ms": 327.9788,
+        "reader_host_ms": {
+          "n": 16,
+          "p50_p95": [
+            2.926,
+            73.92
+          ],
+          "under_30_ms": 15
+        },
+        "reader_span_ms": 327.6171,
+        "reader_stream_ms": {
+          "n": 16,
+          "p50_p95": [
+            2.051,
+            40.628
+          ],
+          "under_30_ms": 15
+        },
+        "qwen_ms": 60.8368,
+        "first_id_ms": 26.669,
+        "qwen_stream_ms": [
+          24.27,
+          11.0344,
+          10.677,
+          10.8462
+        ],
+        "ids": [
+          98287,
+          91,
+          100853,
+          248046
+        ],
+        "raw": "搜索|邮件",
+        "pressure": false,
+        "host_submission_intersection_ns": 1789000
+      },
+      {
+        "drained_ms": 62.0217,
+        "reader_host_ms": {
+          "n": 16,
+          "p50_p95": [
+            2.927,
+            3.47
+          ],
+          "under_30_ms": 16
+        },
+        "reader_span_ms": 47.6898,
+        "reader_stream_ms": {
+          "n": 16,
+          "p50_p95": [
+            2.124,
+            2.59
+          ],
+          "under_30_ms": 16
+        },
+        "qwen_ms": 61.6706,
+        "first_id_ms": 26.5356,
+        "qwen_stream_ms": [
+          25.2925,
+          11.7894,
+          11.6191,
+          10.8528
+        ],
+        "ids": [
+          98287,
+          91,
+          100853,
+          248046
+        ],
+        "raw": "搜索|邮件",
+        "pressure": false,
+        "host_submission_intersection_ns": 2923000
+      },
+      {
+        "drained_ms": 60.3785,
+        "reader_host_ms": {
+          "n": 16,
+          "p50_p95": [
+            2.745,
+            3.586
+          ],
+          "under_30_ms": 16
+        },
+        "reader_span_ms": 45.7859,
+        "reader_stream_ms": {
+          "n": 16,
+          "p50_p95": [
+            1.991,
+            2.812
+          ],
+          "under_30_ms": 16
+        },
+        "qwen_ms": 60.2603,
+        "first_id_ms": 25.4842,
+        "qwen_stream_ms": [
+          24.1054,
+          11.293,
+          11.2948,
+          10.9798
+        ],
+        "ids": [
+          98287,
+          91,
+          100853,
+          248046
+        ],
+        "raw": "搜索|邮件",
+        "pressure": false,
+        "host_submission_intersection_ns": 4361000
+      }
+    ],
+    "window06": [
+      {
+        "drained_ms": 2927.8252,
+        "reader_host_ms": {
+          "n": 16,
+          "p50_p95": [
+            3.08,
+            232.918
+          ],
+          "under_30_ms": 15
+        },
+        "reader_span_ms": 966.962,
+        "reader_stream_ms": {
+          "n": 16,
+          "p50_p95": [
+            2.131,
+            198.901
+          ],
+          "under_30_ms": 15
+        },
+        "qwen_ms": 2926.2485,
+        "first_id_ms": 2532.5809,
+        "qwen_stream_ms": [
+          2504.2664,
+          154.1476,
+          118.4587,
+          119.5574
+        ],
+        "ids": [
+          98287,
+          91,
+          100853,
+          248046
+        ],
+        "raw": "搜索|邮件",
+        "pressure": false,
+        "host_submission_intersection_ns": 817574000
+      },
+      {
+        "drained_ms": 594.6606,
+        "reader_host_ms": {
+          "n": 16,
+          "p50_p95": [
+            4.702,
+            6.605
+          ],
+          "under_30_ms": 16
+        },
+        "reader_span_ms": 78.7102,
+        "reader_stream_ms": {
+          "n": 16,
+          "p50_p95": [
+            3.615,
+            4.943
+          ],
+          "under_30_ms": 16
+        },
+        "qwen_ms": 594.5619,
+        "first_id_ms": 234.2193,
+        "qwen_stream_ms": [
+          233.33,
+          121.5195,
+          119.5376,
+          117.8454
+        ],
+        "ids": [
+          98287,
+          91,
+          100853,
+          248046
+        ],
+        "raw": "搜索|邮件",
+        "pressure": false,
+        "host_submission_intersection_ns": 58955000
+      },
+      {
+        "drained_ms": 586.4259,
+        "reader_host_ms": {
+          "n": 16,
+          "p50_p95": [
+            3.722,
+            5.435
+          ],
+          "under_30_ms": 16
+        },
+        "reader_span_ms": 62.3093,
+        "reader_stream_ms": {
+          "n": 16,
+          "p50_p95": [
+            2.785,
+            4.349
+          ],
+          "under_30_ms": 16
+        },
+        "qwen_ms": 586.3094,
+        "first_id_ms": 225.0338,
+        "qwen_stream_ms": [
+          223.8026,
+          120.7789,
+          119.2963,
+          120.1374
+        ],
+        "ids": [
+          98287,
+          91,
+          100853,
+          248046
+        ],
+        "raw": "搜索|邮件",
+        "pressure": false,
+        "host_submission_intersection_ns": 46566000
+      }
+    ],
+    "window07": [
+      {
+        "drained_ms": 2314.5962,
+        "reader_host_ms": {
+          "n": 16,
+          "p50_p95": [
+            2.27,
+            240.879
+          ],
+          "under_30_ms": 15
+        },
+        "reader_span_ms": 988.5516,
+        "reader_stream_ms": {
+          "n": 16,
+          "p50_p95": [
+            1.566,
+            210.561
+          ],
+          "under_30_ms": 15
+        },
+        "qwen_ms": 2314.2321,
+        "first_id_ms": 2172.9931,
+        "qwen_stream_ms": [
+          2154.1699,
+          58.8421,
+          45.7928,
+          35.6329
+        ],
+        "ids": [
+          98287,
+          91,
+          100853,
+          248046
+        ],
+        "raw": "搜索|邮件",
+        "pressure": false,
+        "host_submission_intersection_ns": 859251000
+      },
+      {
+        "drained_ms": 185.9979,
+        "reader_host_ms": {
+          "n": 16,
+          "p50_p95": [
+            1.392,
+            1.673
+          ],
+          "under_30_ms": 16
+        },
+        "reader_span_ms": 22.8237,
+        "reader_stream_ms": {
+          "n": 16,
+          "p50_p95": [
+            0.87,
+            1.04
+          ],
+          "under_30_ms": 16
+        },
+        "qwen_ms": 185.9162,
+        "first_id_ms": 67.7132,
+        "qwen_stream_ms": [
+          67.1975,
+          33.8706,
+          42.7389,
+          40.838
+        ],
+        "ids": [
+          98287,
+          91,
+          100853,
+          248046
+        ],
+        "raw": "搜索|邮件",
+        "pressure": false,
+        "host_submission_intersection_ns": 14310000
+      },
+      {
+        "drained_ms": 206.8504,
+        "reader_host_ms": {
+          "n": 16,
+          "p50_p95": [
+            1.552,
+            2.375
+          ],
+          "under_30_ms": 16
+        },
+        "reader_span_ms": 26.1621,
+        "reader_stream_ms": {
+          "n": 16,
+          "p50_p95": [
+            0.994,
+            1.899
+          ],
+          "under_30_ms": 16
+        },
+        "qwen_ms": 206.7212,
+        "first_id_ms": 78.4198,
+        "qwen_stream_ms": [
+          77.8931,
+          38.4799,
+          40.103,
+          48.7972
+        ],
+        "ids": [
+          98287,
+          91,
+          100853,
+          248046
+        ],
+        "raw": "搜索|邮件",
+        "pressure": false,
+        "host_submission_intersection_ns": 17848000
+      }
+    ]
+  },
+  "pairs": {
+    "graph": {
+      "control": "window01",
+      "traced": "window05",
+      "traced_minus_control_ms": {
+        "drained_ms": 2.5996,
+        "reader_span_ms": 9.371,
+        "qwen_ms": 2.6037,
+        "first_id_ms": 0.4327
+      },
+      "agreement": {
+        "same_ids": true,
+        "same_raw": true,
+        "same_cells": 16,
+        "same_scores": 16,
+        "max_abs_score_delta": 0.0
+      }
+    },
+    "native": {
+      "control": "window07",
+      "traced": "window06",
+      "traced_minus_control_ms": {
+        "drained_ms": 379.5755,
+        "reader_span_ms": 36.1472,
+        "qwen_ms": 379.5882,
+        "first_id_ms": 146.614
+      },
+      "agreement": {
+        "same_ids": true,
+        "same_raw": true,
+        "same_cells": 16,
+        "same_scores": 16,
+        "max_abs_score_delta": 0.0
+      }
+    }
+  }
+}

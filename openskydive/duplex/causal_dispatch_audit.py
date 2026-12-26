@@ -182,7 +182,10 @@ def _validate_actor(a):
              "reading source or epoch rebound")
         entry = integer(r["entry_us"], "reading entry")
         start = integer(r["start_us"], "reading start")
-        need(c["t"] <= entry <= start <= r["t"], "reading before source completion")
+        # Microsecond fields can legitimately tie, but the completed
+        # capture and completed reading have ordered same-clock stamps.
+        need(c["t"] <= entry <= start <= r["t"] and stamp(c) <= stamp(r),
+             "reading before source completion")
         need(r["state"] in ("unique", "absent", "ambiguous") and
              ((r["state"] == "unique" and slot(r["slot"])) or
               (r["state"] != "unique" and (r["slot"] is None or slot(r["slot"])))), "invalid predicted source state")
@@ -353,6 +356,12 @@ def _audit(trace, item, p):
     need(len(own_renders) == 1, "missing or duplicate linked render acknowledgement")
     render = own_renders[0]
     need(verify is not None, "missing fresh verification")
+    # A historically correct input/effect cannot be undone by a later stop.
+    # It also cannot establish current-epoch acceptance after invalidation,
+    # even when the observation arrived before stop and only the decision
+    # to accept occurred afterwards (including an explicitly ordered tie).
+    if inv is not None and stamp(inv) <= stamp(verify):
+        return _result(item, "unverified_effect", reason="request invalidated before verification acceptance", **details)
     vr = reads[verify["read"]]
     need(vr["epoch"] == req["epoch"], "verification belongs to a newer epoch")
     vc = captures[vr["source"]]

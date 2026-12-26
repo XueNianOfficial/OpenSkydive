@@ -183,3 +183,35 @@ def test_post_render_verification_cannot_accept_nonunique_or_crossing_source():
     t["oracle"]["events"].append(layout)
     t["oracle"]["events"].sort(key=lambda e:(e["t"],e["order"]))
     assert audit_trace(repin(t),i,p)["status"]=="unknown"
+
+
+
+@pytest.mark.parametrize("at,order", [(29500,5),(30000,5)])
+def test_review_invalidation_before_acceptance_preserves_historical_effect_not_current_success(at,order):
+    p=protocol();i=item(p,"stable-l00-A");t=make_trace(i,p)
+    t["actor"]["events"].append(dict(kind="invalidate",t=at,order=order,request=t["run"]+"/q1",epoch=1,next_epoch=2))
+    t["actor"]["events"].sort(key=lambda e:(e["t"],e["order"]))
+    result=audit_trace(repin(t),i,p)
+    assert result["status"]=="unverified_effect" and "invalidated before verification" in result["reason"]
+    assert result["source_hit"] is True and result["dispatch_hit"]=="correct" and result["effect_outcome"]=="applied"
+    assert all(v is None for v in result["timings_us"].values())
+
+
+@pytest.mark.parametrize("at,order", [(30000,15),(31000,5)])
+def test_review_invalidation_after_accepted_verification_does_not_revoke_historical_success(at,order):
+    p=protocol();i=item(p,"stable-l00-A");t=make_trace(i,p)
+    t["actor"]["events"].append(dict(kind="invalidate",t=at,order=order,request=t["run"]+"/q1",epoch=1,next_epoch=2))
+    t["actor"]["events"].sort(key=lambda e:(e["t"],e["order"]))
+    assert audit_trace(repin(t),i,p)["status"]=="verified_correct"
+
+
+def test_review_same_microsecond_capture_must_complete_before_reading_order():
+    p=protocol();i=item(p,"stable-l00-A");t=make_trace(i,p)
+    r=event(t,"actor","reading",local_id="r0");r.update(t=5000,order=5,entry_us=5000,start_us=5000)
+    t["actor"]["events"].sort(key=lambda e:(e["t"],e["order"]))
+    result=audit_trace(repin(t),i,p)
+    assert result["status"]=="unknown" and "reading before source completion" in result["reason"]
+    assert all(v is None for v in result["timings_us"].values())
+    r["order"]=15
+    t["actor"]["events"].sort(key=lambda e:(e["t"],e["order"]))
+    assert audit_trace(repin(t),i,p)["status"]=="verified_correct"

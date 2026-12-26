@@ -81,6 +81,70 @@ def test_live_and_shadow_results_are_separate():
     assert result["second_half"]["ms"]["reader_forward"]["p50_p95"] == [10.487, 13.908]
 
 
+@pytest.fixture(scope="module")
+def s004():
+    _, rows, _ = archived("memory03")
+    return next(r for r in rows if r["run"] == "s004")
+
+
+@pytest.mark.parametrize(
+    "change", ["ignored", "extra", "corrupt", "redirected", "move_save"]
+)
+def test_event_semantics_with_both_copies_changed(s004, change):
+    row = deepcopy(s004)
+    outcomes = row["outcomes"]
+    refused = next(
+        i for i, tx in enumerate(row["transactions"]) if tx["condition"] == "refuse"
+    )
+    corrupt = next(
+        i for i, tx in enumerate(row["transactions"]) if tx["condition"] == "corrupt"
+    )
+    if change == "ignored":
+        outcomes[refused]["events"][0]["outcome"] = "ignored"
+    elif change == "extra":
+        outcomes[refused]["events"][0]["truncated"] = True
+    elif change == "corrupt":
+        outcomes[corrupt]["events"][0]["truncated"] = 1
+    elif change == "redirected":
+        outcomes[0]["queries"][0]["events"][0]["redirected"] = "B"
+    else:
+        outcomes[1]["saves"].insert(0, outcomes[0]["saves"].pop())
+    row["received"] = [
+        e for out in outcomes for part in (out, *out["queries"]) for e in part["events"]
+    ]
+    with pytest.raises(
+        ValueError, match="browser save event|navigation browser window"
+    ):
+        check_trace(row, row["schedule"])
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["early", "late", "retry", "save_before_select", "after_expect", "duplicate"],
+)
+def test_ready_attempt_belongs_to_decision_interval(s004, change):
+    r = deepcopy(s004)
+    q = next(q for q in r["queries"] if q["version"] == 11)
+    cmd = r["commands"][q["command"]]
+    a, b = [a for a in r["attempts"] if a["current"] == 11]
+    act = r["actions"][q["first_action"]]
+    save = next(t for t in r["attempts"] if t["kind"] == "save")
+    if change == "early":
+        a["at"] = (cmd["end"] + cmd["start"]) / 2
+    elif change == "late":
+        a["at"] = (q["ready"] + act["issue"]) / 2
+    elif change == "retry":
+        b["at"] = act["checks"][-1]["at"] - 0.001
+    elif change == "save_before_select":
+        save["at"] = next(t for t in r["commands"] if t["purpose"] == "select")["start"]
+    elif change == "after_expect":
+        save["at"] = r["actions"][0]["expected_at"]
+    else:
+        r["attempts"].insert(r["attempts"].index(a), a.copy())
+    with pytest.raises(ValueError, match="dispatch attempt"):
+        check_trace(r, r["schedule"])
+
+
 def test_pair_requires_identical_encoded_image_and_event(pilot):
     _, records, s = pilot
     rows = deepcopy(records)

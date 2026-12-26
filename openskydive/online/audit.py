@@ -45,11 +45,7 @@ def requests(row):
         )
     verify_demands(row)
     require(len(row["boundaries"]) == 2 * len(row["actions"]), "boundary count")
-    i = 0
     prior = 0
-    queries_without_input = {
-        q["version"]: q for q in row["queries"] if q["proposal"] == WAIT
-    }
     for attempt in row["attempts"]:
         v = attempt["current"]
         req = reqs[v - 1]
@@ -69,28 +65,6 @@ def requests(row):
             else "ready"
         )
         require(expected == attempt["reason"], "unexplained dispatch block")
-        if expected != "ready":
-            continue
-        if attempt["kind"] == "navigate" and v in queries_without_input:
-            q = queries_without_input.pop(v)
-            cmd = row["commands"][q["command"]]
-            require(
-                cmd["end"] <= attempt["at"] <= q["ready"]
-                and (q["displaced"] or cmd["seq"] == attempt["seq"]),
-                "unbound wait proposal",
-            )
-            continue
-        require(i < len(row["actions"]), "untracked proposal")
-        action = row["actions"][i]
-        require(
-            action["version"] == v
-            and action["seq"] == attempt["seq"]
-            and (action["kind"] == "save") == (attempt["kind"] == "save")
-            and attempt["at"] <= action["issue"] < req["end"],
-            "issued without active proposal",
-        )
-        i += 1
-    require(i == len(row["actions"]) and not queries_without_input, "untracked input")
 
 
 def verify_actions(row, readings, reads):
@@ -362,19 +336,22 @@ def check_trace(row, plan):
     prior = None
     prev = 0
     stimuli = iter(row["stimuli"])
-    blocks = iter(a for a in row["attempts"] if a["reason"] != "ready")
+    attempts = iter(row["attempts"])
 
-    def blocked(kind, reason, owner, seq):
-        attempt = next(blocks, None)
+    def eligible(kind, reason, owner, seq, *, after=None, until=None):
+        # Replay Actor.eligible in call order, including WAIT and retries. Every
+        # attempt belongs to exactly one decision even if it produced no input.
+        attempt = next(attempts, None)
         require(
             attempt is not None
             and attempt["kind"] == kind
             and attempt["reason"] == reason
             and attempt["owner"] == owner
             and attempt["current"] == req_index
-            and attempt["seq"] == seq
-            and attempt["at"] >= prev,
-            "missing or misplaced blocked input",
+            and (seq is None or attempt["seq"] == seq)
+            and attempt["at"] >= (prev if after is None else after)
+            and (until is None or attempt["at"] <= until),
+            "missing or misplaced dispatch attempt",
         )
         return attempt
 
@@ -462,6 +439,7 @@ def check_trace(row, plan):
                 and prev <= a["expect_start"],
                 "wrong save",
             )
+            eligible("save", "ready", v, tx["seq"], until=a["expect_start"])
             action_index += 1
             result = delivery(row, tx, prior)
             prior = tx
@@ -484,10 +462,7 @@ def check_trace(row, plan):
             )
             command("revision", 4 - role, ref)
         if idx is None:
-            require(
-                blocked("save", "obsolete", v, tx["seq"])["at"] <= out["settled"],
-                "blocked save time",
-            )
+            eligible("save", "obsolete", v, tx["seq"], until=out["settled"])
         elif a["checks"]:
             require(
                 all(
@@ -534,7 +509,7 @@ def check_trace(row, plan):
             cmd = command(purpose, 6 if not j else 3 + selected, q["initial_seq"])
             if not j and key == "after_wait":
                 submit("change_before_click")
-                stopped = blocked(
+                stopped = eligible(
                     "navigate", "obsolete", req_index - 1, q["initial_seq"]
                 )
                 selected ^= 1
@@ -544,18 +519,18 @@ def check_trace(row, plan):
                 )
             require(q["displaced"] == (not j and key == "at_receipt"), "displacement")
             if q["displaced"]:
-                stopped = blocked(
+                stopped = eligible(
                     "navigate", "changed_view", req_index, q["initial_seq"]
                 )
-                current = [
-                    a
-                    for a in row["attempts"]
-                    if a["owner"] == req_index
-                    and a["reason"] == "ready"
-                    and a["at"] <= q["ready"]
-                ]
-                require(len(current) == 1, "missing fresh navigation proposal")
-                action_seq = current[0]["seq"]
+            current = eligible(
+                "navigate",
+                "ready",
+                req_index,
+                None if q["displaced"] else cmd["seq"],
+                until=q["ready"],
+            )
+            action_seq = current["seq"]
+            if q["displaced"]:
                 require(
                     reads[action_seq]["generation"]
                     >= stopped["generation"]
@@ -592,19 +567,25 @@ def check_trace(row, plan):
                     and act["checks"][-1]["at"] <= q["end"],
                     "wrong action owner",
                 )
-                if i == action_index and not q["displaced"]:
-                    require(cmd["seq"] == act["seq"], "wrong initial navigation frame")
-                elif i > action_index:
-                    require(
-                        act["seq"] == row["actions"][i - 1]["checks"][-1]["seq"],
-                        "wrong post-click frame",
+                if i == action_index:
+                    require(action_seq == act["seq"], "wrong initial navigation frame")
+                else:
+                    prior_check = row["actions"][i - 1]["checks"][-1]
+                    require(act["seq"] == prior_check["seq"], "wrong post-click frame")
+                    eligible(
+                        "navigate",
+                        "ready",
+                        req_index,
+                        act["seq"],
+                        after=prior_check["at"],
+                        until=act["issue"],
                     )
             action_index = q["action_end"]
             prev = actual["settled"]
             selected ^= 1
     require(
         next(stimuli, None) is None
-        and next(blocks, None) is None
+        and next(attempts, None) is None
         and action_index == len(row["actions"])
         and req_index == len(reqs)
         and command_index == len(cmds)
@@ -620,13 +601,33 @@ def check_page(row):
     saves = []
     opens = []
     for i, out in enumerate(row["outcomes"]):
-        window = row["schedule"]["jobs"][i]["foreground"]
+        job = row["schedule"]["jobs"][i]
+        window, condition = job["foreground"], job["condition"]
+        # The page receives Enter only after both guards pass. Its save faults
+        # are fixed by this job, independent of Effect's predicted verdict.
+        tx = row["transactions"][i]
+        sent = tx["ordinal"] is not None and not row["actions"][tx["ordinal"]].get(
+            "interrupted"
+        )
+        event = {
+            "event": "save",
+            "window": window,
+            "outcome": "refused" if condition == "refuse" else "applied",
+        }
+        if condition == "corrupt":
+            event["truncated"] = True
+        expected_saves = []
+        if sent and condition != "refuse":
+            text = note(i)
+            expected_saves = [[window, text[:-1] if condition == "corrupt" else text]]
         require(
             out["window"] == window
-            and all(
-                e["window"] == window and e["event"] == "save" for e in out["events"]
-            ),
-            "save browser window",
+            and out["events"] == ([event] if sent else [])
+            and (
+                not sent or out["events"][0].get("truncated") is event.get("truncated")
+            )
+            and out["saves"] == expected_saves,
+            "unbound browser save event",
         )
         events.extend(out["events"])
         saves.extend(out["saves"])
@@ -637,9 +638,9 @@ def check_page(row):
             opened = []
             for e in q["events"]:
                 require(
-                    e["window"] == window
-                    and e["event"] in (*APPS, ">")
-                    and e["outcome"] in ("applied", "refused"),
+                    e["event"] in (*APPS, ">")
+                    and e
+                    == {"window": window, "event": e["event"], "outcome": "applied"},
                     "navigation browser window",
                 )
                 if e["event"] in APPS and e["outcome"] == "applied":

@@ -1,5 +1,7 @@
 # Flow · When can a resumed task act again?
 
+[Next experiment on delayed and reordered deliveries](FLOW_DELIVERY.en.md)
+
 [Previous experiment](FLOW_AFFORDANCE.en.md) · [Evaluation](../openskydive/flow/reconfirm.py) · [Rendering](../openskydive/flow/reconfirm_bank.py) · [Contrast](../openskydive/flow/reconfirm_scale.py) · [Video gaps](../openskydive/flow/reconfirm_gap.py) · [Reader bank](flow/reconfirm_bank.json) · [Archived decisions](flow/reconfirm.json.gz)
 
 **Local contrast correction recovered all 64 episodes when only the launcher side of the screen changed.** Whole-screen correction recovered none in that condition. Across simulated video gaps, forcing a wait until fresh evidence arrived outperformed both reusing the last observation and requiring two consecutive positives. A disabled first frame and a small spatial shift still caused failures.

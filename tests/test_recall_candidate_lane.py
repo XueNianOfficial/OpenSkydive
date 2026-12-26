@@ -26,8 +26,8 @@ def test_same_final_bookmark_with_bounded_physical_work():
     asyncio.run(run())
 
 
-async def running_two():
-    e = Episode(True)
+async def running_two(gate=None):
+    e = Episode(True, gate)
     first_ticket = e.add()
     first = asyncio.create_task(e.memory.consume(first_ticket,e.journal))
     await until(lambda: e.gate.started == 1)
@@ -226,4 +226,109 @@ def test_observation_changed_while_waiting_does_not_start_worker():
         assert await first == "obsolete"
         assert await second == "changed_observation"
         assert e.gate.started == 1 and e.memory.session.tick == 0
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    ("cancel_receipt_owner", "fault"),
+    [(False, False), (False, True), (True, False), (True, True)],
+)
+def test_concurrent_close_owners_drain_before_shared_resource_reuse(
+    cancel_receipt_owner, fault
+):
+    failure = RuntimeError("synthetic worker failure during close")
+
+    class ClosingGate(SlowGate):
+        def __call__(self, scores):
+            value = super().__call__(scores)
+            if self.started == 1 and fault:
+                raise failure
+            return value
+
+    async def run():
+        e, first, second, _ = await running_two(ClosingGate())
+        close = other_close = None
+        try:
+            close = asyncio.create_task(e.memory.close_staging())
+            await until(second.done)
+            assert await second == "obsolete"
+            if cancel_receipt_owner:
+                first.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await first
+            else:
+                assert not first.done()
+            for reason in (
+                "first close cancellation",
+                "second cancellation",
+                "third cancellation",
+            ):
+                assert close.cancel(reason)
+                await asyncio.sleep(0)
+                assert not close.done()
+                assert e.gate.live == 1 and e.memory._lane.busy
+
+            # A second close owner waits the same physical candidate. The
+            # fenced lane cannot admit a new receipt or publish the old one.
+            other_close = asyncio.create_task(e.memory.close_staging())
+            await asyncio.sleep(0)
+            assert not other_close.done()
+            assert await e.memory.consume(e.add(), e.journal) == "obsolete"
+            assert e.gate.started == 1 and e.memory.session.tick == 0
+
+            e.gate.release.set()
+            # Follow reviewed main's contract: first cancellation wins, with
+            # worker failure chained; an uncancelled close reports the failure.
+            with pytest.raises(
+                asyncio.CancelledError, match="first close cancellation"
+            ) as err:
+                await close
+            assert err.value.__cause__ is (failure if fault else None)
+            if fault:
+                with pytest.raises(RuntimeError) as err:
+                    await other_close
+                assert err.value is failure
+            else:
+                await other_close
+
+            if cancel_receipt_owner:
+                assert first.cancelled()
+            elif fault:
+                with pytest.raises(RuntimeError) as err:
+                    await first
+                assert err.value is failure
+            else:
+                assert await first == "obsolete"
+            assert e.gate.live == 0 and not e.memory._lane.busy
+            assert e.memory.session.tick == 0
+            await e.memory.close_staging()  # replaying completed close is benign
+
+            # Reuse the same synthetic resource only after both close owners
+            # can return; the fresh memory must not overlap the old worker.
+            fresh = Episode(True, e.gate)
+            assert await fresh.memory.consume(fresh.add(), fresh.journal) == "committed"
+            await fresh.memory.close_staging()
+            assert (e.gate.started, e.gate.peak, e.gate.live) == (2, 1, 0)
+            assert e.memory.session.tick == 0 and fresh.memory.session.tick == 1
+        finally:
+            e.gate.release.set()
+            tasks = [t for t in (first, second, close, other_close) if t is not None]
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+    asyncio.run(run())
+
+
+def test_default_close_staging_does_not_change_eager_receipt_semantics():
+    async def run():
+        e = Episode(False)
+        task = asyncio.create_task(e.memory.consume(e.add(), e.journal))
+        try:
+            await until(lambda: e.gate.started == 1)
+            await e.memory.close_staging()  # no-op for the unbounded default
+            assert e.gate.live == 1 and not task.done()
+        finally:
+            e.gate.release.set()
+        assert await task == "committed"
+        assert e.memory.session.tick == 1 and e.gate.live == 0
+
     asyncio.run(run())

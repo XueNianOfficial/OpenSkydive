@@ -85,6 +85,8 @@ Against the full history at retained timestamps, every seed of the GRU with inte
 
 Run in the project environment from the repository root. The experiment uses one CPU thread.
 
+Training and archive reproduction use a single CPU thread. The regression suite also runs with the machine's default thread count. The no-time GRU test swaps each pair's intervals while keeping observations at the same batch positions, requires exact logit equality across the two passes, and separately requires identical actions for the two rows at every step. This isolates the effect of the time input from cross-row rounding. On the local 24-thread run with seed 4121, the old cross-row comparison showed a maximum absolute difference of about `5.96e-8` with no action changes across the five suites.
+
 ```powershell
 python -B -m pytest -q tests/test_flow_time.py
 python -B -m openskydive.flow.time_policy

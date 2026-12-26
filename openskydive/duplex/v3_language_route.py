@@ -9,7 +9,10 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .contextual_navigation_v3 import NavigationRevisionContext
 
 from .plan_ir_v3 import (
     SYSTEM_IR_V3,
@@ -69,6 +72,46 @@ def decode_symbolic_v3(
     )
 
 
+def decode_exact_navigation_v3(qwen: Any, text: str, cancelled: Callable[[], bool],
+                               *, max_new_tokens: int = 96) -> V3RouteResult:
+    """Experimental navigation-only route; not enabled in any runtime mode."""
+    from .exact_navigation_v3 import build_exact_navigation_ledger
+
+    return _decode_v3(qwen, text, cancelled, max_new_tokens=max_new_tokens,
+                      complete_envelope=True, ledger_builder=build_exact_navigation_ledger)
+
+def decode_revision_navigation_v3(qwen: Any, text: str, cancelled: Callable[[], bool],
+                                  *, max_new_tokens: int = 96) -> V3RouteResult:
+    """Opt-in revision-language experiment; no default runtime integration."""
+    from .revision_navigation_v3 import build_revision_navigation_ledger
+    return _decode_v3(qwen, text, cancelled, max_new_tokens=max_new_tokens,
+                      complete_envelope=True, ledger_builder=build_revision_navigation_ledger)
+
+def decode_contextual_navigation_v3(
+    qwen: Any,
+    text: str,
+    cancelled: Callable[[], bool],
+    *,
+    revision_context: NavigationRevisionContext | None = None,
+    request_session: str | None = None,
+    request_version: int | None = None,
+    max_new_tokens: int = 96,
+) -> V3RouteResult:
+    """Opt-in context-aware navigation experiment; not a runtime integration."""
+    from .contextual_navigation_v3 import build_contextual_navigation_ledger
+
+    def ledger_builder(request: str):
+        return build_contextual_navigation_ledger(
+            request, revision_context=revision_context,
+            request_session=request_session, request_version=request_version,
+        )
+
+    return _decode_v3(
+        qwen, text, cancelled, max_new_tokens=max_new_tokens,
+        complete_envelope=True, ledger_builder=ledger_builder,
+    )
+
+
 def _canonical_body(lines: list[str]) -> str:
     """Canonically separate complete tokens; never infer missing slot IDs or operands.
 
@@ -91,11 +134,12 @@ def _decode_v3(
     *,
     max_new_tokens: int,
     complete_envelope: bool,
+    ledger_builder=build_slot_ledger,
 ) -> V3RouteResult:
     if cancelled():
         return V3RouteResult("cancelled", "request expired")
     try:
-        ledger = build_slot_ledger(text)
+        ledger = ledger_builder(text)
     except PlanIRValidationError as exc:
         return V3RouteResult("abstain", str(exc))
     if cancelled():

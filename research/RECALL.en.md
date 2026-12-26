@@ -1,6 +1,6 @@
 # Recall · When should a screen observation change memory?
 
-[简体中文](./RECALL.md) · [Code](../openskydive/recall/) · [Tests](../tests/test_recall.py)
+[Follow-up · Verified memory writes](./RECALL_RECEIPTS.en.md) · [简体中文](./RECALL.md) · [Code](../openskydive/recall/) · [Tests](../tests/test_recall.py)
 
 The strongest intervention in this two-bookmark benchmark was controlling when to commit recurrent state. Inference still runs on every frame. Discarding tentative state on frames without a new command improves retention, but misses changes conveyed only by the screen. A separate learned visual write gate addresses one such case.
 

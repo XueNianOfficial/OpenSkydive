@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>OpenSkydive · Pulse</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132d43;--muted:#536c80;--line:#d7e1e8;--blue:#174fad;--good:#006658;--warm:#99400f}
+body{margin:0;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;background:#f3f6f8;color:var(--ink)}
+main{padding:24px clamp(12px,3vw,44px);max-width:1570px;margin:auto}
+header,nav,.row,.tools,.foot,.labels{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row,.foot,.labels{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:23px}h2{font-size:18px}
+strong{font-size:12px;color:var(--blue);letter-spacing:1.2px}
+small,p,label,.labels,footer{color:var(--muted);font-size:13px}
+button,input,select{font:inherit;accent-color:var(--blue);min-width:0;max-width:100%}
+button,select{border:1px solid #bfcfdd;border-radius:7px;background:white;color:var(--ink);padding:7px 11px;cursor:pointer}
+button:hover,select:hover{border-color:var(--blue)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #f2a32e;outline-offset:3px}
+header,nav,.banner{margin:0 0 16px}
+nav{align-items:flex-end}
+label{display:grid;gap:4px;min-width:0}
+label:nth-child(3){flex:1;min-width:min(100%,240px)}
+.banner,article,details{padding:15px 17px;border:1px solid var(--line);border-radius:14px;background:#fff;min-width:0;overflow-wrap:anywhere}
+#command{font-weight:650;font-size:16px;margin:4px 0}
+#strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:12px 0}
+#strip button{padding:6px 2px;border-color:var(--line);background:#f6f8fa}
+#strip button[aria-pressed=true]{border-color:var(--blue);background:#eaf1ff;box-shadow:0 0 0 1px var(--blue) inset}
+#strip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px;background:#148272}
+#strip i.miss{background:#dd742f;border-radius:1px}
+#strip small{display:block;font-size:11px}
+.tools{gap:8px}input[type=range]{flex:1;min-width:68px}
+#view{max-width:100%}
+#play{background:var(--blue);color:#fff;border-color:var(--blue)}
+#time{font:14px Consolas,monospace;min-width:88px;text-align:right}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tag{color:var(--good);background:#e0f5eb;padding:4px 9px;border-radius:7px;font-weight:650}
+.tag.miss{color:var(--warm);background:#fff1df}
+.visual{margin:12px 0 8px;position:relative;aspect-ratio:5/3;overflow:hidden;background:#eaf0f5;border-radius:8px}
+.visual img{display:block;width:100%;height:100%;object-fit:contain}
+.visual span{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #fff;width:5.9%;aspect-ratio:1;border:3px solid #0f8966;border-radius:9%}
+.visual .proposal{width:4.6%;border-radius:50%;border-color:#ee491e}
+article .labels{gap:4px}
+.summary{border-left:3px solid var(--blue);background:#f0f5ff;padding:8px 10px;margin-top:10px}
+.selected{padding:9px 0 3px;color:var(--muted);font-size:13px}
+.selected b{color:var(--ink)}.selected span{display:inline-block;margin-right:12px}
+.selected .past{color:var(--warm)}
+.chart{position:relative;background:#e9eff4;height:12px;border-radius:4px;margin:10px 0 4px;overflow:hidden}
+.chart i{position:absolute;top:0;bottom:0;min-width:1px}
+.duration{background:#b2cedd}.cutoff{background:#243f60;width:2px}.cursor{background:#ef591f;width:2px}
+.timing{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
+.timing div{background:#f1f5f8;padding:8px;border-radius:8px}
+.timing small,.timing b{display:block}.timing b{font-size:16px;color:var(--blue)}
+.evidence{max-height:225px;overflow:auto;margin:10px 0}
+.evidence button{width:100%;text-align:left;display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px;margin:1px 0;padding:6px 8px;border:none;font-size:13px}
+.evidence button:nth-child(odd){background:#f4f7fa}
+.evidence button.active{color:var(--blue);background:#e2edff}
+.evidence button.wrong{color:var(--warm);background:#fff0de}
+.evidence button.wrong.active{outline:2px solid #c7652f;outline-offset:-2px}
+details{margin-top:14px}summary{cursor:pointer;color:var(--blue);font-weight:600}
+pre{background:#14283e;color:#daf0ff;padding:12px;max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 Consolas,monospace;border-radius:8px}
+footer{margin:16px 0;max-width:1100px}
+[hidden]{display:none!important}
+@media(max-width:945px){#pair{grid-template-columns:minmax(0,1fr)}article,.banner,details{padding:12px}header{align-items:flex-start}}
+@media(max-width:540px){main{padding-top:14px}.timing{grid-template-columns:repeat(2,minmax(0,1fr))}#strip{grid-template-columns:repeat(4,minmax(0,1fr))}nav label{flex:1}nav label:nth-child(3){min-width:100%}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><strong id="brand"></strong><h1 id="heading"></h1></div>
+<div class="tools"><span id="stats"></span><button id="language">English</button></div>
+</header>
+<nav>
+<label><span id="modeLabel"></span><select id="role"></select></label>
+<label><span id="filterLabel"></span><select id="filter"></select></label>
+<label><span id="trialLabel"></span><select id="trial"></select></label>
+<button id="previous">←</button><button id="next">→</button>
+</nav>
+<div id="empty" class="banner" hidden></div>
+<div id="content">
+<section class="banner">
+<div class="row"><b id="caption"></b><small id="explain"></small></div>
+<p id="command"></p>
+<div id="strip"></div>
+<div class="tools">
+<button id="play"></button>
+<select id="view"></select>
+<input type="range" id="slider" step="1" min="0" max="1" value="0">
+<output id="time" for="slider"></output>
+</div>
+<div class="foot"><small id="legend"></small><small id="speed"></small></div>
+</section>
+<div id="pair"></div>
+<details id="audit"><summary id="auditCaption"></summary><pre id="json"></pre></details>
+<footer id="note"></footer>
+</div>
+</main>
+<script>
+"use strict";
+const data=/*STUDY*/;
+const el=id=>document.getElementById(id);
+const t=(a,b)=>english?b:a;
+const text=(id,s)=>{el(id).textContent=s};
+const ns=x=>Math.round(x*1e6);
+const ms=x=>x==null?"—":(x/1e6).toFixed(3);
+const fmt=x=>x==null?"—":`${x>=0?"+":""}${ms(x)}`;
+const stage=r=>({P:"published",O:"observed",C:"consumed"})[r.role];
+const hit=(r,e,k=stage(r),label="strict")=>k==="published"?e[label+"_publish_ns"]:e[label+"_downstream"][k]?.ns;
+const visible=(r,e)=>hit(r,e,stage(r),"visible");
+const detail=(row,i)=>data.events[row.run][i];
+const modeName=row=>row.mode==="paced"?t("常规","Paced"):t("优先","Priority");
+const kinds=()=>({published:t("发布","Published"),observed:t("观察","Observed"),retrieved:t("读取","Retrieved"),consumed:t("定位","Localized")});
+const pairs=[];
+for(let i=0;i<data.trials.length;i+=2){
+ const runs=data.trials.slice(i,i+2);
+ if(runs[0].mode==="priority")runs.reverse();
+ pairs.push(runs);
+}
+let english=false,group=[],current=0,windowIndex=0,time=0,anim=0,sides=[];
+function option(node,value,label){
+ const opt=document.createElement("option");opt.value=value;opt.textContent=label;node.add(opt);
+}
+function setup(){
+ const role=el("role").value||"C",filter=el("filter").value||"all";
+ document.documentElement.lang=english?"en":"zh-CN";
+ text("language",t("English","简体中文"));
+ text("brand","OPENSKYDIVE   /   "+data.name.toUpperCase());
+ text("heading",t("瞬变图标 · 两种视觉调度","Transient icons · Two visual schedules"));
+ text("stats",`${data.trials.length} ${t("请求","requests")} · ${data.trials.length*8} ${t("窗口","windows")}`);
+ text("modeLabel",t("下游角色","Downstream role"));text("filterLabel",t("筛选窗口","Filter windows"));
+ text("trialLabel",t("配对请求","Paired requests"));
+ text("note",t("绿色方框是当前窗口的评测目标，橙色圆圈是最近完成的实际定位提议。拖动时间轴或点选事件，可切换最近返回的截图、送达帧及其最初编码的来源帧。P 只记录发布，O 只观察；C 在定位结束时展示整次读取。严格计分要求来源截图在确认后开始。缓存保留最初的来源时间。上方四个时间是全窗口的首次合格事件。仅跨界命中单列。无真实桌面、输入或动作授权。","Green square: evaluation target in this window. Orange circle: most recent completed proposal. Scrub or select an event to compare the latest capture, delivered frame and original encoded source. P shows publications, O observations, C reads at completion of localization. Strict scores require original capture start at or after acknowledgment. Cache deliveries retain source age. The four timings show the first eligible events in the whole window. Crossing-only hits are separate. No real desktop, input or action authorization."));
+ text("explain",t("每格左为常规，右为优先。圆点命中，方块漏检。","Paced on left, priority on right. Circle: hit. Square: miss."));
+ text("speed",t("慢放 1/30 · 相对确认时间","1/30× · Relative to acknowledgment"));
+ text("legend",t("浅蓝：可见窗　深线：30 ms　橙线：回放位置","Blue: exposure · Dark: 30 ms · Orange: playback"));
+ text("auditCaption",t("查看配对请求的原始记录与判分","Inspect raw traces and window scores"));
+ text("empty",t("筛选条件下没有窗口。","No windows match the filter."));
+ el("previous").ariaLabel=t("上一对","Previous pair");el("next").ariaLabel=t("下一对","Next pair");
+ el("slider").ariaLabel=t("相对确认时刻，纳秒","Nanoseconds from acknowledgment");
+ const view=el("view").value||"current";
+ el("view").ariaLabel=t("显示哪一帧","Frame to display");el("view").replaceChildren();
+ for(const [k,v]of [["current",t("最近截图","Latest capture")],["delivery",t("送达帧","Delivery")],["source",t("编码来源","Encoded source")]])option(el("view"),k,v);
+ el("view").value=view;
+ el("role").replaceChildren();el("filter").replaceChildren();
+ for(const [k,v]of [["C",t("C 读取与定位","C Read & locate")],["O",t("O 独立观察","O Observe")],["P",t("P 被动发布","P Publish")]])option(el("role"),k,v);
+ for(const [k,v]of [["all",t("全部","All")],["miss",t("任一漏检","Any miss")],["different",t("命中不同","Discordant hits")],["wrong",t("位置不符","Wrong proposal")],["cross",t("仅跨界","Crossing only")]])option(el("filter"),k,v);
+ el("role").value=role;el("filter").value=filter;
+ rebuild();
+}
+function matches(runs,i){
+ const events=runs.map(r=>detail(r,i)),hits=runs.map((r,k)=>hit(r,events[k])!=null);
+ return {all:true,miss:!hits.every(Boolean),different:hits[0]!==hits[1],
+ wrong:events.some(e=>e.routes?.wrong.length>0),cross:runs.some((r,k)=>!hits[k]&&visible(r,events[k])!=null)}[el("filter").value];
+}
+function rebuild(){
+ pause();
+ const selected=group[current]?.runs[0],selectedWindow=windowIndex;
+ group=[];el("trial").replaceChildren();
+ for(const runs of pairs){
+   const r=runs[0];if(r.role!==el("role").value)continue;
+   const windows=r.windows.map((_,i)=>i).filter(i=>matches(runs,i));
+   if(!windows.length)continue;
+   option(el("trial"),group.length,`${r.seed} · ${r.duration_ms} ms · ${r.pair?"BA":"AB"} · ${r.run.split("-")[0]} / ${runs[1].run.split("-")[0]} · ${windows.length}/8`);
+   group.push({runs,windows});
+ }
+ const empty=group.length===0;
+ el("empty").hidden=!empty;el("content").hidden=empty;el("trial").disabled=empty;
+ el("previous").disabled=el("next").disabled=empty;
+ if(empty){current=0;sides=[];el("pair").replaceChildren();text("json","");return}
+ const index=group.findIndex(({runs:[r]})=>r.seed===selected?.seed&&r.duration_ms===selected.duration_ms&&r.pair===selected.pair);
+ choose(Math.max(0,index),index<0?null:selectedWindow);
+}
+function pause(){cancelAnimationFrame(anim);anim=0;text("play",t("播放","Play"))}
+function choose(index,focus){
+ pause();current=index;el("trial").value=String(index);
+ const {runs,windows}=group[current];
+ windowIndex=windows.includes(focus)?focus:windows[0];
+ el("previous").disabled=current===0;el("next").disabled=current===group.length-1;
+ text("command",runs[0].command);
+ text("caption",`${t("窗口","Window")} ${windowIndex+1} / 8 · ${t("严格","Strict")} ${kinds()[stage(runs[0])]}`);
+ el("strip").replaceChildren();
+ runs[0].windows.forEach((_,i)=>{
+   const b=document.createElement("button");b.textContent=`${i+1} `;
+   b.disabled=!windows.includes(i);b.setAttribute("aria-pressed",String(windowIndex===i));
+   const labels=[];
+   for(const r of runs){
+     const mark=document.createElement("i"),ok=hit(r,detail(r,i))!=null;
+     if(!ok)mark.className="miss";
+     labels.push(modeName(r)+" "+(ok?t("命中","hit"):t("漏检","miss")));b.append(mark);
+   }
+   b.ariaLabel=`${i+1} · ${labels.join(" · ")}`;b.title=labels.join(" · ");
+   b.onclick=()=>choose(current,i);el("strip").append(b);
+ });
+ el("pair").replaceChildren();
+ sides=runs.map(r=>side(r,windowIndex));
+ const span=Math.max(...sides.map(s=>s.e.exposure_ns));
+ el("slider").min=String(-25000000);el("slider").max=String(Math.max(span+20000000,...sides.flatMap(s=>s.entries.map(x=>x.time))));
+ render(Math.min(...sides.map(s=>s.e.exposure_ns))-1);updateJson();
+}
+function side(r,i){
+ const w=r.windows[i],e=detail(r,i),start=ns(w.ack),lag=hit(r,e);
+ const node=document.createElement("article");node.dataset.run=r.run;
+ node.innerHTML=`<div class="row"><h2></h2><div class="tag"></div></div>
+ <div class="labels"><small class="bounds"></small><small class="budget"></small></div>
+ <div class="visual"><img><span class="target"></span><span class="proposal" hidden></span></div>
+ <div class="labels"><span class="imageName"></span><span class="actual"></span></div>
+ <div class="chart"><i class="duration"></i><i class="cutoff"></i><i class="cursor"></i></div>
+ <div class="timing"></div><div class="summary"></div><div class="selected"></div>
+ <div class="evidence"></div><small class="plan"></small>`;
+ const get=s=>node.querySelector(s);
+ get("h2").textContent=`${modeName(r)} · ${r.run}`;
+ get(".tag").textContent=lag==null?t("严格漏检","Strict miss"):`${ms(lag)} ms`;
+ get(".tag").classList.toggle("miss",lag==null);
+ get(".bounds").textContent=`${t("曝光","Exposure")} ${ms(e.exposure_ns)} ms · ${w.busy?t("解码中","Decoding"):t("解码未覆盖","Partial decode")}`;
+ get(".budget").textContent=`Reader × ${r.timings.reader.length} · ${t("缓存","Cache")} × ${r.readings.length-r.timings.reader.length}`;
+ get("img").alt=t("该时刻最近返回的截图","Most recent capture returned");
+ position(get(".target"),r.expected_centers[w.state]);
+ for(const [k,name]of Object.entries(kinds())){
+   const cell=document.createElement("div"),label=document.createElement("small"),value=document.createElement("b");
+   label.textContent=name+" · ms";
+   value.textContent=k==="published"||k in e.strict_downstream?ms(hit(r,e,k)):t("不适用","N/A");
+   cell.append(label,value);get(".timing").append(cell);
+ }
+ const wrong=e.routes?.wrong||[],err=e.strict_downstream.miss;
+ const misses={
+  no_capture:t("未返回符合条件的截图","No eligible capture"),
+  not_encoded:t("合格截图未重新编码","Eligible capture not encoded"),
+  late:t("编码完成时已超窗","Late encoder result"),
+  wrong_prediction:t("预测位置不符","Incorrect location"),
+  not_published_in_time:t("合格预测未及时发布","Publication too late"),
+  not_observed_in_time:t("观察未赶上","Observation too late"),
+  not_retrieved_in_time:t("读取未赶上","Retrieval too late"),
+  not_consumed_in_time:t("未及时完成正确定位","No timely correct proposal")
+ };
+ const message=err?`${misses[err]??err} · ${t("放宽起点","Relax start")} ${ms(visible(r,e))} ms`:t("原编码来源合格","Original source eligible");
+ get(".summary").textContent=message+(e.routes?` · ${t("位置不符","Wrong")} ${wrong.length}/${e.routes.proposals}`:"");
+ get(".plan").textContent=`Qwen · ${r.decoding[0].raw}`;
+ const entries=[];
+ for(const p of r.publications){
+   const at=ns(p.published_at??p.terminal_at)-start, q=r.subscription.wakes.find(x=>x.seq===p.seq);
+   const end=q?.decision?.at??q?.observed_at??p.published_at??p.terminal_at;
+   if(ns(end)-start< -25000000||at>e.exposure_ns+20000000)continue;
+   const b=document.createElement("button"),a=document.createElement("span"),z=document.createElement("span");
+   a.textContent=`#${p.seq} ← #${p.source} · ${fmt(at)} ms`;
+   const d=q?.decision;
+   z.textContent=p.status!=="published"?t("关闭丢弃","Discarded"):d?`${d.kind} ${d.xy?.join(", ")??"—"} · ${fmt(ns(end)-start)}`:
+    q?`${t("观察","Observed")} ${fmt(ns(end)-start)}`:r.role==="P"?t("发布","Published"):t("未观察","Not seen");
+   b.classList.toggle("wrong",wrong.some(m=>m.seq===p.seq));b.append(a,z);
+   b.onclick=()=>{pause();render(ns(end)-start)};get(".evidence").append(b);
+   entries.push({b,time:ns(end)-start,p,q});
+ }
+ el("pair").append(node);
+ return {r,e,w,start,node,entries,get};
+}
+function explain(entry,r,start,box){
+ if(box.dataset.seq===String(entry?.p.seq))return;
+ box.dataset.seq=String(entry?.p.seq);box.replaceChildren();
+ if(!entry)return;
+ const {p,q}=entry,source=r.captures[p.source-1],delivery=r.captures[p.seq-1];
+ const first=r.readings.find(o=>o.seq===p.source),original=ns(source.start)-start;
+ const title=document.createElement("b");
+ title.textContent=`#${p.seq} · ${p.seq===p.source?t("新编码","New encode"):t("缓存","Cached")} ← #${p.source} · ${first.reason}`;
+ box.append(title,document.createElement("br"));
+ const add=(label,val,prior=false)=>{
+   const span=document.createElement("span");span.textContent=label+" "+val;
+   if(prior)span.className="past";box.append(span);
+ };
+ const when=x=>fmt(ns(x)-start);
+ add(t("来源截图","Source"),`${when(source.start)} → ${when(source.end)}`,original<0);
+ if(delivery!==source)add(t("送达帧截图","Delivery"),`${when(delivery.start)} → ${when(delivery.end)}`);
+ add(t("编码","Encode"),`${when(first.start)} → ${when(first.end)}`);
+ add(t("搜索分数","Search score"),first.scores[0].toFixed(5));
+ if(p.status==="published")add(t("发布","Published"),when(p.published_at));
+ else add(t("关闭丢弃","Discarded"),when(p.terminal_at),true);
+ if(q){
+   add(t("观察","Observed"),when(q.observed_at));
+   if(q.read)add(t("读取","Read"),`${when(q.read.start)} → ${when(q.read.end)}`);
+   if(q.decision)add(t("定位","Located"),when(q.decision.at));
+   if(q.skipped.length)add(t("跳过","Skipped"),q.skipped.join(", "));
+ }
+}
+function position(node,xy){node.style.left=`${xy[0]*100/960}%`;node.style.top=`${xy[1]*100/576}%`}
+function render(next){
+ const slider=el("slider"),a=Number(slider.min),b=Number(slider.max);
+ time=Math.max(a,Math.min(Math.round(next),b));slider.value=String(time);text("time",fmt(time)+" ms");
+ const pct=x=>`${100*(x-a)/(b-a)}%`;
+ for(const {r,e,start,get,entries}of sides){
+   const wake=r.subscription.wakes.findLast(w=>ns(w.decision?.at??w.observed_at)<=time+start);
+   const pub=r.publications.findLast(p=>p.status==="published"&&ns(p.published_at)<=time+start);
+   const latest=r.role==="P"?pub:wake;
+   const view=el("view").value;
+   const frame=view==="current"?r.captures.findLast(c=>ns(c.end)<=time+start)
+      :latest?r.captures[(view==="source"?latest.source:latest.seq)-1]:null;
+   const img=get("img");img.alt=el("view").selectedOptions[0].text;
+   img.hidden=!frame;if(frame&&img.dataset.rgb!==frame.rgb){
+     img.dataset.rgb=frame.rgb;img.src=`images/${frame.rgb}.png`;
+   }
+   const xy=wake?.decision?.xy,proposal=get(".proposal");proposal.hidden=!xy;
+   if(xy)position(proposal,xy);
+   get(".target").hidden=time<0||time>=e.exposure_ns;
+   get(".imageName").textContent=frame?`${t("截图","Frame")} #${frame.seq} · ${fmt(ns(frame.start)-start)} → ${fmt(ns(frame.end)-start)}`:"—";
+   get(".actual").textContent=latest?`${r.role==="P"?t("发布","Publication"):t("送达","Delivery")} #${latest.seq} ← ${t("来源","Source")} #${latest.source}`:"";
+   get(".duration").style.left=pct(0);get(".duration").style.width=`${100*e.exposure_ns/(b-a)}%`;
+   get(".cutoff").style.left=pct(30000000);get(".cursor").style.left=pct(time);
+   const last=entries.findLast(entry=>entry.time<=time);
+   entries.forEach(entry=>entry.b.classList.toggle("active",entry===last));
+   explain(last,r,start,get(".selected"));
+ }
+}
+function updateJson(){
+ text("json",el("audit").open?JSON.stringify(sides.map(s=>({score:s.e,raw:s.r})),null,2):"");
+}
+el("play").onclick=()=>{
+ if(anim){pause();return}
+ if(time===Number(el("slider").max))render(Number(el("slider").min));
+ const base=performance.now(),start=time;text("play",t("暂停","Pause"));
+ function tick(ts){
+   render(start+Math.max(ts-base,0)*1e6/30);
+   if(time>=Number(el("slider").max))pause();else anim=requestAnimationFrame(tick);
+ }
+ anim=requestAnimationFrame(tick);
+};
+el("slider").oninput=e=>{pause();render(Number(e.target.value))};
+el("view").onchange=()=>render(time);
+el("previous").onclick=()=>choose(current-1);el("next").onclick=()=>choose(current+1);
+el("role").onchange=el("filter").onchange=rebuild;
+el("trial").onchange=e=>choose(Number(e.target.value));
+el("language").onclick=()=>{english=!english;setup()};
+el("audit").ontoggle=updateJson;
+setup();
+</script>
+</body>
+</html>

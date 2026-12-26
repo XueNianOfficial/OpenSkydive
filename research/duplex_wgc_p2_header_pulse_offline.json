@@ -1,0 +1,101 @@
+{
+  "scope": "CPU-only optional event-triggered P2 owned-header diagnostic prototype. No native session, device, GUI, capture, user input, model training, or GPU work in this stage.",
+  "previous_p0_actual_report": "research/duplex_wgc_p0_strict16_actual.json",
+  "previous_observed_failure": "Gen2 first future stamp +1.6042ms, discarded, no second qualifying frame entered readback before original work cutoff. This is not proof of old gen8 cause.",
+  "new_module": "openskydive/duplex/passive_scene_wgc_pulse.py",
+  "native_helper_unchanged_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+  "prospective_plan_path": "research/duplex_wgc_p2_header_pulse_replay_plan.json",
+  "prospective_plan_sha256": "15bb71761115ef289177ab3c964fe161c29a5d22825a014a6f5068f3233c0b26",
+  "source_pin_count": 22,
+  "source_scene_list_sha256": "7e7f4f5e8cac2535df7e4f20abcb94e67f11b8e307a1df67351a4c8e8a472ec6",
+  "policy": {
+    "variant": "wgc_gui_header_pulse_p2_v1",
+    "trace_file": "header_pulse_trace.jsonl",
+    "blocks_xyxy": [
+      [
+        2,
+        1,
+        10,
+        5
+      ],
+      [
+        12,
+        1,
+        20,
+        5
+      ],
+      [
+        22,
+        1,
+        30,
+        5
+      ],
+      [
+        32,
+        1,
+        40,
+        5
+      ],
+      [
+        42,
+        1,
+        50,
+        5
+      ],
+      [
+        52,
+        1,
+        60,
+        5
+      ],
+      [
+        62,
+        1,
+        70,
+        5
+      ],
+      [
+        72,
+        1,
+        80,
+        5
+      ]
+    ],
+    "colors_rgb": [
+      [
+        32,
+        48,
+        64
+      ],
+      [
+        224,
+        208,
+        192
+      ]
+    ],
+    "period_ms": 125,
+    "max_pulses_per_generation": 8,
+    "tail_reserve_100ns": 2000000,
+    "trigger": "first_validated_future_discard_same_ready",
+    "trace_scope": "request_only_no_compositor_presentation_claim",
+    "diagnostic_only": true,
+    "training_admissible": false
+  },
+  "implementation": "Only a validated P0 future_discard row from the first same-generation discard reaches a bounded nonblocking GUI inbox; ordinary controller ACK/failure logic runs first. Exact current immutable READY plus live own visible root and descendants checked before paint. Eight hidden overlay items are initially absent from RGB; only optional neutral encoded subregion y1..5 changes. No crop/witness decoder interior, semantic content, oracle, deadline, native helper, job, or input changes.",
+  "visual_proof": "Eight neutral code cells, pairwise Hamming distance4. Baseline0 requires pristine expected witness sample colors; mixed/unissued/foreign/old/too-early positive fails. Request recorded before paint and actual NPZ header observation must decode same ID issued for same run/session/generation/digest, strict frame >= requested QPC and newer than rejected frame. Positive result labels post_discard_pulse_correlated, not causal rescue. Request JSONL alone does not prove paint/compositor delivery.",
+  "bounded_trace": "Max128 immutable scalar request rows, each capped8192 bytes before writing; sideband bytes flushed/fsynced incl empty file and bound to final manifest hash/count. Trigger binds exact validated native row; request spec+oracle independently recover scene digest even on failed generation. Missing/late/invalid trace makes diagnostic incomplete.",
+  "full_cpu_regression": {
+    "passed": 786,
+    "skipped": 28,
+    "seconds": 18.49
+  },
+  "focused_with_independent_p2": 132,
+  "simulated_matrix": [
+    "baseline no trigger -> zero pulse, ordinary strict one candidate/ACK",
+    "static future no new qualifying frame -> no candidate/ACK and poisoned session",
+    "matched positive pulse -> one fake strict candidate + one journal, no extra ACK",
+    "all-future -> bounded pulses then old same deadline, no candidate/ACK"
+  ],
+  "limits": "Fake CPU scenarios do not demonstrate Windows compositor behavior. P0.1/P2 leaves helper timing and ownership gates unchanged and is separate opt-in, not default. One exact whole16 A/B is only proposed; no current authorization or actual P2 data. No training admission; all replay scenes are historical diagnostic.",
+  "future_command_only_after_explicit_root_go": "python -m openskydive.duplex.passive_scene_wgc_tk --output <fresh owned path> --helper artifacts/duplex/wgc_owned_bridge_stage_qpc_p0/openskydive_wgc_owned.exe --helper-sha256 75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029 --execute-wgc-native --balanced-pilot --train-seed-base 83000 --val-seed-base 129000 --stage-p0 --stage-plan research/duplex_wgc_p2_header_pulse_replay_plan.json --stage-plan-sha256 15bb71761115ef289177ab3c964fe161c29a5d22825a014a6f5068f3233c0b26 --header-pulse-p2 --train-count 10 --val-count 6 --max-seconds 14"
+}

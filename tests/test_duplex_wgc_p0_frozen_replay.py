@@ -5,6 +5,7 @@ No window/provider/child process may be started by these tests.
 from dataclasses import asdict
 from hashlib import sha256
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -54,8 +55,14 @@ def test_all_source_and_preserved_helper_pins():
     short=json.loads((ROOT/'research/duplex_wgc_p0_stage_diagnostic_plan.json').read_text())
     assert len(p['source_sha256'])==16
     assert all(p['source_sha256'][path]==pin for path,pin in short['source_sha256'].items())
+    # This plan is a completed historical diagnostic. The isolated opt-in P2
+    # experiment intentionally changes three adapter/provider files afterward.
+    # Check exact immutable original Git blobs, not a false current replay pin.
+    # Current live P2 would need its own full independent source-pin preflight.
     for path,pin in p['source_sha256'].items():
-        assert digest(ROOT/path)==pin
+        if path in ('openskydive/duplex/wgc_owned_stage_provider.py','openskydive/duplex/passive_scene_wgc.py','openskydive/duplex/passive_scene_wgc_tk.py'):
+            assert sha256(subprocess.check_output(['git','show','75fe93a:'+path],cwd=ROOT)).hexdigest()==pin
+        else:assert digest(ROOT/path)==pin
     assert p['helper_pins']['stage_p0']['sha256']==HELPER==short['stage_helper_sha256']
     assert p['helper_pins']['old']['sha256']=='b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96'
     assert p['helper_pins']['strict']['sha256']=='f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7'

@@ -1,0 +1,450 @@
+{
+  "scope": "Prospective optional P2 diagnostic only, exact same historical 16 SceneSpecs/selector/order, same P0 native helper and strict owner/QPC/deadline; no live authorization in this file, no training.",
+  "purpose": "Test whether a new owned-header-only bounded render request after the first validated future-discard yields a later independently strict frame carrying actual positive pulse ID. A passing baseline without correlated pulse is non-reproduction, not rescue. Positive correlation is not counterfactual causality.",
+  "previous_p0": {
+    "plan_path": "research/duplex_wgc_p0_strict16_replay_plan.json",
+    "plan_sha256": "ca347466e5c522ca7ce64c67e47001a5e0e19bf30b45a7d1efaa8560e996c2b8",
+    "report_path": "research/duplex_wgc_p0_strict16_actual.json",
+    "report_sha256": "8551b41cbf481439a7ea375ed5833777d4d237e34e585751e5f9fe57ccdc144d",
+    "artifact": "artifacts/duplex/native_singlewindow_wgc_stage_p0_strict16_replay_20261226_v1",
+    "manifest_sha256": "db5f9614ac0b2600450472fd5fc5b8b50f890a79388f06a38a44404ffc95469e",
+    "native_stage_trace_sha256": "29500d5f52cc782d3855d658806bf91f6cf9589bab122b5c45b1b94c7a2d063a",
+    "provider_trace_sha256": "ff4ab0e73cbf5ba032fa1bcf530cd110e9cbcef1ea2e50743bf779fce73beb79",
+    "failed_generation": 2,
+    "accepted_prefix": 1,
+    "future_delta_ms": 1.6042
+  },
+  "historical_source": {
+    "research_plan_path": "research/duplex_wgc_strict_balanced_pilot_plan.json",
+    "research_plan_sha256": "0f5d4507b8d94baee28969e84ae861655c161de7e63cb5beec380e6633a066b4",
+    "runtime_planned_manifest_path": "artifacts/duplex/native_singlewindow_wgc_strict_balanced10_6_20261226_v2/planned_manifest.json",
+    "runtime_planned_manifest_sha256": "583e3e076379e35e7e943ef41e069b53038893fd7bfd7cea2056749853a3e437",
+    "runtime_final_manifest_path": "artifacts/duplex/native_singlewindow_wgc_strict_balanced10_6_20261226_v2/manifest.json",
+    "runtime_final_manifest_sha256": "67192457eaadfd416c951d664e7185a5e055b88e35157ff25c9171bf12e98650",
+    "previous_accepted_prefix": 7,
+    "previous_timeout_generation": 8,
+    "previous_timeout_scene": "wgc-balanced-train-83007",
+    "source_scene_indices_1based": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  },
+  "selected_specs": [
+    {
+      "scene_id": "wgc-balanced-train-83000",
+      "split": "train",
+      "seed": 83000,
+      "layout_family": "left_wide",
+      "font_family": "Segoe UI",
+      "app": "none",
+      "state": "unfocused",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 85,
+      "toggles": [
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83001",
+      "split": "train",
+      "seed": 83001,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "notepad",
+      "state": "saved",
+      "page": 1,
+      "theme": 2,
+      "slider_value": 48,
+      "toggles": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83002",
+      "split": "train",
+      "seed": 83002,
+      "layout_family": "left_narrow",
+      "font_family": "Segoe UI",
+      "app": "notes",
+      "state": "ready",
+      "page": 0,
+      "theme": 2,
+      "slider_value": 40,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83003",
+      "split": "train",
+      "seed": 83003,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "calc",
+      "state": "busy",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 50,
+      "toggles": [
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83004",
+      "split": "train",
+      "seed": 83004,
+      "layout_family": "left_narrow",
+      "font_family": "Tahoma",
+      "app": "settings",
+      "state": "ready",
+      "page": 0,
+      "theme": 2,
+      "slider_value": 77,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83005",
+      "split": "train",
+      "seed": 83005,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "files",
+      "state": "modal",
+      "page": 1,
+      "theme": 2,
+      "slider_value": 43,
+      "toggles": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83006",
+      "split": "train",
+      "seed": 83006,
+      "layout_family": "left_wide",
+      "font_family": "Segoe UI",
+      "app": "calendar",
+      "state": "saved",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 65,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83007",
+      "split": "train",
+      "seed": 83007,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "mail",
+      "state": "unfocused",
+      "page": 1,
+      "theme": 2,
+      "slider_value": 36,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83008",
+      "split": "train",
+      "seed": 83008,
+      "layout_family": "left_wide",
+      "font_family": "Segoe UI",
+      "app": "terminal",
+      "state": "busy",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 35,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83009",
+      "split": "train",
+      "seed": 83009,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "calc",
+      "state": "ready",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 26,
+      "toggles": [
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129000",
+      "split": "val",
+      "seed": 129000,
+      "layout_family": "right_wide",
+      "font_family": "Arial",
+      "app": "notepad",
+      "state": "ready",
+      "page": 1,
+      "theme": 0,
+      "slider_value": 44,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129001",
+      "split": "val",
+      "seed": 129001,
+      "layout_family": "right_narrow",
+      "font_family": "Calibri",
+      "app": "notes",
+      "state": "busy",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 68,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129002",
+      "split": "val",
+      "seed": 129002,
+      "layout_family": "right_narrow",
+      "font_family": "Arial",
+      "app": "calc",
+      "state": "ready",
+      "page": 1,
+      "theme": 0,
+      "slider_value": 67,
+      "toggles": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129003",
+      "split": "val",
+      "seed": 129003,
+      "layout_family": "right_wide",
+      "font_family": "Calibri",
+      "app": "settings",
+      "state": "busy",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 30,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129004",
+      "split": "val",
+      "seed": 129004,
+      "layout_family": "right_wide",
+      "font_family": "Arial",
+      "app": "mail",
+      "state": "modal",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 64,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129005",
+      "split": "val",
+      "seed": 129005,
+      "layout_family": "right_narrow",
+      "font_family": "Arial",
+      "app": "none",
+      "state": "unfocused",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 28,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    }
+  ],
+  "scene_list_sha256": "7e7f4f5e8cac2535df7e4f20abcb94e67f11b8e307a1df67351a4c8e8a472ec6",
+  "selector": {
+    "balanced_pilot": true,
+    "train_count": 10,
+    "val_count": 6,
+    "train_seed_base": 83000,
+    "val_seed_base": 129000,
+    "qpc_diagnostic": false,
+    "stage_p0": true,
+    "header_pulse_p2": true
+  },
+  "stage_helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+  "helper_pins": {
+    "old": {
+      "path": "artifacts/duplex/wgc_owned_bridge/openskydive_wgc_owned.exe",
+      "sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96"
+    },
+    "strict": {
+      "path": "artifacts/duplex/wgc_owned_bridge_strict_qpc_v1/openskydive_wgc_owned.exe",
+      "sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7"
+    },
+    "stage_p0": {
+      "path": "artifacts/duplex/wgc_owned_bridge_stage_qpc_p0/openskydive_wgc_owned.exe",
+      "sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029"
+    }
+  },
+  "trace_variant": "wgc_stage_p0_v1",
+  "max_seconds": 14,
+  "parent_ready_timeout_seconds": 3,
+  "response_reserve_100ns": 500000,
+  "strict_parent_qpc_unchanged": true,
+  "header_pulse_policy": {
+    "variant": "wgc_gui_header_pulse_p2_v1",
+    "trace_file": "header_pulse_trace.jsonl",
+    "blocks_xyxy": [
+      [
+        2,
+        1,
+        10,
+        5
+      ],
+      [
+        12,
+        1,
+        20,
+        5
+      ],
+      [
+        22,
+        1,
+        30,
+        5
+      ],
+      [
+        32,
+        1,
+        40,
+        5
+      ],
+      [
+        42,
+        1,
+        50,
+        5
+      ],
+      [
+        52,
+        1,
+        60,
+        5
+      ],
+      [
+        62,
+        1,
+        70,
+        5
+      ],
+      [
+        72,
+        1,
+        80,
+        5
+      ]
+    ],
+    "colors_rgb": [
+      [
+        32,
+        48,
+        64
+      ],
+      [
+        224,
+        208,
+        192
+      ]
+    ],
+    "period_ms": 125,
+    "max_pulses_per_generation": 8,
+    "tail_reserve_100ns": 2000000,
+    "trigger": "first_validated_future_discard_same_ready",
+    "trace_scope": "request_only_no_compositor_presentation_claim",
+    "diagnostic_only": true,
+    "training_admissible": false
+  },
+  "source_sha256": {
+    "tools/native_wgc_helper/wgc_owned_helper.cpp": "e28c4642de4a78c6f7de1d2c4cd4c0ffdc1362290d4218d5f897de5445e15d77",
+    "tools/native_wgc_helper/stage_trace_policy.h": "986b237f52cd061980efc937d4e426b034678a990caff5197ad1664d574936fe",
+    "tools/native_wgc_helper/stage_trace_policy_test.cpp": "3d7793be582c46a79029dab3711c74325e2e017701ba56fdf323729563e2e478",
+    "tools/native_wgc_helper/build.ps1": "f5ecd6840f2c499e2fdcb820908c7b9428a373b9d1b1f745be3f352f03973bc4",
+    "tools/native_wgc_helper/strict_qpc_policy.h": "87664aea42bd397ad26566f85aac186d9414359def2caeb0de5a7c2578b69a55",
+    "tools/native_wgc_helper/strict_qpc_policy_test.cpp": "2d9ed51ade95addb2b176ad16762f390f6f1447ea63a7699ae9e4e56aee048ca",
+    "openskydive/duplex/wgc_owned_provider.py": "8b0d885499ac9c145b086ed3976a488bc26e24b1793471237c04a25d3ec5fc5b",
+    "openskydive/duplex/wgc_owned_stage_provider.py": "d7913971c8d347a8b2b54cd3d5c11347ff8c244fe1f0588215d14b6b26dc403d",
+    "openskydive/duplex/passive_scene_wgc.py": "30b80a0ca57aff339427a38ad2ee990cac34b41452dc124a96d5fc74829133d8",
+    "openskydive/duplex/passive_scene_wgc_tk.py": "fe62c3a78efefcddef04fe4f80e587f36f1afbb5a4e2c696a19347e5c0734ec3",
+    "openskydive/duplex/__init__.py": "c1553fa2869daa3388c45776b9caa48a09879041f24389a4a9f2df2904fa7f5f",
+    "openskydive/duplex/passive_scene_wgc_manifest.py": "1e4f1d78fb41ea991a88c985471a1897688ab426d77cc6eac3f9d5397db2b1b7",
+    "openskydive/duplex/passive_scene_runner.py": "af942f4adb724e8ee3e1ebcc990794896c76fd49231558acd1e867e3359a6e61",
+    "openskydive/duplex/passive_scene_tk.py": "6e889a64d2283f0c4f384f1e6a842c6e62307cc9086a6b88400cf6a3cb135d54",
+    "openskydive/duplex/passive_scene_capture.py": "bb2f1e2a8d06df14d73a98d1b39039d8b6bbd42adc24bfa318701dd1be9992fc",
+    "openskydive/duplex/native_guard.py": "aa1859165b46653e758bf1d50cf4f9f27f45121ed055f94b0e635fc4b8bab1f1",
+    "openskydive/duplex/passive_scene_wgc_pulse.py": "387f1df08cb42aaf2f07ddb81916a6ddbc5abf64b458e38dbc23fe74c7e1a93c",
+    "openskydive/duplex/win32_driver.py": "614792f5cbf39ea7440b2768b15ef21d705460deb6e17d9063143e97b0e2a83e",
+    "openskydive/__init__.py": "6bb547a5d5d323cec1a467f994e1c68bdcbcf1bbc52732e0587e98123d3b534a",
+    "openskydive/studio/__init__.py": "de4c6df4696f7bf192dd69d3e98ff74466fa709b3acfb34b069b5965f1421a6d",
+    "openskydive/studio/capture.py": "06277052277ee765f07272dc958eb6da2256553e40aed0eacce3fb379c75b1bf",
+    "openskydive/continuum/__init__.py": "337293260544269cfde8cddc786528bad5b6a570899c48d5236d4feb067208ea"
+  },
+  "training_admissible": false,
+  "executed": false
+}

@@ -67,13 +67,17 @@ def _validate_stage_context(helper_sha256:str,stage_context:dict|None)->None:
     if stage_context!=expected or not is_hash(expected['source_plan_sha256']):raise ValueError('Malformed P0 stage instrumentation context')
 
 
-def prepare_output(output: Path,run_id: str,helper_sha256: str,specs: tuple[SceneSpec,...],diagnostic:dict|None=None,stage_context:dict|None=None) -> None:
+def prepare_output(output: Path,run_id: str,helper_sha256: str,specs: tuple[SceneSpec,...],diagnostic:dict|None=None,stage_context:dict|None=None,pulse_context:dict|None=None) -> None:
     if not 1<=len(specs)<=MAX_NATIVE_FRAMES:raise ValueError('WGC prototype frame cap')
     ctx=context(run_id,helper_sha256);_validate_diagnostic(specs,diagnostic);_validate_stage_context(helper_sha256,stage_context)
+    if pulse_context is not None:
+        from .passive_scene_wgc_pulse import validate_context
+        validate_context(stage_context,pulse_context)
     output.mkdir(exist_ok=False);(output/'frames').mkdir();(output/'ack_journal').mkdir()
     plan={**ctx,"planned_count":len(specs),"scenes":[asdict(s) for s in specs]}
     if diagnostic is not None:plan['diagnostic']=diagnostic
     if stage_context is not None:plan['stage_instrumentation']=stage_context
+    if pulse_context is not None:plan['header_pulse_instrumentation']=pulse_context
     _json_new(output/'planned_manifest.json',plan)
 
 
@@ -141,11 +145,11 @@ class WgcWriterSession:
     """Single worker-side arming, capture and persistence; never accessed by Tk."""
     def __init__(self,provider: Any,output: Path,run_id: str,helper_hash: str,
                  require_live: Callable[[],None],stopped: threading.Event,
-                 status: Callable[[str,int,str|dict],None],now: Callable[[],float]=time.perf_counter):
+                 status: Callable[[str,int,str|dict],None],now: Callable[[],float]=time.perf_counter,*,pulse_attestor:Callable[[ReadyScene,WgcProof,np.ndarray],dict]|None=None):
         self.provider,self.output,self.run_id,self.helper_hash=provider,output,run_id,helper_hash
         self.require_live,self.stopped,self.status,self.now=require_live,stopped,status,now
         self.armed=False;self.closed=False;self.poisoned=False;self.last_generation=0;self.last_qpc=-1
-        self.session_id=None;self.owner=None
+        self.session_id=None;self.owner=None;self.pulse_attestor=pulse_attestor
         context(run_id,helper_hash)
 
     def arm(self):
@@ -180,12 +184,14 @@ class WgcWriterSession:
         if (proof.qpc_frame_100ns<=self.last_qpc or (self.session_id is not None and proof.session_id!=self.session_id)
                 or (self.owner is not None and proof.owner!=self.owner)):
             raise ValueError('WGC replayed/out-of-order frame or changed owner/session')
+        pulse_observation=None if self.pulse_attestor is None else self.pulse_attestor(ready,proof,hdr)
         self.session_id,self.owner=proof.session_id,proof.owner
         start,end=proof.qpc_capture_start_100ns/QPC_TICKS_PER_SECOND,proof.qpc_capture_end_100ns/QPC_TICKS_PER_SECOND
         rgb_hash=sha256(rgb.tobytes()).hexdigest();path=self.output/frame_ref(ready.generation);tmp=path.with_suffix('.candidate.tmp')
         meta={**context(self.run_id,self.helper_hash),"generation":ready.generation,"spec":asdict(ready.spec),"oracle":asdict(ready.oracle),
               "scene_digest":ready.scene_digest,"witness_hex":ready.witness_hex,"rgb_sha256":rgb_hash,
               "capture_start":start,"capture_end":end,"ready_at":ready.published_at,"deadline":ready.deadline,"wgc":asdict(proof)}
+        if pulse_observation is not None:meta['header_pulse_observation']=pulse_observation
         self.check(ready);self.status('candidate_write_start',ready.generation,'')
         with tmp.open('xb') as f:
             np.savez_compressed(f,rgb=rgb,witness_rgb=hdr,meta=np.asarray(canonical_json(meta).decode('utf-8')),**oracle_arrays(ready.oracle));f.flush();os.fsync(f.fileno())
@@ -285,7 +291,7 @@ class AckJournal:
 
 
 def write_result(output: Path,run_id: str,helper_hash: str,specs: tuple[SceneSpec,...],result: CollectionResult,
-                 journal: AckJournal,worker_still_live: bool=False,diagnostic_failed: bool=False,diagnostic:dict|None=None,stage_context:dict|None=None) -> dict:
+                 journal: AckJournal,worker_still_live: bool=False,diagnostic_failed: bool=False,diagnostic:dict|None=None,stage_context:dict|None=None,pulse_context:dict|None=None,pulse_count:int=0) -> dict:
     _validate_diagnostic(specs,diagnostic);_validate_stage_context(helper_hash,stage_context)
     stage_summary=None
     if stage_context is not None:
@@ -302,6 +308,14 @@ def write_result(output: Path,run_id: str,helper_hash: str,specs: tuple[SceneSpe
             stage_summary={"manifest_sha256":sha256(stage_manifest.read_bytes()).hexdigest(),"record_count":sr['record_count'],"complete":sr['complete']}
         except Exception:
             diagnostic_failed=True;stage_summary={"manifest_sha256":None,"record_count":None,"complete":False}
+    pulse_summary=None
+    if pulse_context is not None:
+        try:
+            from .passive_scene_wgc_pulse import validate_context,trace_summary
+            validate_context(stage_context,pulse_context)
+            pulse_summary=trace_summary(output,run_id,pulse_context,pulse_count,result,specs)
+        except Exception:
+            diagnostic_failed=True;pulse_summary={'sha256':None,'record_count':None,'durable_count':None}
     reason=result.reason;error=''
     try:journal.flush(result.accepted)
     except Exception as exc:error=f'Accepted journal failure: {type(exc).__name__}: {exc}'
@@ -317,4 +331,5 @@ def write_result(output: Path,run_id: str,helper_hash: str,specs: tuple[SceneSpe
           "events":[asdict(e) for e in result.events],"unacknowledged_artifact_policy":"Only final verified complete manifest; journal alone is diagnostic"}
     if diagnostic is not None:data['diagnostic']=diagnostic
     if stage_context is not None:data.update(stage_instrumentation=stage_context,stage_trace=stage_summary)
+    if pulse_context is not None:data.update(header_pulse_instrumentation=pulse_context,header_pulse_trace=pulse_summary)
     _json_new(output/'manifest.json',data);return data

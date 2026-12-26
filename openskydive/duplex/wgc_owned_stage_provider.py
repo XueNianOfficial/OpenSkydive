@@ -37,9 +37,10 @@ class StageTraceLedger:
     The GUI never takes this lock or writes the trace. A missing terminal native
     stage is explicitly incomplete, even if the process/Job closes normally.
     """
-    def __init__(self,output:Path,run_id:str,helper_sha256:str,source_plan_sha256:str):
+    def __init__(self,output:Path,run_id:str,helper_sha256:str,source_plan_sha256:str,*,future_discard_sink:Callable[[dict],None]|None=None):
         if not isinstance(run_id,str) or not run_id or not is_hash(helper_sha256) or not is_hash(source_plan_sha256):raise ValueError('Invalid P0 trace identity')
         self.output,self.run_id,self.helper_sha256,self.source_plan_sha256=output,run_id,helper_sha256,source_plan_sha256
+        self._future_discard_sink=future_discard_sink
         self.session_id=None;self._condition=threading.Condition();self._finish_lock=threading.Lock();self._rows=[];self._durable=0;self._expected={};self._step=[];self._terminal={};self._current=0;self._gen_count=0;self._last_qpc=-1
         self._error='';self._overflow=False;self._done=False;self._drained=False;self._writer=None;self._manifest=None
 
@@ -111,10 +112,14 @@ class StageTraceLedger:
                         if self._step:raise ValueError('premature_emit_end')
                         self._terminal[gen]={'generation':gen,'stage':'emit_frame','sequence':seq}
                 else:raise ValueError('trace_lifecycle_order_mismatch')
-                self._rows.append({'schema_version':TRACE_VERSION,'trace_variant':TRACE_VARIANT,'run_id':self.run_id,'session_id':self.session_id,
+                row={'schema_version':TRACE_VERSION,'trace_variant':TRACE_VARIANT,'run_id':self.run_id,'session_id':self.session_id,
                     'helper_sha256':self.helper_sha256,'generation':gen,'sequence':seq,'qpc_100ns':qpc,'ready_qpc_100ns':ready,
-                    'deadline_qpc_100ns':deadline,'work_deadline_qpc_100ns':work,'stage':stage,'phase':phase,'arg0':a,'arg1':b,'parent_received_at':received_at})
+                    'deadline_qpc_100ns':deadline,'work_deadline_qpc_100ns':work,'stage':stage,'phase':phase,'arg0':a,'arg1':b,'parent_received_at':received_at}
+                self._rows.append(row)
                 self._last_qpc=qpc;self._gen_count+=1;self._condition.notify_all()
+            # Optional P2 signal only after validation/append, outside ledger lock.
+            # Sink is a bounded nonblocking inbox; no GUI/IO on reader thread.
+            if stage=='future_discard' and self._future_discard_sink is not None:self._future_discard_sink(dict(row))
         except Exception as exc:
             # Do not echo the untrusted line into a diagnostic record.
             self.fail(str(exc) if type(exc) is ValueError and str(exc).startswith(('invalid_','trace_','premature_')) else 'trace_parse_failed')
@@ -216,8 +221,8 @@ class StageHelperTransport(DirectHelperTransport):
 class StageOwnedWgcProvider(OwnedWgcProvider):
     """Explicit P0 variant; no default runtime or old helper changes."""
     def __init__(self,helper_path:Path,guard:Any,*,expected_helper_sha256:str,run_id:str,trace_output:Path,source_plan_sha256:str,
-                 allow_native_capture:bool=False,transport_factory:Callable[...,Any]|None=None,**kwargs):
-        self.stage_ledger=StageTraceLedger(trace_output,run_id,expected_helper_sha256,source_plan_sha256)
+                 allow_native_capture:bool=False,transport_factory:Callable[...,Any]|None=None,future_discard_sink:Callable[[dict],None]|None=None,**kwargs):
+        self.stage_ledger=StageTraceLedger(trace_output,run_id,expected_helper_sha256,source_plan_sha256,future_discard_sink=future_discard_sink)
         self._stage_transport_managed=False
         def factory(executable,challenge,digest):
             if transport_factory is not None:return transport_factory(executable,challenge,digest)

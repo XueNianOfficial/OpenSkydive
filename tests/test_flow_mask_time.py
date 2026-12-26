@@ -2,6 +2,7 @@
 
 import gzip
 import json
+from hashlib import sha256
 from itertools import count, pairwise
 from pathlib import Path
 
@@ -97,6 +98,11 @@ def test_verify_all_source_ids_and_the_paired_time_summary():
     digest, records = panel.reference(panel.DEFAULT)
     with gzip.open(MEASURED) as source:
         raw = source.read()
+    assert digest == "a235136be36aceed4f35265aba5bea24ee3d50e9a8122f29a28995b44c9dacf3"
+    assert (
+        sha256(raw).hexdigest()
+        == "ff300af2200dedb261182a39f683e14994932724729562d740a7d1062780e43f"
+    )
     summary = panel.verify(raw, digest)
     measured = json.loads(raw)
     assert len(measured["episodes"]) == 1024
@@ -110,3 +116,11 @@ def test_verify_all_source_ids_and_the_paired_time_summary():
     measured["orders"][0].reverse()
     with pytest.raises(ValueError):
         panel.verify(panel.encode(measured), digest)
+
+
+def test_design_is_checked_before_clock_reconciliation(tmp_path):
+    path = tmp_path / "wrong-design.json.gz"
+    with gzip.open(path, "wb") as stream:
+        stream.write(panel.encode({"format": panel.study.VERSION, "design": []}))
+    with pytest.raises(ValueError, match="semantic"):
+        panel.reference(path)

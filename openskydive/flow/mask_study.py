@@ -154,6 +154,12 @@ def summarize(rows):
         if type(row["index"]) is not int or identity(*spec) != key(row):
             raise ValueError("wrong case or order")
         validate(row)
+        # Arrival times and rejection causes are part of the causal evidence.
+        # Agreement across backgrounds alone cannot verify an altered schedule.
+        case, _, link, _ = spec
+        plan = inputs.markers.schedule(case.timing, *base.LINKS[link])
+        if encode(row["gate"]) != encode(list(base.select(case.timing, plan))):
+            raise ValueError("inconsistent arrival plan")
         observed = (row["gate"], row["arms"]["dense"])
         if row["background"] == "quiet":
             quiet = observed

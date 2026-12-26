@@ -61,6 +61,7 @@ def reference(path):
     data = json.loads(raw)
     if (
         data["format"] != study.VERSION
+        or encode(data["design"]) != encode([base.describe(c) for c in inputs.design()])
         or study.summarize(data["episodes"]) != data["summary"]
     ):
         raise ValueError("unexpected semantic format or summary")

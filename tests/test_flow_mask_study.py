@@ -169,3 +169,13 @@ def test_first_case_rebuilt_and_identity_checks(record):
         study.summarize([])
     with pytest.raises(ValueError):
         study.validate(dict(row, arms={}))
+
+
+@pytest.mark.parametrize("index, value", [(0, 1001), (2, "unknown")])
+def test_reject_changed_arrival_or_gate_reason_even_if_shared(record, index, value):
+    # Keep the same read count and all summary fields for the timestamp case.
+    row = record["episodes"][0]
+    gate = [list(item) for item in row["gate"]]
+    gate[-1][index] = value
+    with pytest.raises(ValueError, match="arrival plan|read trace"):
+        study.summarize([dict(row, gate=gate)])

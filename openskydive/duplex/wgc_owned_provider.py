@@ -483,6 +483,14 @@ class OwnedWgcProvider:
         if self.attester(self.guard)!=owner:
             raise WgcBoundaryError("Exact WGC parent-owned attestation changed")
 
+    def _new_session_id(self)->str:
+        return uuid.uuid4().hex
+
+    def _capture_command(self,ready:ReadyScene,challenge:str,remaining:float,ready_qpc:int)->str:
+        # Original relative-budget protocol, kept byte-for-byte for old helpers.
+        timeout_ms=max(1,min(3000,int(remaining*1000)))
+        return f"CAPTURE {challenge} {ready_qpc} {timeout_ms}"
+
     def arm(self) -> None:
         if not self._lock.acquire(blocking=False):
             raise WgcBoundaryError("Concurrent WGC ARM/capture forbidden")
@@ -498,7 +506,7 @@ class OwnedWgcProvider:
                 raise WgcBoundaryError("Unexpected exact owned client dimensions")
             self._check_live(owner)
             challenge=secrets.token_hex(32)
-            session_id=uuid.uuid4().hex
+            session_id=self._new_session_id()
             candidate=self.transport_factory(self.helper_path,challenge,self.expected_hash)
             with self._state_lock:
                 if self._closed:
@@ -557,10 +565,8 @@ class OwnedWgcProvider:
             if not ready.published_at<=now<ready.deadline:
                 raise WgcBoundaryError("READY is not live")
             remaining=min(3.,ready.deadline-now)
-            timeout_ms=max(1,min(3000,int(remaining*1000)))
             ready_qpc=math.ceil(ready.published_at*QPC_TICKS_PER_SECOND)
-            header,payload=transport.transaction(
-                f"CAPTURE {challenge} {ready_qpc} {timeout_ms}",timeout=remaining)
+            header,payload=transport.transaction(self._capture_command(ready,challenge,remaining,ready_qpc),timeout=remaining)
             received_at=self.clock()
             # A fixed numeric helper ERROR is always rejected; recording it
             # before the generic deadline error cannot admit a late FRAME.

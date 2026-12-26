@@ -63,6 +63,9 @@ struct OwnedHandle {
 #ifdef OPENSKYDIVE_WGC_STRICT_QPC_EMISSION
 #include "strict_qpc_policy.h"
 #endif
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+#include "stage_trace_policy.h"
+#endif
 
 static uint64_t qpc100ns() {
     LARGE_INTEGER q{}, f{};
@@ -72,6 +75,27 @@ static uint64_t qpc100ns() {
     // Quotient/remainder avoids multiplying the full QPC value.
     return (a / b) * kTicksPerSecond + ((a % b) * kTicksPerSecond) / b;
 }
+
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+// Fixed numeric/allowlisted-stage stderr only; no RGB, challenge, HWND/title or raw errors.
+struct StageTraceP0 {
+    uint64_t generation,ready,absolute,work;
+    uint64_t& sequence;
+    unsigned local_count=0;
+    void emit(char const* stage,char const* phase,uint64_t a=0,uint64_t b=0) {
+        if (sequence>=wgc_stage_p0::max_records||local_count>=wgc_stage_p0::max_generation_records)
+            fail("WGC stage trace budget exhausted");
+        ++sequence;++local_count;const auto emitted=qpc100ns();
+        std::ostringstream line;
+        line<<"P0TRACE 1 "<<generation<<" "<<sequence<<" "<<emitted<<" "<<ready<<" "<<absolute<<" "<<work
+            <<" "<<stage<<" "<<phase<<" "<<a<<" "<<b<<"\n";
+        auto text=line.str();if(text.size()>256) fail("WGC stage trace record too large");
+        std::cerr.write(text.data(),static_cast<std::streamsize>(text.size()));std::cerr.flush();
+        if (!std::cerr) fail("WGC stage trace channel failed");
+    }
+    bool expired() const {return qpc100ns()>=work;}
+};
+#endif
 
 static uint64_t creation_tick(HANDLE proc) {
     FILETIME c{}, e{}, k{}, u{};
@@ -274,38 +298,63 @@ class OwnedCapture {
     std::shared_ptr<std::atomic<bool>> closed=std::make_shared<std::atomic<bool>>(false);
     event_token closed_token{};
     bool closed_hook=false;
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+    StageTraceP0& trace;
+    void work_live() const {if(trace.expired())fail("WGC absolute stage work deadline reached");}
+    void stage(char const* name,char const* phase,uint64_t a=0,uint64_t b=0) {
+        trace.emit(name,phase,a,b);
+        if (phase[0]=='B'&&std::string(name)!="frame_close") work_live();
+    }
+#else
+    void work_live() const {}
+    void stage(char const*,char const*,uint64_t=0,uint64_t=0) {}
+#endif
 public:
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+    explicit OwnedCapture(Attestation const& a,StageTraceP0& t):owner(a),trace(t) {}
+#else
     explicit OwnedCapture(Attestation const& a):owner(a) {}
+#endif
     ~OwnedCapture() {
+        // Exception/unwind only on the P0 normal path: close_checked clears all refs.
         try { if (item&&closed_hook) item.Closed(closed_token); } catch (...) {}
         try { if (session) session.Close(); } catch (...) {}
         try { if (pool) pool.Close(); } catch (...) {}
     }
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+    void close_checked() {
+        wgc_stage_p0::close_checked_sequence(
+            [&](){if(item&&closed_hook){item.Closed(closed_token);closed_hook=false;}},
+            [&](){if(session){session.Close();session=nullptr;}},
+            [&](){if(pool){pool.Close();pool=nullptr;}},
+            [&](){item=nullptr;device=nullptr;staging=nullptr;context=nullptr;d3d=nullptr;});
+    }
+#endif
     void open() {
-        owner.check();
-        auto factory=get_activation_factory<GraphicsCaptureItem,IGraphicsCaptureItemInterop>();
+        stage("item","B");owner.check();work_live();
+        auto factory=get_activation_factory<GraphicsCaptureItem,IGraphicsCaptureItemInterop>();work_live();
         check_hresult(factory->CreateForWindow(owner.hwnd,guid_of<GraphicsCaptureItem>(),put_abi(item)));
         auto size=item.Size();
         if (size.Width!=kWidth||size.Height!=kHeight) fail("WGC item size is not exact owned client");
         auto state=closed;
         closed_token=item.Closed([state](auto const&,auto const&){state->store(true);});
-        closed_hook=true;
-        owner.check();
+        closed_hook=true;stage("item","E");
+        stage("device","B");owner.check();work_live();
         check_hresult(D3D11CreateDevice(nullptr,D3D_DRIVER_TYPE_HARDWARE,nullptr,
             D3D11_CREATE_DEVICE_BGRA_SUPPORT,nullptr,0,D3D11_SDK_VERSION,
             d3d.put(),nullptr,context.put()));
-        auto dxgi=d3d.as<IDXGIDevice>();
-        com_ptr<::IInspectable> ins;
+        work_live();auto dxgi=d3d.as<IDXGIDevice>();
+        com_ptr<::IInspectable> ins;work_live();
         check_hresult(CreateDirect3D11DeviceFromDXGIDevice(dxgi.get(),ins.put()));
-        device=ins.as<IDirect3DDevice>();
-        pool=Direct3D11CaptureFramePool::CreateFreeThreaded(device,DirectXPixelFormat::B8G8R8A8UIntNormalized,2,size);
-        session=pool.CreateCaptureSession(item);
+        device=ins.as<IDirect3DDevice>();stage("device","E");
+        stage("pool_session","B");pool=Direct3D11CaptureFramePool::CreateFreeThreaded(device,DirectXPixelFormat::B8G8R8A8UIntNormalized,2,size);
+        work_live();session=pool.CreateCaptureSession(item);work_live();
         if (!ApiInformation::IsPropertyPresent(L"Windows.Graphics.Capture.GraphicsCaptureSession",L"IsCursorCaptureEnabled"))
             fail("Cannot disable capture cursor on this API");
-        session.IsCursorCaptureEnabled(false);
+        work_live();session.IsCursorCaptureEnabled(false);stage("pool_session","E");
         // Do not change the OS capture border, consent, or any system setting.
-        owner.check();
-        session.StartCapture();
+        stage("start_capture","B");owner.check();work_live();
+        session.StartCapture();stage("start_capture","E");
     }
 
     std::vector<uint8_t> capture(uint64_t ready,unsigned timeout_ms,uint64_t& stamp,
@@ -322,13 +371,18 @@ public:
             fail("Invalid fresh READY time or capture budget");
 #endif
         auto deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(timeout_ms);
+        bool waiting=false;
         while (std::chrono::steady_clock::now()<deadline) {
-            owner.check();
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+            if (trace.expired()) break;
+#endif
+            if (!waiting) {stage("frame_wait","B");waiting=true;}
+            owner.check();work_live();
             if (closed->load()) fail("Owned capture item closed");
             Direct3D11CaptureFrame latest{nullptr};
             // FreeThreaded pool capacity two. Drain a bounded two frames; no backlog.
             for (int i=0;i<2;++i) {
-                auto f=pool.TryGetNextFrame();
+                work_live();auto f=pool.TryGetNextFrame();
                 if (!f) break;
                 if (latest) latest.Close();
                 latest=std::move(f);
@@ -336,27 +390,29 @@ public:
             if (!latest) {std::this_thread::sleep_for(std::chrono::milliseconds(5));continue;}
             auto ts=latest.SystemRelativeTime().count();
             if (ts<0||static_cast<uint64_t>(ts)<ready) {latest.Close();continue;}
-            stamp=static_cast<uint64_t>(ts);
-            auto s=latest.ContentSize();
+            stamp=static_cast<uint64_t>(ts);stage("frame_wait","E");waiting=false;
+            stage("surface","B");auto s=latest.ContentSize();
             if (s.Width!=kWidth||s.Height!=kHeight) fail("WGC frame size/geometry changed");
-            owner.check();
+            owner.check();work_live();
             auto access=latest.Surface().as<DxgiAccess>();
-            com_ptr<ID3D11Texture2D> tex;
+            com_ptr<ID3D11Texture2D> tex;work_live();
             check_hresult(access->GetInterface(__uuidof(ID3D11Texture2D),tex.put_void()));
-            D3D11_TEXTURE2D_DESC desc{};tex->GetDesc(&desc);
+            D3D11_TEXTURE2D_DESC desc{};work_live();tex->GetDesc(&desc);
             if (desc.Width!=kWidth||desc.Height!=kHeight||desc.Format!=DXGI_FORMAT_B8G8R8A8_UNORM ||
                 desc.MipLevels!=1||desc.ArraySize!=1||desc.SampleDesc.Count!=1)
                 fail("Unexpected exact WGC texture format");
-            if (!staging) {
+            stage("surface","E");
+            if (!staging) {stage("staging","B");
                 desc.Usage=D3D11_USAGE_STAGING;desc.BindFlags=0;desc.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
                 desc.MiscFlags=0;
-                check_hresult(d3d->CreateTexture2D(&desc,nullptr,staging.put()));
+                check_hresult(d3d->CreateTexture2D(&desc,nullptr,staging.put()));stage("staging","E");
             }
-            context->CopyResource(staging.get(),tex.get());
-            D3D11_MAPPED_SUBRESOURCE map{};
+            stage("copy_map","B");context->CopyResource(staging.get(),tex.get());
+            D3D11_MAPPED_SUBRESOURCE map{};work_live();
             check_hresult(context->Map(staging.get(),0,D3D11_MAP_READ,0,&map));
             std::vector<uint8_t> rgb;
             try {
+                stage("copy_map","E");stage("rgb_copy","B");
                 if (!map.pData||map.RowPitch<kWidth*4U) fail("Invalid WGC readback row pitch");
                 rgb.resize(static_cast<size_t>(kWidth)*kHeight*3);
                 auto pixels=static_cast<uint8_t const*>(map.pData);
@@ -366,19 +422,24 @@ public:
                     dst[0]=src[2];dst[1]=src[1];dst[2]=src[0];
                 }
             } catch (...) {context->Unmap(staging.get(),0);throw;}
-            context->Unmap(staging.get(),0);
-            latest.Close();
+            context->Unmap(staging.get(),0);stage("rgb_copy","E");
+            stage("frame_close","B");latest.Close();
             owner.check();
-            ended=qpc100ns();
+            ended=qpc100ns();stage("frame_close","E");
 #ifdef OPENSKYDIVE_WGC_STRICT_QPC_EMISSION
             if (ended<started) fail("WGC frame missed capture deadline");
-            const bool expired=std::chrono::steady_clock::now()>=deadline;
+            const bool expired=std::chrono::steady_clock::now()>=deadline
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+                ||trace.expired()
+#endif
+                ;
             const auto decision=wgc_strict_qpc::decide(ready,stamp,started,ended);
             if (decision==wgc_strict_qpc::Decision::frame_after_end) {
                 // This RGB candidate has already been read back and its owned
                 // frame closed. Never emit it, alter QPC, or wait to relabel end.
                 // The same original deadline bounds any next compositor frame.
                 last_future_stamp=stamp;last_future_end=ended;++future_discard_count;
+                stage("future_discard","X",stamp,ended);
                 if (expired) break;
                 continue;
             }
@@ -402,6 +463,11 @@ public:
 };
 
 int main(int argc,char** argv) {
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+    uint64_t trace_sequence=0;
+    std::unique_ptr<StageTraceP0> active_trace;
+    auto failure_trace=[&](){if(active_trace){try{active_trace->emit("failure","X");}catch(...){}}};
+#endif
     try {
         _setmode(_fileno(stdout),_O_BINARY);
         init_apartment(apartment_type::multi_threaded);
@@ -427,6 +493,19 @@ int main(int argc,char** argv) {
                 if (in>>extra) fail("Malformed CLOSE");
                 return 0;
             }
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+            unsigned generation{};uint64_t absolute{},reserve{};
+            if (op!="CAPTURE_STAGE"||!(in>>generation>>ready>>absolute>>reserve)||in>>extra||generation!=frame_count+1||++frame_count>kMaxFrames)
+                fail("Invalid bounded stage capture command");
+            owner.check();
+            auto initial=wgc_stage_p0::budget(ready,absolute,qpc100ns(),reserve);
+            if (!initial.milliseconds) fail("Absolute READY budget invalid before any session creation");
+            active_trace=std::make_unique<StageTraceP0>(StageTraceP0{generation,ready,absolute,initial.work_deadline,trace_sequence});
+            active_trace->emit("command","E");
+            auto current=wgc_stage_p0::budget(ready,absolute,qpc100ns(),reserve);
+            if (!current.milliseconds) fail("Stage trace spent READY work budget");
+            auto command_deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(current.milliseconds);
+#else
             if (op!="CAPTURE"||!(in>>ready>>timeout)||in>>extra||++frame_count>kMaxFrames)
                 fail("Invalid bounded capture command");
             owner.check();
@@ -434,29 +513,64 @@ int main(int argc,char** argv) {
             if (ready>now || now-ready>3*kTicksPerSecond || timeout<1 || timeout>3000)
                 fail("CAPTURE freshness/budget invalid before any session creation");
             auto command_deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(timeout);
+#endif
             uint64_t stamp=0,started=0,ended=0;
             std::vector<uint8_t> rgb;
             // Prototype keeps no WGC session running between READY requests.
             // This deliberately trades startup latency for bounded ownership.
             {
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+                OwnedCapture capture(owner,*active_trace);
+#else
                 OwnedCapture capture(owner);
+#endif
                 capture.open();
                 auto budget=std::chrono::duration_cast<std::chrono::milliseconds>(
                     command_deadline-std::chrono::steady_clock::now()).count();
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+                auto abs_budget=wgc_stage_p0::budget(ready,absolute,qpc100ns(),reserve).milliseconds;
+                budget=std::min(budget,static_cast<decltype(budget)>(abs_budget));
+#endif
                 if (budget<1) fail("WGC session setup missed the READY deadline");
                 rgb=capture.capture(ready,static_cast<unsigned>(budget),stamp,started,ended);
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+                active_trace->emit("session_close","B");
+                capture.close_checked(); // throws on closure error: no END/FRAME
+#endif
             }
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+            active_trace->emit("session_close","E");
+#endif
             owner.check();
-            if (std::chrono::steady_clock::now()>=command_deadline) fail("WGC session teardown missed deadline");
+            if (std::chrono::steady_clock::now()>=command_deadline
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+                ||active_trace->expired()
+#endif
+                ) fail("WGC session teardown missed deadline");
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+            active_trace->emit("emit_frame","B");
+            owner.check();
+            if(active_trace->expired()||std::chrono::steady_clock::now()>=command_deadline)
+                fail("WGC stage trace spent final work deadline");
+#endif
             std::cout<<"FRAME "<<stamp<<" "<<kWidth<<" "<<kHeight<<" "<<rgb.size()<<" "<<started<<" "<<ended<<"\n";
             std::cout.write(reinterpret_cast<char const*>(rgb.data()),static_cast<std::streamsize>(rgb.size()));
             std::cout<<std::flush;
             if (!std::cout) fail("Parent output channel closed");
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+            active_trace->emit("emit_frame","E");active_trace.reset();
+#endif
         }
     } catch (winrt::hresult_error const&) {
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+        failure_trace();
+#endif
         // No system names, user data, or arbitrary window metadata in errors.
         std::cout<<"ERROR WGC API failed\n"<<std::flush;return 4;
     } catch (std::exception const& e) {
+#ifdef OPENSKYDIVE_WGC_STAGE_TRACE_P0
+        failure_trace();
+#endif
         std::cout<<"ERROR "<<e.what()<<"\n"<<std::flush;return 4;
     }
 }

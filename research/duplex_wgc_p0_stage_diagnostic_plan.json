@@ -1,0 +1,114 @@
+{
+  "scope": "Prospective P0 instrumentation-only four exact historical scenes, no live execution authorized or training.",
+  "diagnostic": {
+    "purpose": "qpc_rejection_diagnostic_only",
+    "source_plan_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+    "source_scene_indices_1based": [
+      1,
+      2,
+      11,
+      12
+    ],
+    "source_scene_ids": [
+      "wgc-balanced-train-82000",
+      "wgc-balanced-train-82001",
+      "wgc-balanced-val-128000",
+      "wgc-balanced-val-128001"
+    ],
+    "source_seeds": [
+      82000,
+      82001,
+      128000,
+      128001
+    ],
+    "training_admissible": false
+  },
+  "selected_specs": [
+    {
+      "scene_id": "wgc-balanced-train-82000",
+      "split": "train",
+      "seed": 82000,
+      "layout_family": "left_narrow",
+      "font_family": "Tahoma",
+      "app": "none",
+      "state": "unfocused",
+      "page": 0,
+      "theme": 2,
+      "slider_value": 63,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-82001",
+      "split": "train",
+      "seed": 82001,
+      "layout_family": "left_narrow",
+      "font_family": "Segoe UI",
+      "app": "notepad",
+      "state": "saved",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 33,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-128000",
+      "split": "val",
+      "seed": 128000,
+      "layout_family": "right_narrow",
+      "font_family": "Calibri",
+      "app": "notepad",
+      "state": "ready",
+      "page": 1,
+      "theme": 0,
+      "slider_value": 62,
+      "toggles": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-128001",
+      "split": "val",
+      "seed": 128001,
+      "layout_family": "right_narrow",
+      "font_family": "Calibri",
+      "app": "notes",
+      "state": "busy",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 35,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "stage_helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+  "trace_variant": "wgc_stage_p0_v1",
+  "max_seconds": 14,
+  "parent_ready_timeout_seconds": 3,
+  "response_reserve_100ns": 500000,
+  "strict_parent_qpc_unchanged": true,
+  "source_sha256": {
+    "tools/native_wgc_helper/wgc_owned_helper.cpp": "e28c4642de4a78c6f7de1d2c4cd4c0ffdc1362290d4218d5f897de5445e15d77",
+    "tools/native_wgc_helper/stage_trace_policy.h": "986b237f52cd061980efc937d4e426b034678a990caff5197ad1664d574936fe",
+    "tools/native_wgc_helper/stage_trace_policy_test.cpp": "3d7793be582c46a79029dab3711c74325e2e017701ba56fdf323729563e2e478",
+    "tools/native_wgc_helper/build.ps1": "f5ecd6840f2c499e2fdcb820908c7b9428a373b9d1b1f745be3f352f03973bc4",
+    "openskydive/duplex/wgc_owned_provider.py": "8b0d885499ac9c145b086ed3976a488bc26e24b1793471237c04a25d3ec5fc5b",
+    "openskydive/duplex/wgc_owned_stage_provider.py": "0148f5d926ac269c1be8c0eded83872f84dede1b9e56fb88d7d8a0672d408072",
+    "openskydive/duplex/passive_scene_wgc.py": "b4b41d9a9f309487b370e05b44f161bcc330f0ff1be2a1278baf43e03b97278c",
+    "openskydive/duplex/passive_scene_wgc_tk.py": "9f19f0627f15d44de6dd1d744c48d2d994d5b06b80728437da4668c25d2df15a"
+  },
+  "training_admissible": false,
+  "executed": false
+}

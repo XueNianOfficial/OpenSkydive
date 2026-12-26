@@ -1,0 +1,52 @@
+{
+  "scope": "Offline P0 stage-instrumented helper/provider/collector source and CPU build; no WGC/D3D/session/capture or GPU.",
+  "candidate": {
+    "path": "artifacts/duplex/wgc_owned_bridge_stage_qpc_p0/openskydive_wgc_owned.exe",
+    "sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+    "build_switch": "-StageTraceCandidate",
+    "macros": [
+      "OPENSKYDIVE_WGC_STRICT_QPC_EMISSION=1",
+      "OPENSKYDIVE_WGC_STAGE_TRACE_P0=1"
+    ],
+    "pure_cpp_strict_policy_passes": 4096,
+    "pure_cpp_absolute_deadline_passes": 84,
+    "pure_cpp_checked_close_fault_passes": 5,
+    "independent_api_only_probe_flags_passed": 5,
+    "independent_api_only_probe_capture_item_or_device_created": false
+  },
+  "preserved_original_sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+  "preserved_strict_sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7",
+  "source_sha256": {
+    "tools/native_wgc_helper/wgc_owned_helper.cpp": "e28c4642de4a78c6f7de1d2c4cd4c0ffdc1362290d4218d5f897de5445e15d77",
+    "tools/native_wgc_helper/stage_trace_policy.h": "986b237f52cd061980efc937d4e426b034678a990caff5197ad1664d574936fe",
+    "tools/native_wgc_helper/stage_trace_policy_test.cpp": "3d7793be582c46a79029dab3711c74325e2e017701ba56fdf323729563e2e478",
+    "tools/native_wgc_helper/build.ps1": "f5ecd6840f2c499e2fdcb820908c7b9428a373b9d1b1f745be3f352f03973bc4",
+    "openskydive/duplex/wgc_owned_provider.py": "8b0d885499ac9c145b086ed3976a488bc26e24b1793471237c04a25d3ec5fc5b",
+    "openskydive/duplex/wgc_owned_stage_provider.py": "0148f5d926ac269c1be8c0eded83872f84dede1b9e56fb88d7d8a0672d408072",
+    "openskydive/duplex/passive_scene_wgc.py": "b4b41d9a9f309487b370e05b44f161bcc330f0ff1be2a1278baf43e03b97278c",
+    "openskydive/duplex/passive_scene_wgc_tk.py": "9f19f0627f15d44de6dd1d744c48d2d994d5b06b80728437da4668c25d2df15a"
+  },
+  "prospective_plan_path": "research/duplex_wgc_p0_stage_diagnostic_plan.json",
+  "prospective_plan_sha256": "000cc83b0ecd1fafbeec07e190c25c46ffb74630c8dd78a59a3433fb7c19001c",
+  "stage_context": {
+    "variant": "wgc_stage_p0_v1",
+    "source_plan_sha256": "000cc83b0ecd1fafbeec07e190c25c46ffb74630c8dd78a59a3433fb7c19001c",
+    "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+    "trace_file": "native_stage_trace.jsonl",
+    "trace_manifest": "stage_trace_manifest.json",
+    "diagnostic_only": true,
+    "training_admissible": false
+  },
+  "lifecycle": "Same per-READY owned item/device/framepool/session setup/readback/checked closure; no device reuse, no capture between READY. Fixed bounded stderr numeric stage edges separately drained and durably journaled; no pixels/token/titles. Parent FRAME requires valid durable emit END within original deadline and capture end before reserved work cutoff.",
+  "deadline": "Shared QPC absolute READY deadline, floor/ceil exact known conversion; reserve50ms within original 3s, no parent extension. Native work rechecked before each new non-cleanup call, checked close always before END/FRAME; failure poisons helper.",
+  "diagnostic_limit": "A last open stage indicates boundary where trace stopped, not exact native root cause. Missing/late/overflow/hash/trace failure fails closed. No actual native P0 evidence yet.",
+  "final_cpu_regression": {
+    "passed": 667,
+    "skipped": 28,
+    "seconds": 18.45,
+    "stage_provider_specific": 21,
+    "independent_stage_audit": 52,
+    "prospective_shard_audit": 15
+  },
+  "future_prelaunch_requirement": "Verify all eight source_sha256 pins in the raw P0 plan as well as helper hash, exact selected specs, fresh health/idle and explicit authorization."
+}

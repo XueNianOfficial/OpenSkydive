@@ -59,12 +59,21 @@ def _validate_diagnostic(specs:tuple[SceneSpec,...],diagnostic:dict|None)->None:
     if specs!=expected_specs or diagnostic!=expected:raise ValueError('Malformed fixed WGC diagnostic provenance')
 
 
-def prepare_output(output: Path,run_id: str,helper_sha256: str,specs: tuple[SceneSpec,...],diagnostic:dict|None=None) -> None:
+def _validate_stage_context(helper_sha256:str,stage_context:dict|None)->None:
+    if stage_context is None:return
+    expected={"variant":"wgc_stage_p0_v1","source_plan_sha256":stage_context.get('source_plan_sha256'),
+              "helper_sha256":helper_sha256,"trace_file":"native_stage_trace.jsonl","trace_manifest":"stage_trace_manifest.json",
+              "diagnostic_only":True,"training_admissible":False}
+    if stage_context!=expected or not is_hash(expected['source_plan_sha256']):raise ValueError('Malformed P0 stage instrumentation context')
+
+
+def prepare_output(output: Path,run_id: str,helper_sha256: str,specs: tuple[SceneSpec,...],diagnostic:dict|None=None,stage_context:dict|None=None) -> None:
     if not 1<=len(specs)<=MAX_NATIVE_FRAMES:raise ValueError('WGC prototype frame cap')
-    ctx=context(run_id,helper_sha256);_validate_diagnostic(specs,diagnostic)
+    ctx=context(run_id,helper_sha256);_validate_diagnostic(specs,diagnostic);_validate_stage_context(helper_sha256,stage_context)
     output.mkdir(exist_ok=False);(output/'frames').mkdir();(output/'ack_journal').mkdir()
     plan={**ctx,"planned_count":len(specs),"scenes":[asdict(s) for s in specs]}
     if diagnostic is not None:plan['diagnostic']=diagnostic
+    if stage_context is not None:plan['stage_instrumentation']=stage_context
     _json_new(output/'planned_manifest.json',plan)
 
 
@@ -276,8 +285,23 @@ class AckJournal:
 
 
 def write_result(output: Path,run_id: str,helper_hash: str,specs: tuple[SceneSpec,...],result: CollectionResult,
-                 journal: AckJournal,worker_still_live: bool=False,diagnostic_failed: bool=False,diagnostic:dict|None=None) -> dict:
-    _validate_diagnostic(specs,diagnostic)
+                 journal: AckJournal,worker_still_live: bool=False,diagnostic_failed: bool=False,diagnostic:dict|None=None,stage_context:dict|None=None) -> dict:
+    _validate_diagnostic(specs,diagnostic);_validate_stage_context(helper_hash,stage_context)
+    stage_summary=None
+    if stage_context is not None:
+        try:
+            stage_manifest=output/'stage_trace_manifest.json';stage_trace=output/'native_stage_trace.jsonl'
+            sr=json.loads(stage_manifest.read_text(encoding='utf-8'));trace_bytes=stage_trace.read_bytes()
+            sessions={item.ack.wgc.session_id for item in result.accepted if isinstance(item.ack,WgcCaptureAck)}
+            if (sr.get('run_id')!=run_id or sr.get('helper_sha256')!=helper_hash or sr.get('source_plan_sha256')!=stage_context['source_plan_sha256']
+                    or sr.get('trace_variant')!='wgc_stage_p0_v1' or sr.get('trace_file')!='native_stage_trace.jsonl'
+                    or sr.get('trace_sha256')!=sha256(trace_bytes).hexdigest() or sr.get('record_count')!=sr.get('durable_count')
+                    or sr.get('record_count')!=len(trace_bytes.splitlines()) or (sessions and sessions!={sr.get('session_id')})
+                    or not sr.get('drained') or sr.get('overflow') or sr.get('error') or (result.complete and not sr.get('complete'))):
+                raise ValueError('P0 stage trace absent/incomplete integrity')
+            stage_summary={"manifest_sha256":sha256(stage_manifest.read_bytes()).hexdigest(),"record_count":sr['record_count'],"complete":sr['complete']}
+        except Exception:
+            diagnostic_failed=True;stage_summary={"manifest_sha256":None,"record_count":None,"complete":False}
     reason=result.reason;error=''
     try:journal.flush(result.accepted)
     except Exception as exc:error=f'Accepted journal failure: {type(exc).__name__}: {exc}'
@@ -292,4 +316,5 @@ def write_result(output: Path,run_id: str,helper_hash: str,specs: tuple[SceneSpe
           "worker_still_live_at_shutdown":bool(worker_still_live),"diagnostic_failed":bool(diagnostic_failed),
           "events":[asdict(e) for e in result.events],"unacknowledged_artifact_policy":"Only final verified complete manifest; journal alone is diagnostic"}
     if diagnostic is not None:data['diagnostic']=diagnostic
+    if stage_context is not None:data.update(stage_instrumentation=stage_context,stage_trace=stage_summary)
     _json_new(output/'manifest.json',data);return data

@@ -28,6 +28,7 @@ from .passive_scene_wgc_manifest import select_wgc_capture_plan
 from .passive_scene_tk import TkSceneRenderer,wait_owned_child
 from .passive_scene_wgc import AckJournal,WgcWriterSession,prepare_output,write_result,writer_worker
 from .wgc_owned_provider import HELPNAME,MAX_NATIVE_FRAMES,OwnedWgcProvider
+from .wgc_owned_stage_provider import StageOwnedWgcProvider
 
 JOURNAL_DEADLINE_SECONDS=1.5
 ARM_DEADLINE_SECONDS=5.
@@ -86,10 +87,25 @@ def verified_helper(path: Path,expected_sha256: str) -> Path:
     return resolved
 
 
+def stage_plan_context(specs:tuple[SceneSpec,...],helper_sha256:str,plan_path:Path|None,plan_sha256:str|None,stage_p0:bool)->dict|None:
+    if not stage_p0:
+        if plan_path is not None or plan_sha256 is not None:raise ValueError('P0 source plan requires explicit stage mode')
+        return None
+    if plan_path is None or not is_hash(plan_sha256):raise ValueError('Explicit hash-pinned P0 research plan required')
+    path=plan_path.resolve(strict=True)
+    if not path.is_relative_to((ROOT/'research').resolve()) or not path.is_file() or sha256(path.read_bytes()).hexdigest()!=plan_sha256:
+        raise ValueError('P0 research plan identity mismatch')
+    plan=json.loads(path.read_text(encoding='utf-8'));declared=plan.get('selected_specs',plan.get('scenes'))
+    if (declared!=json.loads(json.dumps([asdict(s) for s in specs])) or plan.get('stage_helper_sha256')!=helper_sha256
+            or plan.get('training_admissible') is not False):raise ValueError('P0 plan scene/helper/diagnostic binding mismatch')
+    return {"variant":"wgc_stage_p0_v1","source_plan_sha256":plan_sha256,"helper_sha256":helper_sha256,
+            "trace_file":"native_stage_trace.jsonl","trace_manifest":"stage_trace_manifest.json","diagnostic_only":True,"training_admissible":False}
+
+
 def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,helper_sha256: str,*,
-                   max_seconds: float,hard_exit_on_stall: bool=False,diagnostic:dict|None=None) -> dict:
+                   max_seconds: float,hard_exit_on_stall: bool=False,diagnostic:dict|None=None,stage_context:dict|None=None) -> dict:
     """Only the separately reviewed, dedicated CLI is permitted to call this live."""
-    validate_wgc_duration(max_seconds,diagnostic is not None)
+    validate_wgc_duration(max_seconds,diagnostic is not None or stage_context is not None)
     if (os.name!='nt' or not 1<=len(specs)<=MAX_NATIVE_FRAMES
             or output.resolve().parent!=OUT.resolve() or output.exists()):
         raise ValueError('WGC run requires fresh scoped output and bounded Windows frame/time limit')
@@ -168,7 +184,7 @@ def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,he
     wt=threading.Thread(target=watchdog,daemon=True,name='wgc-passive-watchdog');lt=threading.Thread(target=sideband,daemon=True,name='wgc-passive-sideband')
     wt.start();logger_started=False
     try:
-        prepare_output(output,run_id,helper_sha256,specs,diagnostic);journal=AckJournal(output,run_id,helper_sha256);mark()
+        prepare_output(output,run_id,helper_sha256,specs,diagnostic,stage_context);journal=AckJournal(output,run_id,helper_sha256);mark()
         lt.start();logger_started=True
         enable_dpi_awareness()
         import tkinter as tk
@@ -211,7 +227,11 @@ def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,he
                 def live_writer():
                     if not passive_live():raise SafetyViolationError('WGC passive session changed')
                     guard.require_live_session()
-                provider=OwnedWgcProvider(helper,guard,expected_helper_sha256=helper_sha256,run_id=run_id,allow_native_capture=True)
+                if stage_context is None:
+                    provider=OwnedWgcProvider(helper,guard,expected_helper_sha256=helper_sha256,run_id=run_id,allow_native_capture=True)
+                else:
+                    provider=StageOwnedWgcProvider(helper,guard,expected_helper_sha256=helper_sha256,run_id=run_id,allow_native_capture=True,
+                                                  trace_output=output,source_plan_sha256=stage_context['source_plan_sha256'])
                 session=WgcWriterSession(provider,output,run_id,helper_sha256,live_writer,stop,status)
                 worker=threading.Thread(target=writer_worker,args=(session,ready_q,ack_q,armed,worker_failed),daemon=True,name='wgc-passive-capture-worker')
                 controller=PassiveController(specs,schedule,time.perf_counter,renderer,ready_q.put_nowait,take_ack,passive_live,finish,
@@ -251,17 +271,18 @@ def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,he
         if journal is None:raise RuntimeError('WGC output preparation failed; no final record')
         assert result is not None
         return write_result(output,run_id,helper_sha256,specs,result,journal,
-                            bool(worker and worker.is_alive()),diagnostic_failed.is_set() or worker_failed.is_set(),diagnostic)
+                            bool(worker and worker.is_alive()),diagnostic_failed.is_set() or worker_failed.is_set(),diagnostic,stage_context)
     finally:
         watchdog_done.set();wt.join(timeout=.3)
 
 
 def run_supervised_wgc(output: Path,train_count: int,val_count: int,max_seconds: float,helper_path: Path,helper_sha256: str,*,balanced_pilot: bool=False,train_seed_base: int|None=None,val_seed_base: int|None=None,
-                       qpc_diagnostic:bool=False,diagnostic_source_sha256:str|None=None):
-    validate_wgc_duration(max_seconds,qpc_diagnostic)
+                       qpc_diagnostic:bool=False,diagnostic_source_sha256:str|None=None,stage_p0:bool=False,stage_plan:Path|None=None,stage_plan_sha256:str|None=None):
+    validate_wgc_duration(max_seconds,qpc_diagnostic or stage_p0)
     if os.name!='nt' or output.resolve().parent!=OUT.resolve() or output.exists():raise ValueError('Invalid bounded WGC supervisor output/time')
     specs,diagnostic=select_wgc_capture_plan(train_count,val_count,balanced_pilot=balanced_pilot,train_seed_base=train_seed_base,val_seed_base=val_seed_base,qpc_diagnostic=qpc_diagnostic,diagnostic_source_sha256=diagnostic_source_sha256)
     if len(specs)>MAX_NATIVE_FRAMES:raise ValueError('WGC prototype frame cap')
+    stage_plan_context(specs,helper_sha256,stage_plan,stage_plan_sha256,stage_p0)
     helper=verified_helper(helper_path,helper_sha256);base=Path(sys._base_executable).resolve()
     if not base.is_file() or base.name.casefold()!='python.exe':raise RuntimeError('Direct base interpreter unavailable')
     token=uuid.uuid4().hex;env=dict(os.environ);env.update({'PYTHONPATH':os.pathsep.join((str(ROOT),sysconfig.get_path('purelib'))),
@@ -271,6 +292,7 @@ def run_supervised_wgc(output: Path,train_count: int,val_count: int,max_seconds:
           '--helper-sha256',helper_sha256,'--worker-parent',str(os.getpid()),'--worker-token',token]
     if balanced_pilot:args.extend(['--balanced-pilot','--train-seed-base',str(train_seed_base),'--val-seed-base',str(val_seed_base)])
     if qpc_diagnostic:args.extend(['--qpc-diagnostic','--diagnostic-source-sha256',str(diagnostic_source_sha256)])
+    if stage_p0:args.extend(['--stage-p0','--stage-plan',str(stage_plan.resolve()),'--stage-plan-sha256',str(stage_plan_sha256)])
     with output.with_name(output.name+'.supervisor.log').open('xb') as log:
         process=subprocess.Popen(args,cwd=ROOT,env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
         return wait_owned_child(process,max_seconds+3)
@@ -281,14 +303,16 @@ def main():
     p.add_argument('--train-count',type=int,default=2);p.add_argument('--val-count',type=int,default=2);p.add_argument('--max-seconds',type=float,default=14)
     p.add_argument('--balanced-pilot',action='store_true');p.add_argument('--train-seed-base',type=int);p.add_argument('--val-seed-base',type=int)
     p.add_argument('--qpc-diagnostic',action='store_true');p.add_argument('--diagnostic-source-sha256')
+    p.add_argument('--stage-p0',action='store_true');p.add_argument('--stage-plan',type=Path);p.add_argument('--stage-plan-sha256')
     p.add_argument('--execute-wgc-native',action='store_true');p.add_argument('--worker-parent',type=int,help=argparse.SUPPRESS);p.add_argument('--worker-token',help=argparse.SUPPRESS);a=p.parse_args()
     if not a.execute_wgc_native:p.error('Explicit reviewed WGC native authorization required')
     if a.worker_parent is None and a.worker_token is None:
-        rc,timed=run_supervised_wgc(a.output,a.train_count,a.val_count,a.max_seconds,a.helper,a.helper_sha256,balanced_pilot=a.balanced_pilot,train_seed_base=a.train_seed_base,val_seed_base=a.val_seed_base,qpc_diagnostic=a.qpc_diagnostic,diagnostic_source_sha256=a.diagnostic_source_sha256)
+        rc,timed=run_supervised_wgc(a.output,a.train_count,a.val_count,a.max_seconds,a.helper,a.helper_sha256,balanced_pilot=a.balanced_pilot,train_seed_base=a.train_seed_base,val_seed_base=a.val_seed_base,qpc_diagnostic=a.qpc_diagnostic,diagnostic_source_sha256=a.diagnostic_source_sha256,stage_p0=a.stage_p0,stage_plan=a.stage_plan,stage_plan_sha256=a.stage_plan_sha256)
         print('WGC_PASSIVE_SUPERVISOR '+json.dumps({'exit_code':rc,'outer_timeout':timed,'manifest':(a.output/'manifest.json').is_file()}),flush=True);raise SystemExit(70 if timed else rc)
     if a.worker_parent!=os.getppid() or not a.worker_token or a.worker_token!=os.environ.pop('OPENSKYDIVE_WGC_COLLECTOR_TOKEN',None):p.error('WGC worker requires exact owning supervisor/token')
     specs,diagnostic=select_wgc_capture_plan(a.train_count,a.val_count,balanced_pilot=a.balanced_pilot,train_seed_base=a.train_seed_base,val_seed_base=a.val_seed_base,qpc_diagnostic=a.qpc_diagnostic,diagnostic_source_sha256=a.diagnostic_source_sha256)
-    result=run_wgc_native(a.output,specs,a.helper,a.helper_sha256,max_seconds=a.max_seconds,hard_exit_on_stall=True,diagnostic=diagnostic)
+    stage_context=stage_plan_context(specs,a.helper_sha256,a.stage_plan,a.stage_plan_sha256,a.stage_p0)
+    result=run_wgc_native(a.output,specs,a.helper,a.helper_sha256,max_seconds=a.max_seconds,hard_exit_on_stall=True,diagnostic=diagnostic,stage_context=stage_context)
     print('WGC_PASSIVE_RESULT '+json.dumps({k:result[k] for k in ('complete','accepted_count','train_frames','val_frames','abort_reason','worker_still_live_at_shutdown')}),flush=True);raise SystemExit(0 if result['complete'] else 2)
 
 if __name__=='__main__':main()

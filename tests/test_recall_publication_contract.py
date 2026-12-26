@@ -536,3 +536,195 @@ def test_paired_v2_rejects_conflicting_online_format_declaration():
         assert e.memory.session.tick == 0 and e.gate.started == 0
 
     asyncio.run(run())
+
+
+def prefetch_wait(e, case):
+    """Synthetic full interval chain: the next encode may precede WAIT completion."""
+    j = e.journal
+    wait = j["actions"][0]["checks"][0]
+    wait.update(at=10, verdict="wait", raw=[0, 1, 0])
+    del wait["mismatch"]
+    j["reads"][-1]["end"] = 9.9
+    src = 5 if case == "jump_generation" else 3
+    generation = 2 if case == "jump_generation" else 1
+    source_start, capture_end = 9.65, 9.8
+    entry, start, end = 9.8, 9.85, 9.95
+    if case in ("reversed", "cache_reversed"):
+        source_start, capture_end = 9.1, 9.2
+        entry, start, end = 9.2, 9.2, 9.3
+    elif case == "entry_reversed":
+        entry = 9.7
+    elif case == "tie":
+        source_start, capture_end = 9.7, 9.8
+        entry = start = end = 9.8
+    original = dict(
+        j["readings"][-1], seq=src, source=src, source_start=source_start,
+        start=start, end=end, entry=entry, generation=generation,
+    )
+    j["readings"].append(original)
+    j["captures"].append(dict(seq=src, start=source_start, end=capture_end))
+    seq = src
+    if case.startswith("cache_"):
+        seq = src + 1
+        entry = 9.9 if case == "cache_entry_reversed" else 9.97
+        cached = dict(original, seq=seq, reason="cache", entry=entry,
+                      start=10, end=10.1)
+        del cached["scores"]
+        j["readings"].append(cached)
+        j["captures"].append(dict(seq=seq, start=9.97, end=10))
+    j["reads"].append(dict(j["reads"][-1], seq=seq, source=src, min_seq=2,
+                           start=10, end=10.4, generation=generation))
+    j["actions"][0]["checks"].append(
+        dict(seq=seq, at=11, verdict="accept", raw=[1, 0, 0], mismatch=0)
+    )
+    j["receipts"][0].update(start=10.5, end=10.6)
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+@pytest.mark.parametrize("bounded", [False, True])
+@pytest.mark.parametrize(
+    ("case", "valid"),
+    [
+        ("reversed", False),
+        ("entry_reversed", False),
+        ("prefetch", True),
+        ("tie", True),
+        ("jump_generation", True),
+        ("cache_reversed", False),
+        ("cache_entry_reversed", False),
+        ("cache_ordered", True),
+    ],
+)
+def test_consumed_publications_follow_same_producer_order(schema, bounded, case, valid):
+    async def run():
+        e = episode(schema, bounded)
+        e.gate.release.set()
+        ticket = e.add()
+        prefetch_wait(e, case)
+        attach(e.journal, schema)
+        pub(e.journal, schema, 2)["published_at"] = 9.8
+        result = await e.memory.consume(ticket, e.journal)
+        assert result == ("committed" if valid else "publication_order")
+        assert e.memory.session.tick == int(valid)
+        assert e.gate.started == int(valid)
+        await e.memory.close_staging()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("bounded", [False, True])
+@pytest.mark.parametrize("conflict", ["producer_end", "inline_closing", "inline_stamp"])
+def test_paired_v2_rejects_inline_evidence_fields(bounded, conflict):
+    async def run():
+        e = episode(PAIRED_PUBLICATION, bounded)
+        e.gate.release.set()
+        ticket = e.add()
+        j = e.journal
+        attach(j, PAIRED_PUBLICATION)
+        if conflict == "producer_end":
+            j["producer_end"] = {"latest": 1, "unpublished": [2]}
+        elif conflict == "inline_closing":
+            j["readings"][-1]["signal_closing"] = True
+        else:
+            # Even apparently consistent inline metadata is the wrong schema.
+            j["readings"][-1]["published_at"] = j["readings"][-1]["end"]
+        assert await e.memory.consume(ticket, j) == "publication_schema"
+        assert e.memory.session.tick == 0 and e.gate.started == 0
+
+    asyncio.run(run())
+
+
+def lifecycle_for(e):
+    return dict(closing_at=e.journal["reads"][-1]["end"] + 0.05,
+                drained_at=e.now, generation=e.journal["reads"][-1]["generation"],
+                latest=e.journal["readings"][-1]["seq"], unpublished=[])
+
+
+@pytest.mark.parametrize("bounded", [False, True])
+@pytest.mark.parametrize("change", ["delete", "drain_time", "latest", "discarded"])
+def test_observed_online_terminal_summary_is_immutable_until_commit(bounded, change):
+    async def run():
+        e = episode(ONLINE_PUBLICATION, bounded)
+        ticket = e.add()
+        j = e.journal
+        attach(j, ONLINE_PUBLICATION)
+        j["producer_end"] = lifecycle_for(e)
+        task = asyncio.create_task(e.memory.consume(ticket, j))
+        try:
+            await until(lambda: e.gate.started == 1)
+            if change == "delete":
+                del j["producer_end"]
+            elif change == "drain_time":
+                j["producer_end"]["drained_at"] += 0.05
+            elif change == "latest":
+                j["producer_end"]["latest"] += 1
+            else:
+                j["producer_end"]["unpublished"].append(3)
+        finally:
+            e.gate.release.set()
+        assert await task == "changed_lifecycle"
+        assert e.memory.session.tick == 0 and e.gate.started == 1
+        await e.memory.close_staging()
+
+    asyncio.run(run())
+
+
+def test_online_lifecycle_first_seen_on_admission_cannot_disappear_afterwards():
+    import threading
+    import torch
+
+    class TwoBarriers:
+        def __init__(self):
+            self.release = [threading.Event(), threading.Event()]
+            self.lock = threading.Lock()
+            self.started = 0
+
+        def __call__(self, scores):
+            with self.lock:
+                index = self.started
+                self.started += 1
+            assert self.release[index].wait(5), "synthetic candidate barrier"
+            return torch.tensor([0.0, 1.0])
+
+    async def run():
+        gate = TwoBarriers()
+        e = Episode(True, gate, memory_type=partial(
+            VerifiedMemory, publication_schema=ONLINE_PUBLICATION
+        ))
+        j = e.journal
+        first_ticket = e.add()
+        attach(j, ONLINE_PUBLICATION)
+        first = asyncio.create_task(e.memory.consume(first_ticket, j))
+        await until(lambda: gate.started == 1)
+        try:
+            second_ticket = e.add()
+            attach(j, ONLINE_PUBLICATION)
+            second = asyncio.create_task(e.memory.consume(second_ticket, j))
+            await until(lambda: e.memory._lane.waiter is not None)
+            # Valid first arrival during the bounded wait, observed on admission.
+            j["producer_end"] = lifecycle_for(e)
+            gate.release[0].set()
+            await until(lambda: gate.started == 2)
+            del j["producer_end"]
+        finally:
+            for event in gate.release:
+                event.set()
+        assert await first == "obsolete"
+        assert await second == "changed_lifecycle"
+        assert e.memory.session.tick == 0
+        await e.memory.close_staging()
+
+    asyncio.run(run())
+
+
+def test_legacy_default_does_not_enable_chain_publication_validation():
+    async def run():
+        e = Episode(False)
+        e.gate.release.set()
+        ticket = e.add()
+        prefetch_wait(e, "reversed")
+        attach(e.journal, ONLINE_PUBLICATION)
+        pub(e.journal, ONLINE_PUBLICATION, 2)["published_at"] = 9.8
+        assert await e.memory.consume(ticket, e.journal) == "committed"
+
+    asyncio.run(run())

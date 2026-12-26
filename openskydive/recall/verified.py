@@ -66,6 +66,31 @@ def _probabilities(values, n):
     return torch.tensor(values, dtype=torch.float32)
 
 
+def _online_lifecycle(journal):
+    """Immutable snapshot of an actual terminal record, if already available."""
+    if "producer_end" not in journal:
+        return None
+    lifecycle = journal["producer_end"]
+    fields = {"closing_at", "drained_at", "generation", "latest", "unpublished"}
+    require(
+        type(lifecycle) is dict and fields == lifecycle.keys(),
+        "publication_lifecycle",
+    )
+    closing_at = number(lifecycle["closing_at"])
+    drained_at = number(lifecycle["drained_at"])
+    latest, final_generation = lifecycle["latest"], lifecycle["generation"]
+    discarded = lifecycle["unpublished"]
+    require(
+        0 <= closing_at <= drained_at
+        and type(latest) is int and latest >= 0
+        and type(final_generation) is int and final_generation >= 0
+        and type(discarded) is list
+        and all(type(s) is int and s > latest for s in discarded)
+        and len(set(discarded)) == len(discarded),
+        "publication_lifecycle",
+    )
+    return closing_at, drained_at, final_generation, latest, tuple(discarded)
+
 def _publication_contract(journal, schema):
     """Fail closed for an explicitly selected producer format.
 
@@ -84,20 +109,27 @@ def _publication_contract(journal, schema):
                      "publication_audit_error"}.intersection(journal),
             "publication_schema",
         )
+        return _online_lifecycle(journal)
     else:
         require(
             journal.get("publication_audit") is True
             and journal.get("publication_schema") == schema
             and journal.get("format") != ONLINE_PUBLICATION
             and "publication" not in journal
-            and "publication_lifecycle" not in journal,
+            and "publication_lifecycle" not in journal
+            and "producer_end" not in journal,
+            "publication_schema",
+        )
+        inline_fields = {"published_at", "signal_generation", "signal_closing", "observed_at"}
+        require(
+            all(not inline_fields.intersection(row) for row in journal["readings"]),
             "publication_schema",
         )
         require("publication_audit_error" not in journal, "publication_unknown")
         require(type(journal.get("publications")) is list, "publication_missing")
 
 
-def _published(journal, row, generation, deadline, schema):
+def _published(journal, row, generation, deadline, schema, lifecycle):
     """Prove an individual published, non-closing observation by its read deadline."""
     seq, source = counter(row["seq"]), counter(row["source"])
     if schema == ONLINE_PUBLICATION:
@@ -127,32 +159,10 @@ def _published(journal, row, generation, deadline, schema):
         closing = pub["closing"]
     require(closing is False and current == generation, "publication_state")
     require(number(row["end"]) <= stamp <= deadline, "publication_time")
-    if schema == ONLINE_PUBLICATION and "producer_end" in journal:
-        # If the existing lifecycle record is available, enforce its real
-        # closing edge. Do not infer one from a terminal reading or a clock.
-        lifecycle = journal["producer_end"]
-        fields = {"closing_at", "drained_at", "generation", "latest", "unpublished"}
-        require(
-            type(lifecycle) is dict and fields <= lifecycle.keys(),
-            "publication_lifecycle",
-        )
-        closing_at = number(lifecycle["closing_at"])
-        drained_at = number(lifecycle["drained_at"])
-        latest, final_generation = lifecycle["latest"], lifecycle["generation"]
-        discarded = lifecycle["unpublished"]
-        require(
-            0 <= closing_at <= drained_at
-            and type(latest) is int and latest >= 0
-            and type(final_generation) is int and final_generation >= 0
-            and type(discarded) is list
-            and all(type(s) is int and s > latest for s in discarded)
-            and len(set(discarded)) == len(discarded),
-            "publication_lifecycle",
-        )
-        # The recorded final latest is the last publication, not a requirement
-        # that every prior read equal it. A known discarded result cannot be
-        # consumed, including as a cached source. The whole-stream disposition
-        # inventory remains the separate archive auditor's responsibility.
+    if lifecycle is not None:
+        closing_at, _, final_generation, latest, discarded = lifecycle
+        # A prior read may be older than the last publication; neither it
+        # nor a cached source can be newer or explicitly discarded.
         require(seq <= latest and seq not in discarded, "publication_lifecycle")
         require(
             stamp <= closing_at and deadline <= closing_at
@@ -160,6 +170,12 @@ def _published(journal, row, generation, deadline, schema):
             "publication_state",
         )
     return seq, source, generation, stamp
+
+
+def _publication_entry(row):
+    entry = number(row.get("entry", row["start"]))
+    require(entry <= number(row["start"]), "publication_order")
+    return entry
 
 def _read(
     journal,
@@ -173,6 +189,7 @@ def _read(
     consumed_after=None,
     publication_schema=None,
     proof=None,
+    lifecycle=None,
 ):
     """Join one consumption to an actual encode, including the cache case."""
     require(counter(seq) > previous, "sequence")
@@ -230,18 +247,32 @@ def _read(
         "encoding_time",
     )
     if publication_schema is not None:
+        reading_entry = _publication_entry(reading)
+        source_entry = _publication_entry(encoded)
         published = _published(
-            journal, reading, gen, number(read["end"]), publication_schema
+            journal, reading, gen, number(read["end"]), publication_schema, lifecycle
         )
-        original = (
-            _published(journal, encoded, gen, number(reading["start"]), publication_schema)
-            if source != seq
-            else published
-        )
+        original = published
+        if source != seq:
+            original = _published(
+                journal, encoded, gen, number(read["end"]), publication_schema, lifecycle
+            )
+            require(original[3] <= reading_entry, "publication_order")
+        if proof:
+            previous_publication = proof[-1][0]
+            # Sequence numbers must advance, but equal rounded timestamps
+            # are possible. A later source may be prefetched before the
+            # previous consumer/check finishes, not before its publication.
+            require(
+                previous_publication[0] < source
+                and previous_publication[3] <= source_entry,
+                "publication_order",
+            )
         # Keep immutable publication/consumption identity for later revalidation.
         proof.append(
             (published, original, read["start"], read["end"],
-             reading["start"], reading["end"], encoded["end"])
+             reading_entry, reading["start"], reading["end"],
+             source_entry, encoded["end"])
         )
     scores = _probabilities(encoded["scores"], CLASSES - 1)
     foreground = scores[len(BUTTONS) : len(BUTTONS) + len(APPS)]
@@ -259,7 +290,7 @@ def validate(journal, ticket, now_ms, *, publication_schema=None):
 
 def _validate(journal, ticket, now_ms, publication_schema):
     """Validate the entire WAIT chain, comparison and ownership; retain strict proof."""
-    _publication_contract(journal, publication_schema)
+    lifecycle = _publication_contract(journal, publication_schema)
     proof = []
     v = ticket.version
     idx = ticket.ordinal
@@ -307,6 +338,7 @@ def _validate(journal, ticket, now_ms, publication_schema):
         counter(issue["generation"]),
         publication_schema=publication_schema,
         proof=proof,
+        lifecycle=lifecycle,
     )
     require(counter(sent["generation"]) >= generation, "sent_generation")
     checks = a["checks"]
@@ -334,6 +366,7 @@ def _validate(journal, ticket, now_ms, publication_schema):
             consumed_after=floor,
             publication_schema=publication_schema,
             proof=proof,
+            lifecycle=lifecycle,
         )
         previous = check["seq"]
         floor = at
@@ -356,7 +389,7 @@ def _validate(journal, ticket, now_ms, publication_schema):
     )
     require(number(receipt["mismatch"]) == mismatch, "comparison_value")
     require(number(receipt["end"]) <= now_ms, "comparison_pending")
-    return scores, tuple(proof)
+    return scores, tuple(proof), lifecycle
 
 
 class VerifiedMemory:
@@ -457,15 +490,20 @@ class VerifiedMemory:
             # Terminal evidence must already be valid on delivery. Waiting must not
             # let an initially truncated journal heal and become an eligible save.
             start = number(self.clock())
-            scores, proof = _validate(journal, ticket, start, schema)
+            scores, proof, lifecycle = _validate(journal, ticket, start, schema)
             if self._lane is not None and self._lane.busy:
                 if not await self._lane.wait_turn() or revision != self.revision:
                     return "obsolete"
                 admitted = number(self.clock())
                 require(admitted >= start, "clock")
-                current, current_proof = _validate(journal, ticket, admitted, schema)
+                current, current_proof, current_lifecycle = _validate(
+                    journal, ticket, admitted, schema
+                )
                 require(torch.equal(scores, current), "changed_observation")
                 require(proof == current_proof, "changed_publication")
+                require(lifecycle is None or lifecycle == current_lifecycle,
+                        "changed_lifecycle")
+                lifecycle = current_lifecycle
                 start = admitted
             # Session.advance creates new hidden tensors. It never mutates its input cache.
             stage = asyncio.to_thread if self._lane is None else self._lane.run
@@ -474,9 +512,13 @@ class VerifiedMemory:
                 return "obsolete"
             end = number(self.clock())
             require(end >= start, "clock")
-            current, current_proof = _validate(journal, ticket, end, schema)
+            current, current_proof, current_lifecycle = _validate(
+                journal, ticket, end, schema
+            )
             require(torch.equal(scores, current), "changed_observation")
             require(proof == current_proof, "changed_publication")
+            require(lifecycle is None or lifecycle == current_lifecycle,
+                    "changed_lifecycle")
         except Rejected as exc:
             return str(exc)
         except (KeyError, IndexError, TypeError, ValueError, OverflowError):

@@ -122,3 +122,43 @@ All twelve follow-up cases pass after the fix; the strict suite is 82/82
 and the broader related CPU suite 319/319. These are synthetic consumer
 contracts, not evidence of a real producer error. No runtime default,
 producer, or historical archive changed.
+
+
+## Review follow-up: producer order and terminal record immutability
+
+A second independent review found three additional synthetic counterexamples
+in `8dc47ba`; none was evidence of a violation in actual archived producer
+records. Both existing publication auditors sequence a producer's completed
+observations in increasing sequence order, with the previous publication at
+or before the next encode entry/start (equal rounded timestamps are possible).
+They do not require the next capture or encode to await the prior WAIT verdict.
+
+The strict consumer now carries that ordering across its own consumed chain:
+the prior consumed publication precedes or equals the next original source's
+encode entry (or start when no separate entry exists), and an original cached
+source must be published before or at the cache entry. It validates any entry
+against its encode start, preserves skipped/advanced sequence numbers and
+nondecreasing generations, and permits valid prefetch before the previous
+read/WAIT finishes and equal timestamps at the clock's recorded resolution.
+Unrelated producer rows remain the responsibility of the full archive audit.
+
+The paired v2 contract rejects the other schema's known inline publication
+fields and `producer_end` rather than trusting two contradicting declarations.
+The online contract snapshots the existing five terminal lifecycle fields
+immutably: a valid record may first appear at admission or final validation,
+but once observed it cannot disappear or change, even if the altered record
+would satisfy the individual timestamp checks. This cannot detect a transient
+change that never reaches a validation point, and is not a lock against
+foreign-thread journal changes.
+
+On the latest main-derived `c0669ec` branch, 48 added synthetic regressions
+reproduced 31 unsafe accepts and 17 passing controls before the repair. All
+48 pass after it: across both schemas and queue modes, reversed publication
+and source/cache entry ordering is rejected, normal prefetch/tied stamps/
+sequence jumps/generation advancement and cache usage remain valid, conflicting
+paired inline fields are rejected, and observed online terminal deletion or
+mutation cannot publish old state. The specific bounded-admission test covers
+first appearance during a wait followed by deletion after physical work
+starts. The old default remains unchanged. Total strict tests 130/130; related
+CPU tests 367/367. No producer, default or real model/desktop/GPU was modified
+or exercised.

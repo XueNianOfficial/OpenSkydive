@@ -104,7 +104,14 @@ def timeline(row, k):
         a = actions[tx["ordinal"]]
         seq = a["checks"][-1]["seq"] if a["checks"] else a["draft_seq"]
         add(d["queued"], seq, version, "回执排队", "worker", d.get("redelivery"))
-        add(d["start"], seq, version, "开始消费回执", "worker")
+        add(
+            d["start"],
+            seq,
+            version,
+            "开始消费回执",
+            "worker",
+            {"receipt_publication_schema": d.get("receipt_publication_schema")},
+        )
         if "computed" in d:
             add(d["computed"], seq, version, "候选记忆计算完成", "worker", d)
         add(
@@ -145,6 +152,13 @@ def timeline(row, k):
 def review(row, summary):
     readings = {o["seq"]: o for o in row["readings"]}
     reads = {r["seq"]: r for r in row["reads"]}
+    forwards = dict(
+        zip(
+            (o["seq"] for o in row["readings"] if o["reason"] != "cache"),
+            row["timings"]["cpu_reader"],
+            strict=True,
+        )
+    )
     shadow = {
         kind: {o["index"]: o for o in outputs}
         for kind, outputs in row["shadow"].items()
@@ -165,6 +179,11 @@ def review(row, summary):
         ]
         queries = row["queries"][i * 2 : i * 2 + 2]
         commands = [q["command"] for q in queries]
+        chain = []
+        if tx["ordinal"] is not None:
+            save = row["actions"][tx["ordinal"]]
+            chain.append(["draft", save["draft_seq"]])
+            chain.extend([c["verdict"], c["seq"]] for c in save["checks"])
         jobs.append(
             {
                 **result["jobs"][i],
@@ -175,6 +194,8 @@ def review(row, summary):
                 "backup": row["schedule"]["backup"],
                 "goal": tx["goal"],
                 "events": events,
+                "receipt_chain": chain,
+                "delivery": tx["delivery"],
                 "outcome": row["outcomes"][i],
                 "targets": result["targets"][i * 2 : i * 2 + 2],
                 "decisions": [row["commands"][idx] for idx in commands],
@@ -198,6 +219,9 @@ def review(row, summary):
             "source": row["captures"][source - 1],
             "prediction": readings[source],
             "published": readings[seq].get("published_at"),
+            "signal_generation": readings[seq].get("signal_generation"),
+            "signal_closing": readings[seq].get("signal_closing"),
+            "reader_forward": forwards[source],
             "read": rd,
         }
     shutdown = None
@@ -219,7 +243,7 @@ def review(row, summary):
 
 def export(name, package=False):
     folder = run_path(name)
-    _, rows, summary = local(name)
+    meta, rows, summary = local(name)
     runs = {row["run"]: review(row, summary) for row in rows}
     payload = {
         "id": name,
@@ -227,6 +251,9 @@ def export(name, package=False):
         "passed": summary["passed"],
         "clicks": summary["clicks"],
         "queries": summary["queries"],
+        "receipt_publication_schema": meta["manifest"].get(
+            "receipt_publication_schema"
+        ),
     }
     data = json.dumps(
         payload, allow_nan=False, ensure_ascii=False, separators=(",", ":")

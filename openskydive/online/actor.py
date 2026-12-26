@@ -7,7 +7,7 @@ from time import perf_counter as now
 
 from ..paired.evidence import require
 from ..recall import COMMANDS, WAIT
-from ..recall.verified import VerifiedMemory
+from ..recall.verified import ONLINE_PUBLICATION, VerifiedMemory
 from ..relay import APPS, BUTTONS
 
 
@@ -71,8 +71,14 @@ async def interrupt_comparison(model, compare, revise, clock, trace):
 class ObservedMemory(VerifiedMemory):
     """Keep the reviewed commit check intact. Instrument only its off-loop candidate."""
 
-    def __init__(self, run, models, clock):
-        super().__init__(run, models.nets["delta"], models.nets["gate"], clock)
+    def __init__(self, run, models, clock, *, publication_schema=None):
+        super().__init__(
+            run,
+            models.nets["delta"],
+            models.nets["gate"],
+            clock,
+            publication_schema=publication_schema,
+        )
         self.loop = asyncio.get_running_loop()
         self.staged = asyncio.Event()
         self.resume = threading.Event()
@@ -126,6 +132,10 @@ class ObservedMemory(VerifiedMemory):
             self.resume.clear()
 
         async def deliver():
+            # Record the actual fixed consumer, including a deliberate None,
+            # and whether shutdown evidence existed at the point of delivery.
+            trace["receipt_publication_schema"] = self._publication_schema
+            trace["live_producer_end"] = "producer_end" in live
             trace["start"] = self.clock()
             result = await self.consume(ticket, live)
             trace.update(end=self.clock(), result=result)
@@ -175,7 +185,7 @@ def foreground(view):
 
 
 class Actor:
-    def __init__(self, name, eyes, dispatch, models):
+    def __init__(self, name, eyes, dispatch, models, *, publication_contract=None):
         self.eyes = eyes
         self.dispatch = dispatch
         self.j = eyes.journal
@@ -186,7 +196,23 @@ class Actor:
         self.j.attempts = []
         self.j.transactions = []
         self.j.queries = []
-        self.memory = ObservedMemory(name, models, self.j.at)
+        schema = None
+        if publication_contract is not None:
+            require(
+                type(publication_contract) is dict
+                and set(publication_contract)
+                == {"format", "publication", "publication_lifecycle"}
+                and publication_contract["format"] == ONLINE_PUBLICATION
+                and publication_contract["publication"] is True
+                and publication_contract["publication_lifecycle"] is True
+                and self.eyes.signal.lifecycle is True,
+                "inconsistent live publication contract",
+            )
+            schema = publication_contract["format"]
+            self.j.format = schema
+            self.j.publication = publication_contract["publication"]
+            self.j.publication_lifecycle = publication_contract["publication_lifecycle"]
+        self.memory = ObservedMemory(name, models, self.j.at, publication_schema=schema)
         self.receipt_model = models.vision.receipt
 
     @property
@@ -232,7 +258,7 @@ class Actor:
         # Keep the actual event-loop lists live until the commit check. Only
         # the capture metadata up to the terminal frame is needed. No RGB I/O.
         j = self.j
-        return {
+        live = {
             **{
                 k: getattr(j, k)
                 for k in (
@@ -250,6 +276,15 @@ class Actor:
                 for f in j.frames
             ],
         }
+        if self.memory._publication_schema is not None:
+            live.update(
+                format=j.format,
+                publication=j.publication,
+                publication_lifecycle=j.publication_lifecycle,
+            )
+            if hasattr(j, "producer_end"):
+                live["producer_end"] = j.producer_end
+        return live
 
     def eligible(self, owner, obs, kind):
         self.eyes.feed.check()

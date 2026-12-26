@@ -12,14 +12,16 @@ from ..paired import ROOT
 from ..paired.evidence import digest, load, require, run_path, write
 from ..paired.publication import verify_publications
 from ..paired.record import verify_rgb
+from ..recall.verified import ONLINE_PUBLICATION
 from . import SEED
 from .audit import check_trace
 from .models import cpu_models
-from .run import order, playback
+from .placement import verify_placement
+from .run import consumer_contract, order, playback
 from .score import report
 
 ARCHIVE = ROOT / "research" / "online"
-FORMAT = "openskydive.online.v1"
+FORMAT = ONLINE_PUBLICATION
 
 
 def check(meta, rows, models=None):
@@ -46,8 +48,16 @@ def check(meta, rows, models=None):
     )
     if models:
         require(m["models"] == models.meta, "wrong local models")
+    contract = consumer_contract(m)
+    schema = contract["format"] if contract is not None else None
     for row, item in zip(rows, m["order"], strict=True):
-        check_trace(row, item)
+        verify_placement(m, row["timings"]["cpu_reader"])
+        check_trace(
+            row,
+            item,
+            publication_schema=schema,
+            trace_receipt_contract=m.get("trace_receipt_contract", False),
+        )
         if m.get("publication"):
             verify_publications(row, lifecycle=m.get("publication_lifecycle", False))
         else:

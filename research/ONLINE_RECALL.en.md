@@ -66,6 +66,10 @@ A post hoc split by execution order keeps pairs intact, with eight sessions and 
 
 Two successful commits exceeded 30 ms. In `s008/delay`, candidate work accounted for 163.2530 of 166.6637 ms. In `s013/clean`, 38.3614 of 40.6277 ms elapsed before consumption started. Both remain in the [session, role and commit breakdown](online/memory03-diagnostics.json).
 
+## Optional publication checks at receipt consumption
+
+The default consumer is unchanged. The [paired follow-up](ONLINE_PUBLICATION_PROTOCOL.en.md) records publication and shutdown in both conditions. Only `--verify-publication` passes `ONLINE_PUBLICATION` to the consumer. It explicitly includes the format and both enabled flags in live evidence and logs the selected mode on every ticket. The event loop keeps its actual prediction, read, action and request lists live through candidate return. Offline checks add the final lifecycle after drain. The separate Windows option `--cpu-placement` samples efficiency classes and logical processor equality at both endpoints of each Reader forward without changing scheduling. Historical logs retain their original fields.
+
 ## Evidence and reproduction
 
 | Batch | Purpose | Actual navigation | Evidence |

@@ -22,6 +22,7 @@ if TYPE_CHECKING:
 import numpy as np
 
 from . import ARENA_H, ARENA_W, ARENA_X, ARENA_Y
+from .guard_diagnostics import GuardReason, failure_detail, failure_summary, guard_reason
 from .passive_scene_runner import (
     FULL_H, WITNESS_H, AcceptedScene, CaptureAck, CaptureFailure, CollectionResult,
     ReadyScene, SceneSpec, canonical_json, decode_visual_witness, frame_ref, is_hash,
@@ -167,6 +168,7 @@ class WgcWriterSession:
         self.provider,self.output,self.run_id,self.helper_hash=provider,output,run_id,helper_hash
         self.require_live,self.stopped,self.status,self.now=require_live,stopped,status,now
         self.armed=False;self.closed=False;self.poisoned=False;self.last_generation=0;self.last_qpc=-1
+        self.terminal_guard_reason:GuardReason|None=None
         self.session_id=None;self.owner=None;self.pulse_attestor=pulse_attestor
         self.shard_assignment,self.shard_specs=shard_assignment,shard_specs
         context(run_id,helper_hash,shard_assignment)
@@ -251,19 +253,20 @@ def writer_worker(session: WgcWriterSession,ready_queue: queue.Queue,ack_queue: 
             except Exception as exc:
                 if isinstance(exc,WgcQpcRejection):session.status('provider_qpc_rejection',ready.generation,exc.diagnostic_record())
                 elif isinstance(exc,WgcHelperFutureTimeout):session.status('provider_helper_future_rejection',ready.generation,exc.diagnostic_record())
-                session.status('provider_failure',ready.generation,f'{type(exc).__name__}: {exc}'[:240])
-                ack=CaptureFailure(ready.generation,f'{type(exc).__name__}: {exc}'[:240])
+                session.status('provider_failure',ready.generation,failure_detail(exc))
+                ack=CaptureFailure(ready.generation,failure_summary(exc))
             if session.stopped.is_set():return
             try:ack_queue.put_nowait(ack)
             except queue.Full:raise RuntimeError('WGC ACK queue overflow')
             session.status('ack_queued',ready.generation,'failure' if isinstance(ack,CaptureFailure) else 'candidate')
             if isinstance(ack,CaptureFailure):return
     except Exception as exc:
-        session.status('writer_failure',session.last_generation,f'{type(exc).__name__}: {exc}'[:240]);failed.set()
+        session.terminal_guard_reason=guard_reason(exc)
+        session.status('writer_failure',session.last_generation,failure_detail(exc));failed.set()
     finally:
         try:session.close()
         except Exception as exc:
-            session.status('provider_close_failure',session.last_generation,f'{type(exc).__name__}: {exc}'[:240]);failed.set()
+            session.status('provider_close_failure',session.last_generation,failure_detail(exc));failed.set()
 
 
 def accepted_record(item: AcceptedScene) -> dict:

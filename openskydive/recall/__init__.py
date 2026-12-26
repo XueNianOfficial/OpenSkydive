@@ -8,7 +8,6 @@ from torch.nn import functional as F
 
 from ..continuum.policy import D, RecurrentBlock
 from ..relay import APPS, BUTTONS
-from ..relay.model import Reader, read_grid, shrink
 
 OUT = Path(__file__).resolve().parents[2] / "artifacts" / "recall"
 KINDS = ("frame", "gru", "transformer", "hybrid")
@@ -26,6 +25,8 @@ WAIT = len(APPS)
 
 
 def observe(reader, rgb):
+    from ..relay.model import read_grid, shrink
+
     # No simulator metadata or crop enters the policy.
     x = torch.from_numpy(shrink(rgb)).unsqueeze(0)
     scores, cells = read_grid(reader(x))
@@ -33,6 +34,8 @@ def observe(reader, rgb):
 
 
 def load_reader(path):
+    from ..relay.model import Reader
+
     net = Reader()
     net.load_state_dict(
         torch.load(path, map_location="cpu", weights_only=True)["reader"]

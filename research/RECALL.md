@@ -1,6 +1,6 @@
 # Recall · 暂停期间，什么信息值得写入记忆
 
-[连续改写与改口](./RECALL_DENSE.md) · [操作回执与记忆写入](./RECALL_RECEIPTS.md) · 简体中文 · [English](./RECALL.en.md) · [实验代码](../openskydive/recall/) · [测试](../tests/test_recall.py)
+[多名称记忆](./RECALL_ALIASES.md) · [派发复核](./RECALL_AUDIT.md) · [连续改写与改口](./RECALL_DENSE.md) · [操作回执与记忆写入](./RECALL_RECEIPTS.md) · 简体中文 · [English](./RECALL.en.md) · [实验代码](../openskydive/recall/) · [测试](../tests/test_recall.py)
 
 **结论**　在这组双窗口任务上，先控制记忆的写入时机，再决定是否增加模型复杂度。暂停期间每帧都改写隐状态会损害长程回忆。只在新指令到达时写入，三种时序模型都明显改善。画面本身也可能改变计划，第二组实验用学习到的视觉信号触发额外写入。
 

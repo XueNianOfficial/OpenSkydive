@@ -1,5 +1,7 @@
 # Flow · 单速与纯事件调度的同预算专训对照
 
+后续[任务恢复实验](FLOW_RESUME.md)复现了双改口失败，并测试了慢状态栈、遮挡和事件误判。
+
 [原多速率实验](./FLOW_MULTIRATE.md) · [本次实现](../openskydive/flow/multirate_control.py) · [逐帧输出](./flow/multirate_control.json) · [测试](../tests/test_flow_multirate_control.py)
 
 **专训使单速模型在 64 帧上追近纯事件模型。较长的固定流程仍有明显差距，但多一次改口就能让纯事件模型的恢复全部失败。**

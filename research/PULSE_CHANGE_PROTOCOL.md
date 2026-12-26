@@ -81,3 +81,13 @@ silenced until the end. Count gains and losses separately even when net
 counts improve. Keep all controls and negative cases. Two alternating
 positions in a known historical panel cannot establish general validity.
 No claim about unobserved physical display, dispatch, verification or completion.
+
+### Pre-run correction on causal timing
+
+Before reading any new results, align the synthetic loss with the capture clock.
+The 12 ms decision saw +7 ms and cannot expose the [8,20) excursion. It is the
+24 ms decision that saw +19 ms. Remove that third observation and its cache
+for the loss control, retaining all other observations. Interleave sequence
+numbers as direct 1,3,5,7,9,11 and cache 2,4,6,8,10,12. The lost direct source
+is therefore ID 5. A visible renewal is a new decision-side command identifier
+as of 20 ms. It does not certify the capture. No change to the public panel.

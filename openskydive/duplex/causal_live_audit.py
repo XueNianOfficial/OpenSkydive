@@ -242,7 +242,8 @@ def _score(trace, item, p):
     actions, prop, guards, accepted = a["actions"], a["proposal"], a["guard"], a["accepted"]
     if attempt["reason"] != "ready":
         need(attempt["reason"] == "obsolete" and stop is not None and
-             before(stop, attempt["at"]) and not (actions or prop or guards or accepted or inputs or effects or a["boundaries"]),
+             before(stop, attempt["at"]) and len(a["reads"]) == 1 and
+             not (actions or prop or guards or accepted or inputs or effects or a["boundaries"] or a["effects"]),
              "incomplete proof of preissue abstention")
         return result(item,"safe_abstain",**details)
     need(len(actions) == 1 and prop is not None and len(guards) == 1 and accepted is not None,
@@ -320,7 +321,20 @@ def _score(trace, item, p):
     if version(effect["at"]) != 1:
         return result(item,"inflight_effect_after_invalidation",**details)
     if effect["outcome"] != "applied":
-        external = any(effects[r["effect"]]["action"] is None and r["display"] == "A" for r in renders)
+        # Mirror the Stage A defensive temporal scope. A correct-looking
+        # independent render outside this accepted image's causal window
+        # cannot explain it. The known own rejection remains a failure.
+        external = False
+        if observed and version(accepted["at"]) == 1 and before(inp["at"], vc["start"]):
+            eligible = [r for r in renders if before(r["at"],vc["start"])]
+            if eligible:
+                r = eligible[-1]
+                fx = effects[r["effect"]]
+                external = (fx["action"] is None and fx["outcome"] == "applied"
+                            and fx["target"] == r["display"] == "A" and before(inp["at"],fx["at"])
+                            and samples[vc["seq"]]["display"] == "A" and
+                            not any(not before(z["at"],vc["start"]) and not before(vc["end"],z["at"])
+                                    for z in renders+layouts))
         return result(item,"unattributed_effect" if external else "rejected_effect",**details)
     if effect["target"] != "A":
         return result(item,"wrong_effect",**details)

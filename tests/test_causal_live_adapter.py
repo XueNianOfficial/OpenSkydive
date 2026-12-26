@@ -160,11 +160,16 @@ def test_frozen_additional_cases(record,name):
         evt(t,"render")["at"]=middle(c["start"],sample["at"])
         o["events"].sort(key=lambda e:e["at"])
     elif name=="stop_before_final_accept":
+        # Move the actual frozen stop phase's invalidation later, rather
+        # than inserting a stop into a phase contract that forbids one.
+        t,i=get(record,"posteffect_stop"); a=t["actor"]
         stop=middle(a["reads"][a["accepted"]["read"]]["end"],a["accepted"]["at"])
         a["requests"][0].update(end=stop,invalidated_at=stop)
-        a["requests"].append({"version":2,"purpose":"virtual_stop","submitted_at":stop,
-                              "registered_at":stop,"invalidated_at":None})
-        a["demands"]=[d for d in a["demands"] if d[0]<stop]+[[stop,2,None]]
+        a["requests"][1].update(submitted_at=stop,registered_at=stop)
+        a["demands"]=[d for d in a["demands"] if d[1]==1]+[[stop,2,None]]
+        for reading in a["readings"]:
+            prior=[d for d in a["demands"] if d[0]<=reading["entry"]]
+            reading["version_at_entry"],reading["goal_at_entry"]=prior[-1][1:] if prior else [0,None]
         a["accepted"]["version_at_return"]=2
         expected="unverified_effect"
     elif name=="actor_complete_missing":
@@ -197,3 +202,41 @@ def test_frozen_additional_cases(record,name):
     else:
         raise AssertionError(name)
     assert status(t,i)==expected,name
+
+
+def test_external_diagnostic_cannot_explain_an_earlier_or_overwritten_capture(record):
+    # A later uncorrelated render need not be the source of an accepted view.
+    # Keep all samples consistent with the external effect's pixel commit,
+    # and move only its independent render ACK after actual acceptance.
+    t,i=get(record,"external_render")
+    assert status(t,i)=="unattributed_effect"
+    a=t["actor"]
+    ack=evt(t,"render")
+    ack["at"]=middle(a["accepted"]["at"],a["accepted"]["return_at"])
+    t["oracle"]["events"].sort(key=lambda e:e["at"])
+    assert status(t,i)=="rejected_effect"
+    # Two independent render ACKs of the same goal are not equivalent to
+    # unique evidence that one of them explained a crossing capture.
+    t,i=get(record,"external_render"); a=t["actor"]
+    c=a["captures"][a["accepted"]["seq"]-1]
+    sample=next(z for z in t["oracle"]["events"] if z["kind"]=="sample" and z["seq"]==c["seq"])
+    t1=middle(c["start"],sample["at"]); t2=middle(t1,sample["at"])
+    id=t["run"]+"/unrelated"
+    add(t,dict(kind="effect",at=t1,id=id,input=None,action=None,target="A",outcome="applied"),
+          dict(kind="render",at=t2,id=t["run"]+"/unrelated-ack",effect=id,display="A"))
+    assert status(t,i)=="rejected_effect"
+
+
+def test_wrong_phase_stop_mutation_retained_as_uncertified_source_mismatch(record):
+    # The first authored mutation used stable even though its frozen phase
+    # explicitly disallows a stop. Preserve that exact negative fixture
+    # separately from the coherent posteffect_stop temporal test.
+    t,i=get(record,"stable"); a=t["actor"]
+    stop=middle(a["reads"][a["accepted"]["read"]]["end"],a["accepted"]["at"])
+    a["requests"][0].update(end=stop,invalidated_at=stop)
+    a["requests"].append({"version":2,"purpose":"virtual_stop","submitted_at":stop,
+                          "registered_at":stop,"invalidated_at":None})
+    a["demands"]=[d for d in a["demands"] if d[0]<stop]+[[stop,2,None]]
+    a["accepted"]["version_at_return"]=2
+    r=audit_trace(pin(t),i,P)
+    assert r["status"]=="unknown" and "wrong frozen stop condition" in r["reason"]

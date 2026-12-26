@@ -1,0 +1,3210 @@
+{
+  "definition": "Post hoc. Ordered [paced, priority]; same seed, duration, pair and window. Pixel includes crossing captures. Prediction time only.",
+  "archive_sha256": "fb13bc1a1f5b2ecc8fa691ad2756b7bac8beec11bec7894c23b62f8be5397fd9",
+  "timer": "wall",
+  "max_absolute_gap_ns": 1500000,
+  "results": {
+    "40": {
+      "all": {
+        "pairs": 48,
+        "both_busy": 48,
+        "absolute_gap_ms_p50_p95": [
+          0.158,
+          0.531
+        ],
+        "strict": {
+          "paced": 20,
+          "priority": 29,
+          "both": 15,
+          "paced_only": 5,
+          "priority_only": 14,
+          "neither": 14,
+          "priority_minus_paced": 9
+        },
+        "pixel": {
+          "paced": 26,
+          "priority": 48,
+          "both": 26,
+          "paced_only": 0,
+          "priority_only": 22,
+          "neither": 0,
+          "priority_minus_paced": 22
+        },
+        "by_seed": {
+          "7650": {
+            "pairs": 16,
+            "strict": {
+              "paced": 9,
+              "priority": 9,
+              "both": 6,
+              "paced_only": 3,
+              "priority_only": 3,
+              "neither": 4,
+              "priority_minus_paced": 0
+            },
+            "pixel": {
+              "paced": 11,
+              "priority": 16,
+              "both": 11,
+              "paced_only": 0,
+              "priority_only": 5,
+              "neither": 0,
+              "priority_minus_paced": 5
+            }
+          },
+          "7654": {
+            "pairs": 16,
+            "strict": {
+              "paced": 5,
+              "priority": 9,
+              "both": 3,
+              "paced_only": 2,
+              "priority_only": 6,
+              "neither": 5,
+              "priority_minus_paced": 4
+            },
+            "pixel": {
+              "paced": 7,
+              "priority": 16,
+              "both": 7,
+              "paced_only": 0,
+              "priority_only": 9,
+              "neither": 0,
+              "priority_minus_paced": 9
+            }
+          },
+          "7658": {
+            "pairs": 16,
+            "strict": {
+              "paced": 6,
+              "priority": 11,
+              "both": 6,
+              "paced_only": 0,
+              "priority_only": 5,
+              "neither": 5,
+              "priority_minus_paced": 5
+            },
+            "pixel": {
+              "paced": 8,
+              "priority": 16,
+              "both": 8,
+              "paced_only": 0,
+              "priority_only": 8,
+              "neither": 0,
+              "priority_minus_paced": 8
+            }
+          }
+        }
+      },
+      "matched": {
+        "pairs": 48,
+        "both_busy": 48,
+        "absolute_gap_ms_p50_p95": [
+          0.158,
+          0.531
+        ],
+        "strict": {
+          "paced": 20,
+          "priority": 29,
+          "both": 15,
+          "paced_only": 5,
+          "priority_only": 14,
+          "neither": 14,
+          "priority_minus_paced": 9
+        },
+        "pixel": {
+          "paced": 26,
+          "priority": 48,
+          "both": 26,
+          "paced_only": 0,
+          "priority_only": 22,
+          "neither": 0,
+          "priority_minus_paced": 22
+        },
+        "by_seed": {
+          "7650": {
+            "pairs": 16,
+            "strict": {
+              "paced": 9,
+              "priority": 9,
+              "both": 6,
+              "paced_only": 3,
+              "priority_only": 3,
+              "neither": 4,
+              "priority_minus_paced": 0
+            },
+            "pixel": {
+              "paced": 11,
+              "priority": 16,
+              "both": 11,
+              "paced_only": 0,
+              "priority_only": 5,
+              "neither": 0,
+              "priority_minus_paced": 5
+            }
+          },
+          "7654": {
+            "pairs": 16,
+            "strict": {
+              "paced": 5,
+              "priority": 9,
+              "both": 3,
+              "paced_only": 2,
+              "priority_only": 6,
+              "neither": 5,
+              "priority_minus_paced": 4
+            },
+            "pixel": {
+              "paced": 7,
+              "priority": 16,
+              "both": 7,
+              "paced_only": 0,
+              "priority_only": 9,
+              "neither": 0,
+              "priority_minus_paced": 9
+            }
+          },
+          "7658": {
+            "pairs": 16,
+            "strict": {
+              "paced": 6,
+              "priority": 11,
+              "both": 6,
+              "paced_only": 0,
+              "priority_only": 5,
+              "neither": 5,
+              "priority_minus_paced": 5
+            },
+            "pixel": {
+              "paced": 8,
+              "priority": 16,
+              "both": 8,
+              "paced_only": 0,
+              "priority_only": 8,
+              "neither": 0,
+              "priority_minus_paced": 8
+            }
+          }
+        }
+      },
+      "excluded": {
+        "pairs": 0,
+        "both_busy": 0,
+        "absolute_gap_ms_p50_p95": null,
+        "strict": {
+          "paced": 0,
+          "priority": 0,
+          "both": 0,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "pixel": {
+          "paced": 0,
+          "priority": 0,
+          "both": 0,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "by_seed": {}
+      }
+    },
+    "75": {
+      "all": {
+        "pairs": 48,
+        "both_busy": 48,
+        "absolute_gap_ms_p50_p95": [
+          0.143,
+          0.693
+        ],
+        "strict": {
+          "paced": 29,
+          "priority": 31,
+          "both": 16,
+          "paced_only": 13,
+          "priority_only": 15,
+          "neither": 4,
+          "priority_minus_paced": 2
+        },
+        "pixel": {
+          "paced": 48,
+          "priority": 48,
+          "both": 48,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "by_seed": {
+          "7650": {
+            "pairs": 16,
+            "strict": {
+              "paced": 11,
+              "priority": 9,
+              "both": 6,
+              "paced_only": 5,
+              "priority_only": 3,
+              "neither": 2,
+              "priority_minus_paced": -2
+            },
+            "pixel": {
+              "paced": 16,
+              "priority": 16,
+              "both": 16,
+              "paced_only": 0,
+              "priority_only": 0,
+              "neither": 0,
+              "priority_minus_paced": 0
+            }
+          },
+          "7654": {
+            "pairs": 16,
+            "strict": {
+              "paced": 11,
+              "priority": 9,
+              "both": 5,
+              "paced_only": 6,
+              "priority_only": 4,
+              "neither": 1,
+              "priority_minus_paced": -2
+            },
+            "pixel": {
+              "paced": 16,
+              "priority": 16,
+              "both": 16,
+              "paced_only": 0,
+              "priority_only": 0,
+              "neither": 0,
+              "priority_minus_paced": 0
+            }
+          },
+          "7658": {
+            "pairs": 16,
+            "strict": {
+              "paced": 7,
+              "priority": 13,
+              "both": 5,
+              "paced_only": 2,
+              "priority_only": 8,
+              "neither": 1,
+              "priority_minus_paced": 6
+            },
+            "pixel": {
+              "paced": 16,
+              "priority": 16,
+              "both": 16,
+              "paced_only": 0,
+              "priority_only": 0,
+              "neither": 0,
+              "priority_minus_paced": 0
+            }
+          }
+        }
+      },
+      "matched": {
+        "pairs": 48,
+        "both_busy": 48,
+        "absolute_gap_ms_p50_p95": [
+          0.143,
+          0.693
+        ],
+        "strict": {
+          "paced": 29,
+          "priority": 31,
+          "both": 16,
+          "paced_only": 13,
+          "priority_only": 15,
+          "neither": 4,
+          "priority_minus_paced": 2
+        },
+        "pixel": {
+          "paced": 48,
+          "priority": 48,
+          "both": 48,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "by_seed": {
+          "7650": {
+            "pairs": 16,
+            "strict": {
+              "paced": 11,
+              "priority": 9,
+              "both": 6,
+              "paced_only": 5,
+              "priority_only": 3,
+              "neither": 2,
+              "priority_minus_paced": -2
+            },
+            "pixel": {
+              "paced": 16,
+              "priority": 16,
+              "both": 16,
+              "paced_only": 0,
+              "priority_only": 0,
+              "neither": 0,
+              "priority_minus_paced": 0
+            }
+          },
+          "7654": {
+            "pairs": 16,
+            "strict": {
+              "paced": 11,
+              "priority": 9,
+              "both": 5,
+              "paced_only": 6,
+              "priority_only": 4,
+              "neither": 1,
+              "priority_minus_paced": -2
+            },
+            "pixel": {
+              "paced": 16,
+              "priority": 16,
+              "both": 16,
+              "paced_only": 0,
+              "priority_only": 0,
+              "neither": 0,
+              "priority_minus_paced": 0
+            }
+          },
+          "7658": {
+            "pairs": 16,
+            "strict": {
+              "paced": 7,
+              "priority": 13,
+              "both": 5,
+              "paced_only": 2,
+              "priority_only": 8,
+              "neither": 1,
+              "priority_minus_paced": 6
+            },
+            "pixel": {
+              "paced": 16,
+              "priority": 16,
+              "both": 16,
+              "paced_only": 0,
+              "priority_only": 0,
+              "neither": 0,
+              "priority_minus_paced": 0
+            }
+          }
+        }
+      },
+      "excluded": {
+        "pairs": 0,
+        "both_busy": 0,
+        "absolute_gap_ms_p50_p95": null,
+        "strict": {
+          "paced": 0,
+          "priority": 0,
+          "both": 0,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "pixel": {
+          "paced": 0,
+          "priority": 0,
+          "both": 0,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "by_seed": {}
+      }
+    }
+  },
+  "windows": [
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        40343900,
+        40166100
+      ],
+      "gap_ns": -177800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        40234500,
+        40352300
+      ],
+      "gap_ns": 117800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        40526700,
+        40406100
+      ],
+      "gap_ns": -120600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        40367200,
+        40486000
+      ],
+      "gap_ns": 118800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        40575300,
+        40420000
+      ],
+      "gap_ns": -155300,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        40747500,
+        41014300
+      ],
+      "gap_ns": 266800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        40434900,
+        40659800
+      ],
+      "gap_ns": 224900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        40398700,
+        40654700
+      ],
+      "gap_ns": 256000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        41338600,
+        40247100
+      ],
+      "gap_ns": -1091500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        41119500,
+        40721900
+      ],
+      "gap_ns": -397600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        40435800,
+        40270200
+      ],
+      "gap_ns": -165600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        40694100,
+        40318000
+      ],
+      "gap_ns": -376100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        40587300,
+        40530100
+      ],
+      "gap_ns": -57200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        40564900,
+        40369400
+      ],
+      "gap_ns": -195500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        40384300,
+        40328100
+      ],
+      "gap_ns": -56200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        40689500,
+        40300800
+      ],
+      "gap_ns": -388700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        75646500,
+        75254700
+      ],
+      "gap_ns": -391800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        75489700,
+        75440700
+      ],
+      "gap_ns": -49000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        75237100,
+        75274100
+      ],
+      "gap_ns": 37000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        75604200,
+        75673600
+      ],
+      "gap_ns": 69400,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        75402800,
+        75707800
+      ],
+      "gap_ns": 305000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        75559600,
+        75359800
+      ],
+      "gap_ns": -199800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        75687500,
+        75493300
+      ],
+      "gap_ns": -194200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        75457100,
+        75203000
+      ],
+      "gap_ns": -254100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        76301900,
+        75526100
+      ],
+      "gap_ns": -775800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        75498500,
+        75436600
+      ],
+      "gap_ns": -61900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        75440500,
+        75283400
+      ],
+      "gap_ns": -157100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        75708200,
+        75618700
+      ],
+      "gap_ns": -89500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        75447500,
+        75929000
+      ],
+      "gap_ns": 481500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        75586500,
+        75301500
+      ],
+      "gap_ns": -285000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        75383700,
+        75642600
+      ],
+      "gap_ns": 258900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        75561300,
+        75460900
+      ],
+      "gap_ns": -100400,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        40787600,
+        40648900
+      ],
+      "gap_ns": -138700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        40700500,
+        40661500
+      ],
+      "gap_ns": -39000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        40788300,
+        40721200
+      ],
+      "gap_ns": -67100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        40430700,
+        40264000
+      ],
+      "gap_ns": -166700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        40381900,
+        40809500
+      ],
+      "gap_ns": 427600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        40232200,
+        40520100
+      ],
+      "gap_ns": 287900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        40598500,
+        40702700
+      ],
+      "gap_ns": 104200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        40642100,
+        40704700
+      ],
+      "gap_ns": 62600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        40624200,
+        40743900
+      ],
+      "gap_ns": 119700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        40413500,
+        40694200
+      ],
+      "gap_ns": 280700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        40756900,
+        40570900
+      ],
+      "gap_ns": -186000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        40536000,
+        40468200
+      ],
+      "gap_ns": -67800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        40866100,
+        40662800
+      ],
+      "gap_ns": -203300,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        40666300,
+        40711400
+      ],
+      "gap_ns": 45100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        40462500,
+        40442300
+      ],
+      "gap_ns": -20200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        40550800,
+        40364400
+      ],
+      "gap_ns": -186400,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        75284400,
+        75316200
+      ],
+      "gap_ns": 31800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        75574500,
+        75384900
+      ],
+      "gap_ns": -189600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        75882000,
+        75559100
+      ],
+      "gap_ns": -322900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        75718800,
+        75948300
+      ],
+      "gap_ns": 229500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        75728200,
+        75678300
+      ],
+      "gap_ns": -49900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        75613700,
+        75534600
+      ],
+      "gap_ns": -79100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        75232300,
+        75338100
+      ],
+      "gap_ns": 105800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        75367000,
+        75369200
+      ],
+      "gap_ns": 2200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        75622600,
+        75605800
+      ],
+      "gap_ns": -16800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        75441500,
+        75308800
+      ],
+      "gap_ns": -132700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        75506500,
+        75635400
+      ],
+      "gap_ns": 128900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        75517900,
+        75531600
+      ],
+      "gap_ns": 13700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        75719100,
+        76292000
+      ],
+      "gap_ns": 572900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        76032900,
+        75275000
+      ],
+      "gap_ns": -757900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        75451900,
+        75419200
+      ],
+      "gap_ns": -32700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        75309500,
+        75672400
+      ],
+      "gap_ns": 362900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        40442400,
+        40359600
+      ],
+      "gap_ns": -82800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        40622000,
+        40746600
+      ],
+      "gap_ns": 124600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        40499100,
+        40639600
+      ],
+      "gap_ns": 140500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        40583200,
+        40564600
+      ],
+      "gap_ns": -18600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        40850700,
+        40700800
+      ],
+      "gap_ns": -149900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        40197700,
+        40857700
+      ],
+      "gap_ns": 660000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        40981500,
+        41568200
+      ],
+      "gap_ns": 586700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        40283200,
+        40515700
+      ],
+      "gap_ns": 232500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        40513300,
+        40394800
+      ],
+      "gap_ns": -118500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        40672800,
+        40375000
+      ],
+      "gap_ns": -297800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        40428800,
+        40488600
+      ],
+      "gap_ns": 59800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        40609300,
+        40700200
+      ],
+      "gap_ns": 90900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        40715300,
+        40562100
+      ],
+      "gap_ns": -153200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        40643600,
+        40254800
+      ],
+      "gap_ns": -388800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        40844500,
+        40683400
+      ],
+      "gap_ns": -161100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        40570100,
+        40403300
+      ],
+      "gap_ns": -166800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        75517900,
+        75593700
+      ],
+      "gap_ns": 75800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        75233000,
+        75789100
+      ],
+      "gap_ns": 556100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        75413000,
+        75319600
+      ],
+      "gap_ns": -93400,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        75275900,
+        75425900
+      ],
+      "gap_ns": 150000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        75685000,
+        75560900
+      ],
+      "gap_ns": -124100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        75483800,
+        75347100
+      ],
+      "gap_ns": -136700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        75267200,
+        75587000
+      ],
+      "gap_ns": 319800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        76444200,
+        75615600
+      ],
+      "gap_ns": -828600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        75430000,
+        75433200
+      ],
+      "gap_ns": 3200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        75435000,
+        75653000
+      ],
+      "gap_ns": 218000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        75674400,
+        75637700
+      ],
+      "gap_ns": -36700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        75216800,
+        75549600
+      ],
+      "gap_ns": 332800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        75494300,
+        75296500
+      ],
+      "gap_ns": -197800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        75587000,
+        75491300
+      ],
+      "gap_ns": -95700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        75474200,
+        75441600
+      ],
+      "gap_ns": -32600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        75574100,
+        75754800
+      ],
+      "gap_ns": 180700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "pixel": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ]
+    }
+  ]
+}

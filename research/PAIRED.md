@@ -77,6 +77,8 @@ $py = ".\.venv\Scripts\python.exe"
 
 两次运行各 192 个窗口均完整落在解码期间，优先路径各触发 96 次目标区域、12 次超时刷新。精确定时 40 ms 时常规漏掉 28 次，其中 22 次预测迟到、6 次无合格帧编码；优先组 19 次漏检均只在跨界截图及时看到，后续相同画面走了缓存。75 ms 组也有相同现象。优先组不能宣称严格 48/48。首轮负结果及所有漏检均保留。三个布局、相同图标对的重复变化不足以外推至其他场景。
 
+**实际曝光时长敏感性（事后）**：固定同一布局、名义时长、AB/BA 轮次与窗口序号，按 `until - ack` 的原始精度保留两臂绝对差 ≤1.5 ms 的配对。没有重配窗口，也没有改动原分数。[事件循环](./paired/pulse01-exposure.json) 40/75 ms 分别仅保留 7/48、3/48 对，常规和优先严格检出为 0 对 3、2 对 2。[工作线程](./paired/pulse02-exposure.json) 两档均保留 48/48 对，差值绝对值最大 1.0915、0.8286 ms。40 ms 仅优先检出 14 对、仅常规 5 对，三个布局的净差为 0、+4、+5；75 ms 分别为 15、13，净差 −2、−2、+6。后者受布局影响明显。窗口共享布局和一次解码，未将 48 对当作独立重复。旧档只记录预测结束，不能推断发布时间或下游消费。
+
 ### 证据、回放与复现
 
 [冒烟](./paired/pilot01.json) · [固定](./paired/fixed01.json) / [帧龄](./paired/fixed01-profile.json) · [新题](./paired/heldout01.json) / [帧龄](./paired/heldout01-profile.json) · [事件循环探针](./paired/pulse01.json) · [工作线程探针](./paired/pulse02.json)。每份同名 `.jsonl.gz` 首行为环境、权重及源文件摘要、顺序、预热，其后每行一条原始轨迹。时间为相对首请求的毫秒；探针从观察启动起算。`requests` 记录请求版本及失效时刻；`boundaries` 记录派发和返回；`reads`、`readings`、`captures` 用 `seq` 和 `source` 关联，缓存要回溯原始预测。`effects` 和 `receipts` 依调用顺序对齐 `actions[].checks`。`decoding` 保留完整原文、前缀、发布时间和取消信息。便签字面量只交给执行器。
@@ -85,6 +87,7 @@ $py = ".\.venv\Scripts\python.exe"
 $py = ".\.venv\Scripts\python.exe"
 & $py -B -m pytest -q tests/test_paired_bridge.py tests/test_paired_audit.py
 & $py -B -m openskydive.paired.archive --verify pilot01 fixed01 heldout01 pulse01 pulse02
+& $py -B -m openskydive.paired.exposure pulse01 pulse02
 & $py -B -m openskydive.paired.profile fixed01 heldout01
 # 以下需本地权重、空闲单卡和 Edge，每个 ID 只能创建一次
 & $py -B -m openskydive.paired.run smoke02

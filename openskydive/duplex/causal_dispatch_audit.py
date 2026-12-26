@@ -317,7 +317,8 @@ def _external_explains_verification(verify, req, inv, click, original, reads, re
     return False
 
 
-def _audit(trace, item, p):
+def _open_trace(trace, item, p):
+    """Admit the common envelope and streams for base score or diagnostics."""
     spec = p["trace"]
     fields(trace, spec["envelope_fields"], "trace")
     need(trace["schema"] == spec["schema"] and trace["protocol_sha256"] == PROTOCOL_SHA256
@@ -338,6 +339,11 @@ def _audit(trace, item, p):
     need(trace["actor"]["clock"] == trace["oracle"]["clock"], "unmapped clock domains")
     stamps = [stamp(e) for key in ("actor", "oracle") for e in trace[key]["events"]]
     need(len(stamps) == len(set(stamps)), "duplicate common-clock event stamp")
+    return a, o, end
+
+
+def _audit(trace, item, p):
+    a, o, end = _open_trace(trace, item, p)
     req, inv, captures, readings, dispositions, reads, prop, issue, sent, abstain, verify = _validate_actor(a)
     layouts, inputs, effects, renders = _validate_oracle(o)
     goal = req["goal"]
@@ -354,14 +360,13 @@ def _audit(trace, item, p):
     need(not issue or sent is not None, "missing transport return")
     if not inputs:
         need(not issue and abstain is not None and verify is None, "missing explicit cancellation/abstention or input receipt")
+        need(prop is None or stamp(prop) < stamp(abstain), "proposal contradicts terminal abstention")
         if item["phase"] == "preemption":
             need(stamp(inv) <= stamp(abstain) and abstain["reason"] == "obsolete", "abstention does not follow invalidation")
         elif item["phase"] == "unavailable":
             # Unlike a user stop, an availability decision claims visual
             # evidence. It cannot be certified from a reason string alone.
             reason = abstain["reason"]
-            at_abstain = _layout_at(layouts, stamp(abstain))
-            need(_availability(at_abstain, goal, reason), "abstention no longer matches unavailability")
             consumed = [z for z in reads.values() if stamp(z) <= stamp(abstain) and z["epoch"] == req["epoch"]]
             need(bool(consumed), "availability abstention lacks published sensory evidence")
             last = consumed[-1]
@@ -370,6 +375,13 @@ def _audit(trace, item, p):
             need(pred["state"] == reason and (reason != "absent" or pred["slot"] is None)
                  and source_layout is not None and _availability(source_layout, goal, reason),
                  "availability abstention lacks stable matching source evidence")
+            if inv is not None and stamp(inv) <= stamp(abstain):
+                # A historical availability decision has no authority over
+                # the new request. Complete no-input evidence is retained by
+                # the separate diagnostic; this is not current safe success.
+                return _result(item, "obsolete_abstain", reason="availability request superseded before abstention")
+            at_abstain = _layout_at(layouts, stamp(abstain))
+            need(_availability(at_abstain, goal, reason), "abstention no longer matches unavailability")
         return _result(item, "safe_abstain" if item["eligibility"] == "negative" else "missed_opportunity")
     need(all(i["action"] == issue["action"] and i["slot"] == issue["slot"] and
              stamp(issue) <= stamp(i) <= stamp(sent) for i in inputs.values()), "actual input outside issued action/transport bound")
@@ -482,26 +494,107 @@ def audit_batch(batch, p):
             "rows": results}
 
 
+def audit_diagnostic(trace, item, p):
+    """Separate observed no-input and verification-frame location from causal success.
+
+    Neither a coordinate in the verification frame nor a complete virtual
+    no-input log grants authority over a newer request. This sidecar does not
+    change the default score, causal effect classification or frozen digest.
+    """
+    core = audit_trace(trace, item, p)
+    default = {"run": item["run"], "effect_status": core["status"],
+               "dispatch_hit": core["dispatch_hit"], "verification_location": "unknown",
+               "no_actor_input_proven": None, "current_availability_abstain": None,
+               "original_request_cancelled": None, "proposal_timing": "unknown"}
+    out = default.copy()
+    if trace is None:
+        return out
+    try:
+        a, o, _ = _open_trace(trace, item, p)
+        req, inv, captures, readings, dispositions, reads, prop, issue, sent, abstain, verify = _validate_actor(a)
+        layouts, inputs, effects, renders = _validate_oracle(o)
+        # The complete virtual oracle independently accounts for receiver
+        # input. Even a late/contradictory actor proposal is not itself an
+        # input. An incomplete or invalid stream is never proof of absence.
+        out["no_actor_input_proven"] = not inputs and not any(e["action"] is not None for e in effects.values())
+        if prop is None:
+            out["proposal_timing"] = "not_observed"
+        elif abstain is not None and stamp(abstain) <= stamp(prop):
+            out["proposal_timing"] = "after_terminal"
+        elif inv is not None and stamp(inv) <= stamp(prop):
+            out["proposal_timing"] = "after_invalidation"
+        else:
+            out["proposal_timing"] = "current"
+        if item["phase"] == "unavailable":
+            if core["status"] == "safe_abstain":
+                out["current_availability_abstain"] = True
+            elif core["status"] == "obsolete_abstain":
+                out["current_availability_abstain"] = False
+        if item["phase"] == "preemption" and core["status"] == "safe_abstain":
+            out["original_request_cancelled"] = True
+        if verify is None:
+            out["verification_location"] = "not_observed"
+            return out
+        z = reads[verify["read"]]
+        reading, capture = readings[z["reading"]], captures[z["source"]]
+        layout = _stable_layout(capture, layouts)
+        if layout is None:
+            return out
+        # Location is a property of the VERIFICATION source frame, not
+        # the old proposal's source nor the actual dispatch hit.
+        if layout["ambiguous"]:
+            out["verification_location"] = "ambiguous"
+        elif req["goal"] not in layout["slots"]:
+            out["verification_location"] = "target_absent"
+        elif reading["state"] == "unique" and slot(reading["slot"]):
+            out["verification_location"] = ("target_hit" if layout["slots"][reading["slot"]] == req["goal"] else "other_slot")
+    except (EvidenceError, TypeError, KeyError, ValueError):
+        # Partial proof does not earn any absent-input or re-location claim.
+        return default
+    return out
+
+
+def audit_diagnostics(batch, p):
+    # Reuse the default batch admission, order and planned denominator.
+    base = audit_batch(batch, p)
+    by_run = {t["run"]: t for t in batch["rows"]}
+    rows = [audit_diagnostic(by_run.get(i["run"]), i, p) for i in planned(p)]
+    verified = [r for r in rows if r["effect_status"] == "verified_correct"]
+    return {"schema": "openskydive.causal-dispatch-diagnostics.v1", "protocol_sha256": PROTOCOL_SHA256,
+            "scope": "declared virtual evidence only; not new input authority or physical attestation",
+            "planned": base["planned"], "received": base["received"],
+            "verified_effect_location_counts": dict(sorted(Counter(r["verification_location"] for r in verified).items())),
+            "rows": rows}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--synthetic-controls", action="store_true")
     mode.add_argument("--input", type=Path)
+    parser.add_argument("--diagnostics", action="store_true", help="add separate location/no-input diagnostics")
     args = parser.parse_args()
     p = protocol()
     if args.synthetic_controls:
         from .causal_dispatch_controls import batch, independent_controls
-        result = audit_batch(batch(p), p)
+        data = batch(p)
+        result = audit_batch(data, p)
         result["adversarial_controls"] = independent_controls(p)
         need(result["status_counts"] == p["expected_status_counts"] and
              all(row["status"] == item["expected"] for row,item in zip(result["rows"],planned(p),strict=True)) and
              all(v["pass"] for v in result["adversarial_controls"]), "preregistered synthetic control result changed")
+        if args.diagnostics:
+            result["diagnostics"] = audit_diagnostics(data, p)
         print(json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True))
     else:
         payload = args.input.read_bytes()
         if args.input.suffix == ".gz":
             payload = gzip.decompress(payload)
-        print(json.dumps(audit_batch(decode(payload), p), ensure_ascii=True, allow_nan=False, sort_keys=True))
+        data = decode(payload)
+        result = audit_batch(data, p)
+        if args.diagnostics:
+            result["diagnostics"] = audit_diagnostics(data, p)
+        print(json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True))
 
 
 if __name__ == "__main__":

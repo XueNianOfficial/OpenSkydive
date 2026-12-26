@@ -84,14 +84,14 @@ def validate_rounds(rounds, n):
                     raise ValueError("invalid wall clock")
 
 
-def source_medians(rounds, n):
+def source_medians(rounds, n, orders=ORDERS):
     """Do not add separate medians to reconstruct the total."""
     validate_rounds(rounds, n)
     result = {}
-    for mode in inputs.MODES:
+    for mode in orders[0]:
         runs = [
             order[modes.index(mode)]
-            for modes, order in zip(ORDERS, rounds, strict=True)
+            for modes, order in zip(orders, rounds, strict=True)
         ]
         result[mode] = [
             (
@@ -104,18 +104,21 @@ def source_medians(rounds, n):
     return result
 
 
-def group_summary(trajectories):
-    totals = {mode: [] for mode in inputs.MODES}
-    differences = {"dense": [], "frame": []}
+def group_summary(
+    trajectories, *, orders=ORDERS, candidate="halo", references=("dense", "frame")
+):
+    """Paired summary for four readers in four balanced orders."""
+    totals = {mode: [] for mode in orders[0]}
+    differences = {mode: [] for mode in references}
     for row in trajectories:
-        per_source = source_medians(row["rounds"], len(row["sources"]))
+        per_source = source_medians(row["rounds"], len(row["sources"]), orders)
         for mode, data in per_source.items():
             totals[mode].extend(data)
         for ref, samples in differences.items():
             samples.append(
                 median(
                     a[2] - b[2]
-                    for a, b in zip(per_source["halo"], per_source[ref], strict=True)
+                    for a, b in zip(per_source[candidate], per_source[ref], strict=True)
                 )
             )
     arms = {}
@@ -129,11 +132,11 @@ def group_summary(trajectories):
     paired = {k: median(v) for k, v in differences.items()}
     return {
         "trajectories": len(trajectories),
-        "sources": len(totals["dense"]),
+        "sources": len(totals[candidate]),
         "arms": arms,
         "paired": paired,
         "gate": all(
-            paired[k] < 0 and arms["halo"]["total_p95_ns"] <= arms[k]["total_p95_ns"]
+            paired[k] < 0 and arms[candidate]["total_p95_ns"] <= arms[k]["total_p95_ns"]
             for k in differences
         ),
     }

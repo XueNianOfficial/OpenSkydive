@@ -17,14 +17,14 @@ from .source_status import lock, score
 from .source_study import check, encode
 
 
-def read_stream(commands, stream, mode, clock=None):
+def read_stream(commands, stream, mode, clock=None, *, factory=BandReader, trace=None):
     """The only online inputs are released commands and individual images.
 
     Record read + policy time when explicitly requested. Neither labels
     nor the measured times feed the decisions.
     """
     memory = Memory("fresh")
-    reader = BandReader(mode)
+    reader = factory(mode)
     step = 0
     proposals, hits, updated, times = [], [], [], []
     for i, s in enumerate(stream):
@@ -44,7 +44,7 @@ def read_stream(commands, stream, mode, clock=None):
         if p is not None:
             proposals.append((i, p))
         hits.append(found)
-        updated.append(sum(1 << j for j in reader.updated))
+        updated.append(trace(reader) if trace else sum(1 << j for j in reader.updated))
     return hits, proposals, updated, times
 
 

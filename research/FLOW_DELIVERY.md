@@ -1,5 +1,7 @@
 # Flow · 恢复任务时，刚送达的画面还有用吗？
 
+[下一轮 · 按到达时间唤醒与派发期限](FLOW_DEADLINES.md)
+
 [English](FLOW_DELIVERY.en.md) · [前一轮](FLOW_RECONFIRM.md) · [时序提取](../openskydive/flow/delivery_trace.py) · [循环估计器](../openskydive/flow/delivery_model.py) · [实验](../openskydive/flow/delivery.py) · [逐帧观测与动作](flow/delivery.json.gz)
 
 **目标状态持续时，按源时间选取画面、在恢复时清除更早的证据，优于本轮两种 GRU 过滤器。** 四线程时序下，恢复当帧的误动从 135 次降到 0，整段误动从 352 帧降到 181 帧，漏动保持 383 帧。但所有配置都没有一条 128 帧轨迹全对。默认执行策略保持不变。

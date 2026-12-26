@@ -40,8 +40,10 @@ latest-only feed and encoder interface.
   uses original pacing; it does not gain extra capture calls.
 * The owned feed's existing fault/cleared-latest latch is checked on the
   opt-in path before cache/return, around the async encoder and during pacing.
-  A simultaneous wake must not hide a known capture fault. Normal passive
-  feed EOF is distinguished from encoder EOF. This is not a replacement for
+  A simultaneous wake must not hide a known capture fault. A completed/faulted
+  producer or closing stream cannot return an older cached observation, even
+  when the feed has no native error latch. Normal passive feed EOF is
+  distinguished from encoder EOF. This is not a replacement for
   the capture ownership, native dispatch, focus or physical-input gates.
 * Opt-in preemption keeps the LLM-active flag tied to the actual Qwen worker:
   the existing decode lock and flag are retained while an already-started
@@ -54,7 +56,7 @@ latest-only feed and encoder interface.
 ## Reproducible fake-feed measurements
 
 ```
-python -B tools/duplex_stream_priority_probe.py --balanced --output research/duplex_stream_priority_cpu_probe_final.json
+python -B tools/duplex_stream_priority_probe.py --balanced --output research/duplex_stream_priority_cpu_probe_faultfix.json
 ```
 
 AB and BA orders replay the same seed 20261226, fixed 58-frame / 20 ms nominal
@@ -72,16 +74,23 @@ Corresponding raw source SHA-256 at that run:
 * runtime.py: d3bb4906d9e37f26102d2d78004f7262b3e720139fce9bed6d963267af8b70e0
 * probe: 42aa7b74dd5eae6b11328e972c06a73ef01d32385074b3f82775eb50eafcd207
 
-The final report additionally embeds its exact source hashes and is
-`duplex_stream_priority_cpu_probe_final.json`. Keep both raw results;
-these are descriptive CPU fake-producer wall-clock outcomes, **not GPU or
+The second report, `duplex_stream_priority_cpu_probe_final.json`, embeds its
+exact source hashes for first immutable revision e9958da. The successor
+fault-closed worker-read fix repeats AB/BA in
+`duplex_stream_priority_cpu_probe_faultfix.json`, with its own exact source
+hashes (Windows raw SHA-256 ed704b6e7b9e0d3ffb4bf4ffdbb2c295b0b3d5f4e793cf89e7478d8484eb1261;
+Git LF SHA-256 4b075a359ad2a8fe751d8fb04d29ed1aae929618b74adb82ead046cc41e5d6b5).
+Keep all three raw results; never relabel the earlier runs.
+These are descriptive CPU fake-producer wall-clock outcomes, **not GPU or
 desktop performance**. Release-to-new-prediction is observed within each
 persistent state's dwell. Unseen values remain null, not dropped from the
 recall denominator. Latency percentiles are detected-only; they cannot
 constitute a task-wide speedup when recall differs. Report the encoded count,
 observed source age (publication-weighted), per-change source seq/age, and
 waiter counts with the latency. Two repeats in reversed order reduce but
-do not remove host-scheduling/order effects.
+do not remove host-scheduling/order effects. The synthetic paired test gates
+evidence accounting and waiter cleanup, not wall-clock superiority; separate
+controlled event tests gate scheduling/freshness decisions.
 
 Further qualification: real owned-window visual calibration and native
 interactive benchmark are separate. Native visual state/semantic proof,

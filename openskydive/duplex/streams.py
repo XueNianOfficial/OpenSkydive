@@ -728,6 +728,18 @@ class DuplexEyes:
         if require_latest and getattr(self.feed, "latest", None) is None:
             raise RuntimeError("Priority passive feed lost its latest frame")
 
+    def _check_priority_producer(self) -> None:
+        """Opt-in readers cannot use an old observation after producer failure/close."""
+        if not (self.mode.priority_vision and self.mode.continuous):
+            return
+        if self.worker is not None and self.worker.done():
+            self.worker.result()  # Preserve the original worker fault, including encoder EOF.
+            self._check_priority_passive_feed()
+            raise EOFError("DuplexEyes producer stopped")
+        if self.closing:
+            self._check_priority_passive_feed()
+            raise EOFError("DuplexEyes closing")
+
     def _priority_reason(self, frame: Frame) -> str | None:
         """Local change at a model-predicted target, or an aged nonidentical frame.
 
@@ -955,6 +967,7 @@ class DuplexEyes:
 
     async def get(self, after: float, seq: int = 0, timeout: float = 5.0,
                   require_fresh: bool = True) -> Observation:
+        self._check_priority_producer()
         # A newer screenshot timestamp does not make a cached prediction newer.
         # Force once if the actual encoder provenance predates this boundary.
         if require_fresh and self._source_start < after and self._fresh_after < after:
@@ -977,6 +990,7 @@ class DuplexEyes:
                     await asyncio.sleep(0)
         async with asyncio.timeout(timeout):
             while True:
+                self._check_priority_producer()
                 self._check_priority_passive_feed(require_latest=self.seq > 0)
                 obs = self.latest
                 if acceptable(obs):
@@ -985,6 +999,7 @@ class DuplexEyes:
                     self.worker.result()
                     raise EOFError("DuplexEyes producer stopped")
                 self.signal.clear()
+                self._check_priority_producer()
                 self._check_priority_passive_feed(require_latest=self.seq > 0)
                 obs = self.latest
                 if acceptable(obs):

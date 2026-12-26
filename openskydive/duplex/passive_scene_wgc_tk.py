@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from .passive_scene_wgc_shard import AcquisitionContract
 
 from . import ARENA_H,ARENA_W,ARENA_X,ARENA_Y,OUT,ROOT
+from .guard_diagnostics import GuardReason, arming_abort_reason, failure_summary, watchdog_input_reason
 from .passive_scene_runner import FULL_H,WITNESS_H,CollectionResult,PassiveController,SceneSpec,is_hash
 from .passive_scene_wgc_manifest import select_wgc_capture_plan
 from .passive_scene_tk import TkSceneRenderer,wait_owned_child
@@ -72,6 +73,12 @@ def status_event(stage:str,generation:int,detail:str|dict,at:float)->dict:
                 not detail['ready_qpc_100ns']<=detail['capture_begin_qpc_100ns']<=detail['capture_end_qpc_100ns']<detail['last_frame_qpc_100ns'] or
                 not 1<=detail['discarded_count']<=100000):raise ValueError('Malformed strict helper future rejection diagnostic')
         event.update(detail='strict helper rejected future frame(s); numeric fields retained',helper_future_rejection=dict(detail))
+    elif stage in ('provider_failure','writer_failure','provider_close_failure') and isinstance(detail,dict):
+        if (set(detail)!={'schema_version','reason_code'} or type(detail['schema_version']) is not int
+                or detail['schema_version']!=1 or type(detail['reason_code']) is not str
+                or detail['reason_code'] not in {reason.value for reason in GuardReason}):
+            raise ValueError('Malformed closed-vocabulary guard refusal diagnostic')
+        event.update(detail='SafetyViolationError: '+detail['reason_code'],guard_refusal=dict(detail))
     else:
         if not isinstance(detail,str):raise ValueError('Unexpected structured status payload')
         event['detail']=detail[:300]
@@ -128,7 +135,7 @@ def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,he
     from .win32_driver import enable_dpi_awareness
     tick=session_last_input_tick()
     if session_input_idle_ms()<(60000 if acquisition else 5000) or external_held_input() or session_last_input_tick()!=tick or (acquisition and tick!=expected_input_tick):
-        raise SafetyViolationError('Passive WGC requires untouched input and idle preflight')
+        raise SafetyViolationError('Passive WGC requires untouched input and idle preflight',reason=GuardReason.INPUT_PREFLIGHT_FAILED)
     run_id=uuid.uuid4().hex if assignment is None else assignment.run_id
     stop,armed,worker_failed,diagnostic_failed,abort_requested,logger_done,watchdog_done=[threading.Event() for _ in range(7)]
     ready_q: queue.Queue=queue.Queue(maxsize=1);ack_q: queue.Queue=queue.Queue(maxsize=1)
@@ -143,15 +150,23 @@ def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,he
         try:status_q.put_nowait(status_event(stage,g,detail,time.perf_counter()))
         except queue.Full:diagnostic_failed.set()
     def input_changed():return session_last_input_tick()!=tick or external_held_input()
-    def passive_live():return (not stop.is_set() and not abort_requested.is_set() and not worker_failed.is_set()
-                               and not diagnostic_failed.is_set() and time.perf_counter()-started<max_seconds and not input_changed())
+    def passive_failure()->GuardReason|None:
+        # Preserve the original predicate order and short circuit, including
+        # asking the OS about input only after the other live gates pass.
+        if stop.is_set():return GuardReason.SESSION_STOPPED
+        if abort_requested.is_set():return GuardReason.SESSION_ABORT_REQUESTED
+        if worker_failed.is_set():return GuardReason.WORKER_FAILURE
+        if diagnostic_failed.is_set():return GuardReason.DIAGNOSTIC_FAILURE
+        if not time.perf_counter()-started<max_seconds:return GuardReason.DEADLINE
+        if input_changed():return GuardReason.INPUT_CHANGED
+        return None
+    def passive_live():return passive_failure() is None
     def mark():heartbeat[0]=time.perf_counter()
     def watchdog():
         while not watchdog_done.wait(.1):
             now=time.perf_counter()
-            try:external=not stop.is_set() and input_changed()
-            except Exception:external=True
-            reason=('external input/session tick changed' if external else 'overall WGC deadline' if now-started>=max_seconds else
+            input_fault=watchdog_input_reason(stop.is_set,input_changed)
+            reason=(input_fault.value if input_fault is not None else 'overall WGC deadline' if now-started>=max_seconds else
                     'GUI heartbeat expired' if now-heartbeat[0]>=8 else '')
             if reason:
                 watchdog_reason[0]=reason;abort_requested.set()
@@ -210,7 +225,8 @@ def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,he
         enable_dpi_awareness()
         import tkinter as tk
         import tkinter.font as tkfont
-        if not passive_live():raise SafetyViolationError('External input before WGC owned window creation')
+        reason=passive_failure()
+        if reason is not None:raise SafetyViolationError('Session stopped before WGC owned window creation',reason=reason)
         root=tk.Tk();root.withdraw();root.title('OpenSkydive owned WGC passive test window');root.overrideredirect(True)
         root.geometry(f'{ARENA_W}x{FULL_H}+{ARENA_X}+{ARENA_Y-WITNESS_H}');root.resizable(False,False)
         renderer=(PulseTkSceneRenderer if pulse_context is not None else TkSceneRenderer)(root,tk,tkfont)
@@ -230,13 +246,14 @@ def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,he
                 if current is not None and current.result is None:
                     decision=journal_gate(current.phase,tuple(current.accepted),durable_count[0],time.perf_counter())
                     if decision!='advance':
-                        if not passive_live():current.abort('Input/session/diagnostic changed awaiting WGC journal');return
+                        reason=passive_failure()
+                        if reason is not None:current.abort('WGC journal wait stopped: '+reason.value);return
                         if decision in ('timeout','invalid'):current.abort('WGC accepted journal durability deadline/invalid count');return
                         root.after(10,turn);return
                 callback()
                 if pulse_pump is not None:
                     try:pulse_pump.pump()
-                    except Exception as exc:abort(f'P2 header pulse failed: {type(exc).__name__}: {exc}')
+                    except Exception as exc:abort('P2 header pulse failed: '+failure_summary(exc))
                 mark()
             return root.after(delay,turn)
         def take_ack():
@@ -246,13 +263,15 @@ def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,he
             nonlocal controller,worker,session,pulse_pump
             mark()
             try:
-                if not passive_live():raise SafetyViolationError('Input changed before WGC arming')
+                reason=passive_failure()
+                if reason is not None:raise SafetyViolationError('Session stopped before WGC arming',reason=reason)
                 hwnd=root_of(int(root.winfo_id()));identity=window_identity(hwnd)
                 expected=(ARENA_X,ARENA_Y-WITNESS_H,ARENA_X+ARENA_W,ARENA_Y+ARENA_H)
                 if identity is None or identity.pid!=os.getpid() or window_rect(hwnd)!=expected:raise SafetyViolationError('Exact owned WGC root/geometry mismatch')
                 guard=OwnedDesktopGuard([hwnd],hwnd,os.getpid(),(expected[0],expected[1],ARENA_W,FULL_H),lambda:not stop.is_set(),targeted_only=True,input_tick=tick)
                 def live_writer():
-                    if not passive_live():raise SafetyViolationError('WGC passive session changed')
+                    reason=passive_failure()
+                    if reason is not None:raise SafetyViolationError('WGC passive session changed',reason=reason)
                     guard.require_live_session()
                 if stage_context is None:
                     provider=OwnedWgcProvider(helper,guard,expected_helper_sha256=helper_sha256,run_id=run_id,allow_native_capture=True)
@@ -277,19 +296,21 @@ def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,he
                 deadline=time.perf_counter()+ARM_DEADLINE_SECONDS
                 worker.start()
                 def wait_arm():
-                    if not passive_live():abort('WGC arm failed/input changed');return
+                    reason=passive_failure()
+                    if reason is not None:abort(arming_abort_reason(reason,session.terminal_guard_reason));return
                     if armed.is_set():controller.start();return
                     if time.perf_counter()>=deadline:abort('WGC arming deadline');return
                     schedule(10,wait_arm)
                 schedule(10,wait_arm)
-            except Exception as exc:abort(f'{type(exc).__name__}: {exc}')
+            except Exception as exc:abort(failure_summary(exc))
         root.protocol('WM_DELETE_WINDOW',lambda:abort('Owned WGC window closed'))
         root.bind('<Escape>',lambda _e:abort('Operator stopped WGC passive window'))
-        if not passive_live():raise SafetyViolationError('External input before showing WGC owned window')
+        reason=passive_failure()
+        if reason is not None:raise SafetyViolationError('Session stopped before showing WGC owned window',reason=reason)
         root.deiconify();schedule(120,bootstrap);root.mainloop()
         if result is None:result=CollectionResult(False,'Owned WGC GUI exited without terminal state',(),())
     except Exception as exc:
-        if result is None:result=CollectionResult(False,f'{type(exc).__name__}: {exc}',(),())
+        if result is None:result=CollectionResult(False,failure_summary(exc),(),())
     finally:
         stop.set();mark()
         if root is not None:

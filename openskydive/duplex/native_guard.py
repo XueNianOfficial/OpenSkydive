@@ -14,6 +14,8 @@ from typing import Callable, Iterable
 
 import numpy as np
 
+from .guard_diagnostics import GuardReason, SafetyViolationError
+
 user32 = ctypes.windll.user32
 gdi32 = ctypes.windll.gdi32
 GA_ROOT = 2
@@ -46,10 +48,6 @@ gdi32.SelectObject.argtypes = (wintypes.HDC, wintypes.HGDIOBJ)
 gdi32.SelectObject.restype = wintypes.HGDIOBJ
 gdi32.DeleteObject.argtypes = (wintypes.HGDIOBJ,)
 gdi32.DeleteDC.argtypes = (wintypes.HDC,)
-
-
-class SafetyViolationError(RuntimeError):
-    """A native operation cannot be proven confined to the owned workbench."""
 
 
 class CaptureChanged(RuntimeError):
@@ -257,6 +255,7 @@ class OwnedDesktopGuard:
         self.bounds = (x, y, x + w, y + h)
         self.identities: dict[int, WindowIdentity] = {}
         self._fault: str | None = None
+        self._fault_code = GuardReason.EXACT_GUARD_OTHER
         self._manual_input_tick: int | None = None
         self._physical_input_started = False
         self._fault_lock = threading.Lock()
@@ -269,34 +268,44 @@ class OwnedDesktopGuard:
         if self.backdrop not in self.identities or not self.identities or not self.alive():
             raise SafetyViolationError("No live registered workbench backdrop")
 
-    def trip(self, reason: str) -> None:
+    def trip(self, reason: str, code: GuardReason = GuardReason.EXACT_GUARD_OTHER) -> None:
         with self._fault_lock:
             if self._fault is None:
                 self._fault = reason
+                self._fault_code = code
 
     def require_live_session(self) -> None:
         with self._fault_lock:
             if self._fault is not None:
-                raise SafetyViolationError("Native session stopped after a prior safety boundary failure")
+                raise SafetyViolationError("Native session stopped after a prior safety boundary failure", reason=self._fault_code)
         if self.targeted_only and (
             session_last_input_tick() != self.input_tick or external_held_input()
         ):
-            self._deny("External Windows input during targeted native workbench")
+            self._deny("External Windows input during targeted native workbench", GuardReason.INPUT_CHANGED)
         if self._manual_input_tick is not None and not self._physical_input_started:
             if session_last_input_tick() != self._manual_input_tick or external_held_input():
-                self._deny("External Windows input after manual focus confirmation")
+                self._deny("External Windows input after manual focus confirmation", GuardReason.INPUT_CHANGED)
     
-    def _deny(self, reason: str) -> None:
-        self.trip(reason)
-        raise SafetyViolationError(reason)
+    def _deny(self, reason: str, code: GuardReason = GuardReason.EXACT_GUARD_OTHER) -> None:
+        self.trip(reason, code)
+        raise SafetyViolationError(reason, reason=code)
 
-    def require_root(self, hwnd: int) -> WindowIdentity:
+    def require_root(self, hwnd: int, *, intersecting_visible: bool = False) -> WindowIdentity:
         self.require_live_session()
-        if not self.alive() or root_of(hwnd) != hwnd:
-            self._deny("Owned worker/window is no longer live")
+        if not self.alive():
+            self._deny("Owned worker/window is no longer live", GuardReason.OWNED_WORKER_NOT_LIVE)
+        if root_of(hwnd) != hwnd:
+            self._deny("Owned worker/window is no longer live", GuardReason.ROOT_NOT_EXACT)
         identity = self.identities.get(hwnd)
-        if identity is None or window_identity(hwnd) != identity:
-            self._deny("Window is not an exact registered workbench identity")
+        if identity is None:
+            # Preserve the original short circuit: never query an unregistered
+            # HWND's PID/TID to classify this refusal.
+            code = GuardReason.FOREIGN_INTERSECTING_ROOT if intersecting_visible else GuardReason.REGISTERED_ROOT_ABSENT
+            self._deny("Window is not an exact registered workbench identity", code)
+        observed = window_identity(hwnd)
+        if observed != identity:
+            code = GuardReason.REGISTERED_IDENTITY_UNAVAILABLE if observed is None else GuardReason.REGISTERED_IDENTITY_CHANGED
+            self._deny("Window is not an exact registered workbench identity", code)
         return identity
 
     def foreground(self, expected: int | None = None) -> int:
@@ -431,7 +440,7 @@ class OwnedDesktopGuard:
         try:
             return self._scene()
         except SafetyViolationError as exc:
-            self.trip(str(exc))
+            self.trip(str(exc), exc.reason)
             raise
 
     def _scene(self) -> tuple[tuple[int, tuple[int, int, int, int]], ...]:
@@ -447,7 +456,7 @@ class OwnedDesktopGuard:
             rc = window_rect(hwnd)
             if not overlaps(rc, self.bounds):
                 continue
-            self.require_root(hwnd)
+            self.require_root(hwnd, intersecting_visible=True)
             seen.append((hwnd, rc))
             if hwnd == self.backdrop:
                 l, t, r, b = self.bounds

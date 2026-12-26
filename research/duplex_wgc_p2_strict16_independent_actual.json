@@ -1,0 +1,1558 @@
+{
+  "artifact": "native_singlewindow_wgc_p2_header_pulse_strict16_replay_20261226_v1",
+  "auditor_commit": "9806161",
+  "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+  "source_plan_sha256": "15bb71761115ef289177ab3c964fe161c29a5d22825a014a6f5068f3233c0b26",
+  "native_stage_trace_manifest_sha256": "2efc99c625c1244f86e4365fbf8c62eb145be34fe979aaf7e9da36bb8d50caff",
+  "native_stage_trace_sha256": "4fdcbf2c634f9f771792186d7b1899953e3bc1b3ca1df6821d51dd0867fb15f6",
+  "header_pulse_trace_sha256": "2910922d9f7b7e29bafd8ebc58f249762eabf2f50085a401a79d35f0fe31170c",
+  "manifest_sha256": "99e16de8a9a28ddbf51d66e51b389a504b14dbe5a4615a4e159110bd6a38e9b3",
+  "actual_p2_directory_inventory": [
+    "native_singlewindow_wgc_p2_header_pulse_strict16_replay_20261226_v1"
+  ],
+  "alternative_deferred_artifact_exists": false,
+  "capture_complete": true,
+  "accepted_count": 16,
+  "ack_journal_count": 16,
+  "native_stage_record_count": 411,
+  "native_stage_durable_count": 411,
+  "pulse_request_count": 1,
+  "positive_observation_count": 1,
+  "baseline_observation_count": 15,
+  "owner_count": 1,
+  "session_count": 1,
+  "owner_bounds": [
+    80,
+    56,
+    960,
+    624
+  ],
+  "actual_source_plan_specs_exact": true,
+  "all_source_hashes_match": true,
+  "stage_and_pulse_audit": {
+    "variant": "wgc_gui_header_pulse_p2_v1",
+    "artifact": "native_singlewindow_wgc_p2_header_pulse_strict16_replay_20261226_v1",
+    "training_eligible_records": 0,
+    "training_admitted": false,
+    "scope": "Independent offline P2 diagnostic only; no capture, input, GPU or training.",
+    "stage_audit": {
+      "variant": "wgc_stage_p0_v1",
+      "artifact": "native_singlewindow_wgc_p2_header_pulse_strict16_replay_20261226_v1",
+      "training_eligible_records": 0,
+      "training_admitted": false,
+      "scope": "offline native trace integrity, no new captures or causal action labels",
+      "accepted_provenance": {
+        "manifest_complete": true,
+        "verified_acknowledged_records": 16,
+        "orphan_frames": 0,
+        "orphan_journals": 0,
+        "faults": {},
+        "complete_provenance_for_localization": true,
+        "visual_training_eligible_records": 0,
+        "helper_binary_hash_reverified": true
+      },
+      "parent_boundary": {
+        "kind": "no_gui_abort"
+      },
+      "trace_status": "verified_numeric_stage_trace",
+      "trace_records": 411,
+      "trace_summary": {
+        "trace_stream_drained": true,
+        "trace_all_expected_generations_terminal": true,
+        "expected_generation_count": 16,
+        "terminal_generation_count": 16,
+        "source_plan_sha256": "15bb71761115ef289177ab3c964fe161c29a5d22825a014a6f5068f3233c0b26",
+        "parent_stage_manifest_binding_verified": true
+      },
+      "generation_reports": [
+        {
+          "generation": 1,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 25,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 2,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 50,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 3,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 75,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 4,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 100,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 5,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 125,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 6,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 150,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 7,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 175,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 8,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 200,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 9,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 225,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 10,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 250,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 11,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 275,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 12,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 300,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 13,
+          "terminal": "frame_emitted",
+          "record_count": 36,
+          "last_sequence": 336,
+          "future_discard_records": 1
+        },
+        {
+          "generation": 14,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 361,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 15,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 386,
+          "future_discard_records": 0
+        },
+        {
+          "generation": 16,
+          "terminal": "frame_emitted",
+          "record_count": 25,
+          "last_sequence": 411,
+          "future_discard_records": 0
+        }
+      ],
+      "helper_future_timeout_evidence": [],
+      "timeout_classification": {
+        "kind": "no_timeout_or_abort_observed",
+        "native_stage_known": false
+      }
+    },
+    "pulse_trace_status": "verified_bounded_requests_and_captured_observations",
+    "context": {
+      "source_plan_sha256": "15bb71761115ef289177ab3c964fe161c29a5d22825a014a6f5068f3233c0b26",
+      "source_pins_verified": 22,
+      "scene_count": 16,
+      "policy": {
+        "variant": "wgc_gui_header_pulse_p2_v1",
+        "trace_file": "header_pulse_trace.jsonl",
+        "blocks_xyxy": [
+          [
+            2,
+            1,
+            10,
+            5
+          ],
+          [
+            12,
+            1,
+            20,
+            5
+          ],
+          [
+            22,
+            1,
+            30,
+            5
+          ],
+          [
+            32,
+            1,
+            40,
+            5
+          ],
+          [
+            42,
+            1,
+            50,
+            5
+          ],
+          [
+            52,
+            1,
+            60,
+            5
+          ],
+          [
+            62,
+            1,
+            70,
+            5
+          ],
+          [
+            72,
+            1,
+            80,
+            5
+          ]
+        ],
+        "colors_rgb": [
+          [
+            32,
+            48,
+            64
+          ],
+          [
+            224,
+            208,
+            192
+          ]
+        ],
+        "period_ms": 125,
+        "max_pulses_per_generation": 8,
+        "tail_reserve_100ns": 2000000,
+        "trigger": "first_validated_future_discard_same_ready",
+        "trace_scope": "request_only_no_compositor_presentation_claim",
+        "diagnostic_only": true,
+        "training_admissible": false
+      }
+    },
+    "pulse_trace_sha256": "2910922d9f7b7e29bafd8ebc58f249762eabf2f50085a401a79d35f0fe31170c",
+    "request_statistics": {
+      "request_count": 1,
+      "requested_generations": [
+        13
+      ],
+      "request_count_per_generation": {
+        "13": 1
+      },
+      "native_future_discard_generations": [
+        13
+      ],
+      "triggered_generations_without_request": [],
+      "request_only_scope": "Request timestamp precedes paint API; no unstamped paint completion/presentation claim.",
+      "failed_generation_READY_digest_scope": "Recomputed frozen SceneSpec + recorded immutable oracle digest, not proof of uncaptured pixels."
+    },
+    "accepted_observations": [
+      {
+        "generation": 1,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": [
+          {
+            "artifact": "native_singlewindow_wgc_stage_p0_strict16_replay_20261226_v1",
+            "generation": 1,
+            "same_exact_scene_spec": true,
+            "same_exact_RGB": true,
+            "scope": "Prior file/marker/spec/oracle/RGB independently bound for content comparison; no training admission."
+          },
+          {
+            "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+            "generation": 1,
+            "same_exact_scene_spec": true,
+            "same_exact_RGB": true,
+            "scope": "Prior file/marker/spec/oracle/RGB independently bound for content comparison; no training admission."
+          }
+        ]
+      },
+      {
+        "generation": 2,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": [
+          {
+            "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+            "generation": 2,
+            "same_exact_scene_spec": true,
+            "same_exact_RGB": true,
+            "scope": "Prior file/marker/spec/oracle/RGB independently bound for content comparison; no training admission."
+          }
+        ]
+      },
+      {
+        "generation": 3,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": [
+          {
+            "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+            "generation": 3,
+            "same_exact_scene_spec": true,
+            "same_exact_RGB": true,
+            "scope": "Prior file/marker/spec/oracle/RGB independently bound for content comparison; no training admission."
+          }
+        ]
+      },
+      {
+        "generation": 4,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": [
+          {
+            "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+            "generation": 4,
+            "same_exact_scene_spec": true,
+            "same_exact_RGB": true,
+            "scope": "Prior file/marker/spec/oracle/RGB independently bound for content comparison; no training admission."
+          }
+        ]
+      },
+      {
+        "generation": 5,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": [
+          {
+            "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+            "generation": 5,
+            "same_exact_scene_spec": true,
+            "same_exact_RGB": true,
+            "scope": "Prior file/marker/spec/oracle/RGB independently bound for content comparison; no training admission."
+          }
+        ]
+      },
+      {
+        "generation": 6,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": [
+          {
+            "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+            "generation": 6,
+            "same_exact_scene_spec": true,
+            "same_exact_RGB": true,
+            "scope": "Prior file/marker/spec/oracle/RGB independently bound for content comparison; no training admission."
+          }
+        ]
+      },
+      {
+        "generation": 7,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": [
+          {
+            "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+            "generation": 7,
+            "same_exact_scene_spec": true,
+            "same_exact_RGB": true,
+            "scope": "Prior file/marker/spec/oracle/RGB independently bound for content comparison; no training admission."
+          }
+        ]
+      },
+      {
+        "generation": 8,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": []
+      },
+      {
+        "generation": 9,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": []
+      },
+      {
+        "generation": 10,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": []
+      },
+      {
+        "generation": 11,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": []
+      },
+      {
+        "generation": 12,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": []
+      },
+      {
+        "pulse_id": 1,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixel_count": 22784,
+        "nonpulse_header_pixels_over24": 0,
+        "nonpulse_header_pixels_nonexact": 0,
+        "declared_pulse_mask_pixels": 256,
+        "pulse_mask_outside_crop": true,
+        "requested_qpc_100ns": 43893703845,
+        "trigger_sequence": 322,
+        "frame_qpc_100ns": 43893926745,
+        "post_discard_pulse_correlated": true,
+        "generation": 13,
+        "scope": "A captured positive post-request strict frame is recovery evidence, not causal proof that pulse caused delivery.",
+        "same_scene_comparisons": []
+      },
+      {
+        "generation": 14,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": []
+      },
+      {
+        "generation": 15,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": []
+      },
+      {
+        "generation": 16,
+        "pulse_id": 0,
+        "immutable_marker_verified": true,
+        "nonpulse_header_pixels_nonexact": 0,
+        "post_discard_pulse_correlated": false,
+        "same_scene_comparisons": []
+      }
+    ],
+    "positive_captured_post_discard_correlated_count": 1,
+    "baseline0_accepted_count": 15,
+    "capture_manifest_complete": true,
+    "conclusion": "Positive captured post-request strict frame(s) observed; association only, no causal proof."
+  },
+  "generation13_correlated_pulse": {
+    "generation": 13,
+    "scene_id": "wgc-balanced-val-129002",
+    "seed": 129002,
+    "split": "val",
+    "discard_sequence": 322,
+    "discard_frame_qpc_100ns": 43893563105,
+    "discard_capture_end_qpc_100ns": 43893559575,
+    "discard_future_margin_ms": 0.353,
+    "request_id": 1,
+    "request_qpc_100ns": 43893703845,
+    "captured_positive_frame_qpc_100ns": 43893926745,
+    "capture_end_qpc_100ns": 43894023218,
+    "strict_frame_after_request_ms": 22.29,
+    "strict_frame_after_discarded_stamp_ms": 36.364,
+    "request_after_discarded_stamp_ms": 14.074,
+    "request_after_parent_validated_discard_receipt_ms": 14.3976,
+    "ready_to_discard_trace_ms": 124.0671,
+    "ready_to_request_ms": 138.4847,
+    "strict_capture_end_minus_positive_frame_ms": 9.6473,
+    "repeat_wait_BEGIN_to_END_ms": 44.9508,
+    "ready_to_ack_ms": 216.0258,
+    "request_to_ACK_ms": 77.5411,
+    "ack_deadline_margin_ms": 2783.9742,
+    "work_deadline_margin_at_session_close_ms": 2769.435,
+    "emit_END_receipt_to_parent_FRAME_ms": 8.2447,
+    "native_stage_count": 36,
+    "pulse_mask_pixels": 256,
+    "outside_mask_exact_pixels": 22784
+  },
+  "generation13_native_trace_records": [
+    {
+      "sequence": 310,
+      "stage": "frame_wait",
+      "phase": "B",
+      "qpc_100ns": 43893480409,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 4389.3480502
+    },
+    {
+      "sequence": 311,
+      "stage": "frame_wait",
+      "phase": "E",
+      "qpc_100ns": 43893542619,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 4389.354277
+    },
+    {
+      "sequence": 320,
+      "stage": "frame_close",
+      "phase": "B",
+      "qpc_100ns": 43893557740,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 4389.3558517
+    },
+    {
+      "sequence": 321,
+      "stage": "frame_close",
+      "phase": "E",
+      "qpc_100ns": 43893559576,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 4389.3559707
+    },
+    {
+      "sequence": 322,
+      "stage": "future_discard",
+      "phase": "X",
+      "qpc_100ns": 43893559669,
+      "arg0": 43893563105,
+      "arg1": 43893559575,
+      "parent_received_at": 4389.3559869
+    },
+    {
+      "sequence": 323,
+      "stage": "frame_wait",
+      "phase": "B",
+      "qpc_100ns": 43893560227,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 4389.3560295
+    },
+    {
+      "sequence": 324,
+      "stage": "frame_wait",
+      "phase": "E",
+      "qpc_100ns": 43894009735,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 4389.4010403
+    },
+    {
+      "sequence": 331,
+      "stage": "frame_close",
+      "phase": "B",
+      "qpc_100ns": 43894021839,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 4389.4022034
+    },
+    {
+      "sequence": 332,
+      "stage": "frame_close",
+      "phase": "E",
+      "qpc_100ns": 43894023219,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 4389.4023311
+    },
+    {
+      "sequence": 333,
+      "stage": "session_close",
+      "phase": "B",
+      "qpc_100ns": 43894023284,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 4389.4023418
+    },
+    {
+      "sequence": 334,
+      "stage": "session_close",
+      "phase": "E",
+      "qpc_100ns": 43894124648,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 4389.4125156
+    },
+    {
+      "sequence": 335,
+      "stage": "emit_frame",
+      "phase": "B",
+      "qpc_100ns": 43894126073,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 4389.4126148
+    },
+    {
+      "sequence": 336,
+      "stage": "emit_frame",
+      "phase": "E",
+      "qpc_100ns": 43894132820,
+      "arg0": 0,
+      "arg1": 0,
+      "parent_received_at": 4389.4133217
+    }
+  ],
+  "timing_ms": {
+    "qpc_end_minus_stamp_ms": {
+      "min": 1.024,
+      "median": 10.0124,
+      "max": 14.1086
+    },
+    "ready_to_accepted_ms": {
+      "min": 169.7627,
+      "median": 185.7783,
+      "max": 249.0962
+    },
+    "deadline_margin_at_ack_ms": {
+      "min": 2750.9038,
+      "median": 2814.2217,
+      "max": 2830.2373
+    }
+  },
+  "native_stage_duration_ms": {
+    "item": {
+      "count": 16,
+      "min": 20.3861,
+      "median": 22.7241,
+      "max": 25.4993
+    },
+    "device": {
+      "count": 16,
+      "min": 88.2799,
+      "median": 89.4057,
+      "max": 133.3049
+    },
+    "pool_session": {
+      "count": 16,
+      "min": 4.5693,
+      "median": 4.6791,
+      "max": 7.1692
+    },
+    "start_capture": {
+      "count": 16,
+      "min": 0.5131,
+      "median": 0.5467,
+      "max": 0.6524
+    },
+    "frame_wait": {
+      "count": 17,
+      "min": 6.221,
+      "median": 17.2466,
+      "max": 44.9508
+    },
+    "surface": {
+      "count": 17,
+      "min": 0.0679,
+      "median": 0.0879,
+      "max": 0.1924
+    },
+    "staging": {
+      "count": 16,
+      "min": 0.0944,
+      "median": 0.1438,
+      "max": 0.1941
+    },
+    "copy_map": {
+      "count": 17,
+      "min": 0.3069,
+      "median": 0.5767,
+      "max": 1.0072
+    },
+    "rgb_copy": {
+      "count": 17,
+      "min": 0.6926,
+      "median": 0.7251,
+      "max": 0.842
+    },
+    "frame_close": {
+      "count": 17,
+      "min": 0.138,
+      "median": 0.2743,
+      "max": 0.3381
+    },
+    "session_close": {
+      "count": 16,
+      "min": 9.9548,
+      "median": 11.2176,
+      "max": 39.4464
+    },
+    "emit_frame": {
+      "count": 16,
+      "min": 0.6458,
+      "median": 0.7563,
+      "max": 0.8426
+    }
+  },
+  "split": {
+    "train": {
+      "count": 10,
+      "seeds": [
+        83000,
+        83001,
+        83002,
+        83003,
+        83004,
+        83005,
+        83006,
+        83007,
+        83008,
+        83009
+      ],
+      "layouts": [
+        "left_narrow",
+        "left_wide"
+      ],
+      "fonts": [
+        "Segoe UI",
+        "Tahoma"
+      ]
+    },
+    "val": {
+      "count": 6,
+      "seeds": [
+        129000,
+        129001,
+        129002,
+        129003,
+        129004,
+        129005
+      ],
+      "layouts": [
+        "right_narrow",
+        "right_wide"
+      ],
+      "fonts": [
+        "Arial",
+        "Calibri"
+      ]
+    }
+  },
+  "frames": [
+    {
+      "generation": 1,
+      "seed": 83000,
+      "scene_id": "wgc-balanced-train-83000",
+      "split": "train",
+      "layout": "left_wide",
+      "font": "Segoe UI",
+      "app": "none",
+      "state": "unfocused",
+      "rgb_sha256": "f61bbd734619f5d79643bb58fa1aebb276561afab936b5217097c66c89711b86",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 10.8625,
+      "ready_to_accepted_ms": 249.0962000001673,
+      "deadline_margin_at_ack_ms": 2750.9037999998327,
+      "prior_exact_RGB_matches": [
+        {
+          "artifact": "native_singlewindow_wgc_stage_p0_strict16_replay_20261226_v1",
+          "generation": 1,
+          "same_scene_spec": true,
+          "exact_array_equal": true
+        },
+        {
+          "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+          "generation": 1,
+          "same_scene_spec": true,
+          "exact_array_equal": true
+        }
+      ],
+      "target_count": 5,
+      "visible_targets": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip"
+      ]
+    },
+    {
+      "generation": 2,
+      "seed": 83001,
+      "scene_id": "wgc-balanced-train-83001",
+      "split": "train",
+      "layout": "left_wide",
+      "font": "Tahoma",
+      "app": "notepad",
+      "state": "saved",
+      "rgb_sha256": "9c459c351d790cc00a3e105f429a6736cfb0bed89be466e1aba221386e419889",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 14.1086,
+      "ready_to_accepted_ms": 187.2057999999015,
+      "deadline_margin_at_ack_ms": 2812.7942000000985,
+      "prior_exact_RGB_matches": [
+        {
+          "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+          "generation": 2,
+          "same_scene_spec": true,
+          "exact_array_equal": true
+        }
+      ],
+      "target_count": 6,
+      "visible_targets": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip",
+        "notepad_editor"
+      ]
+    },
+    {
+      "generation": 3,
+      "seed": 83002,
+      "scene_id": "wgc-balanced-train-83002",
+      "split": "train",
+      "layout": "left_narrow",
+      "font": "Segoe UI",
+      "app": "notes",
+      "state": "ready",
+      "rgb_sha256": "288cfef53910f0d77bdd34ed2add47d4f9163188660688a866df02dde9df1a73",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 11.5688,
+      "ready_to_accepted_ms": 185.98819999988336,
+      "deadline_margin_at_ack_ms": 2814.0118000001166,
+      "prior_exact_RGB_matches": [
+        {
+          "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+          "generation": 3,
+          "same_scene_spec": true,
+          "exact_array_equal": true
+        }
+      ],
+      "target_count": 8,
+      "visible_targets": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip",
+        "notes_input",
+        "notes_save",
+        "notes_clear"
+      ]
+    },
+    {
+      "generation": 4,
+      "seed": 83003,
+      "scene_id": "wgc-balanced-train-83003",
+      "split": "train",
+      "layout": "left_wide",
+      "font": "Tahoma",
+      "app": "calc",
+      "state": "busy",
+      "rgb_sha256": "dd0e8b6285b330d6b697e93e7e5cca46c26d8aa0c9b2b86febaf49f193137f21",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 12.372,
+      "ready_to_accepted_ms": 217.1680000001288,
+      "deadline_margin_at_ack_ms": 2782.831999999871,
+      "prior_exact_RGB_matches": [
+        {
+          "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+          "generation": 4,
+          "same_scene_spec": true,
+          "exact_array_equal": true
+        }
+      ],
+      "target_count": 23,
+      "visible_targets": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip",
+        "calc_0",
+        "calc_1",
+        "calc_2",
+        "calc_3",
+        "calc_4",
+        "calc_5",
+        "calc_6",
+        "calc_7",
+        "calc_8",
+        "calc_9",
+        "calc_plus",
+        "calc_minus",
+        "calc_mul",
+        "calc_eq",
+        "calc_clear",
+        "slider_start",
+        "slider_end",
+        "slider_knob"
+      ]
+    },
+    {
+      "generation": 5,
+      "seed": 83004,
+      "scene_id": "wgc-balanced-train-83004",
+      "split": "train",
+      "layout": "left_narrow",
+      "font": "Tahoma",
+      "app": "settings",
+      "state": "ready",
+      "rgb_sha256": "06f53479f2cffa63d81755385b61732d7b1d0baf29921d2ab4bad325846d5aaf",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 9.4985,
+      "ready_to_accepted_ms": 185.19199999991542,
+      "deadline_margin_at_ack_ms": 2814.8080000000846,
+      "prior_exact_RGB_matches": [
+        {
+          "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+          "generation": 5,
+          "same_scene_spec": true,
+          "exact_array_equal": true
+        }
+      ],
+      "target_count": 11,
+      "visible_targets": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip",
+        "slider_start",
+        "slider_end",
+        "slider_knob",
+        "toggle_sync",
+        "toggle_notify",
+        "toggle_turbo"
+      ]
+    },
+    {
+      "generation": 6,
+      "seed": 83005,
+      "scene_id": "wgc-balanced-train-83005",
+      "split": "train",
+      "layout": "left_wide",
+      "font": "Tahoma",
+      "app": "files",
+      "state": "modal",
+      "rgb_sha256": "9b6f8c9d918e96d3c57399d94512c4aba0a1812b5ce8f3a7d31d409bd1699cc4",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 13.5844,
+      "ready_to_accepted_ms": 188.35089999993215,
+      "deadline_margin_at_ack_ms": 2811.649100000068,
+      "prior_exact_RGB_matches": [
+        {
+          "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+          "generation": 6,
+          "same_scene_spec": true,
+          "exact_array_equal": true
+        }
+      ],
+      "target_count": 7,
+      "visible_targets": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip",
+        "modal_dismiss",
+        "modal_confirm"
+      ]
+    },
+    {
+      "generation": 7,
+      "seed": 83006,
+      "scene_id": "wgc-balanced-train-83006",
+      "split": "train",
+      "layout": "left_wide",
+      "font": "Segoe UI",
+      "app": "calendar",
+      "state": "saved",
+      "rgb_sha256": "33d6577b60618c1bf4309f8cb66ee9dcb2bb738d07e858d0915d625897831607",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 5.5844,
+      "ready_to_accepted_ms": 185.33360000037646,
+      "deadline_margin_at_ack_ms": 2814.6663999996235,
+      "prior_exact_RGB_matches": [
+        {
+          "artifact": "native_singlewindow_wgc_strict_balanced10_6_20261226_v2",
+          "generation": 7,
+          "same_scene_spec": true,
+          "exact_array_equal": true
+        }
+      ],
+      "target_count": 5,
+      "visible_targets": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip"
+      ]
+    },
+    {
+      "generation": 8,
+      "seed": 83007,
+      "scene_id": "wgc-balanced-train-83007",
+      "split": "train",
+      "layout": "left_wide",
+      "font": "Tahoma",
+      "app": "mail",
+      "state": "unfocused",
+      "rgb_sha256": "b3ffcf0c4db318a40488110f8f248e8a57664a4d9e59faf41a077179bf6a8490",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 11.266,
+      "ready_to_accepted_ms": 185.06609999985812,
+      "deadline_margin_at_ack_ms": 2814.933900000142,
+      "prior_exact_RGB_matches": [],
+      "target_count": 5,
+      "visible_targets": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip"
+      ]
+    },
+    {
+      "generation": 9,
+      "seed": 83008,
+      "scene_id": "wgc-balanced-train-83008",
+      "split": "train",
+      "layout": "left_wide",
+      "font": "Segoe UI",
+      "app": "terminal",
+      "state": "busy",
+      "rgb_sha256": "9e5dd9591c53e287f34bb5bf659d67c309d3def3b5410da5557bd6a7c65b062d",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 8.2059,
+      "ready_to_accepted_ms": 187.40710000020044,
+      "deadline_margin_at_ack_ms": 2812.5928999997996,
+      "prior_exact_RGB_matches": [],
+      "target_count": 5,
+      "visible_targets": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip"
+      ]
+    },
+    {
+      "generation": 10,
+      "seed": 83009,
+      "scene_id": "wgc-balanced-train-83009",
+      "split": "train",
+      "layout": "left_wide",
+      "font": "Tahoma",
+      "app": "calc",
+      "state": "ready",
+      "rgb_sha256": "d974fa751dd5d0d165bfa9b20945cd18edefe8998313ce6fa28f737593740723",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 10.1718,
+      "ready_to_accepted_ms": 183.93079999987094,
+      "deadline_margin_at_ack_ms": 2816.069200000129,
+      "prior_exact_RGB_matches": [],
+      "target_count": 23,
+      "visible_targets": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip",
+        "calc_0",
+        "calc_1",
+        "calc_2",
+        "calc_3",
+        "calc_4",
+        "calc_5",
+        "calc_6",
+        "calc_7",
+        "calc_8",
+        "calc_9",
+        "calc_plus",
+        "calc_minus",
+        "calc_mul",
+        "calc_eq",
+        "calc_clear",
+        "slider_start",
+        "slider_end",
+        "slider_knob"
+      ]
+    },
+    {
+      "generation": 11,
+      "seed": 129000,
+      "scene_id": "wgc-balanced-val-129000",
+      "split": "val",
+      "layout": "right_wide",
+      "font": "Arial",
+      "app": "notepad",
+      "state": "ready",
+      "rgb_sha256": "cd9c8d9053fc77d076bdd9de8472b83b7511f84bee27ae3b56c00b97f6eab8f9",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 9.79,
+      "ready_to_accepted_ms": 185.91730000025564,
+      "deadline_margin_at_ack_ms": 2814.0826999997444,
+      "prior_exact_RGB_matches": [],
+      "target_count": 6,
+      "visible_targets": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip",
+        "notepad_editor"
+      ]
+    },
+    {
+      "generation": 12,
+      "seed": 129001,
+      "scene_id": "wgc-balanced-val-129001",
+      "split": "val",
+      "layout": "right_narrow",
+      "font": "Calibri",
+      "app": "notes",
+      "state": "busy",
+      "rgb_sha256": "7e41ee4a336f831c256024ae05dbd5a2f6698e8a52d0481d4c6701a2d2bb5ed3",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 11.4379,
+      "ready_to_accepted_ms": 183.76979999993637,
+      "deadline_margin_at_ack_ms": 2816.2302000000636,
+      "prior_exact_RGB_matches": [],
+      "target_count": 8,
+      "visible_targets": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip",
+        "notes_input",
+        "notes_save",
+        "notes_clear"
+      ]
+    },
+    {
+      "generation": 13,
+      "seed": 129002,
+      "scene_id": "wgc-balanced-val-129002",
+      "split": "val",
+      "layout": "right_narrow",
+      "font": "Arial",
+      "app": "calc",
+      "state": "ready",
+      "rgb_sha256": "5af4a7bb99df68cbc17a0760075877d21ba813570631d298d5ba3f26161498f6",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 36,
+      "pulse_id": 1,
+      "post_discard_pulse_correlated": true,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 9.6473,
+      "ready_to_accepted_ms": 216.02580000035232,
+      "deadline_margin_at_ack_ms": 2783.9741999996477,
+      "prior_exact_RGB_matches": [],
+      "target_count": 23,
+      "visible_targets": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip",
+        "calc_0",
+        "calc_1",
+        "calc_2",
+        "calc_3",
+        "calc_4",
+        "calc_5",
+        "calc_6",
+        "calc_7",
+        "calc_8",
+        "calc_9",
+        "calc_plus",
+        "calc_minus",
+        "calc_mul",
+        "calc_eq",
+        "calc_clear",
+        "slider_start",
+        "slider_end",
+        "slider_knob"
+      ]
+    },
+    {
+      "generation": 14,
+      "seed": 129003,
+      "scene_id": "wgc-balanced-val-129003",
+      "split": "val",
+      "layout": "right_wide",
+      "font": "Calibri",
+      "app": "settings",
+      "state": "busy",
+      "rgb_sha256": "fbc534973d59a56ca175ddf906defa7bd341385387a1ab5603f9e02ba3032a55",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 9.853,
+      "ready_to_accepted_ms": 185.63929999982065,
+      "deadline_margin_at_ack_ms": 2814.3607000001793,
+      "prior_exact_RGB_matches": [],
+      "target_count": 11,
+      "visible_targets": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip",
+        "slider_start",
+        "slider_end",
+        "slider_knob",
+        "toggle_sync",
+        "toggle_notify",
+        "toggle_turbo"
+      ]
+    },
+    {
+      "generation": 15,
+      "seed": 129004,
+      "scene_id": "wgc-balanced-val-129004",
+      "split": "val",
+      "layout": "right_wide",
+      "font": "Arial",
+      "app": "mail",
+      "state": "modal",
+      "rgb_sha256": "6b8e62daf3efee557c7e40a03e488ec14737598e8eb4a7c807f1c9f3b106b236",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 4.2858,
+      "ready_to_accepted_ms": 184.0427000006457,
+      "deadline_margin_at_ack_ms": 2815.9572999993543,
+      "prior_exact_RGB_matches": [],
+      "target_count": 7,
+      "visible_targets": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip",
+        "modal_dismiss",
+        "modal_confirm"
+      ]
+    },
+    {
+      "generation": 16,
+      "seed": 129005,
+      "scene_id": "wgc-balanced-val-129005",
+      "split": "val",
+      "layout": "right_narrow",
+      "font": "Arial",
+      "app": "none",
+      "state": "unfocused",
+      "rgb_sha256": "b2fb4f4ecbdd02582f44e244fed544b240ce8e0cd0054350e50749cdfbb46580",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "stage_records": 25,
+      "pulse_id": 0,
+      "post_discard_pulse_correlated": false,
+      "outside_mask_nonexact_pixels": 0,
+      "qpc_end_minus_stamp_ms": 1.024,
+      "ready_to_accepted_ms": 169.76270000031946,
+      "deadline_margin_at_ack_ms": 2830.2372999996805,
+      "prior_exact_RGB_matches": [],
+      "target_count": 5,
+      "visible_targets": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip"
+      ]
+    }
+  ],
+  "unique_RGB_within_run": 16,
+  "prior_inventory_scanned": 25,
+  "accepted_exact_RGB_replay_count": 7,
+  "new_exact_RGB_vs_scanned_prior_count": 9,
+  "target_roi_count": 158,
+  "target_roi_nonuniform_over12_count": 158,
+  "target_roi_ring_distinct_over10percent_count": 154,
+  "min_target_roi_channel_range": 89,
+  "min_target_roi_ring_distinct_fraction": 0.06375764313507504,
+  "target_instances": {
+    "app_notepad": 8,
+    "app_notes": 8,
+    "app_calc": 8,
+    "app_settings": 8,
+    "page_flip": 16,
+    "app_files": 8,
+    "app_calendar": 8,
+    "app_mail": 8,
+    "app_terminal": 8,
+    "notepad_editor": 2,
+    "notes_input": 2,
+    "notes_save": 2,
+    "notes_clear": 2,
+    "calc_0": 3,
+    "calc_1": 3,
+    "calc_2": 3,
+    "calc_3": 3,
+    "calc_4": 3,
+    "calc_5": 3,
+    "calc_6": 3,
+    "calc_7": 3,
+    "calc_8": 3,
+    "calc_9": 3,
+    "calc_plus": 3,
+    "calc_minus": 3,
+    "calc_mul": 3,
+    "calc_eq": 3,
+    "calc_clear": 3,
+    "slider_start": 5,
+    "slider_end": 5,
+    "slider_knob": 5,
+    "toggle_sync": 2,
+    "toggle_notify": 2,
+    "toggle_turbo": 2,
+    "modal_dismiss": 2,
+    "modal_confirm": 2
+  },
+  "all_headers_outside_mask_exact": true,
+  "training": {
+    "admissible": false,
+    "eligible_records": 0,
+    "causal_action_pairs": 0,
+    "receipt_pairs": 0,
+    "scope": "Historical exact16 P2 diagnostic replay, not dataset qualification even where RGB newly observed."
+  },
+  "conclusion": "This one exact16 P2 run completed and contains one actual positive captured pulse after a verified native strict discard, with later strict QPC frame. Association only; no counterfactual proof pulse caused delivery, no historical gen2/gen8 causal diagnosis, no general stability or training qualification. Independent audit performed offline only.",
+  "independent_audit_exit_code": 0,
+  "actual_capture_exit_code_reported_by_implementation": 0,
+  "prior_content_inventory_scope": "Accepted rows of all other native_singlewindow directories with final manifest present and RGB hash; exact prior RGB hash match verified by actual array comparison."
+}

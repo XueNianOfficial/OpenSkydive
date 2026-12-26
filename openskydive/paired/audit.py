@@ -260,6 +260,7 @@ def verify_trial(row):
         "revision",
     )
     require(len(row["boundaries"]) == 2 * len(row["actions"]), "missing boundaries")
+    require(len(row["received"]) == len(row["actions"]), "received event count")
     verify_demands(row)
     require(
         len(row["effects"]) == sum(len(a["checks"]) for a in row["actions"]),
@@ -322,6 +323,19 @@ def verify_trial(row):
         before = readings[seq]
         require(before["source_start"] >= latest_dispatch, "stale action input")
         verify_input(act, readings[before["source"]], request)
+        # The desktop logs the clicked button before applying any injected
+        # refusal, redirection or truncation. A missed click is still an event.
+        event = row["received"][i]
+        button = {"page": ">", "open": act["goal"], "save": "save"}[act["kind"]]
+        require(
+            event["event"] == button
+            or (
+                act["kind"] != "save"
+                and event["event"] == "miss"
+                and event["outcome"] in ("refused", "busy_drop")
+            ),
+            "received event does not match dispatch",
+        )
         require(
             any(
                 read["seq"] == seq
@@ -397,14 +411,21 @@ def verify_trial(row):
                 prev <= check["at"] and after["end"] <= check["at"] + 0.001,
                 "check chronology",
             )
+            matches = [
+                read
+                for read in row["reads"]
+                if read["seq"] == check["seq"]
+                and read["min_seq"] == seq
+                and read["after"] == sent["at"]
+            ]
+            require(len(matches) == 1, "unbound action check")
+            read = matches[0]
+            # The producer can run ahead, but the consumer must wait for the
+            # previous verdict (rounded to 0.001 ms) and finish before judging.
             require(
-                any(
-                    read["seq"] == check["seq"]
-                    and read["min_seq"] == seq
-                    and read["after"] == sent["at"]
-                    for read in row["reads"]
-                ),
-                "unbound action check",
+                max(sent["at"], prev - 0.000501) <= read["start"]
+                and read["end"] <= effect["start"],
+                "check read chronology",
             )
             if act["kind"] == "save" and check["verdict"] == "accept":
                 require(

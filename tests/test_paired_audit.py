@@ -40,6 +40,42 @@ def test_old_evidence_cannot_be_relabelled(pilot, field):
         verify_trial(row)
 
 
+def test_wait_reads_follow_previous_verdict_and_precede_effect():
+    _, rows, _ = archived("fixed01")
+    row = next(r for r in rows if r["run"] == "r01-c027-parallel")
+    first, second = row["actions"][-1]["checks"][:2]
+    assert first["verdict"] == "wait"
+    read = next(r for r in row["reads"] if r["seq"] == second["seq"])
+    assert read["min_seq"] == first["seq"]
+    read["start"] = first["at"] - 0.00049
+    verify_trial(row)
+    read["start"] = first["at"] - 0.0006
+    with pytest.raises(ValueError, match="check read chronology"):
+        verify_trial(row)
+    read["start"] = first["at"]
+    read["end"] = second["at"] + 1
+    with pytest.raises(ValueError, match="check read chronology"):
+        verify_trial(row)
+
+
+@pytest.mark.parametrize("change", ["drop", "duplicate", "swap", "wrong_button"])
+def test_received_events_match_every_dispatch_in_order(pilot, change):
+    row = deepcopy(pilot["r01-c008-paced"])
+    events = row["received"]
+    assert events[0]["redirected"] != events[0]["event"]
+    page = next(i for i, event in enumerate(events) if event["event"] == ">")
+    if change == "drop":
+        events.pop(page)
+    elif change == "duplicate":
+        events.insert(page, deepcopy(events[page]))
+    elif change == "swap":
+        events[0], events[page] = events[page], events[0]
+    else:
+        events[0]["event"] = events[0]["redirected"]
+    with pytest.raises(ValueError, match="received event"):
+        verify_trial(row)
+
+
 @pytest.mark.parametrize(
     ("location", "error"),
     [

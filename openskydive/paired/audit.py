@@ -8,7 +8,18 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from ..fastdecode.live import LIVE_ARMS, LIVE_PAIRS, arm_stats, compare, verify_live
+from ..fastdecode.live import (
+    LIVE_ARMS,
+    LIVE_MODES,
+    LIVE_PAIRS,
+    PREFIX_ARMS,
+    PREFIX_PAIRS,
+    arm_stats,
+    compare,
+    live_arms,
+    release_tail,
+    verify_live,
+)
 from ..relay import APPS, HEIGHT, STRIDE, WIDTH
 from ..relay.evaluate import percentiles, score, summarize
 from ..relay.model import RESULTS
@@ -34,7 +45,7 @@ def stale_reads(row):
     return count
 
 
-def verify_observations(row):
+def verify_observations(row, *, cpu=False):
     frames = {f["seq"]: f for f in row["captures"]}
     readings = {r["seq"]: r for r in row["readings"]}
     require(len(frames) == len(row["captures"]), "duplicate capture")
@@ -82,12 +93,19 @@ def verify_observations(row):
     for key in ("target_roi", "watchdog"):
         require(row["producer"][key] == counts[key], "priority accounting")
         require(row["mode"] == "priority" or counts[key] == 0, "priority in control")
+    events = row["timings"]["cpu_reader" if cpu else "reader"]
     require(
-        len(row["timings"]["reader"]) == len(readings) - counts["cache"],
-        "CUDA reader count",
+        len(events) == len(readings) - counts["cache"],
+        "CPU reader count" if cpu else "CUDA reader count",
     )
     encoded = [o for o in readings.values() if o["reason"] != "cache"]
-    for obs, event in zip(encoded, row["timings"]["reader"], strict=True):
+    for obs, event in zip(encoded, events, strict=True):
+        if cpu:
+            require(
+                obs["start"] <= event["start"] <= event["end"] <= obs["end"],
+                "CPU reader outside observation",
+            )
+            continue
         require(
             obs["start"] - 0.001
             <= event["start"]
@@ -433,7 +451,7 @@ def verify_trial(row):
     require(expected == (row["success"], row["strict"]), "task score mismatch")
     if row["mode"] in PROTOCOLS:
         validate_route(row)
-    elif row["mode"] in LIVE_ARMS:
+    elif row["mode"] in LIVE_MODES:
         verify_live(row)
 
 
@@ -552,8 +570,8 @@ def paired(rows, left, right, field, *, both_succeeded=False):
 
 def report(rows):
     arms = PROTOCOLS if rows[0]["mode"] in PROTOCOLS else ARMS
-    if rows[0]["mode"] in LIVE_ARMS:
-        arms = LIVE_ARMS
+    if rows[0]["mode"] in LIVE_MODES:
+        arms = live_arms(rows)
     modes = {m: [r for r in rows if r["mode"] == m] for m in arms}
     contrasts = (
         ("priority", "paced"),
@@ -570,6 +588,8 @@ def report(rows):
         )
     elif arms == LIVE_ARMS:
         contrasts = LIVE_PAIRS
+    elif arms == PREFIX_ARMS:
+        contrasts = PREFIX_PAIRS
     result = {
         "n": len(rows),
         "scope": "live Qwen3.5-4B + CUDA Reader; isolated virtual Relay desktop only",
@@ -594,12 +614,20 @@ def report(rows):
             for a, b in contrasts
         },
     }
-    if arms == LIVE_ARMS:
+    if arms in (LIVE_ARMS, PREFIX_ARMS):
         result["decode"] = {arm: arm_stats(group) for arm, group in modes.items()}
         result["matching"] = compare(rows)
+        interrupted = [
+            detail
+            for r in rows
+            for t in r["decoding"]
+            if (detail := release_tail(r, t)) is not None
+        ]
+        if interrupted:
+            result["partial_releases_after_eos"] = interrupted
     if arms == PROTOCOLS:
         result["protocol"] = {arm: route_stats(group) for arm, group in modes.items()}
-    if arms in (PROTOCOLS, LIVE_ARMS):
+    if arms in (PROTOCOLS, LIVE_ARMS, PREFIX_ARMS):
         result["paired_completed"] = {
             a + "_minus_" + b: {
                 field: paired(rows, a, b, field, both_succeeded=True)

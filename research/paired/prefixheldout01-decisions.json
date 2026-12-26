@@ -1,0 +1,421 @@
+{
+  "arms": {
+    "graph_stream": {
+      "counts": {
+        "cancelled_decodes": 12,
+        "discarded_non_eos": 10,
+        "discarded_eos": 0,
+        "replaced_or_stopped": 12,
+        "with_earlier_input": 8,
+        "early_timer": 4,
+        "expired_issues": 0
+      },
+      "early_prior_input": [],
+      "ms": {
+        "submit_to_publication": {
+          "n": 52,
+          "p50_p95": [
+            33.948,
+            46.634
+          ],
+          "under_30_ms": 0
+        },
+        "publication_to_issue": {
+          "n": 52,
+          "p50_p95": [
+            0.347,
+            8.328
+          ],
+          "under_30_ms": 51
+        },
+        "submit_to_issue": {
+          "n": 52,
+          "p50_p95": [
+            34.431,
+            52.951
+          ],
+          "under_30_ms": 0
+        },
+        "direct_first_open": {
+          "n": 24,
+          "p50_p95": [
+            34.05,
+            70.156
+          ],
+          "under_30_ms": 0
+        },
+        "first_open_accepted": {
+          "n": 44,
+          "p50_p95": [
+            149.887,
+            318.269
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_decode_end": {
+          "n": 12,
+          "p50_p95": [
+            5.642,
+            9.705
+          ],
+          "under_30_ms": 12
+        },
+        "cancel_to_replacement_decode": {
+          "n": 8,
+          "p50_p95": [
+            6.495,
+            8.106
+          ],
+          "under_30_ms": 8
+        },
+        "cancel_to_old_writer_end": {
+          "n": 12,
+          "p50_p95": [
+            23.84,
+            33.269
+          ],
+          "under_30_ms": 9
+        }
+      }
+    },
+    "graph_buffer": {
+      "counts": {
+        "replaced_or_stopped": 12,
+        "with_earlier_input": 8,
+        "early_timer": 4,
+        "expired_issues": 0,
+        "cancelled_decodes": 4,
+        "discarded_non_eos": 4,
+        "discarded_eos": 0
+      },
+      "early_prior_input": [],
+      "ms": {
+        "submit_to_publication": {
+          "n": 52,
+          "p50_p95": [
+            120.406,
+            196.48
+          ],
+          "under_30_ms": 0
+        },
+        "publication_to_issue": {
+          "n": 52,
+          "p50_p95": [
+            0.296,
+            1.527
+          ],
+          "under_30_ms": 52
+        },
+        "submit_to_issue": {
+          "n": 52,
+          "p50_p95": [
+            120.634,
+            196.738
+          ],
+          "under_30_ms": 0
+        },
+        "direct_first_open": {
+          "n": 24,
+          "p50_p95": [
+            123.429,
+            181.958
+          ],
+          "under_30_ms": 0
+        },
+        "first_open_accepted": {
+          "n": 44,
+          "p50_p95": [
+            242.767,
+            400.25
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_decode_end": {
+          "n": 4,
+          "p50_p95": [
+            3.942,
+            6.956
+          ],
+          "under_30_ms": 4
+        },
+        "cancel_to_replacement_decode": {
+          "n": 8,
+          "p50_p95": [
+            2.198,
+            7.44
+          ],
+          "under_30_ms": 8
+        },
+        "cancel_to_old_writer_end": {
+          "n": 12,
+          "p50_p95": [
+            25.603,
+            31.551
+          ],
+          "under_30_ms": 8
+        }
+      }
+    },
+    "header_stream": {
+      "counts": {
+        "cancelled_decodes": 12,
+        "discarded_non_eos": 11,
+        "discarded_eos": 1,
+        "replaced_or_stopped": 12,
+        "with_earlier_input": 12,
+        "early_timer": 4,
+        "expired_issues": 0
+      },
+      "early_prior_input": [
+        [
+          "r01-c109-header_stream",
+          [
+            "open"
+          ]
+        ],
+        [
+          "r02-c109-header_stream",
+          [
+            "open"
+          ]
+        ],
+        [
+          "r03-c109-header_stream",
+          [
+            "open"
+          ]
+        ],
+        [
+          "r04-c109-header_stream",
+          [
+            "open"
+          ]
+        ]
+      ],
+      "ms": {
+        "submit_to_publication": {
+          "n": 56,
+          "p50_p95": [
+            25.314,
+            35.375
+          ],
+          "under_30_ms": 44
+        },
+        "publication_to_issue": {
+          "n": 56,
+          "p50_p95": [
+            0.412,
+            34.541
+          ],
+          "under_30_ms": 52
+        },
+        "submit_to_issue": {
+          "n": 56,
+          "p50_p95": [
+            27.38,
+            62.341
+          ],
+          "under_30_ms": 38
+        },
+        "direct_first_open": {
+          "n": 24,
+          "p50_p95": [
+            25.542,
+            29.452
+          ],
+          "under_30_ms": 23
+        },
+        "first_open_accepted": {
+          "n": 44,
+          "p50_p95": [
+            148.139,
+            297.724
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_decode_end": {
+          "n": 12,
+          "p50_p95": [
+            7.46,
+            9.742
+          ],
+          "under_30_ms": 12
+        },
+        "cancel_to_replacement_decode": {
+          "n": 8,
+          "p50_p95": [
+            5.095,
+            9.161
+          ],
+          "under_30_ms": 8
+        },
+        "cancel_to_old_writer_end": {
+          "n": 12,
+          "p50_p95": [
+            28.765,
+            33.886
+          ],
+          "under_30_ms": 7
+        }
+      }
+    },
+    "header_buffer": {
+      "counts": {
+        "replaced_or_stopped": 12,
+        "with_earlier_input": 8,
+        "early_timer": 4,
+        "expired_issues": 0,
+        "cancelled_decodes": 4,
+        "discarded_non_eos": 4,
+        "discarded_eos": 0
+      },
+      "early_prior_input": [],
+      "ms": {
+        "submit_to_publication": {
+          "n": 52,
+          "p50_p95": [
+            111.137,
+            186.95
+          ],
+          "under_30_ms": 0
+        },
+        "publication_to_issue": {
+          "n": 52,
+          "p50_p95": [
+            0.323,
+            3.849
+          ],
+          "under_30_ms": 52
+        },
+        "submit_to_issue": {
+          "n": 52,
+          "p50_p95": [
+            111.429,
+            187.172
+          ],
+          "under_30_ms": 0
+        },
+        "direct_first_open": {
+          "n": 24,
+          "p50_p95": [
+            111.374,
+            168.757
+          ],
+          "under_30_ms": 0
+        },
+        "first_open_accepted": {
+          "n": 44,
+          "p50_p95": [
+            234.644,
+            392.052
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_decode_end": {
+          "n": 4,
+          "p50_p95": [
+            4.414,
+            7.824
+          ],
+          "under_30_ms": 4
+        },
+        "cancel_to_replacement_decode": {
+          "n": 8,
+          "p50_p95": [
+            2.203,
+            7.783
+          ],
+          "under_30_ms": 8
+        },
+        "cancel_to_old_writer_end": {
+          "n": 12,
+          "p50_p95": [
+            21.029,
+            31.273
+          ],
+          "under_30_ms": 8
+        }
+      }
+    }
+  },
+  "paired": {
+    "header_stream_vs_graph_stream": {
+      "counts": {
+        "completed": 44,
+        "same_ids": 40,
+        "same_raw": 40,
+        "same_valid_plan": 44,
+        "cancelled_either": 12
+      },
+      "different_ids_or_invalid_plans": [
+        [
+          "r01-c109-graph_stream",
+          "r01-c109-header_stream",
+          2,
+          "KDH",
+          "KDH"
+        ],
+        [
+          "r02-c109-graph_stream",
+          "r02-c109-header_stream",
+          2,
+          "KDH",
+          "KDH"
+        ],
+        [
+          "r03-c109-graph_stream",
+          "r03-c109-header_stream",
+          2,
+          "KDH",
+          "KDH"
+        ],
+        [
+          "r04-c109-graph_stream",
+          "r04-c109-header_stream",
+          2,
+          "KDH",
+          "KDH"
+        ]
+      ]
+    },
+    "header_buffer_vs_graph_buffer": {
+      "counts": {
+        "completed": 52,
+        "same_ids": 48,
+        "same_raw": 48,
+        "same_valid_plan": 52,
+        "cancelled_either": 4
+      },
+      "different_ids_or_invalid_plans": [
+        [
+          "r01-c109-graph_buffer",
+          "r01-c109-header_buffer",
+          2,
+          "KDH",
+          "KDH"
+        ],
+        [
+          "r02-c109-graph_buffer",
+          "r02-c109-header_buffer",
+          2,
+          "KDH",
+          "KDH"
+        ],
+        [
+          "r03-c109-graph_buffer",
+          "r03-c109-header_buffer",
+          2,
+          "KDH",
+          "KDH"
+        ],
+        [
+          "r04-c109-graph_buffer",
+          "r04-c109-header_buffer",
+          2,
+          "KDH",
+          "KDH"
+        ]
+      ]
+    }
+  }
+}

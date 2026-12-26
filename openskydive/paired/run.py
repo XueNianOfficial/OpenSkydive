@@ -37,7 +37,7 @@ def sources():
 
 
 class Models:
-    def __init__(self, accelerated=False):
+    def __init__(self, accelerated=False, *, prefix_board=None):
         start = now()
         self.vision = Vision()
         reader = now()
@@ -53,7 +53,7 @@ class Models:
         }
         self.visual = DeviceSpans(self.vision.reader, self.vision.reader)
         if accelerated:
-            self.qwen = Decoders(self.qwen)
+            self.qwen = Decoders(self.qwen, prefix_board=prefix_board)
             self.warmup["graph"] = self.qwen.graph.startup
             self.language = self.qwen
         else:
@@ -182,6 +182,8 @@ def prepare(
             ],
         }
     )
+    if suite.startswith("speed-"):
+        metadata["final_checks"] = True
     print("Waiting for 30 seconds of GPU idle", flush=True)
     metadata["idle"] = wait_idle()
     metadata["admitted_utc"] = datetime.now(UTC).isoformat()
@@ -193,7 +195,11 @@ async def run(name, suite, rounds):
     order = design(suite, rounds)
     folder = prepare(name, suite, order)
     with Board() as board:
-        models = Models(accelerated=suite.startswith("speed-"))
+        prefix = suite.startswith("speed-header-")
+        models = Models(
+            accelerated=suite.startswith("speed-"),
+            prefix_board=board if prefix else None,
+        )
         try:
             async with desktop(show=False) as (desk, cdp):
                 warmup = []
@@ -222,7 +228,7 @@ async def run(name, suite, rounds):
                     board.check()
                     row = await trial(folder, item, models, board, desk, cdp)
                     if (
-                        suite in ("pilot", "speed-pilot")
+                        suite.endswith("pilot")
                         or not row["success"]
                         or k % 16 == 0
                         or k == len(order)
@@ -238,6 +244,8 @@ async def run(name, suite, rounds):
                             row["producer"],
                             flush=True,
                         )
+            if prefix:
+                write(folder / "postflight.json", models.qwen.finish())
         finally:
             models.close()
     print(folder, flush=True)
@@ -252,6 +260,6 @@ if __name__ == "__main__":
     n = (
         args.rounds
         if args.rounds is not None
-        else (1 if args.suite in ("pilot", "speed-pilot") else 4)
+        else (1 if args.suite.endswith("pilot") else 4)
     )
     asyncio.run(run(args.id, args.suite, n))

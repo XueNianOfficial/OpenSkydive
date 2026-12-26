@@ -19,6 +19,10 @@ def export(name, package=False):
             row["review"] = [
                 event for event in result["events"] if event["run"] == row["run"]
             ]
+    elif result.get("partial_releases_after_eos"):
+        by_id = {r["run"]: r for r in rows}
+        for event in result["partial_releases_after_eos"]:
+            by_id[event["run"]].setdefault("partial_releases", []).append(event)
     data = {"id": name, "suite": meta["manifest"]["suite"], "rows": rows}
     payload = json.dumps(
         data, ensure_ascii=False, allow_nan=False, separators=(",", ":")

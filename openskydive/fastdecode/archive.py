@@ -9,7 +9,7 @@ from pathlib import Path
 from ..paired import ROOT
 from ..paired.archive import ARCHIVE, archived
 from ..paired.evidence import digest, load, require, run_path, write
-from .live import split_steps
+from .live import split_steps, verify_seed
 from .probe import read, verify
 
 FORMAT = "openskydive.greedy.v1"
@@ -61,6 +61,7 @@ def verify_portable(name, tok=None):
 def verify_browser(name, tok):
     meta, rows, _ = archived(name)
     require(meta["manifest"]["suite"].startswith("speed-"), "not a live graph run")
+    verify_seed(meta, rows, tok)
     count = 0
     for row in (*meta["warmup_trials"], *rows):
         for trace, ids, _ in split_steps(row):

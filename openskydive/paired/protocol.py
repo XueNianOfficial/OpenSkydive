@@ -110,7 +110,7 @@ def verify_prompt(trace, arm, text):
     )
 
 
-def verify_legacy(trace, streaming):
+def verify_legacy(trace, streaming, *, interrupted_tail=False):
     """Check each actual release against what was available to the parser then."""
     prefixes, publications = trace["prefixes"], trace["published"]
     if not streaming:
@@ -152,7 +152,15 @@ def verify_legacy(trace, streaming):
     except ValueError:
         require(available == released, "invalid tail release")
         return
-    require(released == plan, "published plan changed")
+    if interrupted_tail:
+        require(
+            released.startswith(available)
+            and plan.startswith(released)
+            and len(released) < len(plan),
+            "invalid partial release after EOS",
+        )
+    else:
+        require(released == plan, "published plan changed")
     require(
         all(t >= trace["end"] for t, _ in publications[len(available) :]),
         "early final target",

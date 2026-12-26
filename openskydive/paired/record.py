@@ -200,6 +200,20 @@ class RecordedQwen:
         finally:
             row.update(end=self.journal.at(), cancelled=cancelled())
 
+    def final_gate(self, cancelled):
+        """Record the actual cancellation checks in plan() after generation returns."""
+        checks = self.row["final_checks"] = []
+
+        def check():
+            if "end" not in self.row:
+                return cancelled()
+            start = self.journal.at()
+            result = cancelled()
+            checks.append([start, self.journal.at(), result])
+            return result
+
+        return check
+
 
 def verify_rgb(file, key):
     rgb = cv2.imread(str(file), cv2.IMREAD_COLOR)

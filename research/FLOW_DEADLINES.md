@@ -59,3 +59,5 @@
 python -B -m openskydive.flow.deadlines --verify research/flow/deadlines.json.gz
 python -B -m openskydive.flow.deadlines --verify research/flow/deadlines.json.gz --refit
 ```
+
+[延伸实验 · 策略计算与排队时间](FLOW_BUDGET.md)

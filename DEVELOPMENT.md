@@ -1,14 +1,15 @@
 # OpenSkydive 本地开发与早期原型记录
 
-简体中文 | [English](./DEVELOPMENT.en.md) · [项目首页](./README.md) · [Atlas 复现指南](./docs/REPRODUCE.md)
+简体中文 | [English](./DEVELOPMENT.en.md) · [项目首页](./README.md) · [Relay 与 Atlas 复现指南](./docs/REPRODUCE.md)
 
-当前主线版本请直接从 [Atlas 复现指南](./docs/REPRODUCE.md) 开始。下文汇总各历史阶段的源码与报告入口，并保留第一阶段原型环境、离线检查和初始实验记录。文中涉及的模型权重与本地回放均需在本地生成。
+当前主线版本请直接从 [Relay 与 Atlas 复现指南](./docs/REPRODUCE.md) 开始。下文汇总各历史阶段的源码与报告入口，并保留第一阶段原型环境、离线检查和初始实验记录。文中涉及的模型权重与本地回放均需在本地生成。
 
 ## 各阶段源码与文档索引
 
 | 阶段 | 模块路径 | 报告与回放入口 | 说明 |
 |---|---|---|---|
-| 13 · Atlas | [openskydive/atlas](./openskydive/atlas/) | [ATLAS.md](./research/ATLAS.md) · [INTERNALS.md](./docs/INTERNALS.md) | 语言条件全屏视觉定位与可学习记忆更新（当前版本） |
+| 14 · Relay | [openskydive/relay](./openskydive/relay/) | [RELAY.md](./research/RELAY.md) · [回放](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip) | 持续视觉感知、计划抢占和可学习的操作验证 |
+| 13 · Atlas | [openskydive/atlas](./openskydive/atlas/) | [ATLAS.md](./research/ATLAS.md) · [INTERNALS.md](./docs/INTERNALS.md) | 语言条件全屏视觉定位与可学习记忆更新 |
 | 12 · Studio | [openskydive/studio](./openskydive/studio/) | [STUDIO.md](./research/STUDIO.md) | 异步桌面采集、动态对象发现与长程延迟回忆 |
 | 11 · Continuum | [openskydive/continuum](./openskydive/continuum/) | [CONTINUUM.md](./research/CONTINUUM.md) | 全屏视觉注意力、动态对象记忆与多会话抢占 |
 | 10 · Motor | [openskydive/motor](./openskydive/motor/) | [MOTOR.md](./research/MOTOR.md) | 根据单帧画面与模型记忆逐步操作云港桌面；联合权重示例：`python -m openskydive.motor --task split --seed 31184 --layout 592703`；本地回放 `artifacts/motor/live/index.html` |

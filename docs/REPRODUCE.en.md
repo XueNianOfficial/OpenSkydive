@@ -1,23 +1,25 @@
-# Reproducing Atlas from an Empty Directory
+# Reproducing Relay and Atlas from an Empty Directory
 
 [简体中文](./REPRODUCE.md) | English · [Project Home](../README.en.md) · [Internals](./INTERNALS.en.md) · [Published Results](../research/ATLAS.en.md) · [Earlier Stages & Scripts](../DEVELOPMENT.en.md)
 
-## Just Want to Inspect Model Behavior?
+## Watch the offline replays
 
-Download the [offline replay package](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip), extract it in full, and open `index.html` in the root folder while keeping its relative path to the frame subdirectories intact. The replay includes 81 click-producing regression tasks and 6 targeted trials (291 frames total). The remaining 9 expected-stop trials have no pre-action frames and are recorded in [atlas_results.json](../research/atlas_results.json).
+Extract [Relay-14.zip](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip) and open `index.html` with the frame folders intact. No GPU or model download is required. Among 28 runs and 306 frames, try case 09 for a wrong click, 15 for interruption, 23 for an incomplete save and 26 for a changed instruction during planning.
 
-Verify the downloaded ZIP in PowerShell against the SHA-256 published on the [stage-13 release page](https://github.com/XueNianOfficial/OpenSkydive/releases/tag/stage-13):
+The [Atlas replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip) corresponds to `stage-13`. The commands below use `stage-14`, including the [Atlas fixes](../research/ATLAS_REVIEW.md). Skip cloning if you already have a checkout.
 
 ```powershell
-Get-FileHash .\OpenSkydive-Atlas-replay.zip -Algorithm SHA256
+Get-FileHash .\Relay-14.zip -Algorithm SHA256
 ```
+
+SHA-256 `742470feea77a48c21a58052c43672729f4015b680ad336af3779ad6b91b99ff`
 
 ## 1. Installation and Baseline Tests
 
 The verified setup is Windows x64, Python 3.12, NVIDIA RTX 5090, and Microsoft Edge. [uv.lock](../uv.lock) pins dependencies for Windows AMD64. Install Git, `uv`, Microsoft Edge, and an NVIDIA driver compatible with the pinned PyTorch CUDA build first. Run the commands below in PowerShell; dependency installation and model downloads require internet access, while runtime execution reads exclusively from local disk.
 
 ```powershell
-git clone --branch stage-13 https://github.com/XueNianOfficial/OpenSkydive.git
+git clone --branch stage-14 https://github.com/XueNianOfficial/OpenSkydive.git
 Set-Location OpenSkydive
 uv sync --locked --extra desktop --link-mode copy
 $py = ".\.venv\Scripts\python.exe"
@@ -25,7 +27,7 @@ uv pip check --python $py
 & $py -m pytest -q -rs tests
 ```
 
-On a fresh checkout without model weights or cached artifacts, tests requiring trained checkpoints or explicit GPU flags skip automatically. Pre-release checks observed 65 passed and 27 skipped; keep `-rs` to inspect skip reasons. You do not need to run Stages 1–12 before training Atlas.
+On a fresh checkout without model weights or cached artifacts, tests requiring trained checkpoints or explicit GPU flags skip automatically. Keep `-rs` to inspect skip reasons. You do not need to run Stages 1–12 before training Atlas.
 
 ## 2. Download the Frozen Backbone
 
@@ -41,6 +43,26 @@ $hf = ".\.venv\Scripts\hf.exe"
 ```
 
 `tools/check_env.py` checks model config, weight shard headers, and the processor on CPU. Both booleans printed by the final line should be `True`; if CUDA is unavailable, check your driver and virtual environment first. Training and live entry points currently require CUDA and BF16. Record GPU model, free VRAM, and concurrent load with `nvidia-smi`; minimum VRAM requirements have not been benchmarked.
+
+## Run Relay after steps 1 and 2
+
+Steps 3–6 below are specific to Atlas. Relay trains its own visual modules. Back up existing outputs in `artifacts/relay/` and tracked `research/relay_*.json` before rerunning. Use synthetic text as input is logged.
+
+```powershell
+& $py -m openskydive.relay.train
+& $py -m openskydive.relay.receipt
+& $py -m openskydive.relay --show --interactive
+```
+
+Try “先打开相机，再打开邮件”, then “改为打开日历” while it runs. Submit a blank line to exit. Run the full evaluation before packaging to populate the screenshots.
+
+```powershell
+& $py -m openskydive.relay.evaluate
+& $py -m openskydive.relay.audit
+& $py -m openskydive.relay.replay
+```
+
+The [Relay report](../research/RELAY.en.md) explains scoring and timing. The output is `artifacts/relay/Relay-14.zip`.
 
 ## 3. Prepare Data and Train
 

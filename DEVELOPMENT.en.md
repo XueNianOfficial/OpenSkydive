@@ -1,14 +1,15 @@
 # Local Development and Early Prototype Notes
 
-[简体中文](./DEVELOPMENT.md) | English · [Project Home](./README.en.md) · [Atlas Reproduction Guide](./docs/REPRODUCE.en.md)
+[简体中文](./DEVELOPMENT.md) | English · [Project Home](./README.en.md) · [Relay and Atlas setup guide](./docs/REPRODUCE.en.md)
 
-For the current release, start with the [Atlas Reproduction Guide](./docs/REPRODUCE.en.md). This document indexes all earlier stages and preserves the Stage 1 prototype setup, offline checks, and baseline results. Model weights and local replays referenced below must be generated locally.
+For the current release, start with the [Relay and Atlas setup guide](./docs/REPRODUCE.en.md). This document indexes all earlier stages and preserves the Stage 1 prototype setup, offline checks, and baseline results. Model weights and local replays referenced below must be generated locally.
 
 ## Stage Index
 
 | Stage | Source Path | Reports & Replays | Summary |
 |---|---|---|---|
-| 13 · Atlas | [openskydive/atlas](./openskydive/atlas/) | [ATLAS.en.md](./research/ATLAS.en.md) · [INTERNALS.en.md](./docs/INTERNALS.en.md) | Language-conditioned full-screen grounding and learnable memory updates (current) |
+| 14 · Relay | [openskydive/relay](./openskydive/relay/) | [RELAY.en.md](./research/RELAY.en.md) · [Replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip) | Concurrent visual processing, plan updates and learned action verification |
+| 13 · Atlas | [openskydive/atlas](./openskydive/atlas/) | [ATLAS.en.md](./research/ATLAS.en.md) · [INTERNALS.en.md](./docs/INTERNALS.en.md) | Language-conditioned full-screen grounding and learnable memory updates |
 | 12 · Studio | [openskydive/studio](./openskydive/studio/) | [STUDIO.en.md](./research/STUDIO.en.md) | Async desktop capture, open object discovery, and long-horizon recall |
 | 11 · Continuum | [openskydive/continuum](./openskydive/continuum/) | [CONTINUUM.en.md](./research/CONTINUUM.en.md) | Full-screen visual attention, dynamic object memory, and multi-session preemption |
 | 10 · Motor | [openskydive/motor](./openskydive/motor/) | [MOTOR.en.md](./research/MOTOR.en.md) | Stepwise visual motor policy on Harbor; joint weights example: `python -m openskydive.motor --task split --seed 31184 --layout 592703`; local replay `artifacts/motor/live/index.html` |

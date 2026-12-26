@@ -1,0 +1,14 @@
+{
+  "training": 800,
+  "validation": 160,
+  "unchanged_changed": [
+    [
+      80,
+      0
+    ],
+    [
+      0,
+      80
+    ]
+  ]
+}

@@ -1,4 +1,7 @@
 .venv/
+*.egg-info/
+build/
+dist/
 models/
 artifacts/
 __pycache__/

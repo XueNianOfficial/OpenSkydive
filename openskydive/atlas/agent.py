@@ -33,8 +33,10 @@ class Eye:
         )
 
     @torch.inference_mode()
-    def __init__(self):
-        self.model = Pointer.load().to(memory_format=torch.channels_last)
+    def __init__(self, checkpoint="pointer.pt"):
+        self.model = Pointer.load(checkpoint=checkpoint).to(
+            memory_format=torch.channels_last
+        )
         self.queries = self.model.queries().cpu()
         self.null_score = float(self.model.null_score)
         self.host = torch.empty((HEIGHT, WIDTH, 3), dtype=torch.uint8, pin_memory=True)
@@ -104,9 +106,10 @@ class Agent:
     @torch.inference_mode()
     def propose(self, frame, teacher=None):
         start = now()
-        if not self.pending:
+        epoch, pending = self.epoch, self.pending
+        if not pending:
             raise Unresolved("no target")
-        token = self.pending[0]
+        token = pending[0]
         queries = self.eye.queries
         if token == RECALL:
             stored = self.memory.read(self.alias)
@@ -155,7 +158,7 @@ class Agent:
             "nav_logits": scores.tolist() if travel else None,
             "visual_logits": (28 * (queries @ visual)).tolist(),
             "memory_logits": matching.tolist() if token == RECALL else None,
-            "remaining": self.pending,
+            "remaining": pending,
         }
         end = now()
         trace.update(
@@ -166,7 +169,7 @@ class Agent:
                 "attention": 1000 * (end - seen),
             },
         )
-        return Proposal(self.epoch, token, travel, xy, visual, trace)
+        return Proposal(epoch, token, travel, xy, visual, trace)
 
     def valid(self, proposal):
         return self.epoch == proposal.epoch and self.pending.startswith(proposal.token)

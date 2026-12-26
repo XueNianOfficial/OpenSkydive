@@ -1,23 +1,25 @@
-# 从空目录复现 Atlas
+# 从空目录复现 Relay 与 Atlas
 
 简体中文 | [English](./REPRODUCE.en.md) · [项目首页](../README.md) · [底层原理](./INTERNALS.md) · [已发布实验结果](../research/ATLAS.md) · [早期阶段环境与脚本](../DEVELOPMENT.md)
 
-## 只想看模型做了什么
+## 离线查看两代回放
 
-直接下载[离线回放包](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip)，完整解压后双击根目录下的 `index.html`，并保持它与画面子目录的相对位置不变。回放收录 81 条产生点击的回归任务与 6 条专项试验，共 291 帧；其余 9 条应当停止的试验没有动作前截图，记录见 [atlas_results.json](../research/atlas_results.json)。
+完整解压 [Relay-14.zip](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip) 后打开 `index.html`，保留帧目录的相对位置。无需 GPU 或模型。28 条任务共 306 帧，建议从第 09 条误点、第 15 条中断、第 23 条保存不完整和第 26 条规划中改口看起。
 
-下载完成后，可用 PowerShell 核对 ZIP 的 SHA-256 校验值，应与 [Release 页面](https://github.com/XueNianOfficial/OpenSkydive/releases/tag/stage-13)公布的一致：
+[Atlas 离线回放](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip) 对应 `stage-13`。下文使用包含 [Atlas 修复](../research/ATLAS_REVIEW.md)的 `stage-14`。已有工作副本可以跳过克隆和切换目录。
 
 ```powershell
-Get-FileHash .\OpenSkydive-Atlas-replay.zip -Algorithm SHA256
+Get-FileHash .\Relay-14.zip -Algorithm SHA256
 ```
+
+SHA-256 `742470feea77a48c21a58052c43672729f4015b680ad336af3779ad6b91b99ff`
 
 ## 1. 安装与基础测试
 
 本次实测环境为 Windows x64、Python 3.12、NVIDIA RTX 5090 与 Microsoft Edge。[uv.lock](../uv.lock) 锁定了 Windows AMD64 依赖。开始前请先安装 Git、uv、Microsoft Edge，以及支持所用 PyTorch CUDA 构建的 NVIDIA 驱动。以下命令均在 PowerShell 中执行；安装与模型下载需要联网，模型运行时仅从本地读取。
 
 ```powershell
-git clone --branch stage-13 https://github.com/XueNianOfficial/OpenSkydive.git
+git clone --branch stage-14 https://github.com/XueNianOfficial/OpenSkydive.git
 Set-Location OpenSkydive
 uv sync --locked --extra desktop --link-mode copy
 $py = ".\.venv\Scripts\python.exe"
@@ -25,7 +27,7 @@ uv pip check --python $py
 & $py -m pytest -q -rs tests
 ```
 
-首次运行测试会自动跳过依赖训练产物或显式 GPU 开关的用例。发布前在无模型、无缓存的干净副本上测得 65 项通过、27 项跳过；保留 `-rs` 可查看每项跳过原因。训练 Atlas 不需要先运行前十二阶段。
+首次运行测试会自动跳过依赖训练产物或显式 GPU 开关的用例。保留 `-rs` 可查看每项跳过原因。训练 Atlas 不需要先运行前十二阶段。
 
 ## 2. 下载冻结的主干模型
 
@@ -41,6 +43,26 @@ $hf = ".\.venv\Scripts\hf.exe"
 ```
 
 `tools/check_env.py` 在 CPU 上检查模型配置、权重分片头与处理器。最后一行输出的两个布尔值均应为 `True`；若检测不到 GPU，先排查驱动与虚拟环境。当前训练与在线入口依赖 CUDA 和 BF16。建议运行 `nvidia-smi` 记录显卡型号、空闲显存及其他进程负载；最低显存门槛尚未验证。
+
+## 完成第 1、2 步后运行 Relay
+
+下方第 3 至 6 步仅适用于 Atlas。Relay 单独训练视觉模块。重跑前请备份 `artifacts/relay/` 和受版本控制的 `research/relay_*.json`，输入会写入日志，请使用虚构数据。
+
+```powershell
+& $py -m openskydive.relay.train
+& $py -m openskydive.relay.receipt
+& $py -m openskydive.relay --show --interactive
+```
+
+输入“先打开相机，再打开邮件”，执行中输入“改为打开日历”，空行退出。打包前需先完成整轮评测以生成截图。
+
+```powershell
+& $py -m openskydive.relay.evaluate
+& $py -m openskydive.relay.audit
+& $py -m openskydive.relay.replay
+```
+
+评分与计时口径见 [Relay 报告](../research/RELAY.md)，回放输出至 `artifacts/relay/Relay-14.zip`。
 
 ## 3. 生成数据并训练
 

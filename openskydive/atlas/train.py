@@ -1,6 +1,7 @@
 """Fit the gate, ground frozen Qwen tokens, then distil to the real-time visual branch."""
 
 import argparse
+import copy
 import json
 
 import torch
@@ -12,7 +13,7 @@ from .model import Pointer, Update
 NULL = 8.0
 
 
-def train_gate(data):
+def train_gate(data, *, save=True):
     x, y = data["train"].cuda(), data["target"].cuda().float()
     gate = Update(x.mean(0)).cuda()
     opt = torch.optim.AdamW(gate.parameters(), lr=0.005, weight_decay=0.01, fused=True)
@@ -27,7 +28,8 @@ def train_gate(data):
         opt.step()
         sched.step()
     gate.eval()
-    torch.save(gate.cpu().state_dict(), OUT / "update.pt")
+    if save:
+        torch.save(gate.cpu().state_dict(), OUT / "update.pt")
 
 
 def with_null(scores, null_score=NULL):
@@ -38,7 +40,7 @@ def with_null(scores, null_score=NULL):
 
 
 def augment_rgb(rgb):
-    """Fast GPU augmentation simulating browser JPEG noise, brightness jitter, and sub-cell shift."""
+    """Keep the original sub-cell jitter as a noisy translation-invariance target."""
     x = rgb.float()
     b = x.shape[0]
     # Mild brightness/contrast jitter (50% of batch).
@@ -49,7 +51,8 @@ def augment_rgb(rgb):
     # Simulate JPEG compression / sensor quantization noise (50% of batch).
     nmask = (torch.rand((b, 1, 1, 1), device=x.device) < 0.5).float()
     x = x + nmask * torch.randn_like(x) * 2.5
-    # Small 1-2px translation jitter (40% of batch) without changing 32px cell labels.
+    # Deliberately keep pre-shift labels and teacher targets. Near a cell
+    # boundary a 1-2 px shift can put the center in the adjacent cell.
     if torch.rand(1).item() < 0.4:
         dx = int(torch.randint(-2, 3, (1,)).item())
         dy = int(torch.randint(-2, 3, (1,)).item())
@@ -58,19 +61,20 @@ def augment_rgb(rgb):
     return x.clamp(0.0, 255.0)
 
 
-def run(distill_weight=0.3, save_name="pointer.pt", fit_gate=True):
+def run(distill_weight=0.3, save_name="pointer.pt", fit_gate=True, *, ablate=False):
     torch.set_num_threads(2)
     torch.set_float32_matmul_precision("high")
     torch.manual_seed(379)
     data = torch.load(OUT / "text.pt", weights_only=True)
     if fit_gate:
-        train_gate(data)
+        # Keep the published training sequence, without replacing live weights.
+        train_gate(data, save=not ablate)
     model = Pointer(data["names"]).cuda().to(memory_format=torch.channels_last)
     rgb, z, xy = [t.cuda() for t in torch.load(OUT / "train.pt", weights_only=True)]
     idx = (xy[:, :, 1] // 32) * 20 + xy[:, :, 0] // 32
     labels = idx.masked_fill(idx < 0, 240)
-    summary = {"distill_weight": distill_weight}
-    for stage, steps in [("teacher", 470), ("student", 1400)]:
+
+    def fit(stage, steps, weight=0.0):
         visual = stage == "student"
         if visual:
             with torch.no_grad():
@@ -96,8 +100,8 @@ def run(distill_weight=0.3, save_name="pointer.pt", fit_gate=True):
                 null_s = model.null_score
             scores = with_null(model.scores(queries, keys), null_s)
             loss = F.cross_entropy(scores.flatten(0, 1), labels[ids].flatten())
-            if visual and distill_weight > 0:
-                loss = loss + distill_weight * (1 - (vectors[ids] * keys).sum(-1)).mean()
+            if visual and weight > 0:
+                loss = loss + weight * (1 - (vectors[ids] * keys).sum(-1)).mean()
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
@@ -128,15 +132,38 @@ def run(distill_weight=0.3, save_name="pointer.pt", fit_gate=True):
                         vis_err,
                     )
                     if step == steps - 1:
-                        summary[stage] = {
+                        result = {
                             "loss": round(loss.item(), 4),
                             "null_score": round(float(model.null_score), 4),
                             "dev_cell_errors": cell_err,
                             "dev_visibility_errors": vis_err,
                         }
                     model.train()
-        torch.save(model.state_dict(), OUT / save_name)
-    return summary
+        return result
+
+    teacher = fit("teacher", 470)
+
+    def student(weight, filename):
+        metrics = fit("student", 1400, weight)
+        torch.save(model.state_dict(), OUT / filename)
+        return {"distill_weight": weight, "teacher": teacher, "student": metrics}
+
+    if not ablate:
+        return student(distill_weight, save_name)
+    # Share the actual teacher, student initialization and BatchNorm buffers.
+    initial = copy.deepcopy(model.student.state_dict())
+    # Restore both CPU (shift) and GPU (batch indices, noise and jitter) RNGs.
+    with torch.random.fork_rng(devices=[torch.cuda.current_device()]):
+        control = student(0.0, "ablation_control.pt")
+    model.student.load_state_dict(initial)
+    treatment = student(distill_weight, "ablation_distilled.pt")
+    return {
+        "seed": 379,
+        "shared_student_initialization_and_rng": True,
+        "shared_teacher": True,
+        "no_distill": control,
+        "with_distill": treatment,
+    }
 
 
 def main():
@@ -145,13 +172,7 @@ def main():
     p.add_argument("--ablate-distill", action="store_true")
     opts = p.parse_args()
     if opts.ablate_distill:
-        no_distill = run(
-            distill_weight=0.0, save_name="pointer_nodistill.pt", fit_gate=False
-        )
-        with_distill = run(
-            distill_weight=opts.distill, save_name="pointer.pt", fit_gate=True
-        )
-        report = {"no_distill": no_distill, "with_distill": with_distill}
+        report = run(distill_weight=opts.distill, ablate=True)
         (ROOT / "research" / "atlas_distill_ablation.json").write_text(
             json.dumps(report, indent=2, ensure_ascii=False), encoding="utf8"
         )

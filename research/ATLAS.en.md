@@ -2,6 +2,25 @@
 
 [简体中文](./ATLAS.md) | English · [Project Home](../README.en.md) · [Replay & Attention Heatmaps](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip) · [Code](../openskydive/atlas/) · [Fresh Prompts](./atlas_fresh.json) · [Closed-Loop Regression](./atlas_results.json) · [Grounding & Memory Ablations](./atlas_audit.json) · [Failure Recovery](./atlas_recovery.json)
 
+## Current implementation and paired evaluation
+
+The [live run](./atlas_fresh.json) completed 12/12 prompts with a planning median of 664 ms. The [three-layout regression](./atlas_results.json) completed 90/90 tasks with pre-generated plans, including nine expected stops. Across 265 clicks, median visual policy time was 1.27 ms and median cycle time was 42.01 ms. The [gate](./atlas_audit.json) classified all ten prompts correctly. Retrieval succeeded on 1,439 of 1,440 combinations. These are repeatable regression cases used in development.
+
+The original comparison trained different teachers. A shared seed alone was insufficient because one arm trained the gate first and consumed random numbers. The corrected [paired run](./atlas_distill_ablation.json) shares a teacher, student initialization, BatchNorm buffers and CPU/GPU sampling states. The control made 7 cell errors out of 520 on 40 development frames. With a distillation coefficient of 0.3, the student made 11. Both completed [90/90 browser tasks and 6/6 targeted tests](./atlas_distill_tasks.json). This single seed shows no task-level gain. The earlier 21% improvement claim is withdrawn.
+
+Run the following after the normal training and holdout steps. Paired weights use separate filenames and leave the interactive model and replays intact.
+
+```powershell
+.\.venv\Scripts\python.exe -m openskydive.atlas.train --ablate-distill
+.\.venv\Scripts\python.exe -m openskydive.atlas.evaluate --ablate-distill
+```
+
+Interactive input can interrupt planning. A cancellation check runs after each token. Preemption time measures invalidation and cleanup. It excludes input delivery and any remaining inference. A dispatched click cannot be recalled. Optional `--verify` checks for visual change and asks for a newer frame before pausing without repeating the click. The executor also exposes drag, hover and text entry. The policy still predicts clicks and navigation.
+
+## Original stage-13 release
+
+The following sections document the original offline replay and historical measurements.
+
 ## 1. Summary and Scope
 
 Stage 13 introduces a standalone text-free icon workbench. `Qwen3.5-4B` serves as both the Chinese planner and the visual teacher, while a lightweight student model re-localizes targets before every action. Given a prompt such as `"先去主页，再打开常用项"` ("Go to Home first, then open the favorite item"), the planner outputs an ordered target sequence and the visual policy decides whether to click or turn the page based on the current frame. On fresh prompts, 12/12 tool sequences were planned correctly and the lightweight path completed 11/12 on its own; visual recovery resolved the remaining failure in a separate regression run.
@@ -21,11 +40,11 @@ Stage 13 introduces a standalone text-free icon workbench. `Qwen3.5-4B` serves a
 
 ### Fresh Prompts
 
-The [12 standalone fresh prompts](./atlas_fresh.json) ran after the final prompt revision with no plan caching. Each trial used a fresh layout seed and invoked Qwen live while the browser captured frames continuously. Ten prompts required actions and two required stopping without acting. On the first pass, 9/10 action tasks and 2/2 stop tasks succeeded; `"打开搜索，再打开播放，然后回到搜索"` ("Open Search, then open Play, then go back to Search") stopped at the second target on the Shortcut Bar (`bar`) layout. Language generation P50 was 1,331 ms, and end-to-end P50 from receiving the prompt to task completion was 1,434 ms. This suite ran once under background system load.
+The [12 standalone fresh prompts](https://github.com/XueNianOfficial/OpenSkydive/blob/stage-13/research/atlas_fresh.json) ran after the final prompt revision with no plan caching. Each trial used a fresh layout seed and invoked Qwen live while the browser captured frames continuously. Ten prompts required actions and two required stopping without acting. On the first pass, 9/10 action tasks and 2/2 stop tasks succeeded; `"打开搜索，再打开播放，然后回到搜索"` ("Open Search, then open Play, then go back to Search") stopped at the second target on the Shortcut Bar (`bar`) layout. Language generation P50 was 1,331 ms, and end-to-end P50 from receiving the prompt to task completion was 1,434 ms. This suite ran once under background system load.
 
 ### Closed-Loop Regression with Pre-Generated Plans
 
-The [30 Chinese plans](./atlas_holdout.json) were used during prompt and system tuning and currently pass 30/30, with a single-plan generation P50 of 807 ms. Each plan was replayed across 3 distinct UI layouts using live captured frames for every action, without rewriting generated plans with ground truth. Scenarios referencing the favorite item first initialized memory through an actual click. Of the 90 runs, 9 expected a stop; stop trials with unchanged screens and no clicks are logged only in JSON.
+The [30 Chinese plans](https://github.com/XueNianOfficial/OpenSkydive/blob/stage-13/research/atlas_holdout.json) were used during prompt and system tuning and currently pass 30/30, with a single-plan generation P50 of 807 ms. Each plan was replayed across 3 distinct UI layouts using live captured frames for every action, without rewriting generated plans with ground truth. Scenarios referencing the favorite item first initialized memory through an actual click. Of the 90 runs, 9 expected a stop; stop trials with unchanged screens and no clicks are logged only in JSON.
 
 | Layout | Tasks Passed | Actual Clicks | Visual Decision P50 (ms) | Visual Decision P95 (ms) | Full Cycle P50 (ms) |
 |---|---:|---:|---:|---:|---:|
@@ -39,7 +58,7 @@ The [30 Chinese plans](./atlas_holdout.json) were used during prompt and system 
 
 Three additional mid-execution revision trials and three memory-update trials all passed. Revisions were injected after a candidate had been computed but before the click was dispatched, verifying stale-action rejection. Interactive CLI input is read turn by turn.
 
-The [initial run](./atlas_results_initial.json) scored 54/60. Changing planning rules to prioritize the latest confirmed intent and preserve explicit repetitions, then adding shifted grids, same-location class competition, and cross-view averaging, brought performance to the current level. Both the [shifted-grid trial](./atlas_shifted.json) and the [development log](./atlas_results_dev.json) are preserved; sample counts vary across rounds.
+The [initial run](https://github.com/XueNianOfficial/OpenSkydive/blob/stage-13/research/atlas_results_initial.json) scored 54/60. Changing planning rules to prioritize the latest confirmed intent and preserve explicit repetitions, then adding shifted grids, same-location class competition, and cross-view averaging, brought performance to the current level. Both the [shifted-grid trial](https://github.com/XueNianOfficial/OpenSkydive/blob/stage-13/research/atlas_shifted.json) and the [development log](https://github.com/XueNianOfficial/OpenSkydive/blob/stage-13/research/atlas_results_dev.json) are preserved; sample counts vary across rounds.
 
 ### Ablations
 
@@ -52,11 +71,11 @@ All 12 tools were queried across 144 separately generated screens (1,728 queries
 | Distilled student (4 shifted grids) | 1,726 | 99.88% |
 | Shuffled language-to-visual query mapping | 402 | 23.26% |
 
-The [update-gate ablation](./atlas_audit.json) tested 10 novel memory prompts against 144 visual-vector pairs (1,440 combinations). Both always-overwrite and never-update baselines scored 720/1,440, while the learned update gate scored 1,152/1,440. The underlying language test set contains only 10 prompts, of which the model handled 8 correctly. Both errors involved replacing an existing setting—for instance, `"不要保留之前的了，换成刚点开的"` ("Don't keep the previous one; switch to the one I just opened") was misclassified as do-not-write. This remains a high-priority follow-up issue.
+The [update-gate ablation](https://github.com/XueNianOfficial/OpenSkydive/blob/stage-13/research/atlas_audit.json) tested 10 novel memory prompts against 144 visual-vector pairs (1,440 combinations). Both always-overwrite and never-update baselines scored 720/1,440, while the learned update gate scored 1,152/1,440. The underlying language test set contains only 10 prompts, of which the model handled 8 correctly. Both errors involved replacing an existing setting—for instance, `"不要保留之前的了，换成刚点开的"` ("Don't keep the previous one; switch to the one I just opened") was misclassified as do-not-write. This remains a high-priority follow-up issue.
 
 ### Cost of Failure Recovery
 
-The [recovery rerun](./atlas_recovery.json) re-executed only the 2 missed Shortcut Bar (`bar`) cases. Holding the original language plan fixed, falling back to native Qwen visual features after student refusal resolved both cases. The first recovery took ~2,081 ms, and the two subsequent recoveries took ~80 ms and ~90 ms, including the failed student attempt and thread scheduling. Recovery results are not backfilled into the pass rates above, and full-suite latency with recovery enabled has not yet been measured.
+The [recovery rerun](https://github.com/XueNianOfficial/OpenSkydive/blob/stage-13/research/atlas_recovery.json) re-executed only the 2 missed Shortcut Bar (`bar`) cases. Holding the original language plan fixed, falling back to native Qwen visual features after student refusal resolved both cases. The first recovery took ~2,081 ms, and the two subsequent recoveries took ~80 ms and ~90 ms, including the failed student attempt and thread scheduling. Recovery results are not backfilled into the pass rates above, and full-suite latency with recovery enabled has not yet been measured.
 
 ## 4. Running and Reproduction
 

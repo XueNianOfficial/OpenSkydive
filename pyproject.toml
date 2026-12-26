@@ -24,6 +24,9 @@ desktop = [
 [tool.setuptools.packages.find]
 include = ["openskydive*"]
 
+[tool.setuptools.package-data]
+openskydive = ["*/*.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

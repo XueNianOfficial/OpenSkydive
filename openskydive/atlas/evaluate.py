@@ -1,5 +1,6 @@
 """Unmodified planner outputs, held-out layouts, update and preemption tests."""
 
+import argparse
 import asyncio
 import json
 
@@ -28,7 +29,10 @@ def records(session, expected, tag, error):
         "expected": expected,
         "actual": "".join(env.hits),
         "actions": env.actions,
-        "success": not error and env.misses == 0 and expected == "".join(env.hits),
+        "success": not error
+        and env.misses == 0
+        and expected == "".join(env.hits)
+        and (bool(expected) or not env.actions),
         "error": error,
         "events": session.events,
     }
@@ -78,9 +82,9 @@ def metrics(rows):
     }
 
 
-async def main():
+async def evaluate(checkpoint="pointer.pt", *, save=True):
     torch.set_num_threads(1)
-    eye = Eye()
+    eye = Eye(checkpoint)
     initial = json.loads((OUT / "plans.json").read_text(encoding="utf8"))
     final = json.loads((OUT / "holdout.json").read_text(encoding="utf8"))
     embeddings = torch.load(OUT / "eval_text.pt", weights_only=True)
@@ -99,7 +103,7 @@ async def main():
         for j, style in enumerate(STYLES):
             for i, (text, answer) in enumerate(HELDOUT + NEW):
                 await env.reset(8500 + 37 * i + 271 * j, style)
-                session = Session(env, eye, save=True)
+                session = Session(env, eye, save=save)
                 err = None
                 expected = answer.replace("-", "").replace("X", "F")
                 if "X" in answer:
@@ -120,7 +124,7 @@ async def main():
             print(style, metrics(rows[-len(HELDOUT + NEW) :]), flush=True)
             for test in ("redirect", "memory"):
                 await env.reset(4310 + 371 * j, style)
-                session = Session(env, eye, save=True)
+                session = Session(env, eye, save=save)
                 err = None
                 expected = "LDB" if test == "redirect" else "FDBD"
                 try:
@@ -147,11 +151,34 @@ async def main():
         "tasks": rows,
         "checks": extras,
     }
-    (ROOT / "research" / "atlas_results.json").write_text(
-        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf8"
-    )
     print(report["summary"], report["extras"])
+    return report
+
+
+async def main(ablate=False):
+    if ablate:
+        filename = "atlas_distill_tasks.json"
+        report = {}
+        for key, name in (("no_distill", "control"), ("with_distill", "distilled")):
+            result = await evaluate(f"ablation_{name}.pt", save=False)
+            report[key] = {
+                "summary": result["summary"],
+                "extras": result["extras"],
+                "failed": [
+                    r["name"]
+                    for r in result["tasks"] + result["checks"]
+                    if not r["success"]
+                ],
+            }
+    else:
+        filename = "atlas_results.json"
+        report = await evaluate()
+    (ROOT / "research" / filename).write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf8"
+    )
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ablate-distill", action="store_true")
+    asyncio.run(main(parser.parse_args().ablate_distill))

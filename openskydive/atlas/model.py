@@ -54,11 +54,12 @@ class Pointer(nn.Module):
         return 28 * (queries @ keys.transpose(-1, -2))
 
     @classmethod
-    def load(cls, device="cuda"):
-        data = torch.load(OUT / "pointer.pt", map_location="cpu", weights_only=True)
+    def load(cls, device="cuda", *, checkpoint="pointer.pt"):
+        data = torch.load(OUT / checkpoint, map_location="cpu", weights_only=True)
         m = cls(data["names"])
         # Backward compatible with checkpoints trained before learnable null_score.
-        m.load_state_dict(data, strict=False)
+        data.setdefault("null_score", m.null_score.detach())
+        m.load_state_dict(data)
         return m.to(device).eval()
 
 

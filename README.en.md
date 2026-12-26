@@ -2,18 +2,39 @@
 
 [简体中文](./README.md) | English
 
-[![Stage 13 · Atlas](https://img.shields.io/badge/Stage_13-Atlas-1f6feb?style=flat-square)](./research/ATLAS.en.md)
+[![Stage 14 · Relay](https://img.shields.io/badge/Stage_14-Relay-1f6feb?style=flat-square)](./research/RELAY.en.md)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776ab?style=flat-square)](./pyproject.toml)
 [![PyTorch 2.12.1+cu132](https://img.shields.io/badge/PyTorch-2.12.1%2Bcu132-ee4c2c?style=flat-square)](./pyproject.toml)
 [![Backbone Qwen3.5-4B](https://img.shields.io/badge/Backbone-Qwen3.5--4B-6f42c1?style=flat-square)](./research/backbone.json)
 
 Give a goal in Chinese and let a local model operate the screen step by step. OpenSkydive is an independent research project on desktop agents, focusing on three problems: handling mid-execution instruction changes, retaining and updating cross-window memory, and stopping before making a wrong click.
 
-[Download Offline Replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip) · [Internals](./docs/INTERNALS.en.md) · [Reproduce Locally](./docs/REPRODUCE.en.md) · [Experiment Data](./research/ATLAS.en.md) · [Sponsor on Afdian](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)
+**[Download Relay offline replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip)** · [Setup](./docs/REPRODUCE.en.md) · [Architecture and ablations](./research/RELAY.en.md) · [Sponsor on Afdian](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)
+
+## Stage 14 · Relay
+
+[178 browser trials](./research/relay_results.json) · [Paired comparisons](./research/relay_audit.json) · [Source](./openskydive/relay/)
+
+The page says “saved”, but the last character is missing. Open **case 23** to see Relay compare the draft with the saved screen and retry. In **case 15**, the user changes the task during execution. The timeline shows language generation, vision and input dispatch.
+
+Extract the entire ZIP and open `index.html`. The viewer contains **28 runs and 306 frames**, requires no GPU, and sends no desktop input.
+
+| Result on the isolated Edge desktop | Measured |
+|---|---:|
+| Final completion with recovery / without verification | 28/28 · 15/28 |
+| No wrong window or corrupted write, including intermediate steps | 23/28 |
+| Correctly handled replacements or stops | 10/10 |
+| Median end-to-end latency, parallel / serial | 1,361 ms · 1,090 ms |
+
+These measurements cover a fixed synthetic task set. The serial control finished faster in this run.
+
+![Relay browser trial and timeline](./docs/relay.png)
+
+## Stage 13 · Atlas
 
 ![Atlas replay viewer. Left: text-free icons that reshuffle after each action. Right: language plan, memory write gate, and per-step latency.](./docs/atlas.png)
 
-## Watch a Real Run First
+### [Download the Atlas replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip)
 
 Download and unzip the offline replay package, open `index.html` in the root folder, and select **"环形菜单 → 更新与保留常用工具"** (*Orbit Menu → Update and Keep Favorite Tool*). No Python, GPU, or model weights are required.
 
@@ -24,21 +45,20 @@ Download and unzip the offline replay package, open `index.html` in the root fol
 
 Switch to **"快捷栏 → 未完成"** (*Shortcut Bar → Incomplete*) to inspect a miss. Expand the raw output panel to view spatial attention scores, page-turn decisions, and stage-by-stage timing. Every replay comes from an isolated test page and never controls your desktop.
 
-## Stage 13 · Atlas
+### Atlas regression results
 
 | Research Question | Measured Result | Evidence |
 |---|---|---|
-| Can it plan and execute unseen live instructions? | 12/12 plan sequences correct; lightweight path completes 11/12 | [Live log](./research/atlas_fresh.json) |
-| Can it locate targets under unseen layouts? | 89/90 regression passes across three layouts (including 9 expected stops) | [Step traces](./research/atlas_results.json) |
-| Can it drop stale actions and keep valid memory? | 6/6 mid-flight overrides and memory updates; standalone gate handles 8/10 unseen phrasings | [Module ablations](./research/atlas_audit.json) |
-| How fast is visual grounding? | On RTX 5090: visual decision P50 1.20 ms, P95 2.86 ms; full action cycle P50 37.84 ms | [Definitions & bounds](./research/ATLAS.en.md) |
+| Can it execute live prompts? | 12/12 with uncached plans. Median planning time was 664 ms | [Live log](./research/atlas_fresh.json) |
+| Can it locate tools across layouts? | 90/90 with 30 pre-generated plans across three layouts, including nine expected stops | [Traces](./research/atlas_results.json) |
+| Can it override plans and update memory? | 6/6 targeted trials. The gate classified 10/10 prompts and retrieval succeeded on 1,439/1,440 combinations | [Ablations](./research/atlas_audit.json) |
+| How fast is grounding? | RTX 5090 decision P50 1.27 ms, P95 2.86 ms, full cycle P50 42.01 ms | [Timing boundaries](./research/ATLAS.en.md) |
 
-> [!IMPORTANT]
-> **1.20 ms covers only visual decision time after a plan is already installed.** Median planning time for live unseen instructions is 1.33 s. Both missed cases succeeded in a separate Qwen visual-review trial (~2.08 s for the first review); those recovery runs are not folded back into the table above (see [raw recovery log](./research/atlas_recovery.json)).
+**Timing boundaries matter.** The decision starts with a plan and frame. The cycle adds frame wait, scheduling, clicking and redraw. Planning is measured separately. The offline replay preserves misses from the [original release](https://github.com/XueNianOfficial/OpenSkydive/tree/stage-13). These tasks have been reused in development.
 
 Atlas currently covers 12 known tools across two simulated panel pages. It generalizes to unseen layouts, but has not been verified on arbitrary desktop applications. This project conducts independent experiments around publicly described Skydive capabilities; it has no affiliation with OpenAI and uses no OpenAI internal code or model weights.
 
-## Try It Locally
+### Run Atlas locally
 
 The verified environment is Windows x64, Python 3.12, NVIDIA CUDA, and Microsoft Edge. The repository provides source code, training scripts, and evaluation logs. Follow [Reproduce from an Empty Directory](./docs/REPRODUCE.en.md) to download the pinned `Qwen3.5-4B` checkpoint, prepare features, and train the added layers, then launch the interactive entry point:
 
@@ -58,6 +78,7 @@ The `@` prefix marks an utterance as a memory-update request; the model predicts
 
 | Stage | Research Focus | Reports |
 |---|---|---|
+| 14 | Concurrent perception, planning and action verification | [Relay](./research/RELAY.en.md) · [Reproduction](./docs/REPRODUCE.en.md) |
 | 13 | Chinese planning, full-screen visual distillation, and learnable memory updates | [Atlas](./research/ATLAS.en.md) · [Internals](./docs/INTERNALS.en.md) · [Reproduce](./docs/REPRODUCE.en.md) |
 | 11–12 | Asynchronous capture, slot-free object memory, and real mouse/keyboard events | [12 · Studio](./research/STUDIO.en.md) · [11 · Continuum](./research/CONTINUUM.en.md) |
 | 8–10 | Stepwise visual motor policy, randomized window layouts, and cross-window reading | [10 · Motor](./research/MOTOR.en.md) · [9 · Grounding](./research/GROUNDING.en.md) · [8 · Pilot](./research/PILOT.en.md) |

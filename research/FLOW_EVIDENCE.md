@@ -1,5 +1,7 @@
 # Flow · 恢复任务前，模型能判断按钮是否可用吗？
 
+[下一轮验证首帧目标记忆](FLOW_AFFORDANCE.md)
+
 [English](FLOW_EVIDENCE.en.md) · [上一轮](FLOW_RESUME.md) · [实验](../openskydive/flow/evidence.py) · [视觉输出](flow/reader_bank.json) · [逐帧提议](flow/evidence.json.gz)
 
 **完全遮挡时学会等待，仍会误选看得见的禁用按钮。** 三个种子均重现这个现象。下一步应独立学习可操作性，并保留跨外观验证。当前实验没有改变默认策略。

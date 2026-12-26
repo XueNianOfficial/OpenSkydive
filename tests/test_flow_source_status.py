@@ -46,7 +46,8 @@ def packet(at, source=11, start=108, hits=(MATCH,), channel="fast", replay=False
         ([packet(116, source=10, start=100, channel="slow")], "missing"),
         ([packet(116, source=9, start=90, hits=())], "missing"),
         ([packet(116, start=100)], "missing"),
-        ([packet(116, replay=True)], "missing"),
+        ([packet(116, replay=True)], "agree"),
+        ([packet(116, replay=True, hits=())], "conflict"),
         ([packet(116), packet(120, source=12, start=114, hits=())], "conflict"),
         ([packet(116, hits=()), packet(120, source=12, start=114)], "conflict"),
         ([packet(116), packet(121, source=12, start=114, hits=())], "agree"),
@@ -57,6 +58,23 @@ def test_newer_evidence_ties_duplicates_conflicts_and_deadline(suffix, decision)
     assert study.inspect_newer(events, 0, PICK, 120) == decision
     assert study.lock(events, [(0, PICK)], 100, 121, True)[3] == decision
     assert study.lock(events, [(0, PICK)], 100, 120, True)[3] == "preempt"
+
+
+def test_recheck_needs_no_replay_metadata_and_rejects_conflicting_duplicates():
+    from types import SimpleNamespace
+
+    def bare(at, source, hits=(MATCH,)):
+        return SimpleNamespace(at=at, frame=Frame(source, 90 + source, "fast", hits))
+
+    previous = bare(110, 11)
+    current = bare(112, 10)
+    prefix = [previous, current]
+    assert study.inspect_newer(prefix + [bare(114, 11)], 1, PICK, 120) == "missing"
+    assert study.inspect_newer(prefix + [bare(114, 11, ())], 1, PICK, 120) == "conflict"
+    assert study.inspect_newer(prefix + [bare(114, 12)], 1, PICK, 120) == "agree"
+    for flag in (False, True):
+        suffix = [packet(114, 12), packet(120, 13, 114, hits=(), replay=flag)]
+        assert study.inspect_newer(prefix + suffix, 1, PICK, 120) == "conflict"
 
 
 def test_lock_never_switches_proposal_or_crosses_the_boundary():

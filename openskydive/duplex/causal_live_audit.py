@@ -213,7 +213,7 @@ def _actor(a, run, samples, oracle_end):
     cmd, attempt = a["commands"][0], a["attempts"][0]
     initial = at_index(a["reads"], a["initial_read"])
     chosen = readings[initial["seq"]]
-    need(cmd["version"] == version(cmd["start"]) == 1 and cmd["proposal"] == APPS.index("A")
+    need(type(cmd["version"]) is int and cmd["version"] == version(cmd["start"]) == 1 and cmd["proposal"] == APPS.index("A")
          and cmd["seq"] == initial["seq"] and initial["end"] <= time(cmd["start"]) <= time(cmd["end"]) <= end,
          "command/read or request version unbound")
     need(type(attempt["owner"]) is int and type(attempt["current"]) is int
@@ -270,7 +270,8 @@ def _score(trace, item, p):
          guard["result"] == (guard["current"] == guard["owner"]), "guard invalid or unbound")
     bounds = a["boundaries"]
     need(len(bounds) == 2 and [z["phase"] for z in bounds] == ["issue","sent"] and
-         all(z["version"] == 1 and z["at"] == act[z["phase"]] and type(z["generation"]) is int for z in bounds)
+         all(type(z["version"]) is int and z["version"] == 1 and z["at"] == act[z["phase"]]
+             and type(z["generation"]) is int for z in bounds)
          and initial["generation"] < bounds[0]["generation"] < bounds[1]["generation"], "action generation boundary unbound")
     vr = at_index(a["reads"], accepted["read"])
     checks = act["checks"]
@@ -281,7 +282,8 @@ def _score(trace, item, p):
          vr["after"] == act["sent"] and vr["min_seq"] == initial["seq"] and
          vr["generation"] >= bounds[1]["generation"] and
          vr["end"] <= time(accepted["at"]) <= time(accepted["return_at"]) <= a["end"] and
-         accepted["version_at_return"] == version(accepted["return_at"]), "actual verification read/check unbound")
+         type(accepted["version_at_return"]) is int and accepted["version_at_return"] == version(accepted["return_at"]),
+         "actual verification read/check unbound")
     need(len(a["effects"]) == 1, "missing actual verifier call")
     judge = a["effects"][0]
     need(judge["verdict"] == accepted["verdict"] and judge["raw"] == checks[0]["raw"]

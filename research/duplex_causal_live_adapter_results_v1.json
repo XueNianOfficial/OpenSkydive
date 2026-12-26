@@ -128,6 +128,21 @@
       "expected": "rejected_effect",
       "id": "external_ack_crosses_verification_capture",
       "observed": "rejected_effect"
+    },
+    {
+      "expected": "unknown",
+      "id": "bool_command_version",
+      "observed": "unknown"
+    },
+    {
+      "expected": "unknown",
+      "id": "bool_boundary_version",
+      "observed": "unknown"
+    },
+    {
+      "expected": "unknown",
+      "id": "bool_accept_return_version",
+      "observed": "unknown"
     }
   ],
   "precollection_commit": "f82e6319b025ab91f27626c012d3ecd02971c269",

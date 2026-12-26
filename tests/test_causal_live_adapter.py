@@ -240,3 +240,19 @@ def test_wrong_phase_stop_mutation_retained_as_uncertified_source_mismatch(recor
     a["accepted"]["version_at_return"]=2
     r=audit_trace(pin(t),i,P)
     assert r["status"]=="unknown" and "wrong frozen stop condition" in r["reason"]
+
+
+@pytest.mark.parametrize("field", ["command_version","boundary_version","accept_return_version"])
+def test_review_bool_alias_cannot_certify_actual_request_version(record,field):
+    t,i=get(record,"stable");a=t["actor"]
+    if field=="command_version":
+        row,key=a["commands"][0],"version"
+    elif field=="boundary_version":
+        row,key=a["boundaries"][0],"version"
+    else:
+        row,key=a["accepted"],"version_at_return"
+    assert row[key]==1 and type(row[key]) is int and status(t,i)=="verified_correct"
+    row[key]=True
+    assert status(t,i)=="unknown"
+    row[key]=1
+    assert status(t,i)=="verified_correct"

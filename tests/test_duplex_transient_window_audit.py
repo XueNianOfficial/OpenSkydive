@@ -6,10 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from openskydive.duplex.transient_window_audit import audit, digest, inspect_legacy, load
+from openskydive.duplex.transient_window_audit import audit, digest, inspect_legacy
 
 ROOT = Path(__file__).resolve().parents[1]
-LEGACY = ROOT / "research/duplex_stream_priority_cpu_probe_faultfix.json"
 G = digest("goal")
 
 
@@ -143,13 +142,30 @@ def test_pin():
 
 
 def test_archive_counts_and_no_reconstructed_clocks():
-    d=load(LEGACY)
-    r=inspect_legacy(d)
+    # Hand-written synthetic summary: the old public checkpoint report is
+    # intentionally not a main-derived test dependency.
+    def arm(matches):
+        detail = [
+            {"source_release_seq": start, "matched_source_seq": source,
+             "ready_latency_ms": 12.0 if source is not None else None,
+             "matched_source_age_ms": 4.0 if source is not None else None}
+            for start, source in zip((3, 6, 9), matches, strict=True)
+        ]
+        hits = sum(source is not None for source in matches)
+        return {"changes_detail": detail, "changes": 3, "detected": hits,
+                "missed_persistent_changes": 3 - hits}
+
+    d = {"scope": "balanced descriptive CPU synthetic repeats", "runs": [
+        {"order": order, "frames": 12, "schedule_changes": [2, 5, 8],
+         "baseline": arm((3, None, None)), "candidate": arm((4, None, 10))}
+        for order in ("AB", "BA")
+    ]}
+    r = inspect_legacy(d)
     assert r["strict_actual_window_hits"] is None
-    assert [(s["baseline"]["sequence_matches"],s["candidate"]["sequence_matches"])
-            for s in r["recount"]]==[(5,10),(5,10)]
-    bad=copy.deepcopy(d)
-    bad["runs"][0]["baseline"]["changes_detail"][0]["matched_source_seq"]=10
+    assert [(s["baseline"]["sequence_matches"], s["candidate"]["sequence_matches"])
+            for s in r["recount"]] == [(1, 2), (1, 2)]
+    bad = copy.deepcopy(d)
+    bad["runs"][0]["baseline"]["changes_detail"][0]["matched_source_seq"] = 6
     with pytest.raises(ValueError):
         inspect_legacy(bad)
 

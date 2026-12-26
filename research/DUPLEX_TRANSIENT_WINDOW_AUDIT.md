@@ -1,16 +1,17 @@
 # Transient visual exposure audit (GPT6.2 Astra / 5)
 
-This offline evaluator is a companion to, not a replacement for, the page-flip pilot in `DUPLEX_PAIRED_OWNED_PILOT.md`. It answers one narrower question: did a transient, independently identified visual state have a whole source capture and a usable prediction before it was replaced? It does not execute an action, run a model or collect images. It does not establish a desktop speedup.
+This offline evaluator is a companion to, not a replacement for, the page-flip pilot in `DUPLEX.md` (main) / the checkpoint-owned-pilot contract. It answers one narrower question: did a transient, independently identified visual state have a whole source capture and a usable prediction before it was replaced? It does not execute an action, run a model or collect images. It does not establish a desktop speedup.
 
 ## Reproduce
 
 ```console
 python -m openskydive.duplex.transient_window_audit research/duplex_transient_windows_example.json --manifest-sha256 ecd4c8c5e89826b8524e7b8070355acc32f84e5d5548de24fc5a9e06e91aefa1
-python -m openskydive.duplex.transient_window_audit research/duplex_stream_priority_cpu_probe_faultfix.json --inspect-legacy
 python -m pytest -q tests/test_duplex_transient_window_audit.py tests/test_duplex_paired_benchmark.py
 ```
 
 The new sample is entirely hand-constructed, with no model, GPU or screen involved. Its four arms use the same nominal 40 ms. In P1 one matching frame straddles the start, and another is ready 31 ms after confirmation: too late for the actual 29 ms window but inside the nominal 40 ms. In P2 a frame ready at 43 ms counts under the actual 45 ms window, not the nominal one. Actual raw strict A=0/2, B=2/2; only P1 qualifies as a matched pair under the frozen 1.5 ms exposure tolerance. P2's 45 vs 30 ms exposures are both retained but not pooled. These numbers demonstrate counterexamples, not a policy comparison. The earlier committed balanced CPU fake-DuplexEyes report can be recounted by source sequence (5/10 vs 10/10 in both orders). The summary lacks all four boundary/observation timestamps needed to independently recover strict actual-window hits. The CLI reports null rather than synthesizing times from the nominal period. This does not invalidate the original persistent-change metric.
+
+The historical report is available only on the public `research/duplex-stage15-checkpoint-20261226@9d5f707` or first published transient review branch, not this main-derived checkout. Run the old `--inspect-legacy research/duplex_stream_priority_cpu_probe_faultfix.json` command there (or pass an explicitly supplied copy of that public synthetic summary). The regression on this branch uses a separate, tiny hand-written 3-change synthetic summary (1 vs 2 source-sequence matches in AB and BA) and does **not** claim to re-measure or recreate the published 10-change run. No historical data is copied into main.
 
 ## Producer contract
 

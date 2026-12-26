@@ -204,5 +204,100 @@
       },
       "recommendation": "Choose one option only. First10 minimizes exposure for gen8 evidence; exact whole16 uses existing reviewed selector without code changes and preserves identical original workload, defensible if root prefers. Conditional one run only <=14s, fresh healthy system/idle and explicit separate root authorization, all pins reverified, no retry/recovery expansion, immediate stop on first failure/activity/anomaly. Completion means only non-reproduction of prior timeout under P0, not reliability; missing/late/truncated trace remains UNKNOWN. No training or claim of proven native call cause."
     }
+  },
+  "actual_p0_scale_followup": {
+    "scope": "Independent metadata-only verification of the actual exact16 P0 scale diagnostic; no images, native windows, capture devices, GPU workload, or settings changes performed by reviewer.",
+    "actual_scale": {
+      "artifact_relpath": "artifacts/duplex/native_singlewindow_wgc_stage_p0_strict16_replay_20261226_v1",
+      "run_id": "8c7bd5a074d84878b337a7e4ab394c49",
+      "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+      "plan_sha256": "ca347466e5c522ca7ce64c67e47001a5e0e19bf30b45a7d1efaa8560e996c2b8",
+      "hashes": {
+        "manifest": "db5f9614ac0b2600450472fd5fc5b8b50f890a79388f06a38a44404ffc95469e",
+        "planned_manifest": "520d7efb56666fc92e3c9039b8d63be7fc18e959540c39c37864bc06da1a7d80",
+        "stage_trace": "29500d5f52cc782d3855d658806bf91f6cf9589bab122b5c45b1b94c7a2d063a",
+        "stage_manifest": "5de7dc081ca7ac6e776fbad38e394722650756b0fde0db5f5da5bb02e2110774",
+        "provider_trace": "ff4ab0e73cbf5ba032fa1bcf530cd110e9cbcef1ea2e50743bf779fce73beb79"
+      },
+      "complete": false,
+      "accepted_frames": 1,
+      "actual_frame_files": 1,
+      "ack_journal_files": 1,
+      "gen1_journal_hash_verified": true,
+      "accepted_generation_1_seed": 83000,
+      "training_admissible": false,
+      "worker_still_live_at_shutdown": false,
+      "diagnostic_failed": false,
+      "stage_trace": {
+        "actual_rows": 49,
+        "durable_rows": 49,
+        "drained": true,
+        "all_attempted_generations_terminal": true,
+        "overflow": false,
+        "error": "",
+        "terminal": [
+          {
+            "generation": 1,
+            "stage": "emit_frame",
+            "sequence": 25
+          },
+          {
+            "generation": 2,
+            "stage": "failure",
+            "sequence": 49
+          }
+        ],
+        "all_stage_order_QPC_absolute_READY_and_run_session_helper_binding_checked": true
+      },
+      "observed_failure": {
+        "generation": 2,
+        "seed": 83001,
+        "stage_future_discard_sequence": 47,
+        "frame_wait_begin_sequence": 48,
+        "failure_sequence": 49,
+        "READY_qpc_100ns": 33762902980,
+        "actual_frame_stamp_100ns": 33764192529,
+        "capture_begin_100ns": 33764080199,
+        "capture_end_100ns": 33764176487,
+        "actual_frame_after_end_ms": 1.6042,
+        "frame_wait_begin_100ns": 33764177078,
+        "failure_100ns": 33792467072,
+        "open_frame_wait_span_ms": 2828.9994,
+        "failure_after_work_cutoff_ms": 6.4092,
+        "absolute_deadline_remaining_at_failure_ms": 43.5908,
+        "typed_helper_parent_receive_100ns": 33792472533,
+        "received_after_READY_deadline": false,
+        "discarded_count": 1,
+        "gui_abort": true,
+        "second_candidate_FRAME_or_ACK": false,
+        "later_generations": false
+      },
+      "interpretation": "Observed future-stamped candidate discarded, then open frame_wait without a qualifying candidate END until typed failure. No gen2 acceptance, no retry or later capture. Cleanup terminal may occur after work cutoff but before absolute, as intended. Stage trace complete means terminal coverage, not successful run. This is generation2, not the prior f43 generation8 failure; historical gen8 native cause remains unknown. No second qualifying candidate does not establish the compositor delivered no frames of any kind."
+    },
+    "actual_scale_postflight": {
+      "sample_local": "2026-12-26 08:29:11 +08:00",
+      "boot_local": "2026-12-26 07:31:23 +08:00",
+      "uptime_min": 57.8,
+      "relevant_new_critical_error_events_since_boot_except_prior_shutdown_records": 0,
+      "exact_helper_process_count": 0,
+      "exact_output_matching_Python_worker_count": 0,
+      "GPU_temperature_C": 53.72,
+      "GPU_utilization_percent": 9,
+      "GPU_memory_used_MiB": 1262,
+      "GPU_memory_total_MiB": 32607
+    },
+    "prospective_P1_design_only": {
+      "hypothesis": "A static owned scene may not generate another fresh qualifying WGC frame after strict invalid timestamp rejection; one controlled visual pulse may trigger a fresh update. Current evidence does not prove compositor behavior.",
+      "scope": "Optional separately reviewed P1, same READY and same native capture session. Original 3s parent deadline, work cutoff minus50ms, overall cutoff all unchanged. No input, focus manipulation, screen-wide invalidation, monitor capture, rerender of body/oracle, retry with new session or timestamps.",
+      "bounded_repaint": "Validated future_discard stage row triggers max one nonblocking request to Tk mainloop with exact gen+ready digest+discard sequence+deadline; guard current waiting phase/exact owner/user idle/remaining budget; draw real revision pulse pixels only in unused top/bottom band of cropped 24px witness header (existing core witness reads central y8:16). No new scene generation, no body/oracle changes, no nested root.update. Record request-before-paint QPC, applied action and immutable revision record. At most one pulse per READY and one total in first diagnostic.",
+      "avoid_race": "P1 helper command prearms expected core/pulse0 and pulse1 revision patterns; after strict future discard retain current capture session and reject pulse0 or mismatching candidates within the same original deadline. No mid-transaction command or session restart. Native output only for valid pulse1 candidate after strict QPC; parent independently decodes actual core+revision witness and requires actual frame stamp >= repaint request QPC, <= capture_end, and all original gates. If repaint never applied or stale frame arrives, fail closed. Captured pulse proves actual visual update, not compositor callback timing.",
+      "test_first": [
+        "CPU-only fake Tk marker region, original content/oracle invariance and actual pulse parser",
+        "Queue/registry generation binding, duplicate/old/late request, cancellation and user takeover",
+        "Helper pure state policy (one pulse, old/wrong revision rejected, original time cutoff and cleanup), no new capture session",
+        "Independent audit binds sequence of future discard, request, actual paint, decoded revised witness, frame QPC, close, emission and ACK; missing/late/truncated trace UNKNOWN"
+      ],
+      "status": "Proposal only. No implementation or native retry authorized by this record."
+    }
   }
 }

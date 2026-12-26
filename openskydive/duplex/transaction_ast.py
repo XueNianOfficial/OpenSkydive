@@ -528,6 +528,31 @@ def _trusted_history(history, identity, digest):
             or any(not _valid_edit_record(e, oi.epoch) for e in old.edits)
             or old.plan_sha256 != digest):
         raise _Clarify("predecessor scope, provenance or digest mismatch")
+    # A self-consistent digest/receipt is not sufficient for a structurally
+    # impossible old scope. Retained leaves keep their origin epoch and
+    # repeat-path prefix; new inserts never become members of an old scope.
+    for scope in old.scopes:
+        if any(member.origin_epoch != scope.ref.origin_epoch
+               or member.rounds[:len(scope.ref.rounds)] != scope.ref.rounds
+               for member in scope.members):
+            raise _Clarify("predecessor scope member origin/round mismatch")
+    origins = {}
+    for occurrence in old.occurrences:
+        epoch, digest_at_origin = occurrence.ref.origin_epoch, occurrence.origin_source_sha256
+        if (origins.setdefault(epoch, digest_at_origin) != digest_at_origin
+                or (epoch == oi.epoch and digest_at_origin != oi.source_sha256)):
+            raise _Clarify("predecessor source provenance mismatch")
+    # The plan's edits are only from its own version. Inherited constraints
+    # may reference older scopes or be global, so only current-origin scope
+    # references reliably imply the current source for a constraint.
+    if any(edit.origin_source_sha256 != oi.source_sha256
+           or any(ref.origin_epoch != oi.epoch for ref in edit.inserted)
+           for edit in old.edits):
+        raise _Clarify("predecessor edit provenance mismatch")
+    if any(any(ref is not None and ref.origin_epoch == oi.epoch for ref in (c.first, c.second))
+           and c.origin_source_sha256 != oi.source_sha256 for c in old.constraints):
+        raise _Clarify("predecessor current-scope constraint provenance mismatch")
+
     state = _State(old.occurrences, ((s.ref, s.members) for s in old.scopes))
     for ref in state.scopes:
         state.resolve(ref)

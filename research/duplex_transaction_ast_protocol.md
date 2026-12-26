@@ -180,3 +180,18 @@ Future independent natural corpus newly authored after runner/prompt/model
 freeze; do not reuse spent 48/D/120. Queue/expiry/cancel/service-time
 and actual actions distinct. No semantic or <30 ms performance claim
 from this CPU compiler.
+
+
+## Post-review structural history hardening
+
+The original CPU tests subsequently exposed three independent-review
+old-plan scope/source-provenance contradictions, reproduced red before
+the fix. See [history review](duplex_transaction_ast_history_review.md)
+for original and amended structural results. Trusted old scope members
+must share origin epoch and the exact scope repeat-path prefix; active
+occurrences of one origin epoch agree on source digest, with current
+origin tied to the prior identity's source hash. Current-version edit
+origin/inserted epochs and constraints referencing current-epoch scopes
+are checked; inherited constraints may retain older provenance. This
+is structural consistency only, not an authentication/signature or
+proof of arbitrary same-round Seq ancestry from a flat scope map.

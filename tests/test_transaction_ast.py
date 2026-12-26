@@ -535,3 +535,138 @@ def test_scope_ref_round_bool_foreign_epoch_and_duplicate_repeat_path_rejected()
               ref(1, "a", ("rep", 1), ("rep", 2))):
         edit = {"op": "drop", "scope": r, "span": span(s)}
         blocked(compile_program(revise(tree, [edit]), s), "rejected")
+
+
+def trusted_scope_review_fixture():
+    # Independent reviewer-supplied opaque structure; no task or user data.
+    s = "opaque v7"
+    i = identity(s, 7)
+    tree = seq("root", [op("prefix", "files", s),
+                        repeat("rep", 2, seq("g", [op("a", "notes", s), op("b", "notes", s)], s), s),
+                        op("suffix", "calc", s)], s)
+    prior = proposed(compile_program(program(tree), s, i),
+                     ["files", "notes", "notes", "notes", "notes", "calc"])
+    pfx, sfx = t.ScopeRef(7, "prefix"), t.ScopeRef(7, "suffix")
+    a1, b1 = t.ScopeRef(7, "a", (("rep", 1),)), t.ScopeRef(7, "b", (("rep", 1),))
+    a2, b2 = t.ScopeRef(7, "a", (("rep", 2),)), t.ScopeRef(7, "b", (("rep", 2),))
+    g1, g2 = t.ScopeRef(7, "g", (("rep", 1),)), t.ScopeRef(7, "g", (("rep", 2),))
+    return prior, (pfx, a1, b1, a2, b2, sfx, g1, g2)
+
+
+def drop_old_scope(source, history, target, epoch):
+    return compile_program(external_program(history, [
+        {"op": "drop", "scope": target.wire(), "span": span(source)}
+    ]), source, identity(source, epoch), history=history)
+
+
+def test_forged_history_scope_wrong_repeat_round_fails_closed():
+    prior, (pfx, a1, b1, a2, b2, sfx, g1, _) = trusted_scope_review_fixture()
+    genuine = proposed(drop_old_scope("opaque v8", trusted(prior), g1, 8),
+                       ["files", "notes", "notes", "calc"])
+    assert tuple(o.ref for o in genuine.occurrences) == (pfx, a2, b2, sfx)
+    forged = replace(prior, scopes=tuple(replace(sc, members=(a2, b2)) if sc.ref == g1 else sc
+                                         for sc in prior.scopes))
+    # Recomputed self-consistent digest and every pending receipt; this is not an auth test.
+    result = drop_old_scope("opaque v8", trusted(forged), g1, 8)
+    blocked(result, "clarify")
+
+
+def test_forged_history_scope_cross_epoch_and_wrong_round_fails_closed():
+    prior, (pfx, a1, b1, a2, b2, sfx, g1, g2) = trusted_scope_review_fixture()
+    s8 = "opaque v8"
+    history = trusted(prior)
+    edit = {"op": "replace", "scope": a1.wire(), "tree": op("a", "notes", s8), "span": span(s8)}
+    p8 = proposed(compile_program(external_program(history, [edit]), s8, identity(s8, 8), history=history),
+                  ["files", "notes", "notes", "notes", "notes", "calc"])
+    r8 = t.ScopeRef(8, "a")
+    assert tuple(o.ref for o in p8.occurrences) == (pfx, r8, b1, a2, b2, sfx)
+    genuine = proposed(drop_old_scope("opaque v9", trusted(p8), g2, 9), ["files", "notes", "notes", "calc"])
+    assert tuple(o.ref for o in genuine.occurrences) == (pfx, r8, b1, sfx)
+    blocked(drop_old_scope("opaque v9", trusted(p8), g1, 9), "clarify")
+    forged = replace(p8, scopes=tuple(replace(sc, members=(r8, b1)) if sc.ref == g2 else sc
+                                      for sc in p8.scopes))
+    blocked(drop_old_scope("opaque v9", trusted(forged), g2, 9), "clarify")
+
+
+def test_forged_history_identity_epoch_source_provenance_fails_closed():
+    prior, (pfx, _, _, a2, b2, sfx, g1, _) = trusted_scope_review_fixture()
+    genuine = proposed(drop_old_scope("opaque v8", trusted(prior), g1, 8),
+                       ["files", "notes", "notes", "calc"])
+    assert tuple(o.ref for o in genuine.occurrences) == (pfx, a2, b2, sfx)
+    forged = replace(prior, occurrences=tuple(replace(o, origin_source_sha256="9" * 64)
+                                               if o.ref == pfx else o for o in prior.occurrences))
+    blocked(drop_old_scope("opaque v8", trusted(forged), g1, 8), "clarify")
+
+
+def reviewed_cross_epoch_plan(constraints=()):
+    prior, refs = trusted_scope_review_fixture()
+    a1 = refs[1]
+    history = trusted(prior)
+    source = "opaque v8"
+    edit = {"op": "replace", "scope": a1.wire(), "tree": op("a", "notes", source), "span": span(source)}
+    p8 = proposed(compile_program(external_program(history, [edit], constraints), source,
+                                  identity(source, 8), history=history),
+                  ["files", "notes", "notes", "notes", "notes", "calc"])
+    return p8, refs
+
+
+def test_retained_older_epoch_source_digests_cannot_diverge():
+    p8, (pfx, _, _, a2, b2, sfx, _, g2) = reviewed_cross_epoch_plan()
+    genuine = proposed(drop_old_scope("opaque v9", trusted(p8), g2, 9), ["files", "notes", "notes", "calc"])
+    assert tuple(o.ref for o in genuine.occurrences) == (pfx, t.ScopeRef(8, "a"), t.ScopeRef(7, "b", (("rep", 1),)), sfx)
+    forged = replace(p8, occurrences=tuple(replace(o, origin_source_sha256="9" * 64)
+                                           if o.ref == pfx else o for o in p8.occurrences))
+    blocked(drop_old_scope("opaque v9", trusted(forged), g2, 9), "clarify")
+
+
+def test_current_edit_provenance_and_insert_origin_bound():
+    p8, (_, _, _, a2, _, _, _, g2) = reviewed_cross_epoch_plan()
+    genuine = proposed(drop_old_scope("opaque v9", trusted(p8), g2, 9), ["files", "notes", "notes", "calc"])
+    assert genuine is not None
+    ed = p8.edits[0]
+    assert ed.origin_source_sha256 == p8.identity.source_sha256
+    assert tuple(r.origin_epoch for r in ed.inserted) == (8,)
+    for forged_edit in (replace(ed, origin_source_sha256="9" * 64), replace(ed, inserted=(a2,))):
+        forged = replace(p8, edits=(forged_edit,))
+        blocked(drop_old_scope("opaque v9", trusted(forged), g2, 9), "clarify")
+
+
+def test_current_scope_constraint_provenance_and_older_scope_legal_constraint():
+    s8 = "opaque v8"
+    _, (pfx, _, _, _, _, sfx, _, g2) = trusted_scope_review_fixture()
+    current = {"kind": "before", "first": ref(8, "a"), "second": sfx.wire(), "span": span(s8)}
+    p8, _ = reviewed_cross_epoch_plan((current,))
+    proposed(drop_old_scope("opaque v9", trusted(p8), pfx, 9), ["notes", "notes", "notes", "notes", "calc"])
+    forged = replace(p8, constraints=(replace(p8.constraints[0], origin_source_sha256="9" * 64),))
+    blocked(drop_old_scope("opaque v9", trusted(forged), pfx, 9), "clarify")
+
+    # A new-version constraint can legitimately refer only to older retained scopes.
+    legacy_refs = {"kind": "before", "first": g2.wire(), "second": sfx.wire(), "span": span(s8)}
+    p8, _ = reviewed_cross_epoch_plan((legacy_refs,))
+    r = proposed(drop_old_scope("opaque v9", trusted(p8), pfx, 9), ["notes", "notes", "notes", "notes", "calc"])
+    assert r.constraints[0].origin_source_sha256 == p8.identity.source_sha256
+
+
+def test_inherited_global_constraint_without_old_leaves_is_not_misattributed():
+    history = manual_predecessor(with_exclusion=True)
+    s = "Opaque complete replacement, inherited global constraint."
+    edit = {"op": "replace", "scope": ref(10, "root"),
+            "tree": seq("newroot", [op("x", "notes", s), op("y", "mail", s)], s), "span": span(s)}
+    p11 = proposed(compile_program(external_program(history, [edit]), s, identity(s, 11), history=history),
+                   ["notes", "mail"])
+    assert all(o.ref.origin_epoch == 11 for o in p11.occurrences)
+    assert p11.constraints[0].origin_source_sha256 == history.plan.identity.source_sha256
+    assert p11.constraints[0].origin_source_sha256 != p11.identity.source_sha256
+    p12 = proposed(drop_old_scope("opaque v12", trusted(p11), t.ScopeRef(11, "x"), 12), ["mail"])
+    assert p12.constraints == p11.constraints
+
+
+def test_current_edit_historical_insert_ref_may_be_removed_by_later_edit():
+    s = "Opaque previous two edits; inserted ref later removed."
+    tree = seq("root", [op("a", "notes", s), op("b", "calc", s)], s)
+    e1 = {"op": "insert_after", "scope": ref(1, "a"), "tree": op("x", "mail", s), "span": span(s)}
+    e2 = {"op": "drop", "scope": ref(1, "x"), "span": span(s)}
+    p1 = proposed(compile_program(revise(tree, [e1, e2]), s), ["notes", "calc"])
+    assert p1.edits[0].inserted == (t.ScopeRef(1, "x"),)
+    assert t.ScopeRef(1, "x") not in {o.ref for o in p1.occurrences}
+    proposed(drop_old_scope("opaque next version", trusted(p1), t.ScopeRef(1, "b"), 2), ["notes"])

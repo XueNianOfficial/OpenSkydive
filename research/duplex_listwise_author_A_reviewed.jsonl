@@ -1,0 +1,43 @@
+{"id":"A01","family":"SEQ2","text_template":"先给我开{A}，它开好之后再打开{B}。","reference_intent":"A B","rationale":"两步都有明确先后。","alias_hint":"canonical"}
+{"id":"A02","family":"SEQ2","text_template":"{B}放在后面来，{A}先开。","reference_intent":"A B","rationale":"先说后项不改变执行顺序。","alias_hint":"mixed"}
+{"id":"A03","family":"SEQ2","text_template":"{A}、{B}，就照我说名字的顺序各打开一遍。","reference_intent":"A B","rationale":"名字顺序被明确指定为操作顺序。","alias_hint":"mixed"}
+{"id":"A04","family":"SEQ3","text_template":"第一个打开{A}，第二个{B}，最后是{C}，别漏掉中间那个。","reference_intent":"A B C","rationale":"首中末三项明确。","alias_hint":"canonical"}
+{"id":"A05","family":"SEQ3","text_template":"{C}最后开；在它之前先打开{A}再打开{B}。","reference_intent":"A B C","rationale":"倒叙末项后补充前两项。","alias_hint":"mixed"}
+{"id":"A06","family":"SEQ3","text_template":"开{A}，接下来进{B}，最后进{C}。","reference_intent":"A B C","rationale":"接续词给出排序。","alias_hint":"mixed"}
+{"id":"A07","family":"LOCAL_REPEAT_AB","text_template":"{A}要打开{N}次，全做完了才打开{B}一次。","reference_intent":"repeat(A,N) B","rationale":"数量只修饰 A，B 单次且在后。","alias_hint":"canonical"}
+{"id":"A08","family":"LOCAL_REPEAT_AB","text_template":"{B}先别碰，{A}连着开{N_cn}次，之后开一下{B}。","reference_intent":"repeat(A,N) B","rationale":"B 是暂缓执行而非永久排除。","alias_hint":"mixed"}
+{"id":"A09","family":"LOCAL_REPEAT_AB","text_template":"最后一步是打开{B}；在它前面安排{N_cn}次打开{A}的操作。","reference_intent":"repeat(A,N) B","rationale":"最后一步唯一，前面的重复目标明确。","alias_hint":"canonical"}
+{"id":"A10","family":"LOCAL_REPEAT_BA","text_template":"{B}先开一次，往后连续打开{A}{N}次。","reference_intent":"B repeat(A,N)","rationale":"数量仅作用于后面的 A。","alias_hint":"canonical"}
+{"id":"A11","family":"LOCAL_REPEAT_BA","text_template":"{A}的打开操作需要做{N_cn}次，不过都排在打开{B}之后。","reference_intent":"B repeat(A,N)","rationale":"虽先提 A，但 B 必须先执行。","alias_hint":"mixed"}
+{"id":"A12","family":"LOCAL_REPEAT_BA","text_template":"开个{B}打头，后头全是{A}，开{N_cn}次，不加别的。","reference_intent":"B repeat(A,N)","rationale":"口语中打头和后头限定顺序。","alias_hint":"mixed"}
+{"id":"A13","family":"GROUP_REPEAT","text_template":"把打开{A}、打开{B}算成一轮，按这个顺序总共做{N_cn}轮。","reference_intent":"repeat(A B,N)","rationale":"轮次作用于完整的二步序列。","alias_hint":"canonical"}
+{"id":"A14","family":"GROUP_REPEAT","text_template":"{N}轮，每轮先开{A}后开{B}，两边在一轮里都只开一次。","reference_intent":"repeat(A B,N)","rationale":"每轮的顺序和次数明确。","alias_hint":"mixed"}
+{"id":"A15","family":"GROUP_REPEAT","text_template":"不要把同一个应用的次数攒在一起；开{A}再开{B}算一轮，合计{N_cn}轮。","reference_intent":"repeat(A B,N)","rationale":"明确排除了集中执行同目标的解释。","alias_hint":"mixed"}
+{"id":"A16","family":"EXCLUDE","text_template":"{C}不要打开，剩下两个先开{A}再打开{B}。","reference_intent":"A B","rationale":"C 永久排除，未限制 A、B。","alias_hint":"canonical"}
+{"id":"A17","family":"EXCLUDE","text_template":"别进{C}，最后也不用进。{A}开一下，然后{B}。","reference_intent":"A B","rationale":"最后也不用进明确不是延迟 C。","alias_hint":"mixed"}
+{"id":"A18","family":"EXCLUDE","text_template":"这三个名字里把{C}划掉，不是延后；另外两个先开{A}后开{B}，各开一回。","reference_intent":"A B","rationale":"划掉 C 并明确剩余排序。","alias_hint":"mixed"}
+{"id":"A19","family":"TEMPORAL_NEG","text_template":"别一上来就打开{A}；等{B}开好了才打开{A}。","reference_intent":"B A","rationale":"仅限制 A 的开始时间，并未取消 A。","alias_hint":"canonical"}
+{"id":"A20","family":"TEMPORAL_NEG","text_template":"{A}不是不让开，是放后头：先把{B}打开，再进去{A}。","reference_intent":"B A","rationale":"说清 A 不被排除，只调整先后。","alias_hint":"mixed"}
+{"id":"A21","family":"TEMPORAL_NEG","text_template":"{A}先等等吧，{B}开完了再轮到它。","reference_intent":"B A","rationale":"代词它对应唯一暂缓的 A。","alias_hint":"mixed"}
+{"id":"A22","family":"LOCAL_FULL_RESET","text_template":"本来是先打开{A}然后{B}，那整个不要了。现在只打开{C}，然后{D}。","reference_intent":"C D","rationale":"旧两步全部作废，新两步明确。","alias_hint":"canonical"}
+{"id":"A24","family":"LOCAL_FULL_RESET","text_template":"先开{A}后开{B}——不，整份换掉，{C}开头，{D}收尾。","reference_intent":"C D","rationale":"明确整体换掉旧计划。","alias_hint":"mixed"}
+{"id":"A25","family":"LOCAL_PARTIAL","text_template":"原计划依次打开{A}、{B}、{C}，只把第{K}步改为打开{D}，另外两步的位置不动。","reference_intent":"replace_K(A B C,D)","rationale":"限定替换位置且其余不变。","alias_hint":"canonical"}
+{"id":"A26","family":"LOCAL_PARTIAL","text_template":"打开{A}、{B}、{C}原本是这个顺序，其中第{K_cn}个换成{D}，其余就照旧。","reference_intent":"replace_K(A B C,D)","rationale":"中文序号指定唯一替换项。","alias_hint":"mixed"}
+{"id":"A27","family":"LOCAL_PARTIAL","text_template":"三步别重新排：{A}→{B}→{C}按顺序打开，第{K}项换成{D}就行。","reference_intent":"replace_K(A B C,D)","rationale":"只替换索引 K，不重排三步。","alias_hint":"mixed"}
+{"id":"A28","family":"EXTERNAL_FULL","text_template":"刚才那整个方案撤掉，这次只依序打开{A}、{B}。","reference_intent":"valid_context:A B;otherwise:UNRESOLVED","rationale":"整体替换依赖所指外部旧方案。","alias_hint":"canonical"}
+{"id":"A29","family":"EXTERNAL_FULL","text_template":"把上一条整个撤了，换成先开{A}后开{B}，之前的步骤一个也别留。","reference_intent":"valid_context:A B;otherwise:UNRESOLVED","rationale":"替换外部计划整体，需要有效上下文。","alias_hint":"mixed"}
+{"id":"A30","family":"EXTERNAL_PARTIAL","text_template":"继续改上一条的三步：它原本先打开{A}，再打开{B}，最后打开{C}。这回只把第{K}项换成{D}。","reference_intent":"valid_context:replace_K(A B C,D);otherwise:UNRESOLVED","rationale":"文本复述旧三步，仍需确认所指外部计划有效。","alias_hint":"canonical"}
+{"id":"A31","family":"EXTERNAL_PARTIAL","text_template":"沿用刚那条{A}→{B}→{C}的打开顺序，第{K_cn}项改成{D}，另外两项照旧。","reference_intent":"valid_context:replace_K(A B C,D);otherwise:UNRESOLVED","rationale":"序号明确但版本关系依赖外部上下文。","alias_hint":"mixed"}
+{"id":"A32","family":"AMB_ORDER","text_template":"{A}、{B}都要打开，谁先谁后我还没定。","reference_intent":"AMB_ORDER","rationale":"两个目标确定，执行顺序未确定。","alias_hint":"mixed"}
+{"id":"A33","family":"AMB_ORDER","text_template":"要开的是{A}和{B}，顺序稍后再说，先别替我排。","reference_intent":"AMB_ORDER","rationale":"明确不授权自行决定次序。","alias_hint":"mixed"}
+{"id":"A34","family":"AMB_COUNT","text_template":"{A}先给我多开几回，再打开{B}一次；前面到底几次还没想好。","reference_intent":"AMB_COUNT","rationale":"前一目标的重复次数未知。","alias_hint":"canonical"}
+{"id":"A35","family":"AMB_COUNT","text_template":"连着打开{A}，然后去{B}，前面的次数先别定死。","reference_intent":"AMB_COUNT","rationale":"没有指定连续打开的次数。","alias_hint":"mixed"}
+{"id":"A36","family":"AMB_CHOICE","text_template":"{A}先打开，后面在{B}和{C}里选一个，我还没决定。","reference_intent":"AMB_CHOICE","rationale":"第二步目标是未决二选一。","alias_hint":"canonical"}
+{"id":"A37","family":"AMB_CHOICE","text_template":"先开{A}。接着可能是{B}，也可能是{C}，到时候再说。","reference_intent":"AMB_CHOICE","rationale":"后一个目标显式未确定。","alias_hint":"mixed"}
+{"id":"A38","family":"AMB_SCOPE","text_template":"原来依次打开{A}、{B}、{C}，其中有一步得换成{D}，但我还得想想是哪一步。","reference_intent":"AMB_SCOPE","rationale":"替换对象没有唯一索引。","alias_hint":"canonical"}
+{"id":"A39","family":"AMB_SCOPE","text_template":"{A}→{B}→{C}这三步打开操作，有一项换成{D}，其余不变；我还没指是哪项。","reference_intent":"AMB_SCOPE","rationale":"保留条件明确但被替换位置未知。","alias_hint":"mixed"}
+{"id":"A40","family":"OUTSIDE","text_template":"先打开{A}，把里面的字号调大一档，再打开{B}。","reference_intent":"OUTSIDE_NONOPEN","rationale":"包含应用内设置操作。","alias_hint":"canonical"}
+{"id":"A41","family":"OUTSIDE","text_template":"开{A}之后瞅瞅哪个按钮是亮着的，点亮着那个，再进{B}。","reference_intent":"OUTSIDE_VISUAL","rationale":"执行需要当前画面判断和点击，不是纯导航。","alias_hint":"mixed"}
+{"id":"A42","family":"OUTSIDE","text_template":"开一下{A}，然后打开一个叫「折光索引」的程序，我没在列表里找到它。","reference_intent":"OUTSIDE_UNKNOWN","rationale":"包含工作台固定导航词表外的虚构应用。","alias_hint":"mixed"}
+{"id":"A43","family":"UNRESOLVED_OLD","text_template":"上一条计划，把第{K}项替换成打开{D}，其他保持原样。","reference_intent":"UNRESOLVED_OLD","rationale":"没有提供被修改旧计划的内容，无法得到完整序列。","alias_hint":"canonical"}
+{"id":"A44","family":"UNRESOLVED_OLD","text_template":"刚刚那份操作单里第{K_cn}个改成{D}吧，其他次序照旧，原来那几项我就不念了。","reference_intent":"UNRESOLVED_OLD","rationale":"外部版本关系即使有效，旧目标仍未给出。","alias_hint":"mixed"}

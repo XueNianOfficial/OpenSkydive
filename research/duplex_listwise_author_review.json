@@ -1,0 +1,58 @@
+{
+  "schema": "duplex-listwise-reviewed-author-template-set.v1",
+  "author_roles": {
+    "A": "train",
+    "B": "train",
+    "C": "development"
+  },
+  "semantic_exclusions": {
+    "A": [
+      "A23"
+    ],
+    "B": [
+      "B14",
+      "B18",
+      "B22",
+      "B23",
+      "B25",
+      "B26"
+    ],
+    "C": [
+      "C03"
+    ]
+  },
+  "renderer_exclusions": {
+    "A42": "fixed unknown name lacks frozen X_OUT slot",
+    "B45": "last unspecified slot lacks K",
+    "C32": "visual source requires unallocated C role"
+  },
+  "renderer_role_alias": {
+    "UNRESOLVED_OLD": {
+      "D": "A"
+    }
+  },
+  "outside_subtypes": {
+    "A40": "non_open",
+    "B43": "non_open",
+    "C31": "non_open",
+    "A41": "visual_state",
+    "B42": "visual_state"
+  },
+  "files": {
+    "A": {
+      "file": "duplex_listwise_author_A_reviewed.jsonl",
+      "reviewed_rows": 43,
+      "sha256": "49ab6b058d53efde52d89f9353df1a24b4e3d3b8bd8ef33203d1cbdca5833ddb"
+    },
+    "B": {
+      "file": "duplex_listwise_author_B_reviewed.jsonl",
+      "reviewed_rows": 39,
+      "sha256": "0f0ef8e4fa9c6513b26ee55a6f354f029b7428a94df798faf1db279d5f97d31b"
+    },
+    "C": {
+      "file": "duplex_listwise_author_C_reviewed.jsonl",
+      "reviewed_rows": 33,
+      "sha256": "359d52896aafb9bd994d8f74ab5658502d67324db0cf5d1fa75f0e569a5cbf52"
+    }
+  }
+}

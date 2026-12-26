@@ -1,0 +1,98 @@
+{
+  "train": {
+    "mothers": 400,
+    "explicit_formal_mothers": 240,
+    "external_mothers": 42,
+    "max_realizations_per_mother": 2,
+    "expected_sources_before_review_and_dedup": 884,
+    "formal_family_counts": {
+      "AMB_CHOICE": 32,
+      "AMB_COUNT": 24,
+      "AMB_ORDER": 12,
+      "AMB_SCOPE": 32,
+      "EXCLUDE": 22,
+      "EXTERNAL_FULL": 21,
+      "EXTERNAL_PARTIAL": 21,
+      "GROUP_REPEAT": 22,
+      "LOCAL_FULL_RESET": 22,
+      "LOCAL_PARTIAL": 22,
+      "LOCAL_REPEAT_AB": 22,
+      "LOCAL_REPEAT_BA": 22,
+      "OUTSIDE": 50,
+      "SEQ2": 22,
+      "SEQ3": 22,
+      "TEMPORAL_NEG": 22,
+      "UNRESOLVED_OLD": 10
+    },
+    "mother_id_list_sha256": "92b51522ae6b128a29c7982bfaef8c08282ef47a1e41a67c26edc290ba33da15",
+    "formal_candidate_lists_sha256": "51373d54233d12bc0cb77fb428c2ec308a4ea92cdebed54d7885f8c84a384c1e",
+    "shared_exact_plan_values_with": {
+      "development": 26,
+      "calibration": 44
+    }
+  },
+  "development": {
+    "mothers": 160,
+    "explicit_formal_mothers": 96,
+    "external_mothers": 16,
+    "max_realizations_per_mother": 1,
+    "expected_sources_before_review_and_dedup": 176,
+    "formal_family_counts": {
+      "AMB_CHOICE": 12,
+      "AMB_COUNT": 10,
+      "AMB_ORDER": 5,
+      "AMB_SCOPE": 12,
+      "EXCLUDE": 9,
+      "EXTERNAL_FULL": 8,
+      "EXTERNAL_PARTIAL": 8,
+      "GROUP_REPEAT": 9,
+      "LOCAL_FULL_RESET": 9,
+      "LOCAL_PARTIAL": 8,
+      "LOCAL_REPEAT_AB": 9,
+      "LOCAL_REPEAT_BA": 9,
+      "OUTSIDE": 20,
+      "SEQ2": 9,
+      "SEQ3": 9,
+      "TEMPORAL_NEG": 9,
+      "UNRESOLVED_OLD": 5
+    },
+    "mother_id_list_sha256": "ef79e3a28eae4ca46d124bf1cd04ec281a168d306699f9592a67cabe0b9310ff",
+    "formal_candidate_lists_sha256": "10078649ba3dadf56c998fb69cc0cee13a5a0476b07d97b89f294239baff66bf",
+    "shared_exact_plan_values_with": {
+      "train": 26,
+      "calibration": 28
+    }
+  },
+  "calibration": {
+    "mothers": 280,
+    "explicit_formal_mothers": 168,
+    "external_mothers": 28,
+    "max_realizations_per_mother": 1,
+    "expected_sources_before_review_and_dedup": 308,
+    "formal_family_counts": {
+      "AMB_CHOICE": 20,
+      "AMB_COUNT": 18,
+      "AMB_ORDER": 10,
+      "AMB_SCOPE": 20,
+      "EXCLUDE": 15,
+      "EXTERNAL_FULL": 14,
+      "EXTERNAL_PARTIAL": 14,
+      "GROUP_REPEAT": 16,
+      "LOCAL_FULL_RESET": 15,
+      "LOCAL_PARTIAL": 15,
+      "LOCAL_REPEAT_AB": 16,
+      "LOCAL_REPEAT_BA": 16,
+      "OUTSIDE": 36,
+      "SEQ2": 16,
+      "SEQ3": 16,
+      "TEMPORAL_NEG": 15,
+      "UNRESOLVED_OLD": 8
+    },
+    "mother_id_list_sha256": "5f42b310ecf3d1fdefc0adac25655c6b379fcf0efd6d3a08ca8e32be8a71e80f",
+    "formal_candidate_lists_sha256": "3401172f762ae339fa739d0af04d2dde66a72ae009713739a0086a357c0358bc",
+    "shared_exact_plan_values_with": {
+      "train": 44,
+      "development": 28
+    }
+  }
+}

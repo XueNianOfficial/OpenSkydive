@@ -1,8 +1,8 @@
 # OpenSkydive 项目交接 · 从 Relay 到 Duplex
 
-**接手起点**　[GitHub 仓库](https://github.com/XueNianOfficial/OpenSkydive) 的 `main`，交接时为 [00083e9](https://github.com/XueNianOfficial/OpenSkydive/commit/00083e95abb0db3aa4d8b308329670a8a0fef6ae)。本机工作目录为 `F:\OpenSkydive`。先执行 `git status -sb` 和 `git log -3 --oneline` 确认接手时的状态。若主线已前进，请保留新增工作。
+**接手起点**　[GitHub 仓库](https://github.com/XueNianOfficial/OpenSkydive) 的 `main`，交接时为 [00083e9](https://github.com/XueNianOfficial/OpenSkydive/commit/00083e95abb0db3aa4d8b308329670a8a0fef6ae)。请在仓库根目录操作。先执行 `git status -sb` 和 `git log -3 --oneline` 确认接手时的状态。若主线已前进，请保留新增工作。
 
-**第一件事**　在 Relay 的隔离浏览器里，用真实 Qwen3.5-4B 和 GPU 视觉模型比较常规调度与 Duplex 优先视觉调度。首先证明新调度确实运行，检查漏检、改口、旧动作及端到端耗时。保留现有默认路径，等有配对结果后再决定是否切换。
+**交接时的任务**　在 Relay 的隔离浏览器里，用真实 Qwen3.5-4B 和 GPU 视觉模型比较常规调度与 Duplex 优先视觉调度。首先证明新调度确实运行，检查漏检、改口、旧动作及端到端耗时。保留现有默认路径，等有配对结果后再决定是否切换。
 
 ## 1. 用户希望最终得到什么
 
@@ -45,10 +45,9 @@
 
 ## 4. 接手后可直接运行
 
-本机已查到 RTX 5090、Python 3.12.13、`.venv`、`models/Qwen3.5-4B/`、`artifacts/relay/observer.pt` 和 `receipt.pt`。模型提交固定在 [backbone.json](../research/backbone.json)。新机器按[安装指南](./REPRODUCE.md)准备 Windows x64、uv、Edge 和 CUDA，使用 `main` 分支。新副本须另行下载主干并训练 Relay 视觉模块，离线回放 ZIP 不含权重。
+交接时的参考环境包含 RTX 5090、Python 3.12.13、`.venv`、`models/Qwen3.5-4B/`、`artifacts/relay/observer.pt` 和 `receipt.pt`。模型提交固定在 [backbone.json](../research/backbone.json)。新机器按[安装指南](./REPRODUCE.md)准备 Windows x64、uv、Edge 和 CUDA，使用 `main` 分支。新副本须另行下载主干并训练 Relay 视觉模块，离线回放 ZIP 不含权重。
 
 ```powershell
-Set-Location F:\OpenSkydive
 $py = ".\.venv\Scripts\python.exe"
 git status -sb
 uv pip check --python $py
@@ -74,7 +73,7 @@ $env:OPENSKYDIVE_CUDA_TEST = "1"
 
 ## 5. 下一阶段建议按此顺序推进
 
-以下为建议的实验设计和验收标准，尚未执行。
+以下保留交接时的实验设计和验收建议。当前进度与各分支的证据见[协作记录](https://github.com/XueNianOfficial/OpenSkydive/issues/2)。
 
 ### 第一步 · 只替换视觉调度，打通真实闭环
 
@@ -98,5 +97,5 @@ $env:OPENSKYDIVE_CUDA_TEST = "1"
 ## 6. 暂缓项目和交付约定
 
 - 保留 [研究快照 9d5f707](https://github.com/XueNianOfficial/OpenSkydive/blob/9d5f70753b5b83642c0891320e2fab1aed2de835/research/DUPLEX_STAGE15_CHECKPOINT_20261226.md) 供查阅。原分支 106 个提交，Duplex 测试 934 项通过、27 项失败。26 项涉及采集、训练和数据绑定基线，另 1 项测试初始化问题已在主线修复。不要整分支覆盖主线或修改冻结摘要来消除失败。
-- 用户此前指定原生客户端仅留本地。保持真实桌面采集、键鼠注入和原生训练流程暂停。当前实验在自有隔离浏览器中完成，不把真实桌面数据、模型权重或个人日志提交到仓库。
+- 原生客户端仅留本地。保持真实桌面采集、键鼠注入和原生训练流程暂停。当前实验在自有隔离浏览器中完成，不把真实桌面数据、模型权重或个人日志提交到仓库。
 - 下一次交付应包含可运行代码、回归测试、可复现命令、配对原始数据、失败案例、回放与中英文实验说明。明确区分结果来自模拟器、真实模型的隔离浏览器实验还是真实桌面。

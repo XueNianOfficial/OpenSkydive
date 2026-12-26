@@ -13,6 +13,10 @@
 
 **[第十五阶段 · Duplex 审查与实验](./research/DUPLEX.md)**　主分支新增并发调度、计划校验和离线评分。优先视觉默认关闭，下载回放仍对应第十四阶段。
 
+**[Recall · 跨窗口记忆](./research/RECALL.md)**　[保存回执验证](./research/RECALL_RECEIPTS.md) · [连续操作与改口](./research/RECALL_DENSE.md) · [多名称记忆与状态压缩](./research/RECALL_ALIASES.md) · [流式计划审查](./research/RECALL_AUDIT.md)
+
+在隔离浏览器的配对实验中，复用决策帧后，观测至目标点击完成的中位时间从 73.71 ms 降至 46.96 ms。每组 240 次目标查询均正确，仍未达到 30 ms。另有离线实验用 15 个双字名称测试长期记忆。两组任务都使用结构化指令事件，未接入自由语言规划。
+
 ## 第十四阶段 · Relay
 
 [178 条浏览器轨迹](./research/relay_results.json) · [配对复核](./research/relay_audit.json) · [源码](./openskydive/relay/)

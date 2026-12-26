@@ -1,0 +1,98 @@
+{
+  "suite": "heldout",
+  "archive_sha256": "2258c2a59ebc2fce4ce47b31da9f9b6aad5dda40f7d543fb7951ce2088b27786",
+  "files": 192,
+  "decisions": {
+    "committed": 80,
+    "not_accepted": 32
+  },
+  "outcomes": {
+    "applied_written": 80,
+    "truncated_blocked": 16,
+    "refused_blocked": 16
+  },
+  "groups": {
+    "1-paced": {
+      "files": 12,
+      "written": 5,
+      "blocked": 2
+    },
+    "1-priority": {
+      "files": 12,
+      "written": 5,
+      "blocked": 2
+    },
+    "1-parallel": {
+      "files": 12,
+      "written": 5,
+      "blocked": 2
+    },
+    "1-serial": {
+      "files": 12,
+      "written": 5,
+      "blocked": 2
+    },
+    "2-serial": {
+      "files": 12,
+      "written": 5,
+      "blocked": 2
+    },
+    "2-parallel": {
+      "files": 12,
+      "written": 5,
+      "blocked": 2
+    },
+    "2-priority": {
+      "files": 12,
+      "written": 5,
+      "blocked": 2
+    },
+    "2-paced": {
+      "files": 12,
+      "written": 5,
+      "blocked": 2
+    },
+    "3-paced": {
+      "files": 12,
+      "written": 5,
+      "blocked": 2
+    },
+    "3-priority": {
+      "files": 12,
+      "written": 5,
+      "blocked": 2
+    },
+    "3-parallel": {
+      "files": 12,
+      "written": 5,
+      "blocked": 2
+    },
+    "3-serial": {
+      "files": 12,
+      "written": 5,
+      "blocked": 2
+    },
+    "4-paced": {
+      "files": 12,
+      "blocked": 2,
+      "written": 5
+    },
+    "4-priority": {
+      "files": 12,
+      "blocked": 2,
+      "written": 5
+    },
+    "4-parallel": {
+      "files": 12,
+      "blocked": 2,
+      "written": 5
+    },
+    "4-serial": {
+      "files": 12,
+      "blocked": 2,
+      "written": 5
+    }
+  },
+  "wait_checks": 133,
+  "duplicates_blocked": 112
+}

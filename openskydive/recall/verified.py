@@ -1,0 +1,307 @@
+"""Consume paired Relay journals on the single writer's event loop.
+
+A successful save may update the work bookmark. The input is trusted local
+instrumentation, never a transport for actions or a source of scoring labels.
+"""
+
+import asyncio
+import copy
+import math
+from collections.abc import Callable
+from dataclasses import dataclass
+
+import torch
+
+from ..relay import APPS, BUTTONS, CLASSES
+from . import COMMANDS, Session, visual_command
+
+# Journal stamps use six decimals in ms. Relay timeline exports three.
+ROUNDING_MS = 0.000501
+
+
+class Rejected(ValueError):
+    """Insufficient evidence for committing memory."""
+
+
+def require(test, reason):
+    if not test:
+        raise Rejected(reason)
+
+
+def number(value):
+    require(type(value) in (int, float) and math.isfinite(value), "number")
+    return value
+
+
+def counter(value):
+    require(type(value) is int and value >= 0, "counter")
+    return value
+
+
+def one(items, reason):
+    found = list(items)
+    require(len(found) == 1, reason)
+    return found[0]
+
+
+@dataclass(frozen=True)
+class Ticket:
+    run: str
+    version: int
+    ordinal: int
+    goal: str
+
+
+def _probabilities(values, n):
+    require(
+        len(values) == n and all(0 <= number(v) <= 1 for v in values), "probabilities"
+    )
+    return torch.tensor(values, dtype=torch.float32)
+
+
+def _read(
+    journal,
+    seq,
+    previous,
+    earliest,
+    latest,
+    goal,
+    min_generation,
+    *,
+    consumed_after=None,
+):
+    """Join one consumption to an actual encode, including the cache case."""
+    require(counter(seq) > previous, "sequence")
+    read = one(
+        (v for v in journal["reads"] if v["seq"] == seq and v["min_seq"] == previous),
+        "read",
+    )
+    reading = one((v for v in journal["readings"] if v["seq"] == seq), "reading")
+    source = counter(read["source"])
+    require(previous < source <= seq and counter(reading["source"]) == source, "source")
+    encoded = one((v for v in journal["readings"] if v["seq"] == source), "encoding")
+    require(
+        counter(encoded["source"]) == source and encoded["reason"] != "cache",
+        "encoding",
+    )
+    require((reading["reason"] == "cache") == (source != seq), "cache")
+    gen = counter(read["generation"])
+    require(
+        gen >= min_generation
+        and gen == counter(reading["generation"]) == counter(encoded["generation"]),
+        "generation",
+    )
+    capture = one((v for v in journal["captures"] if v["seq"] == source), "capture")
+    frame = one((v for v in journal["captures"] if v["seq"] == seq), "frame")
+    start = number(encoded["source_start"])
+    require(
+        number(capture["start"]) == start == number(reading["source_start"]),
+        "source_start",
+    )
+    require(
+        earliest
+        <= number(read["after"])
+        <= number(read["boundary"])
+        <= start
+        <= number(frame["start"]),
+        "boundary",
+    )
+    require(
+        start
+        <= number(capture["end"])
+        <= number(encoded["start"])
+        <= number(encoded["end"])
+        <= number(reading["end"])
+        <= number(read["end"])
+        <= latest,
+        "observation_time",
+    )
+    require(
+        number(frame["start"]) <= number(frame["end"]) <= reading["end"], "frame_time"
+    )
+    floor = earliest if consumed_after is None else consumed_after
+    require(floor - ROUNDING_MS <= number(read["start"]) <= read["end"], "read_time")
+    require(
+        number(frame["end"]) <= number(reading["start"]) <= reading["end"],
+        "encoding_time",
+    )
+    scores = _probabilities(encoded["scores"], CLASSES - 1)
+    foreground = scores[len(BUTTONS) : len(BUTTONS) + len(APPS)]
+    require(
+        foreground[APPS.index(goal)] >= 0.5 and int((foreground >= 0.5).sum()) == 1,
+        "foreground",
+    )
+    return scores, read["end"], gen
+
+
+def validate(journal, ticket, now_ms):
+    """Validate the entire WAIT chain, terminal content comparison and ownership."""
+    v = ticket.version
+    idx = ticket.ordinal
+    require(journal["run"] == ticket.run, "run")
+    a = journal["actions"][idx]
+    require(
+        a["kind"] == "save" and a["goal"] == ticket.goal and counter(a["version"]) == v,
+        "action",
+    )
+    require(not a.get("interrupted"), "interrupted")
+    require(not a.get("timed_out"), "timed_out")
+    req = one((r for r in journal["requests"] if counter(r["version"]) == v), "request")
+    require(not req.get("error"), "request_error")
+    if req["invalidated_at"] is not None:
+        require(now_ms < number(req["invalidated_at"]), "expired")
+    for r in journal["requests"]:
+        if r["version"] > v:
+            require(now_ms < number(r["submitted_at"]), "superseded")
+    issue, sent = journal["boundaries"][2 * idx : 2 * idx + 2]
+    for b, phase in ((issue, "issue"), (sent, "sent")):
+        require(
+            b["phase"] == phase
+            and counter(b["version"]) == v
+            and abs(number(b["at"]) - number(a[phase])) <= ROUNDING_MS,
+            "action_time",
+        )
+    require(
+        all(number(b["at"]) > now_ms for b in journal["boundaries"][2 * idx + 2 :]),
+        "superseded_action",
+    )
+    draft_at = number(a["draft_at"])
+    require(
+        number(req["submitted_at"]) <= issue["at"] < draft_at < sent["at"] <= now_ms,
+        "order",
+    )
+    draft = counter(a["draft_seq"])
+    require(draft > counter(a["seq"]), "draft_seq")
+    _, _, generation = _read(
+        journal,
+        draft,
+        0,
+        issue["at"],
+        draft_at + ROUNDING_MS,
+        ticket.goal,
+        counter(issue["generation"]),
+    )
+    require(counter(sent["generation"]) >= generation, "sent_generation")
+    checks = a["checks"]
+    require(checks and checks[-1]["verdict"] == "accept", "not_accepted")
+    previous = draft
+    floor = sent["at"]
+    generation = counter(sent["generation"])
+    for i, check in enumerate(checks):
+        at = number(check["at"])
+        require(floor <= at <= now_ms, "check_time")
+        last = i == len(checks) - 1
+        require(check["verdict"] == ("accept" if last else "wait"), "terminal")
+        probs = _probabilities(check["raw"], 3)
+        require(abs(sum(check["raw"]) - 1) < 0.001, "verdict")
+        require(probs.argmax().item() == (0 if last else 1), "verdict")
+        scores, read_end, generation = _read(
+            journal,
+            check["seq"],
+            previous,
+            sent["at"],
+            at + ROUNDING_MS,
+            ticket.goal,
+            generation,
+            consumed_after=floor,
+        )
+        previous = check["seq"]
+        floor = at
+    require(
+        not any(
+            number(r["end"]) <= now_ms and counter(r["generation"]) > generation
+            for r in journal["reads"]
+        ),
+        "superseded_read",
+    )
+    mismatch = number(checks[-1]["mismatch"])
+    require(0 <= mismatch < 0.5, "content")
+    receipt = one(
+        (
+            r
+            for r in journal["receipts"]
+            if read_end <= number(r["start"]) <= number(r["end"]) <= at + ROUNDING_MS
+        ),
+        "comparison",
+    )
+    require(number(receipt["mismatch"]) == mismatch, "comparison_value")
+    require(number(receipt["end"]) <= now_ms, "comparison_pending")
+    return scores
+
+
+class VerifiedMemory:
+    """One run per instance. All state changes belong to the calling event loop.
+
+    Register each save at dispatch. Register each newer request, including
+    stops, immediately. Use a monotonic clock relative to this run in ms.
+    """
+
+    def __init__(self, run, model, gate, clock: Callable[[], float]):
+        require(isinstance(run, str) and run, "run")
+        self.run = run
+        self.clock = clock
+        self.session = Session(model, readonly_idle=True)
+        self.gate = gate
+        self.version = 0
+        self.ordinal = -1
+        self.pending = None
+        self.revision = 0
+
+    def submit(self, version):
+        require(counter(version) > self.version, "old_request")
+        self.version = version
+        self.pending = None
+        self.revision += 1
+
+    def command(self, scores, message):
+        # An explicit command takes precedence over any pending model computation.
+        require(message in COMMANDS[1:], "command")
+        logits = self.session.advance(scores, message)
+        self.pending = None
+        self.revision += 1
+        return logits
+
+    def expect(self, version, ordinal, goal):
+        require(counter(version) == self.version > 0, "version")
+        require(counter(ordinal) > self.ordinal, "old_action")
+        require(goal in APPS and len(goal) == 1, "goal")
+        self.ordinal = ordinal
+        self.pending = Ticket(self.run, version, ordinal, goal)
+        self.revision += 1
+        return self.pending
+
+    @torch.inference_mode()
+    def _candidate(self, session, scores):
+        event = visual_command(self.gate, scores, torch.tensor(0))
+        require(event.item() == 1, "visual_gate")
+        session.advance(scores, COMMANDS[1])
+        return session
+
+    async def consume(self, ticket, journal):
+        if self.pending is None or ticket is not self.pending:
+            return "obsolete"
+        # Only terminal receipts enter this method. A failed, cancelled or duplicate
+        # delivery cannot reopen the ticket. A retry is a new action.
+        self.pending = None
+        revision = self.revision
+        try:
+            start = number(self.clock())
+            scores = validate(journal, ticket, start)
+            # Session.advance creates new hidden tensors. It never mutates its input cache.
+            staged = await asyncio.to_thread(
+                self._candidate, copy.copy(self.session), scores
+            )
+            if revision != self.revision:
+                return "obsolete"
+            end = number(self.clock())
+            require(end >= start, "clock")
+            current = validate(journal, ticket, end)
+            require(torch.equal(scores, current), "changed_observation")
+        except Rejected as exc:
+            return str(exc)
+        except (KeyError, IndexError, TypeError, ValueError, OverflowError):
+            return "malformed"
+        # No suspension between the final lifetime check and publishing the new state.
+        self.session = staged
+        self.revision += 1
+        return "committed"

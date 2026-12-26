@@ -1,0 +1,204 @@
+{
+  "scope": "Single actual exact owned-HWND P0 historical 16-scene diagnostic attempt, 2026-12-26 08:27 local. No user input, no broad capture, no model training; intentionally diagnostic only.",
+  "artifact": "artifacts/duplex/native_singlewindow_wgc_stage_p0_strict16_replay_20261226_v1",
+  "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+  "source_plan_sha256": "ca347466e5c522ca7ce64c67e47001a5e0e19bf30b45a7d1efaa8560e996c2b8",
+  "run_id": "8c7bd5a074d84878b337a7e4ab394c49",
+  "session_id": "def452204b174784ae78d925b6f67b1b",
+  "file_hashes": {
+    "manifest.json": "db5f9614ac0b2600450472fd5fc5b8b50f890a79388f06a38a44404ffc95469e",
+    "planned_manifest.json": "520d7efb56666fc92e3c9039b8d63be7fc18e959540c39c37864bc06da1a7d80",
+    "stage_trace_manifest.json": "5de7dc081ca7ac6e776fbad38e394722650756b0fde0db5f5da5bb02e2110774",
+    "native_stage_trace.jsonl": "29500d5f52cc782d3855d658806bf91f6cf9589bab122b5c45b1b94c7a2d063a",
+    "provider_trace.jsonl": "ff4ab0e73cbf5ba032fa1bcf530cd110e9cbcef1ea2e50743bf779fce73beb79",
+    "gui_trace.jsonl": "1ca6ebf5bb40e6755c514205100d7fb5067ab404006f88d5d4b79d3f7eacbc2b"
+  },
+  "historical_exact16_source_match": true,
+  "exit_code": 2,
+  "outer_timeout": false,
+  "complete": false,
+  "planned_count": 16,
+  "attempted_generations": 2,
+  "accepted_count": 1,
+  "val_frames": 0,
+  "frame_files": 1,
+  "durable_ack_files": 1,
+  "accepted_generation1": {
+    "scene_id": "wgc-balanced-train-83000",
+    "rgb_sha256": "f61bbd734619f5d79643bb58fa1aebb276561afab936b5217097c66c89711b86",
+    "matches_historical_failed_prefix_generation1": true,
+    "ready_to_ack_ms": 232.41070000040054
+  },
+  "stage_trace": {
+    "complete_attempted_generations": true,
+    "drained": true,
+    "durable_records": 49,
+    "overflow": false,
+    "error": "",
+    "terminal_generations": [
+      {
+        "generation": 1,
+        "stage": "emit_frame",
+        "sequence": 25
+      },
+      {
+        "generation": 2,
+        "stage": "failure",
+        "sequence": 49
+      }
+    ],
+    "per_generation": [
+      {
+        "generation": 1,
+        "scene_id": "wgc-balanced-train-83000",
+        "record_count": 25,
+        "terminal_stage": "emit_frame",
+        "stage_spans_ms": {
+          "item": 25.907,
+          "device": 131.8892,
+          "pool_session": 7.0623,
+          "start_capture": 0.5666,
+          "frame_wait": 20.2945,
+          "surface": 0.0771,
+          "staging": 0.1251,
+          "copy_map": 0.7919,
+          "rgb_copy": 0.7349,
+          "frame_close": 0.2732,
+          "session_close": 11.7172,
+          "emit_frame": 1.092
+        },
+        "open_stages_at_terminal": {},
+        "ready_to_terminal_ms": 202.4232
+      },
+      {
+        "generation": 2,
+        "scene_id": "wgc-balanced-train-83001",
+        "record_count": 24,
+        "terminal_stage": "failure",
+        "stage_spans_ms": {
+          "item": 19.5455,
+          "device": 91.2634,
+          "pool_session": 4.7043,
+          "start_capture": 0.5615,
+          "frame_wait": 7.7737,
+          "surface": 0.1307,
+          "staging": 0.078,
+          "copy_map": 0.7188,
+          "rgb_copy": 0.6951,
+          "frame_close": 0.2015
+        },
+        "open_stages_at_terminal": {
+          "frame_wait": 48
+        },
+        "ready_to_terminal_ms": 2956.4092
+      }
+    ]
+  },
+  "observed_generation2_failure": {
+    "reason": "RuntimeError: Capture writer failed generation 2: WgcHelperFutureTimeout: Owned strict WGC helper discarded future frame(s) until deadline: ready=33762902980 frame=33764192529 begin=33764080199 end=33764176487 discarded=1; Incomplete durable accepted record set",
+    "future_discard_record": {
+      "arg0": 33764192529,
+      "arg1": 33764176487,
+      "deadline_qpc_100ns": 33792902980,
+      "generation": 2,
+      "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+      "parent_received_at": 3376.4176695,
+      "phase": "X",
+      "qpc_100ns": 33764176544,
+      "ready_qpc_100ns": 33762902980,
+      "run_id": "8c7bd5a074d84878b337a7e4ab394c49",
+      "schema_version": 1,
+      "sequence": 47,
+      "session_id": "def452204b174784ae78d925b6f67b1b",
+      "stage": "future_discard",
+      "trace_variant": "wgc_stage_p0_v1",
+      "work_deadline_qpc_100ns": 33792402980
+    },
+    "next_open_frame_wait_record": {
+      "arg0": 0,
+      "arg1": 0,
+      "deadline_qpc_100ns": 33792902980,
+      "generation": 2,
+      "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+      "parent_received_at": 3376.417714,
+      "phase": "B",
+      "qpc_100ns": 33764177078,
+      "ready_qpc_100ns": 33762902980,
+      "run_id": "8c7bd5a074d84878b337a7e4ab394c49",
+      "schema_version": 1,
+      "sequence": 48,
+      "session_id": "def452204b174784ae78d925b6f67b1b",
+      "stage": "frame_wait",
+      "trace_variant": "wgc_stage_p0_v1",
+      "work_deadline_qpc_100ns": 33792402980
+    },
+    "terminal_failure_record": {
+      "arg0": 0,
+      "arg1": 0,
+      "deadline_qpc_100ns": 33792902980,
+      "generation": 2,
+      "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+      "parent_received_at": 3379.2467725,
+      "phase": "X",
+      "qpc_100ns": 33792467072,
+      "ready_qpc_100ns": 33762902980,
+      "run_id": "8c7bd5a074d84878b337a7e4ab394c49",
+      "schema_version": 1,
+      "sequence": 49,
+      "session_id": "def452204b174784ae78d925b6f67b1b",
+      "stage": "failure",
+      "trace_variant": "wgc_stage_p0_v1",
+      "work_deadline_qpc_100ns": 33792402980
+    },
+    "typed_helper_future_rejection": {
+      "schema_version": 1,
+      "reason_code": "helper_future_frame_discard_timeout",
+      "ready_qpc_100ns": 33762902980,
+      "last_frame_qpc_100ns": 33764192529,
+      "capture_begin_qpc_100ns": 33764080199,
+      "capture_end_qpc_100ns": 33764176487,
+      "discarded_count": 1,
+      "parent_receive_qpc_100ns": 33792472533,
+      "received_after_ready_deadline": false
+    },
+    "frame_after_capture_end_ms": 1.6042,
+    "future_discard_after_ready_ms": 127.3564,
+    "second_frame_wait_to_work_cutoff_ms": 2822.5902,
+    "second_frame_wait_to_failure_ms": 2828.9994,
+    "terminal_failure_after_work_cutoff_ms": 6.4092,
+    "typed_error_receipt_before_absolute_deadline_ms": 43.0447,
+    "gui_ready_to_abort_ms": 2985.451500000181,
+    "provider_failure_before_gui_abort_ms": 0.4955000003974419,
+    "gui_span_ms": 3514.7437000000537,
+    "no_second_qualified_frame_entered_readback": true,
+    "no_unqualified_callback_count_recorded": true,
+    "generation8_reached": false
+  },
+  "preflight": {
+    "sample_local": "2026-12-26 08:27:21",
+    "boot_local": "2026-12-26 07:31:23",
+    "all_sixteen_source_three_helper_and_historical_plan_pins_match": true,
+    "input_idle_ms": 2493281,
+    "last_idle_ms": 2510078,
+    "held_input": false,
+    "gpu_temperature_C": 53.93,
+    "gpu_utilization_percent": 8,
+    "gpu_memory_used_MiB": 1262,
+    "relevant_warning_count": 0,
+    "matching_workers_or_game": 0
+  },
+  "postflight": {
+    "sample_local": "2026-12-26 08:27:53",
+    "boot_local": "2026-12-26 07:31:23",
+    "gpu_temperature_C": 52.67,
+    "gpu_utilization_percent": 2,
+    "gpu_memory_used_MiB": 1263,
+    "relevant_warning_count": 0,
+    "residual_owned_helper_or_worker": 0
+  },
+  "training_admissible": false,
+  "new_unique_training_records": 0,
+  "causal_action_pairs": 0,
+  "conclusion": "P0 directly observed a future-stamped first candidate correctly discarded (1.6042ms) then no second qualifying frame reaching readback before unchanged work deadline. Typed ERROR arrived within absolute deadline. No evidence for actual callback count (stale frames may be silently closed), nor why historical f43 gen8 timed out (this attempt stopped gen2). Normal device initialization does not explain this observed rejection. Stop live; no retry or P1 deployment, no admission.",
+  "prospective_hypothesis_not_tested": "Static owned scene may not compositor-deliver another qualifying fresh frame after strict future discard. Consider separate bounded owned-header-only render liveness perturbation (outside content and immutable 8x8 witness decode cells), preserving strict gates and deadlines; independent CPU safety/trace review first. No change to old capture; never wait to relabel or fabricate capture end."
+}

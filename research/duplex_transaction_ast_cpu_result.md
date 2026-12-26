@@ -91,3 +91,10 @@ language sources. No new prompt/candidate calibration, decoding
 or corpus generation is part of this CPU result. Compiler oracle
 agreement, actual language interpretation, queue/cancellation and
 real action performance must be reported separately.
+
+
+**Subsequent independent review:** the original 929a485 CPU outcome
+above remains as measured, but additional reviewer-supplied synthetic
+prior-plan cases exposed wrong scope membership and source-provenance
+acceptance. See [review and hardening](duplex_transaction_ast_history_review.md)
+for the three reproduced red cases and amended CPU test results.

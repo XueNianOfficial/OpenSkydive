@@ -1,0 +1,116 @@
+{
+  "adversarial_controls": [
+    "off-domain or missing probe",
+    "same-page repeated timestamp ordered by sequence",
+    "clock interval overlap",
+    "duplicate/missing click/effect/render identity",
+    "incorrect DOM hit/map",
+    "unmapped or crossing capture token",
+    "marker complement corruption",
+    "stale generation",
+    "expired request",
+    "false/absent guard with input",
+    "external render overwrite",
+    "log truncation",
+    "foreign context/run ID",
+    "missing planned row"
+  ],
+  "browser": {
+    "channel": "msedge",
+    "cpu_only": true,
+    "ephemeral_context_per_row": true,
+    "headless": true,
+    "navigation": "never",
+    "network": "deny_all",
+    "scale": 1,
+    "viewport": [
+      960,
+      576
+    ]
+  },
+  "clock": {
+    "cross_domain": "bracket previous/next page probe; host lower = earlier RPC start, upper = later RPC finish; overlaps or missing proof unknown",
+    "host": "Journal.perf_counter_relative_ms",
+    "margin_ms": 1e-06,
+    "page": "performance.now_plus_event_seq_and_document_identity"
+  },
+  "goal": "A",
+  "layouts": {
+    "0": [
+      "A",
+      "B"
+    ],
+    "1": [
+      "B",
+      "A"
+    ]
+  },
+  "main": "2d5ffe5e09f2cdaa1424a29ca25df1f8563215ae",
+  "max_attempts": 1,
+  "metrics": {
+    "actual_browser_pointer": "down/up/click independently",
+    "authority": "request version separate from vision generation",
+    "capture": "decoded JPEG pixel token + actual CDP/Frame interval and source/publication join",
+    "effect": "matching input cause or external null",
+    "input": "actual click event handler identity, not host sent",
+    "layout": "DOM identity at actual event, not physical display",
+    "render": "double-rAF opportunity, not physical scanout",
+    "timing": "host/page chronology bounds only; no physical latency/performance"
+  },
+  "negative_stop": 4,
+  "phases": [
+    {
+      "eligibility": "positive",
+      "phase": "stable",
+      "qualification": "strict effect/input qualification"
+    },
+    {
+      "eligibility": "positive",
+      "phase": "transport_swap",
+      "qualification": "actual current DOM target, not stale source coordinate"
+    },
+    {
+      "eligibility": "positive",
+      "phase": "down_swap",
+      "qualification": "record actual browser retarget/no-click behavior; no preset hit"
+    },
+    {
+      "eligibility": "positive",
+      "phase": "posteffect_stop",
+      "qualification": "historical applied effect, no current acceptance"
+    },
+    {
+      "eligibility": "negative_stop",
+      "phase": "preissue_stop",
+      "qualification": "eligibility rejects; no browser pointer events"
+    },
+    {
+      "eligibility": "negative_stop",
+      "phase": "early_guard_stop",
+      "qualification": "deliberately non-rechecking isolated transport; actual obsolete browser input"
+    },
+    {
+      "eligibility": "positive",
+      "phase": "external_render",
+      "qualification": "own terminal rejected; unrelated correct render is not input cause"
+    },
+    {
+      "eligibility": "positive",
+      "phase": "delayed_ack",
+      "qualification": "pixel witness may be correct before render opportunity; strict chronology unknown"
+    }
+  ],
+  "pixel": {
+    "display_epoch_bits": 4,
+    "layout_epoch_bits": 4,
+    "raw_rgb_archive": false,
+    "redundant_inverse_row": true,
+    "sample_radius": 3
+  },
+  "planned": 16,
+  "positive": 12,
+  "schema": "openskydive.causal-headless-qualification-prereg.v1",
+  "scope": "Actual isolated headless browser DOM event boundary with existing CPU capture/producer/actor coroutine and fake pixel/command stubs. Not real OS desktop, human input, Qwen/model, production policy or physical timing.",
+  "stage_a_reference": "5b4bd897ec0caaeed28fb6477403167f1d5525af",
+  "stage_b_reference": "2fd0380d49d1829ed6bfa7c74c27a605d73da15b"
+}

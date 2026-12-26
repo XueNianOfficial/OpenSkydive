@@ -2,6 +2,8 @@
 
 [简体中文](CAPTURE_HISTORY.md) · English · [Group statistics](capture/history.json) · [Clock decomposition](../openskydive/capture_study/history.py)
 
+Follow-up: [open verification in 792 navigations](CAPTURE_VERIFICATION.en.md) · [two unscored capture attempts and the new protocol](CAPTURE_ADMISSION.en.md)
+
 **Only 10 of 960 recorded changes had a matching screenshot that started after the first proposal completed and returned within 30 ms of change acknowledgment. Zero strict localizations using such a source met 30 ms.** Original scoring found 312 timely strict localizations. At first proposal completion, 289 sources were still in flight; 23 had returned and the first proposal itself was a strict hit. This motivates reducing acquisition time while preserving source and action-verification requirements.
 
 This is a **post hoc analysis** of real model records. It uses only the C role of [pulse05](PULSE_CONSUMPTION.en.md) and [pulse06](PULSE_REENCODE.en.md): 24 and 96 formal requests, eight windows each. The real CUDA Reader localized the same goal on a private headless Edge page during Qwen3.5-4B generation. No inputs were dispatched. Actual dispatches in [CPU memory condition H](ONLINE_READER.en.md) are reported separately. The analysis reran no model and changed no score or timestamp.

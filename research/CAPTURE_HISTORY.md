@@ -2,6 +2,8 @@
 
 简体中文 · [English](CAPTURE_HISTORY.en.md) · [逐组统计](capture/history.json) · [时钟分解](../openskydive/capture_study/history.py)
 
+后续：[792 次导航的打开验证](CAPTURE_VERIFICATION.md) · [两次无模型采集失败和新方案](CAPTURE_ADMISSION.md)
+
 **已封存的 960 个换位窗口里，只有 10 个在首条提议完成之后开始了新截图，又在换位确认后 30 ms 内拿到新画面。以这样的截图为原始预测来源，30 ms 内严格定位为 0。** 原判分有 312 个严格定位低于 30 ms。首条提议完成时，289 个来源仍在采集，另 23 个来源已返回且首条就严格命中。下一步值得先缩短整次截图，保留来源起点和动作验证约束。
 
 这是对真实模型记录的**事后分析**。只使用 [pulse05](PULSE_CONSUMPTION.md) 和 [pulse06](PULSE_REENCODE.md) 的 C 角色，分别 24 和 96 个正式请求，每请求 8 窗。Qwen3.5-4B 解码期间，真实 CUDA Reader 在自有无头 Edge 页面定位同一目标，没有动作。另列 [CPU 在线记忆 H](ONLINE_READER.md) 已有的实际派发；不合并两类时延。没有重跑模型、改判或推移时钟。

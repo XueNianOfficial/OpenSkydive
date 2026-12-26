@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:">
+<title>OpenSkydive · Reader</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f6;color:#172d43;font:15px/1.48 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1440px;margin:auto;padding:30px 4vw}
+header,nav,.keys,.row,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header span{letter-spacing:.14em;font:600 12px ui-monospace,monospace}
+h1{font-size:clamp(24px,3.1vw,38px);line-height:1.3;margin:16px 0 5px}
+p{margin:6px 0;color:#41596c}
+button,select{font:inherit;padding:7px 10px;border-radius:6px;border:1px solid #b8c6d1;color:inherit;background:#fff;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#1d5686;background:#f8fbff}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #11777d;outline-offset:2px}
+nav{margin:19px 0 15px}
+nav span{margin-left:auto}
+section,article{min-width:0;background:#fff;border-radius:12px;padding:18px;border:1px solid #dce4ea}
+.keys{margin:0 0 14px;font-size:13px;gap:8px 20px}
+.keys b{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+.bar{flex-wrap:nowrap;margin:9px 0;gap:12px;font-weight:600}
+.bar strong{width:20px;text-align:center}
+.bar span{min-width:95px;text-align:right;font-size:14px}
+.track{position:relative;display:flex;flex:1;height:16px;background:#eef2f6;border-radius:4px}
+.track i:first-child{border-radius:4px 0 0 4px}
+.track i{border-right:1px solid white}
+.track em{position:absolute;height:24px;top:-4px;border-left:2px dashed #182a3b}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.row strong{font-size:21px}
+.row small{font-size:13px;color:#425975}
+.badge{font-size:13px;border:1px solid #c9d8e5;border-radius:5px;padding:2px 7px;color:#41596c}
+.badge.skip{background:#fff3dd;border-color:#f2bc5b;color:#853e00}
+article select{margin:13px 0 8px;width:100%;font-size:14px}
+img{display:block;width:100%;aspect-ratio:5/3;object-fit:contain;border-radius:6px;background:#eef2f6}
+article p{font-size:13px;overflow-wrap:anywhere}
+dl{margin:13px 0;border-top:1px solid #dce4ea;display:grid;grid-template-columns:auto auto;font-size:14px}
+dt,dd{margin:0;padding:5px 0;border-bottom:1px solid #dce4ea}
+dd{text-align:right;font-weight:600}
+summary{cursor:pointer;color:#154c80}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;background:#f4f7fa;padding:10px;font-size:12px}
+footer{font-size:13px;color:#40596d}
+@media(max-width:920px){#cards{grid-template-columns:1fr}nav span{margin:0}article{padding:14px}main{padding:17px 4vw}}
+@media(max-width:540px){nav{gap:7px;display:grid;grid-template-columns:auto minmax(0,1fr) auto}#filter,nav span{grid-column:1/-1}nav button{min-height:40px;min-width:42px}section{padding:12px}.bar{gap:6px}.bar span{min-width:85px;font-size:13px}.keys{gap:5px 11px}}
+</style>
+<main>
+<header><span>OPENSKYDIVE / READER</span><button id="lang">English</button></header>
+<h1></h1><p id="intro"></p>
+<nav><select id="filter"></select><button id="prev">←</button><select id="query"></select><button id="next">→</button><span id="position"></span></nav>
+<section><div class="keys"></div><div id="bars"></div></section>
+<div id="cards"></div>
+<footer></footer>
+</main>
+<script>
+const data=/*REPLAY*/;
+let en=false,selected='s042 · 05',filter='all';
+const $=selector=>document.querySelector(selector), t=(zh,eng)=>en?eng:zh, ms=v=>(v/1e6).toFixed(3);
+const colors=['#24788c','#7c65b5','#d47a27','#204b73'];
+const filters={
+  all:()=>true,page:v=>v.H.first==='page',switch:v=>v.H.revision!==null,focus:v=>v.H.displaced,
+  skip:v=>Object.values(v).some(a=>a.frames.some(f=>f.role==='skipped')),fast:v=>v.H.stages.query_to_issue<30000000
+};
+function frameTitle(f){
+  const group=f.kind==='open'?t('打开','Open'):t('翻页','Page');
+  const role={initial:t('初读','First read'),reread:t('重读','Reread'),previous:t('在途','In flight'),
+              used:t('验证采用','Verified source'),skipped:t('跳过','Skipped')};
+  return `#${f.seq} · ${f.kind?group+' / ':''}${role[f.role]}`;
+}
+function render(){
+  document.documentElement.lang=en?'en':'zh-CN';
+  $('#lang').textContent=t('English','简体中文');
+  $('h1').textContent=t('从查询到打开验证','From query to verified open');
+  $('#intro').textContent=t('三种 Reader 工作线程调度 · 264 组真实导航 · 事后复算。所有时间均从原查询开始，单位为毫秒。',
+    'Three Reader schedules · 264 matched navigations · Historical replay. All times in milliseconds from the original query.');
+  $('#filter').setAttribute('aria-label',t('分组','Filter'));
+  $('#query').setAttribute('aria-label',t('会话 · 查询','Session · query'));
+  $('#prev').setAttribute('aria-label',t('上一组','Previous'));$('#next').setAttribute('aria-label',t('下一组','Next'));
+  const groups=[t('全部查询','All queries'),t('先翻页','Page first'),t('点击前改口','Revised'),t('画面变化','Displaced'),
+                t('有跳过的截图','Skipped frame'),t('H 首派发 <30 ms','H dispatch <30 ms')];
+  $('#filter').replaceChildren(...Object.keys(filters).map((k,i)=>new Option(groups[i],k,false,k===filter)));
+  const keys=Object.keys(data).filter(k=>filters[filter](data[k]));
+  if(!keys.includes(selected))selected=keys[0];
+  $('#query').replaceChildren(...keys.map(k=>new Option(k,k,false,k===selected)));
+  const pair=data[selected],max=Math.max(...Object.values(pair).map(v=>v.stages.query_to_accept));
+  $('#position').textContent=`${keys.indexOf(selected)+1} / ${keys.length}  ·  ${pair.H.condition}`;
+  const names=[t('首派发前','Before dispatch'),t('翻页至打开派发','Page to open'),t('打开派发至返回','Open to return'),t('返回至接受','Return to acceptance')];
+  $('.keys').innerHTML=names.map((n,i)=>`<span><b style="background:${colors[i]}"></b>${n}</span>`).join('')+
+    `<span>┆ 30 ms</span>`;
+  $('#bars').replaceChildren();$('#cards').replaceChildren();
+  for(const arm of ['A','H','L']){
+    const x=pair[arm],s=x.stages,{query_to_issue:i,query_to_open:o,query_to_sent:r,query_to_accept:a}=s;
+    const track=document.createElement('div');track.className='bar';
+    track.innerHTML=`<strong>${arm}</strong><div class="track">`+[i,o-i,r-o,a-r].map((v,k)=>v>0?
+      `<i title="${names[k]}: ${ms(v)} ms" style="width:${100*v/max}%;background:${colors[k]}"></i>`:'').join('')+
+      `<em style="left:${100*3e7/max}%"></em></div><span>${ms(a)} ms</span>`;
+    $('#bars').append(track);
+    const el=document.createElement('article');el.dataset.arm=arm;
+    const skipped=x.frames.filter(f=>f.role==='skipped').length;
+    el.innerHTML=`<div class="row"><strong>${arm} <small>${x.name}</small></strong>`+
+      `<span class="badge ${skipped?'skip':''}">${skipped?t(`跳过 ${skipped} 张`,`${skipped} skipped`):t('首张合格图','First eligible')}</span></div>`+
+      `<select aria-label="${arm} ${t('截图','Frame')}"></select><img alt=""><p></p><dl></dl><details><summary>${t('原始预测与事件','Raw predictions and events')}</summary><pre></pre></details>`;
+    const menu=el.querySelector('select');
+    menu.replaceChildren(...x.frames.map((f,k)=>new Option(frameTitle(f),String(k))));
+    menu.value=String(x.frames.length-1);
+    const lines=[[t('首派发','First dispatch'),i],[t('打开派发','Open dispatch'),o],[t('打开返回','Open return'),r],
+      [t('验证接受','Accepted'),a],[t('其中：截图等待','Capture wait (total)'),x.whole.wait],
+      [t('截图','Capture (total)'),x.whole.capture],[t('Reader 前向','Reader (total)'),x.whole.reader]];
+    if(x.revision!==null)lines.unshift([t('改口提交','Revision'),x.revision]);
+    el.querySelector('dl').innerHTML=lines.map(([n,v])=>`<dt>${n}</dt><dd>${ms(v)}</dd>`).join('');
+    menu.onchange=()=>{
+      const f=x.frames[Number(menu.value)],image=el.querySelector('img');
+      image.src=`images/${f.rgb}.png`;image.alt=frameTitle(f);
+      el.querySelector('p').textContent=`${ms(f.start)} → ${ms(f.end)} ms · ${f.role==='used'?'Effect: accept':frameTitle(f)}`;
+      el.querySelector('pre').textContent=JSON.stringify({unit:'ns',frame:f,commands:x.commands,whole:x.whole},null,2);
+    };
+    menu.onchange();$('#cards').append(el);
+  }
+  $('footer').textContent=t('在途：截图开始早于动作返回。跳过：返回后首张合格图未被读取。状态徽标覆盖该次查询的翻页与打开。原始事件时间用纳秒。页面仅回放自有无头浏览器记录。',
+    'In flight: capture began before dispatch returned. Skipped: the first eligible frame was not read. Badges cover both page and open checks. Raw times are in ns. Offline replay of the owned headless page.');
+}
+$('#lang').onclick=()=>{const positions=Array.from(document.querySelectorAll('article select'),s=>s.value);en=!en;render();
+  document.querySelectorAll('article select').forEach((m,i)=>{m.value=positions[i];m.onchange()})};
+$('#query').onchange=e=>{selected=e.target.value;render()};
+$('#filter').onchange=e=>{filter=e.target.value;render()};
+function advance(step){const q=$('#query');q.selectedIndex=(q.selectedIndex+step+q.length)%q.length;selected=q.value;render()}
+$('#prev').onclick=()=>advance(-1);$('#next').onclick=()=>advance(1);
+render();
+</script>
+</html>

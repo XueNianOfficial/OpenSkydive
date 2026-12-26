@@ -1,6 +1,7 @@
 """Separate strictly post-change evidence from pixels in a crossing capture."""
 
 import argparse
+import math
 import re
 from collections import Counter
 
@@ -12,7 +13,9 @@ from ..relay.evaluate import percentiles
 from .audit import require, verify_observations
 from .evidence import load, run_path, write
 from .pulse import COMMAND, materials, pulse_order, summary
-from .publication_audit import PUBLICATION_SCHEMA, published_before, verify_publications
+from .publication_audit import (
+    PUBLICATION_SCHEMA, published_before, verify_publications, verify_reading_entries,
+)
 from .record import verify_rgb
 
 
@@ -33,6 +36,16 @@ def recheck(row, states):
     records = []
     verify_observations(row)
     publications = verify_publications(row)
+    # Legacy no-audit paths can still validate native entry IDs if supplied.
+    if publications is None:
+        verify_reading_entries(row)
+    v2 = row.get("publication_schema") == PUBLICATION_SCHEMA
+    if v2 or "observed_ms" in row:
+        observed = row.get("observed_ms")
+        require(type(observed) in (int, float) and math.isfinite(observed) and observed >= 0,
+                "missing/invalid observation measurement cutoff")
+        require(all(type(w["until"]) in (int, float) and 0 <= w["until"] <= observed
+                    for w in row["windows"]), "window exceeds observation measurement cutoff")
     require(row["goal"] == "A" and not row["language_error"], "wrong Qwen target")
     decode = row["decoding"][0]
     require(

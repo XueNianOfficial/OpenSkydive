@@ -19,6 +19,28 @@ def _time(value):
     return value
 
 
+def verify_reading_entries(row, *, required=False):
+    """Check the captured frame passed at entry, not the paced replacement.
+
+    New v2 receipts must retain the actual entry ID/time. Legacy rows with no
+    entry ID remain historical evidence; if any ID is supplied, it must bind.
+    """
+    readings = row["readings"]
+    if not required and not any("entry_seq" in r for r in readings):
+        return
+    captures = {f["seq"]: f for f in row["captures"]}
+    previous = 0
+    for r in readings:
+        entry_seq = r.get("entry_seq")
+        _check(type(entry_seq) is int and type(r["seq"]) is int
+               and previous < entry_seq <= r["seq"] and entry_seq in captures,
+               "invalid reading entry identity")
+        _check("entry" in r and "start" in r, "missing reading entry time")
+        _check(_time(captures[entry_seq]["end"]) <= _time(r["entry"]) <= _time(r["start"]),
+               "invalid reading entry chronology")
+        previous = r["seq"]
+
+
 def verify_publications(row):
     """Bind one disposition per completed reading when prospectively enabled.
 
@@ -39,6 +61,7 @@ def verify_publications(row):
     _check(("publication_schema" not in row) or version == PUBLICATION_SCHEMA,
            "unknown publication schema")
     v2 = version == PUBLICATION_SCHEMA
+    verify_reading_entries(row, required=v2)
     pubs = row.get("publications")
     readings = row["readings"]
     captures = row["captures"]
@@ -106,6 +129,11 @@ def verify_publications(row):
         else:
             _check(source == seq, "fresh publication source mismatch")
         at = _time(pub["terminal_at"] if terminal else pub["published_at"])
+        # A native pulse's observed_ms is sampled before context exit. It is
+        # a lower bound for closing dispositions, not an exact closing stamp.
+        if v2 and terminal and pub["closing"] and "observed_ms" in row:
+            _check(at >= _time(row["observed_ms"]),
+                   "terminal closing disposition precedes observation measurement cutoff")
         _check(previous_at <= at and _time(by_capture[source]["end"]) <= _time(reading["end"]) <= at,
                "publication/disposition precedes completion or prior publication")
         if not terminal and i + 1 < len(readings):
@@ -113,18 +141,20 @@ def verify_publications(row):
         result[seq] = pub
         previous_at, previous_seq = at, seq
         previous_generation, closing_seen = current, pub["closing"]
-    # Consumer observations must follow publication. A legacy closing or any
-    # stale publication cannot be returned as fresh evidence.
-    for consumed in row["reads"]:
-        _check(type(consumed["seq"]) is type(consumed["source"]) is type(consumed["generation"]) is int,
-               "non-integral consumer identity")
-        pub = result.get(consumed["seq"])
-        _check(pub is not None and pub.get("status", "published") == "published"
-               and not pub["closing"]
-               and pub["generation"] == pub["fresh_generation"] == consumed["generation"]
-               and pub["source"] == consumed["source"]
-               and pub["published_at"] <= _time(consumed["end"]),
-               "consumer before/without valid publication")
+    # A consumer and an attempted cache-source rejection both came through
+    # live get(). Neither can refer to an observation that was never published.
+    # A legacy closing or any stale publication cannot be returned by get().
+    for label, records in (("consumer", row["reads"]), ("rejection", row.get("rejects", []))):
+        for received in records:
+            _check(type(received["seq"]) is type(received["source"]) is type(received["generation"]) is int,
+                   f"non-integral {label} identity")
+            pub = result.get(received["seq"])
+            _check(pub is not None and pub.get("status", "published") == "published"
+                   and not pub["closing"]
+                   and pub["generation"] == pub["fresh_generation"] == received["generation"]
+                   and pub["source"] == received["source"]
+                   and pub["published_at"] <= _time(received["end"]),
+                   f"{label} before/without valid publication")
     return result
 
 

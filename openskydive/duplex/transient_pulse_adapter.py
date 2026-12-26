@@ -71,7 +71,8 @@ def _row(row, readiness, sessions):
     _need(begin<=ack<until, "window reversed")
     end_kind=required(win["end_kind"],"windows.end_kind")
     _need(end_kind in ("next_mutation","observation_end"),"unknown right-boundary semantics")
-    entries=sessions.setdefault(session,{"clock":clock,"windows":[],"captures":{},"reads":{}})
+    entries=sessions.setdefault(session,{"clock":clock,"windows":[],"captures":{},"reads":{},
+                                          "capture_windows":{},"read_windows":{}})
     _need(entries["clock"]==clock, "origin session reused with another clock")
     _need(all(w[2]!=window_index for w in entries["windows"]), "duplicate session window")
     entries["windows"].append((begin,until,window_index,end_kind))
@@ -89,6 +90,7 @@ def _row(row, readiness, sessions):
               "duplicate/reversed source or capture")
         prior=entries["captures"].setdefault(source,(start,end))
         _need(prior==(start,end),"origin source identity rebound across windows")
+        entries["capture_windows"].setdefault(source,set()).add(window_index)
         by_source[source]=(start,end)
         last_source,last_start=source,start
     readings=required(row["readings"],"readings")
@@ -114,6 +116,7 @@ def _row(row, readiness, sessions):
         identity=(source,start,end,ready,observed,annotation)
         prior=entries["reads"].setdefault(seq,identity)
         _need(prior==identity,"origin reading identity rebound across windows")
+        entries["read_windows"].setdefault(seq,set()).add(window_index)
         observations.append((src_start,source,seq,src_end,ready,observed,annotation))
     # Multiple readings of an original source are legitimate. Never substitute reading
     # timestamps for source times. v1 frame ordinal reflects stable sort, not native source ID.
@@ -136,6 +139,35 @@ def _row(row, readiness, sessions):
              "episode_sha256":episode,"window_index":window_index,"end_kind":end_kind,
              "captures":len(captures),"reads":len(readings),"joins":joins}
     return claim,mapping
+
+
+def _verify_window_membership(session, eps):
+    """Do not let known within-window evidence disappear into another row.
+
+    Source acquisition and reading (start through usable ready, never source
+    time) have separate immutable identities. They can be referenced again by
+    a later window, but known evidence cannot be omitted from its owner. A
+    boundary-crossing event may belong to any intersecting measured window;
+    a gap/earlier event need not have a measured owner. Use a conservative
+    two-stamp uncertainty margin, expressed in original exact decimal ms.
+    """
+    windows=session["windows"]
+
+    def check(start,end,members,kind,margin):
+        interior={w[2] for w in windows if w[0]+margin<start and end+margin<w[1]}
+        if interior and not interior.issubset(members):
+            raise UnknownEvidence(f"origin {kind}: missing measured owner window")
+        possible={w[2] for w in windows if start<=w[1]+margin and w[0]-margin<=end}
+        if possible and not possible.intersection(members):
+            raise UnknownEvidence(f"origin {kind}: no plausible measured window membership")
+
+    with localcontext() as ctx:
+        ctx.prec=40
+        margin=Decimal(2*eps)/1000
+        for source,(start,end) in session["captures"].items():
+            check(start,end,session["capture_windows"][source],"capture",margin)
+        for seq,(_,start,_,ready,_,_) in session["reads"].items():
+            check(start,ready,session["read_windows"][seq],"reading",margin)
 
 
 def adapt(raw,*,contract_sha256=None,export_sha256=None):
@@ -182,6 +214,7 @@ def adapt(raw,*,contract_sha256=None,export_sha256=None):
             _need(sum(w[3]=="observation_end" for w in windows)<=1
                   and all(w[3]!="observation_end" for w in windows[:-1]),
                   "terminal observation end before further windows")
+            _verify_window_membership(s,eps)
         scored=audit({"manifest":m,"completed":claims,"stop":data["stop"]},mhash)
         counts=Counter(j["origin_session_sha256"] for j in joins)
         repeated=any(n>1 for n in counts.values())

@@ -23,6 +23,7 @@ class FakeVision:
 def journal_row(journal):
     row = {"publication_audit": True, "publication_schema": journal.publication_schema,
            "publications": journal.publications, "readings": journal.readings, "reads": journal.reads,
+           "rejects": journal.rejects,
            "captures": [{"seq": f.seq, "start": journal.at(f.start), "end": journal.at(f.end)}
                         for f in journal.frames]}
     if hasattr(journal, "publication_audit_error"):
@@ -279,9 +280,9 @@ def minimal():
         "captures": [{"seq": 1, "start": 1, "end": 2}, {"seq": 2, "start": 6, "end": 7}],
         "readings": [
             {"seq": 1, "source": 1, "source_start": 1, "reason": "normal",
-             "generation": 0, "entry": 3, "end": 4},
+             "generation": 0, "entry_seq": 1, "entry": 3, "start": 3, "end": 4},
             {"seq": 2, "source": 1, "source_start": 1, "reason": "cache",
-             "generation": 0, "entry": 7, "end": 8},
+             "generation": 0, "entry_seq": 2, "entry": 7, "start": 7, "end": 8},
         ],
         "publications": [
             {"seq": 1, "source": 1, "generation": 0, "fresh_generation": 0,
@@ -290,6 +291,7 @@ def minimal():
              "published_at": 9, "closing": False},
         ],
         "reads": [{"seq": 1, "source": 1, "generation": 0, "end": 5.1}],
+        "rejects": [],
     }
 
 
@@ -373,7 +375,7 @@ def pulse_row():
     row = {"run":"p01-paced", "goal":"A", "language_error":None, "command":COMMAND,
            "mode":"paced", "duration_ms":40, "expected_centers":[[16,16],[48,16]],
            "decoding":[{"start":0, "end":900, "published":[[0,"A"]]}],
-           "captures":[], "readings":[], "rejects":[], "reads":[],
+           "captures":[], "readings":[], "rejects":[], "reads":[], "observed_ms":900,
            "timings":{"reader":[]}, "producer":{"target_roi":0,"watchdog":0},
            "windows":[], "publication_audit":True, "publications":[]}
     states = {}
@@ -383,7 +385,7 @@ def pulse_row():
         states[rgb] = state  # synthetic independent label
         row["captures"].append({"seq":seq,"start":b+12,"end":b+13,"rgb":rgb})
         row["readings"].append({"seq":seq,"source":seq,"source_start":b+12,"reason":"normal",
-                                "generation":0,"entry":b+14,"start":b+14,"end":b+20,
+                                "generation":0,"entry_seq":seq,"entry":b+14,"start":b+14,"end":b+20,
                                 "scores":[.9]+[0]*28,"cells":[state]+[0]*28})
         row["timings"]["reader"].append({"start":b+14,"submitted":b+19,"cuda_ms":1})
         row["windows"].append({"state":state,"begin":b,"ack":b+10,"until":b+100,
@@ -603,7 +605,7 @@ def test_terminal_unpublished_legacy_match_does_not_add_publication_hit():
     tail=row["publications"][-1]
     tail.pop("published_at")
     tail.update(status="terminal_unpublished",terminal_reason="closing",
-                terminal_at=row["readings"][-1]["end"]+0.5,closing=True)
+                terminal_at=row["observed_ms"]+0.5,closing=True)
     events=recheck(row,states)
     assert [e["strict"] for e in events]==[e["strict"] for e in legacy]
     assert events[-1]["strict"]==8 and events[-1]["strict_published"] is None
@@ -624,7 +626,7 @@ def test_v2_reading_dispositions_are_not_window_counts_and_v1_summary_unchanged(
         tail=row["publications"][-1]
         tail.pop("published_at")
         tail.update(status="terminal_unpublished",terminal_reason="closing",
-                    closing=True,terminal_at=row["readings"][-1]["end"]+1)
+                    closing=True,terminal_at=row["observed_ms"]+1)
         rows.append(row)
         details.extend(recheck(row,states))
     v1=per_arm(legacy_rows,legacy_details)
@@ -636,3 +638,160 @@ def test_v2_reading_dispositions_are_not_window_counts_and_v1_summary_unchanged(
         assert entry["reading_dispositions"] == {
             "published": 7, "terminal_unpublished": 1,
             "terminal_reasons": {"closing":1}}
+
+
+@pytest.fixture(scope="module")
+def public_v2_counterexamples():
+    # All mutations are synthetic in-memory copies of an already-public legacy
+    # archive. Never overwrite the gzip, infer a real publication or label PNGs.
+    from openskydive.paired.archive import archived
+    from openskydive.paired.pulse_audit import archived_pulses
+    metadata, rows, _ = archived("pulse02")
+    order = metadata["manifest"]["order"]
+    for row, item in zip(rows, order, strict=True):
+        for dst in (row, item):
+            dst.update(publication_audit=True, publication_schema=PUBLICATION_SCHEMA)
+        row["publications"] = [
+            {"seq": o["seq"], "source": o["source"], "generation": o["generation"],
+             "fresh_generation": o["generation"], "closing": False,
+             "status": "published", "published_at": round(o["end"] + 0.001, 6)}
+            for o in row["readings"]
+        ]
+    verify_pulse_design(metadata["manifest"])
+    for row, item in zip(rows, order, strict=True):
+        verify_publication_design_row(row, item)
+    baseline = archived_pulses(rows)
+    return rows, baseline
+
+
+@pytest.mark.parametrize("change", [{"entry_seq": 74}, {"entry": 1377.3013}])
+def test_v2_public_archive_rejects_forged_entry(public_v2_counterexamples, change):
+    from openskydive.paired.pulse_audit import archived_pulses
+    rows, _ = public_v2_counterexamples
+    rows = copy.deepcopy(rows)
+    r = next(row for row in rows if row["run"] == "p01-paced")
+    assert any(o["entry_seq"] < o["seq"] for o in r["readings"])
+    assert r["windows"][0]["matched"] == 22
+    next(o for o in r["readings"] if o["seq"] == 22).update(change)
+    with pytest.raises(ValueError, match="entry"):
+        archived_pulses(rows)
+
+
+def closing_tail(row, at):
+    tail = row["publications"][-1]
+    tail.pop("published_at")
+    tail.update(status="terminal_unpublished", terminal_at=at, terminal_reason="closing", closing=True)
+    return tail
+
+
+def test_v2_public_archive_rejects_terminal_prior_to_observation_end(public_v2_counterexamples):
+    from openskydive.paired.pulse_audit import archived_pulses
+    rows, _ = public_v2_counterexamples
+    rows = copy.deepcopy(rows)
+    r = next(row for row in rows if row["run"] == "p01-paced")
+    at = r["publications"][-1]["published_at"]
+    assert at < r["observed_ms"]
+    closing_tail(r, at)
+    with pytest.raises(ValueError, match="terminal.*observation"):
+        archived_pulses(rows)
+
+
+def test_v2_public_archive_rejection_needs_published_evidence(public_v2_counterexamples):
+    from openskydive.paired.pulse_audit import archived_pulses
+    rows, _ = public_v2_counterexamples
+    rows = copy.deepcopy(rows)
+    r = next(row for row in rows if row["run"] == "p01-paced")
+    tail = closing_tail(r, r["observed_ms"] + 0.01)
+    obs = r["readings"][-1]
+    assert obs["reason"] == "cache" and obs["seq"] == tail["seq"] == 74
+    r["rejects"].append({"start": r["observed_ms"], "end": r["observed_ms"] + 0.02,
+                         "seq": obs["seq"], "source": obs["source"], "min_seq": obs["source"],
+                         "generation": obs["generation"], "after": 0, "boundary": 0})
+    with pytest.raises(ValueError, match="rejection.*publication"):
+        archived_pulses(rows)
+
+
+def test_v2_public_archive_rejects_late_hit_created_by_extending_measurement(public_v2_counterexamples):
+    from openskydive.paired.pulse_audit import archived_pulses, matching
+    rows, baseline = public_v2_counterexamples
+    rows = copy.deepcopy(rows)
+    r = next(row for row in rows if row["run"] == "p01-paced")
+    w = r["windows"][-1]
+    assert w["miss"] == "late" and baseline["summary"]["paced-40"]["strict_published"] == 20
+    # Recompute the self-consistent claimed labels/counts as in the negative
+    # control. The fault is the extended measurement, not stale cached totals.
+    states = {}
+    for row in rows:
+        images = {f["seq"]: f["rgb"] for f in row["captures"]}
+        for prior in row["windows"]:
+            for seq in prior["captured"]:
+                states[images[seq]] = prior["state"]
+    left, right = w["ack"], r["observed_ms"] + 0.1
+    strict = {f["seq"] for f in r["captures"] if left <= f["start"] <= f["end"] < right
+              and states[f["rgb"]] == w["state"]}
+    encodes = [o for o in r["readings"] if o["reason"] != "cache" and o["source"] in strict]
+    matches = [o for o in encodes if o["end"] < right and matching(o, r["expected_centers"][w["state"]])]
+    assert matches[0]["seq"] == 41
+    decode = r["decoding"][0]
+    w.update(until=right, captured=sorted(strict), encoded=[o["seq"] for o in encodes],
+             matched=41, miss=None, latency_ms=round(matches[0]["end"] - left, 3),
+             busy=decode["start"] <= left and right <= decode["end"])
+    with pytest.raises(ValueError, match="window.*observation"):
+        archived_pulses(rows)
+
+
+@pytest.mark.parametrize("change", [{"entry_seq": 1}, {"entry_seq": True}, {"entry": 6.9}, {"entry": 7.1}])
+def test_v2_rejects_bad_entry_before_reading_even_without_full_pulse(change):
+    row = terminal_fixture()
+    row["readings"][1].update(change)
+    with pytest.raises(ValueError, match="entry"):
+        verify_publications(row)
+
+
+def test_v2_missing_entry_and_cutoff_are_not_legacy_downgrades():
+    row = terminal_fixture()
+    del row["readings"][0]["entry_seq"]
+    with pytest.raises(ValueError, match="entry"):
+        verify_publications(row)
+    row, states = pulse_row()
+    row["publication_schema"] = PUBLICATION_SCHEMA
+    for pub in row["publications"]:
+        pub["status"] = "published"
+    assert recheck(row, states)
+    del row["observed_ms"]
+    with pytest.raises(ValueError, match="observation measurement"):
+        recheck(row, states)
+    # Old no-publication evidence without the newly required cutoff remains
+    # readable; this is not permitted under a prospectively declared v2.
+    for key in ("publication_audit", "publication_schema", "publications"):
+        del row[key]
+    for r in row["readings"]:
+        del r["entry_seq"]
+    assert recheck(row, states)
+
+
+def test_v2_closing_terminal_cutoff_is_lower_bound_not_exact_time():
+    row, states = pulse_row()
+    row["publication_schema"] = PUBLICATION_SCHEMA
+    for pub in row["publications"]:
+        pub["status"] = "published"
+    cutoff = row["observed_ms"]
+    closing_tail(row, cutoff)
+    assert recheck(row, states)[-1]["strict_published"] is None
+    row["publications"][-1]["terminal_at"] = cutoff + 10
+    assert recheck(row, states)[-1]["strict_published"] is None
+    row["publications"][-1]["terminal_at"] = cutoff - 0.001
+    with pytest.raises(ValueError, match="terminal.*observation"):
+        verify_publications(row)
+
+
+def test_published_cache_rejection_valid_but_not_before_signal():
+    row = minimal()
+    row["publication_schema"] = PUBLICATION_SCHEMA
+    for p in row["publications"]:
+        p["status"] = "published"
+    row["rejects"].append({"seq":2,"source":1,"generation":0,"end":9.001})
+    assert verify_publications(row)
+    row["rejects"][0]["end"] = 8.999
+    with pytest.raises(ValueError, match="rejection.*publication"):
+        verify_publications(row)

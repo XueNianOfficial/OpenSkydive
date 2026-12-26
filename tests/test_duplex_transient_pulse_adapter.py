@@ -216,3 +216,62 @@ def test_cli_known_and_unknown(tmp_path):
     assert result.returncode==0 and json.loads(result.stdout)["status"]=="unknown"
     result=subprocess.run(cmd+["--export-sha256",e],cwd=ROOT,text=True,capture_output=True)
     assert result.returncode==0 and json.loads(result.stdout)["status"]=="reported_only"
+
+
+
+def test_same_session_owner_cannot_disappear_when_evidence_is_moved():
+    # Public synthetic exchange, not an authenticated source. Recompute its
+    # exact hypothetical envelope pin after only an in-memory row relocation.
+    d = json.loads((ROOT / "research/duplex_pulse_exchange_example_v1.json").read_text(encoding="utf-8"))
+    baseline = run(d)
+    assert baseline["score"]["descriptive_matched_pair_outcomes"] == {"B_only": 1, "both": 1}
+    owner, later = d["completed"][1], d["completed"][2]
+    assert owner["origin_session_sha256"] == later["origin_session_sha256"]
+    later["captures"] = owner["captures"] + later["captures"]
+    later["readings"] = owner["readings"] + later["readings"]
+    owner["captures"] = []
+    owner["readings"] = []
+    report = run(d)
+    assert report["status"] == "unknown" and report["score"] is None
+
+
+
+def test_same_session_reading_owner_cannot_disappear_while_capture_remains():
+    d = example()
+    owner, later = d["completed"][1:3]
+    # Keep the capture in its owner. Relocate only the original reading, with
+    # an immutable capture re-reference in the later row.
+    later["captures"] = owner["captures"] + later["captures"]
+    later["readings"] = owner["readings"] + later["readings"]
+    owner["readings"] = []
+    report = run(d)
+    assert report["status"] == "unknown" and "reading" in report["reason"]
+
+
+def test_new_reading_of_retained_historical_source_in_later_window_is_not_fresh():
+    d = example()
+    owner, later = d["completed"][1:3]
+    original = owner["captures"][0]
+    later["captures"] = [dict(original)]
+    later["readings"] = [dict(owner["readings"][0], seq=101, start="121",end="125",ready="127")]
+    report = run(d)
+    assert report["status"] == "reported_only"
+    assert report["score"]["trials"][1]["strict"] is True
+    assert report["score"]["trials"][2]["strict"] is False
+    assert report["score"]["trials"][2]["frame_diagnostics"] == {"outside":1}
+
+
+def test_cross_boundary_source_only_in_unrelated_later_window_is_unknown():
+    d = example()
+    owner, later = d["completed"][1:3]
+    owner["captures"][0].update(start="39",end="41")
+    owner["readings"][0].update(start="42",end="43",ready="44")
+    assert run(d)["status"] == "reported_only"
+    # A crossing acquisition may be a boundary diagnostic, but cannot have
+    # its only retained copy moved into a completely unrelated later window.
+    later["captures"] = owner["captures"] + later["captures"]
+    later["readings"] = owner["readings"] + later["readings"]
+    owner["captures"] = []
+    owner["readings"] = []
+    report = run(d)
+    assert report["status"] == "unknown" and "membership" in report["reason"]

@@ -1,0 +1,96 @@
+# Committing live memory during continuous visual observation
+
+[简体中文](ONLINE_RECALL.md) · English · [Code](../openskydive/online/) · [Receipt rules](RECALL_RECEIPTS.en.md) · [Training and ablations](RECALL.en.md)
+
+**All 16 `memory03` sessions passed.** Delta executed 352/352 correct resumes or switches in an isolated headless Edge page. A two-slot dictionary using the same observations and commit conditions also proposed 352/352 correct targets in replay. The evidence supports keeping version and receipt checks. It establishes no advantage over that rule. First dispatch took under 30 ms in 52/352 queries; verified opening did so in 0/352.
+
+## Scope
+
+The harness controlled the page, faults and revisions. Edge rendered the page and supplied continuous CDP frames. Reader, Effect, Receipt, the write gate and memory policies ran on the CPU with real weights. Only Delta sent page inputs. Commands came from the predefined [`COMMANDS`](../openskydive/recall/__init__.py) vocabulary. No native client, system desktop or Qwen was involved. Each session used 57 of `Session`'s 256 events. Retention across restarts or open-world horizons remains untested.
+
+* Layout seeds 416317–416324 each ran twice with alternating order. Each pair shared an initial work window, layout, job order and faults. Only the initial backup differed. Each job reset focus and page, paused, selected a role, attempted one save, resumed and switched roles. Scoring required the correct sequence of actual openings, final focus, browser events and step verification. Simulator state was reserved for stimuli and scoring. The policy received foreground scores from Reader and explicit commands. Vision located page and open inputs.
+* One writer checked request version and observation generation before issue. Each save ticket named a version, action ordinal and window. The draft and post-save frames went through the WAIT chain, terminal Effect and any required Receipt comparison. The experiment kept [`VerifiedMemory.consume`](../openskydive/recall/verified.py) with `latest_only=False`. After validation, a worker computed a candidate; the loop revalidated it before replacing the work window. Expiration could prevent a memory update while leaving an already applied page operation in the log.
+* The consumer rejected 144 prior tickets, 160 duplicate deliveries and 16 in-flight duplicates. The writer blocked 32 obsolete versions and 16 changed views. `after_wait` included another revision after the resume proposal. `at_receipt` also displaced the window and page after that proposal and explicitly requested a refresh. This tests a signalled change; detection of arbitrary external changes remains open.
+* 6,371 captures produced 4,322 Reader forwards and 5,437 publications including cache hits. There were 1,692 reads and 230 blocked stale cache sources. The writer issued 160 save attempts, 176 page changes and 352 opens. Checks included 252 WAITs. Each session used single-threaded PyTorch and finished without initializing CUDA.
+
+### Eleven conditions, 16 occurrences each
+
+| Condition | Observation | Memory outcome |
+|---|---|---|
+| Clean or delayed success | Both accepted; the delayed case first produced WAIT | 32 commits |
+| Refusal or one missing character | Refusal saved nothing; corruption persisted on the page and triggered retry | 32 `not_accepted` |
+| Revision before dispatch | No save issued | 16 blocked without a ticket |
+| After draft, before Enter | Draft appeared; no save submitted | 16 `obsolete` |
+| Delayed save, before or after first WAIT | Already issued input observed through its terminal result | 32 `obsolete` |
+| During comparison, queued before consumption, after candidate computation before return | 16 hits at each stage | 48 `obsolete` |
+
+The comparison barrier stopped the worker after the actual Receipt forward and before sigmoid. The candidate barrier followed gate and Delta inference. All 112 revision jobs hit their scheduled conditions. [Separate CPU tests](../tests/test_online_recall.py) cover repeated cancellation and worker exceptions. Their synthetic samples are excluded from the scores.
+
+## Proposals on a fixed trajectory
+
+After timing, each policy received the recorded observations and events. Its logits were retained. Shadow proposals could not change later frames. The dictionary maintained two windows using verified writes. `terminal_only` accepted a terminal success even if the ticket had expired. `no_replacements` kept initialization and suppressed subsequent writes. Both used Delta.
+
+| Policy | Work /176 | Backup /176 | Total /352 | Perfect sessions /16 | Both sides of matched pairs /52 |
+|---|---:|---:|---:|---:|---:|
+| Frame | 16 | 10 | 26 | 0 | 0 |
+| GRU | 151 | 52 | 203 | 0 | 9 |
+| Transformer | 173 | 138 | 311 | 1 | 31 |
+| Hybrid | 176 | 143 | 319 | 7 | 37 |
+| Additive | 60 | 176 | 236 | 0 | 52 |
+| Delta | 176 | 176 | 352 | 16 | 52 |
+| `terminal_only` | 52 | 176 | 228 | 0 | 52 |
+| `no_replacements` | 58 | 176 | 234 | 0 | 52 |
+| Dictionary | 176 | 176 | 352 | 16 | 52 |
+
+Only the first query of each job was eligible for pairing, since a second query can already show the earlier choice. In 52 pairs, the required backup differed while the actual decision command and **encoded source** RGB digest matched. Frame never got both sides right. This subset tests backup retention alone: Additive and both write ablations passed every pair while missing many work targets. All policies proposed WAIT on all 464 pause, selection or paused revision events.
+
+## Timing and failures
+
+P50 / P95 in ms, with all samples retained. A query starts after registering its initial request, before waiting for a new observation. This includes any revision, displacement and reacquisition. First dispatch may change the page. Policy-only timing covers the effective command.
+
+| Stage | Count | P50 / P95 | <30 ms |
+|---|---:|---:|---:|
+| CPU Reader forward | 4,322 | 14.284 / 27.903 | 4,307 |
+| Source capture start to fresh publication | 4,322 | 34.836 / 61.352 | 1,869 |
+| Receipt comparison | 128 | 2.855 / 4.296 | 128 |
+| Receipt to successful commit | 32 | 2.123 / 34.522 | 30 |
+| Resume or switch policy | 352 | 0.577 / 0.698 | 352 |
+| Query to initial proposal | 352 | 45.213 / 81.207 | 59 |
+| Query to first dispatch | 352 | 54.169 / 88.289 | 52 |
+| Query to first open dispatch | 352 | 81.127 / 181.200 | 22 |
+| Query to verified open | 352 | 152.018 / 283.342 | 0 |
+
+**88.285%** of total query-to-dispatch time elapsed before the first visual read. Median waits for the source frame, capture, capture end to prediction, prediction to read, read to initial decision and decision to issue were 5.825, 17.687, 15.631, 0.070, 0.582 and 0.069 ms respectively. Medians do not add. The last interval had a P95 of 54.185 ms, including new reads after revisions or page displacement.
+
+A post hoc split by execution order keeps pairs intact, with eight sessions and 176 queries per half. Reader P50/P95 shifted from 26.676/28.417 (2,131 calls) to 10.487/13.908 (2,191). Median capture-to-publication shifted from 52.870 to 27.225; median first dispatch went from 60.195 to 31.389, with 1/176 and 51/176 under 30 ms. CPU placement and scheduling were unobserved. The cause remains unknown.
+
+Two successful commits exceeded 30 ms. In `s008/delay`, candidate work accounted for 163.2530 of 166.6637 ms. In `s013/clean`, 38.3614 of 40.6277 ms elapsed before consumption started. Both remain in the [session, role and commit breakdown](online/memory03-diagnostics.json).
+
+## Evidence and reproduction
+
+| Batch | Purpose | Actual navigation | Evidence |
+|---|---|---:|---|
+| [memory01](online/memory01.json) | Ten-condition smoke, no publication timestamps | 40/40 | [Raw](online/memory01.jsonl.gz) |
+| [memory02](online/memory02.json) | In-comparison revision and signal time | 44/44 | [Raw](online/memory02.jsonl.gz) |
+| [memory03](online/memory03.json) | Formal batch reported above | 352/352 | [Raw](online/memory03.jsonl.gz) |
+| [memory04](online/memory04.json) | New seed after integrating worker drain | 44/44 | [Raw](online/memory04.jsonl.gz) |
+| [memory05](online/memory05.json) | Shutdown, drain and signal generation | 44/44 | [Raw](online/memory05.jsonl.gz) · [Timing](online/memory05-diagnostics.json) |
+
+`memory05` recorded 669 publications. In 344 the encoded generation was already behind at signal time. None supplied a read. There were no closing publications or drained unpublished results. A separate barrier test exercises a final completed encode discarded at shutdown. Earlier archives retain their original fields. A passive watcher is separate from consumption and was disabled in these memory runs.
+
+Compressed archives include source and weight digests, training settings, browser events, raw predictions and times. Images and weights stay local. Formal archive SHA-256: `7fe83dfe75ac12f88d0693b3c405376240112699a9d144ae38d70797671daf68`. Edge 159.0.4402.78, Python 3.12.13, Torch 2.12.1+cu132, Playwright 1.66.1; Recall 900 steps, seed 6126. All five batches were replayed with the original weights. In the formal batch, caching 483 distinct Reader inputs reproduced 4,322 predictions, 924 Effects, 128 Receipts, 880 commands, 48 candidates and 7,344 shadow outputs. Floats use `rtol=atol=1e-5`; cells and choices match exactly.
+
+```powershell
+python -m openskydive.online.archive --verify memory01 memory02 memory03 memory04 memory05
+python -m openskydive.online.diagnostics memory03 memory05
+# The following commands need local Relay and Recall weights or the original directory
+python -m openskydive.online.archive --verify --weights memory03
+python -m openskydive.online.reproduce memory03 --scores-only
+python -m openskydive.online.reproduce memory03
+python -m openskydive.online.replay --zip memory03
+# Repeating the layouts requires an unused ID
+python -m openskydive.online.run example_online --pairs 8 --offset 2
+python -m openskydive.online.archive --weights example_online
+```
+
+Filter failures, revisions and matched pairs in `artifacts/paired/memory03/index.html`. Switch sessions to inspect the encoded source, actions, proposals and raw outputs. `--scores-only` replays policies from archived Reader scores. Full verification requires the original images. The viewer ZIP and image directories stay local.

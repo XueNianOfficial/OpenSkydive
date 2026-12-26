@@ -1,0 +1,743 @@
+"""Reconstruct each live transaction from frames, request lifetimes and page events."""
+
+import re
+from itertools import chain
+from math import isfinite
+
+import numpy as np
+
+from ..paired.audit import verify_demands, verify_input, verify_observations
+from ..paired.evidence import require
+from ..recall import WAIT
+from ..recall.verified import Rejected, Ticket, validate
+from ..relay import APPS, BUTTONS
+from ..relay.model import RESULTS
+from . import POLICIES, REVISING
+from .run import note
+
+
+def logits(values, classes=WAIT + 1):
+    require(
+        len(values) == classes and all(isfinite(x) for x in values), "nonfinite logits"
+    )
+    return int(np.argmax(values))
+
+
+def source(readings, seq):
+    return readings[readings[seq]["source"]]
+
+
+def foreground(readings, seq):
+    p = source(readings, seq)["scores"][len(BUTTONS) : len(BUTTONS) + len(APPS)]
+    require(sum(x >= 0.5 for x in p) == 1, "ambiguous foreground")
+    return APPS[int(np.argmax(p))]
+
+
+def requests(row):
+    reqs = row["requests"]
+    for i, req in enumerate(reqs, 1):
+        end = reqs[i]["submitted_at"] if i < len(reqs) else row["end"]
+        require(
+            req["version"] == i
+            and req["invalidated_at"] == (end if i < len(reqs) else None)
+            and 0 <= req["submitted_at"] <= req["registered_at"] < req["end"] == end,
+            "request lifetime",
+        )
+    verify_demands(row)
+    require(len(row["boundaries"]) == 2 * len(row["actions"]), "boundary count")
+    i = 0
+    prior = 0
+    queries_without_input = {
+        q["version"]: q for q in row["queries"] if q["proposal"] == WAIT
+    }
+    for attempt in row["attempts"]:
+        v = attempt["current"]
+        req = reqs[v - 1]
+        require(
+            1 <= attempt["owner"] <= v <= len(reqs)
+            and max(prior, req["registered_at"]) <= attempt["at"] < req["end"]
+            and attempt["kind"] in ("save", "navigate"),
+            "attempt version",
+        )
+        prior = attempt["at"]
+        # A displaced frame must also have a newer independently observed generation.
+        expected = (
+            "obsolete"
+            if attempt["owner"] != v
+            else "changed_view"
+            if attempt["observation_generation"] != attempt["generation"]
+            else "ready"
+        )
+        require(expected == attempt["reason"], "unexplained dispatch block")
+        if expected != "ready":
+            continue
+        if attempt["kind"] == "navigate" and v in queries_without_input:
+            q = queries_without_input.pop(v)
+            cmd = row["commands"][q["command"]]
+            require(
+                cmd["end"] <= attempt["at"] <= q["ready"]
+                and (q["displaced"] or cmd["seq"] == attempt["seq"]),
+                "unbound wait proposal",
+            )
+            continue
+        require(i < len(row["actions"]), "untracked proposal")
+        action = row["actions"][i]
+        require(
+            action["version"] == v
+            and action["seq"] == attempt["seq"]
+            and (action["kind"] == "save") == (attempt["kind"] == "save")
+            and attempt["at"] <= action["issue"] < req["end"],
+            "issued without active proposal",
+        )
+        i += 1
+    require(i == len(row["actions"]) and not queries_without_input, "untracked input")
+
+
+def verify_actions(row, readings, reads):
+    effects, receipts = iter(row["effects"]), iter(row["receipts"])
+    generation = 0
+    last_sent = 0
+    prev = 0
+    for i, a in enumerate(row["actions"]):
+        b, c = row["boundaries"][2 * i : 2 * i + 2]
+        v = a["version"]
+        req = row["requests"][v - 1]
+        seq = a["seq"]
+        read = reads[seq]
+        require(
+            b["version"] == c["version"] == v
+            and b["phase"] == "issue"
+            and c["phase"] == "sent"
+            and generation <= read["generation"] < b["generation"] < c["generation"]
+            and read["end"] <= b["at"] == a["issue"] <= a["sent"] == c["at"]
+            and req["registered_at"] <= a["issue"] < req["end"]
+            and prev <= a["issue"]
+            and readings[seq]["source_start"] >= last_sent,
+            "stale action or boundary",
+        )
+        generation = c["generation"]
+        if a["kind"] == "save":
+            require(
+                a["goal"] == foreground(readings, seq)
+                and read["end"] <= a["expect_start"] <= a["expected_at"] <= a["issue"],
+                "save expectation",
+            )
+            seq = a["draft_seq"]
+            draft = reads[seq]
+            (t1, g1), (t2, g2) = a["guards"]
+            require(
+                a["issue"]
+                <= t1
+                <= draft["start"]
+                <= draft["end"]
+                <= a["draft_at"]
+                <= t2
+                <= a["sent"]
+                and t1 <= draft["after"]
+                and draft["min_seq"] == 0
+                and b["generation"] <= draft["generation"] <= generation
+                and g1 is True
+                and g2 == (t2 < req["end"])
+                and g2 != bool(a.get("interrupted")),
+                "Enter ownership",
+            )
+        else:
+            verify_input(a, source(readings, seq), req)
+        prev = last_sent = a["sent"]
+        require(bool(a["checks"]) != bool(a.get("interrupted")), "terminal missing")
+        for j, check in enumerate(a["checks"]):
+            effect = next(effects, None)
+            require(effect is not None, "missing effect")
+            rd = reads[check["seq"]]
+            require(
+                rd["min_seq"] == seq
+                and rd["after"] == a["sent"]
+                and rd["generation"] >= generation
+                and prev
+                <= rd["start"]
+                <= rd["end"]
+                <= effect["start"]
+                <= effect["end"]
+                <= check["at"],
+                "check read chain",
+            )
+            raw = check["raw"]
+            verdict = RESULTS[logits(raw, 3)]
+            require(
+                all(0 <= x <= 1 for x in raw)
+                and abs(sum(raw) - 1) < 1e-5
+                and effect["raw"] == raw
+                and effect["verdict"] == verdict,
+                "effect output",
+            )
+            if verdict == "accept" and a["kind"] == "save":
+                receipt = next(receipts, None)
+                require(
+                    receipt is not None
+                    and 0 <= receipt["mismatch"] == check["mismatch"] <= 1
+                    and effect["end"]
+                    <= receipt["start"]
+                    <= receipt["end"]
+                    <= check["at"],
+                    "content comparison",
+                )
+                if check["mismatch"] >= 0.5:
+                    verdict = "retry"
+                if trace := check.get("comparison"):
+                    require(
+                        receipt["start"]
+                        <= trace["forward_at"]
+                        <= trace["released_at"]
+                        <= receipt["end"]
+                        and isfinite(trace["logit"])
+                        and np.isclose(
+                            1 / (1 + np.exp(-trace["logit"])),
+                            check["mismatch"],
+                            atol=1e-6,
+                        ),
+                        "comparison timing or logit",
+                    )
+            else:
+                require(
+                    "mismatch" not in check and "comparison" not in check,
+                    "unexpected content comparison",
+                )
+            require(
+                verdict == check["verdict"]
+                and (verdict == "wait") == (j + 1 < len(a["checks"])),
+                "terminal verdict",
+            )
+            prev, seq = check["at"], check["seq"]
+    require(
+        next(effects, None) is None and next(receipts, None) is None,
+        "orphan effect or receipt",
+    )
+
+
+def delivery(row, tx, prior):
+    """Validate at actual consumption, then again as the candidate returns."""
+    v, idx = tx["version"], tx["ordinal"]
+    req = row["requests"][v - 1]
+    a = row["actions"][idx]
+    d = tx["delivery"]
+    evidence = a["checks"][-1]["at"] if a["checks"] else a["sent"]
+    require(
+        d["ordinal"] == idx
+        and d["version"] == v
+        and evidence
+        <= tx["receipt_at"]
+        <= d["queued"]
+        <= d["start"]
+        <= d["end"]
+        <= d["duplicate_end"]
+        and d["duplicate"] == "obsolete",
+        "receipt order or duplicate",
+    )
+    old = d.get("redelivery")
+    require((old is None) == (prior is None), "missing late ticket")
+    if old is not None:
+        require(
+            old["version"] == prior["version"]
+            and old["ordinal"] == prior["ordinal"]
+            and d["queued"] <= old["at"] <= old["end"] <= d["start"]
+            and old["result"] == "obsolete",
+            "old ticket disarmed the new one",
+        )
+    ticket = Ticket(row["run"], v, idx, tx["goal"])
+    result = "obsolete"
+    candidate = False
+    if req["end"] > d["start"]:
+        try:
+            predictions = validate(row, ticket, d["start"])
+        except Rejected as ex:
+            result = str(ex)
+        else:
+            candidate = True
+            require(
+                d["start"]
+                <= d["worker_start"]
+                <= d["computed"]
+                <= d["worker_end"]
+                <= d["end"],
+                "candidate timing",
+            )
+            require(logits(d["gate_logits"], 2) == 1, "gate rejection")
+            logits(d["candidate_logits"])
+            if req["end"] > d["end"]:
+                require(
+                    validate(row, ticket, d["end"]).equal(predictions),
+                    "changed terminal evidence",
+                )
+                result = "committed"
+    require(
+        all(
+            candidate == (k in d)
+            for k in (
+                "worker_start",
+                "computed",
+                "worker_end",
+                "gate_logits",
+                "candidate_logits",
+            )
+        )
+        and d["result"] == result,
+        "commit contradicts authority or validation",
+    )
+    if "in_flight_duplicate" in d:
+        dup = d["in_flight_duplicate"]
+        require(
+            tx["condition"] == "candidate"
+            and d["computed"] <= dup["at"] <= dup["end"] <= req["end"] < d["worker_end"]
+            and dup["result"] == "obsolete",
+            "in-flight duplicate",
+        )
+    return result
+
+
+def revision_hit(row, tx):
+    key = tx["condition"]
+    if key not in REVISING:
+        require(tx["revision"] is None, "unscheduled revision")
+        return True
+    if tx["revision"] is None:
+        return False
+    require(tx["revision"] == tx["version"] + 1, "replacement version")
+    when = row["requests"][tx["revision"] - 1]["submitted_at"]
+    if key == "before_issue":
+        return tx["ordinal"] is None
+    a = row["actions"][tx["ordinal"]]
+    d = tx["delivery"]
+    if key == "before_enter":
+        return a["draft_at"] <= when <= a["guards"][1][0] and a.get(
+            "interrupted", False
+        )
+    if key in ("before_wait", "after_wait"):
+        first, last = a["checks"][0], a["checks"][-1]
+        return first["verdict"] == "wait" and (
+            a["sent"] <= when < first["at"]
+            if key == "before_wait"
+            else first["at"] <= when < last["at"]
+        )
+    if key == "at_receipt":
+        return d["queued"] <= when < d["start"]
+    if key == "in_comparison":
+        trace = a["checks"][-1].get("comparison")
+        return bool(trace and trace["forward_at"] <= when < trace["released_at"])
+    return "in_flight_duplicate" in d and d["computed"] <= when < d["worker_end"]
+
+
+def check_trace(row, plan):
+    """Bind requests, commands, jobs and outcomes sequentially. Labels are scored later."""
+    cmds = row["commands"]
+    qs = row["queries"]
+    reads = {x["seq"]: x for x in row["reads"]}
+    require(len(reads) == len(row["reads"]), "duplicate read")
+    require(
+        row["schedule"] == plan
+        and row["run"] == plan["run"]
+        and row["mode"] == "paced",
+        "wrong plan",
+    )
+    require(not row["decoding"] and not row["bindings"], "unexpected language route")
+    require(
+        all(re.fullmatch("[0-9a-f]{64}", f["rgb"]) for f in row["captures"]),
+        "bad frame hash",
+    )
+    readings = verify_observations(row, cpu=True)
+    requests(row)
+    verify_actions(row, readings, reads)
+    times = [x["end"] for x in row["reads"]]
+    require(times == sorted(times), "read order")
+    for a in row["attempts"]:
+        read = reads[a["seq"]]
+        require(
+            read["end"] <= a["at"]
+            and read["generation"] == a["observation_generation"],
+            "attempt without read",
+        )
+    reqs = row["requests"]
+    command_index = 0
+    req_index = 0
+    action_index = 0
+    prior = None
+    prev = 0
+    stimuli = iter(row["stimuli"])
+    blocks = iter(a for a in row["attempts"] if a["reason"] != "ready")
+
+    def blocked(kind, reason, owner, seq):
+        attempt = next(blocks, None)
+        require(
+            attempt is not None
+            and attempt["kind"] == kind
+            and attempt["reason"] == reason
+            and attempt["owner"] == owner
+            and attempt["current"] == req_index
+            and attempt["seq"] == seq
+            and attempt["at"] >= prev,
+            "missing or misplaced blocked input",
+        )
+        return attempt
+
+    def submit(purpose):
+        nonlocal req_index
+        req_index += 1
+        require(reqs[req_index - 1]["purpose"] == purpose, "request identity")
+        return req_index
+
+    def command(purpose, event, seq=None):
+        nonlocal command_index, prev
+        c = cmds[command_index]
+        command_index += 1
+        require(
+            c["purpose"] == purpose
+            and c["event"] == event
+            and c["version"] == req_index
+            and (seq is None or seq == c["seq"])
+            and logits(c["logits"]) == c["proposal"],
+            "command order or output",
+        )
+        req = reqs[req_index - 1]
+        require(
+            max(prev, req["registered_at"], reads[c["seq"]]["end"])
+            <= c["start"]
+            <= c["end"]
+            <= req["end"],
+            "command timing",
+        )
+        prev = c["end"]
+        return c
+
+    def stimulus(app, page, seq):
+        e = next(stimuli)
+        require(
+            e["app"] == app
+            and e["page"] == page
+            and reqs[req_index - 1]["registered_at"]
+            <= e["start"]
+            <= e["ack"]
+            <= reads[seq]["after"],
+            "stimulus identity or timing",
+        )
+
+    for event, purpose, app in (
+        (1, "init_work", plan["work"]),
+        (2, "init_backup", plan["backup"]),
+        (3, "init_active", plan["work"]),
+    ):
+        submit(purpose)
+        stimulus(app, 0, command(purpose, event)["seq"])
+    require(len(qs) == 2 * len(plan["jobs"]), "query count")
+    for k, (job, tx, out) in enumerate(
+        zip(plan["jobs"], row["transactions"], row["outcomes"], strict=True)
+    ):
+        key, role = job["condition"], job["role"]
+        v = submit("save_while_paused")
+        require(
+            tx["version"] == v
+            and tx["condition"] == key
+            and tx["role"] == role
+            and out["index"] == k
+            and tx["goal"] == foreground(readings, tx["seq"]),
+            "transaction identity",
+        )
+        stimulus(job["foreground"], k % 2, tx["seq"])
+        command("pause", 5, tx["seq"])
+        command("select", 3 + role, tx["seq"])
+        idx = tx["ordinal"]
+        if idx is None:
+            require(
+                key == "before_issue" and not out["events"] and tx["delivery"] is None,
+                "blocked dispatch leaked",
+            )
+            ref = tx["seq"]
+        else:
+            a = row["actions"][idx]
+            require(
+                idx == action_index
+                and a["version"] == v
+                and a["kind"] == "save"
+                and a["goal"] == tx["goal"]
+                and a["seq"] == tx["seq"]
+                and a["input"] == note(k)
+                and prev <= a["expect_start"],
+                "wrong save",
+            )
+            action_index += 1
+            result = delivery(row, tx, prior)
+            prior = tx
+            require(
+                tx["delivery"]["duplicate_end"] <= out["settled"],
+                "unsettled transaction",
+            )
+            ref = (
+                a["draft_seq"]
+                if key in ("before_wait", "before_enter")
+                else a["checks"][0]["seq"]
+            )
+            if a["checks"]:
+                c = a["checks"][-1]
+                if key in ("candidate", "at_receipt", "in_comparison"):
+                    ref = c["seq"]
+        if tx["revision"] is not None:
+            require(
+                tx["revision"] == submit("change_while_paused"), "revision identity"
+            )
+            command("revision", 4 - role, ref)
+        if idx is None:
+            require(
+                blocked("save", "obsolete", v, tx["seq"])["at"] <= out["settled"],
+                "blocked save time",
+            )
+        elif a["checks"]:
+            require(
+                all(
+                    "comparison" not in check or key == "in_comparison"
+                    for check in a["checks"]
+                ),
+                "unscheduled comparison barrier",
+            )
+        if idx is not None and a["checks"]:
+            receipt = cmds[command_index]
+            command_index += 1
+            require(
+                receipt
+                == {
+                    "purpose": "receipt",
+                    "event": 1,
+                    "version": v,
+                    "ordinal": idx,
+                    "at": tx["delivery"]["end"],
+                    "seq": c["seq"],
+                    "committed": result == "committed",
+                },
+                "receipt event",
+            )
+            require(prev <= receipt["at"], "receipt event order")
+            prev = receipt["at"]
+        require(len(out["queries"]) == 2, "missing navigation")
+        selected = role ^ int(key in REVISING)
+        require(prev <= out["settled"], "premature settlement")
+        prev = out["settled"]
+        for j, actual in enumerate(out["queries"]):
+            q = qs[2 * k + j]
+            purpose = "resume" if j == 0 else "other_role"
+            submit(purpose)
+            require(
+                q["first_command"] == command_index
+                and q["initial_role"] == selected
+                and prev
+                <= reqs[req_index - 1]["submitted_at"]
+                <= q["start"]
+                <= reads[q["initial_seq"]]["after"],
+                "resume timing",
+            )
+            cmd = command(purpose, 6 if not j else 3 + selected, q["initial_seq"])
+            if not j and key == "after_wait":
+                submit("change_before_click")
+                stopped = blocked(
+                    "navigate", "obsolete", req_index - 1, q["initial_seq"]
+                )
+                selected ^= 1
+                cmd = command("change_before_click", 3 + selected)
+                require(
+                    stopped["at"] <= reads[cmd["seq"]]["after"], "old navigation read"
+                )
+            require(q["displaced"] == (not j and key == "at_receipt"), "displacement")
+            if q["displaced"]:
+                stopped = blocked(
+                    "navigate", "changed_view", req_index, q["initial_seq"]
+                )
+                current = [
+                    a
+                    for a in row["attempts"]
+                    if a["owner"] == req_index
+                    and a["reason"] == "ready"
+                    and a["at"] <= q["ready"]
+                ]
+                require(len(current) == 1, "missing fresh navigation proposal")
+                action_seq = current[0]["seq"]
+                require(
+                    reads[action_seq]["generation"]
+                    >= stopped["generation"]
+                    > reads[cmd["seq"]]["generation"]
+                    and stopped["at"] <= reads[action_seq]["after"],
+                    "displaced read reused",
+                )
+                stimulus(
+                    plan["jobs"][(k + 1) % len(plan["jobs"])]["foreground"],
+                    1 - k % 2,
+                    action_seq,
+                )
+            require(
+                q["role"] == selected
+                and actual["index"] == 2 * k + j
+                and q["version"] == req_index
+                and q["command"] == command_index - 1
+                and q["proposal"] == cmd["proposal"]
+                and q["first_action"] == action_index
+                and q["action_end"]
+                == actual["action_end"]
+                == action_index + len(actual["events"])
+                and cmd["end"] <= q["ready"] <= q["end"] <= actual["settled"]
+                and (q["proposal"] == WAIT) == (q["action_end"] == action_index),
+                "proposal ownership",
+            )
+            for i in range(action_index, q["action_end"]):
+                act = row["actions"][i]
+                require(
+                    act["goal"] == APPS[q["proposal"]]
+                    and act["version"] == req_index
+                    and act["kind"] in ("page", "open")
+                    and q["ready"] <= act["issue"]
+                    and act["checks"][-1]["at"] <= q["end"],
+                    "wrong action owner",
+                )
+                if i == action_index and not q["displaced"]:
+                    require(cmd["seq"] == act["seq"], "wrong initial navigation frame")
+                elif i > action_index:
+                    require(
+                        act["seq"] == row["actions"][i - 1]["checks"][-1]["seq"],
+                        "wrong post-click frame",
+                    )
+            action_index = q["action_end"]
+            prev = actual["settled"]
+            selected ^= 1
+    require(
+        next(stimuli, None) is None
+        and next(blocks, None) is None
+        and action_index == len(row["actions"])
+        and req_index == len(reqs)
+        and command_index == len(cmds)
+        and prev <= row["end"],
+        "trailing trace",
+    )
+    check_page(row)
+    check_shadow(row)
+
+
+def check_page(row):
+    events = []
+    saves = []
+    opens = []
+    for i, out in enumerate(row["outcomes"]):
+        window = row["schedule"]["jobs"][i]["foreground"]
+        require(
+            out["window"] == window
+            and all(
+                e["window"] == window and e["event"] == "save" for e in out["events"]
+            ),
+            "save browser window",
+        )
+        events.extend(out["events"])
+        saves.extend(out["saves"])
+        for j, q in enumerate(out["queries"]):
+            if not j and row["queries"][q["index"]]["displaced"]:
+                jobs = row["schedule"]["jobs"]
+                window = jobs[(i + 1) % len(jobs)]["foreground"]
+            opened = []
+            for e in q["events"]:
+                require(
+                    e["window"] == window
+                    and e["event"] in (*APPS, ">")
+                    and e["outcome"] in ("applied", "refused"),
+                    "navigation browser window",
+                )
+                if e["event"] in APPS and e["outcome"] == "applied":
+                    window = e["event"]
+                    opened.append(window)
+            require(
+                q["window"] == window and q["opens"] == opened,
+                "navigation browser outcome",
+            )
+            events.extend(q["events"])
+            opens.extend(q["opens"])
+    require(
+        events == row["received"]
+        and saves == row["saved"]
+        and opens == row["opens"]
+        and dict(saves) == row["notes"],
+        "browser outcomes differ",
+    )
+    issued = [a for a in row["actions"] if not a.get("interrupted")]
+    for a, e in zip(issued, events, strict=True):
+        key = {"page": ">", "open": a["goal"], "save": "save"}[a["kind"]]
+        require(e["event"] == key, "unbound page event")
+    require(
+        [e["event"] for e in events if e["event"] in APPS and e["outcome"] == "applied"]
+        == opens,
+        "unbound browser open",
+    )
+    require(
+        [
+            [e["window"], a["input"][:-1] if e.get("truncated") else a["input"]]
+            for a, e in zip(issued, events, strict=True)
+            if e["event"] == "save" and e["outcome"] == "applied"
+        ]
+        == saves,
+        "unbound browser save",
+    )
+
+
+def check_shadow(row):
+    cmds = row["commands"]
+    require(
+        set(row["shadow"]) == {*POLICIES, "terminal_only", "no_replacements"},
+        "shadow arms",
+    )
+    delivery_by_id = {
+        t["ordinal"]: t["delivery"] for t in row["transactions"] if t["delivery"]
+    }
+    normal = [
+        i for i, c in enumerate(cmds) if c["purpose"] != "receipt" or c["committed"]
+    ]
+    require(len(normal) == row["ticks"] <= 256, "session length")
+    for kind, rows in row["shadow"].items():
+        want = normal
+        if kind == "terminal_only":
+            want = [
+                i
+                for i, c in enumerate(cmds)
+                if c["purpose"] != "receipt"
+                or row["actions"][c["ordinal"]]["checks"][-1]["verdict"] == "accept"
+            ]
+        if kind == "no_replacements":
+            want = [i for i, c in enumerate(cmds) if c["purpose"] != "receipt"]
+        for i, output in zip(want, rows, strict=True):
+            require(
+                i == output["index"]
+                and logits(output["logits"]) == output["proposal"]
+                and output["ms"] >= 0,
+                "shadow replay mismatch",
+            )
+            if kind == "delta":
+                c = cmds[i]
+                ref = (
+                    c["logits"]
+                    if "logits" in c
+                    else delivery_by_id[c["ordinal"]]["candidate_logits"]
+                )
+                require(
+                    np.allclose(output["logits"], ref, rtol=1e-5, atol=1e-5),
+                    "live Delta differs from replay",
+                )
+
+
+def expected(row):
+    """Reference bookmarks from the planned focus and exact saves on the page."""
+    work, backup = row["schedule"]["work"], row["schedule"]["backup"]
+    for k, (tx, out) in enumerate(
+        zip(row["transactions"], row["outcomes"], strict=True)
+    ):
+        key = tx["condition"]
+        app = row["schedule"]["jobs"][k]["foreground"]
+        intact = out["saves"] == [[app, note(k)]]
+        valid = intact and key not in REVISING
+        if valid:
+            work = app
+        role = tx["role"] ^ int(key in REVISING) ^ int(key == "after_wait")
+        targets = (work, backup) if not role else (backup, work)
+        yield tx, out, valid, targets
+
+
+def target_codes(row):
+    return list(chain.from_iterable(t for _, _, _, t in expected(row)))

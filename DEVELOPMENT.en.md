@@ -8,6 +8,7 @@ For the current release, start with the [Relay and Atlas setup guide](./docs/REP
 
 | Stage | Source Path | Reports & Replays | Summary |
 |---|---|---|---|
+| Online memory · Research | [Isolated page and verification](./openskydive/online/) | [Live actions and shadow ablations](./research/ONLINE_RECALL.en.md) | 16 CPU sessions with predefined commands. Delta executed 352/352 correct navigations; dictionary replay tied. 52/352 first dispatches under 30 ms. |
 | Flow · Research | [Video and timing](./openskydive/flow/) | [Capture](./research/FLOW.en.md) · [Timestamps](./research/FLOW_CLOCK.en.md) · [Memory and clocks](./research/FLOW_TIME.en.md) | Isolated change recognition, queuing and elapsed time. Independent of the default action policy. |
 | 15 · Decoding | [Opt-in CUDA Graphs](./openskydive/fastdecode/) | [Language and browser trials](./research/FASTDECODE.en.md) | Two studies of 640 formal browser trials each. Median first action with fixed-prefix streaming: 32.666 / 26.245 ms, seven extra visits before revisions. Defaults unchanged. |
 | 15 · Duplex | [Scheduler](./openskydive/duplex/) · [Browser evaluation](./openskydive/paired/) | [Review](./research/DUPLEX.en.md) · [Paired trials](./research/PAIRED.en.md) | 448 fixed, 192 held-out and 256 language trials in the isolated browser. Separate transient probes. V3 missed repetitions and abstained; defaults unchanged. |

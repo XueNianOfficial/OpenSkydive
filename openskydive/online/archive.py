@@ -1,0 +1,162 @@
+"""Export and reproduce browser memory experiments; preserve raw logs under artifacts."""
+
+import argparse
+import gzip
+import json
+import re
+
+import numpy as np
+import torch
+
+from ..paired import ROOT
+from ..paired.evidence import digest, load, require, run_path, write
+from ..paired.publication import verify_publications
+from ..paired.record import verify_rgb
+from . import SEED
+from .audit import check_trace
+from .models import cpu_models
+from .run import order, playback
+from .score import report
+
+ARCHIVE = ROOT / "research" / "online"
+FORMAT = "openskydive.online.v1"
+
+
+def check(meta, rows, models=None):
+    m, p = meta["manifest"], meta["postflight"]
+    require(
+        meta["format"] == FORMAT
+        and m["seed"] == SEED
+        and m["scope"] == "isolated_headless_edge_cpu_reader_effect_receipt_live_delta"
+        and p["sessions"] == 2 * m["pairs"]
+        and p["torch_cuda_initialized"] is False
+        and p["ended_utc"] >= m["started_utc"],
+        "session metadata",
+    )
+    require(
+        type(m.get("comparison", False)) is bool
+        and type(m.get("publication", False)) is bool
+        and type(m.get("publication_lifecycle", False)) is bool
+        and (not m.get("publication_lifecycle") or m.get("publication"))
+        and m["order"]
+        == order(m["pairs"], m["offset"], comparison=m.get("comparison", False)),
+        "session schedule changed",
+    )
+    if models:
+        require(m["models"] == models.meta, "wrong local models")
+    for row, item in zip(rows, m["order"], strict=True):
+        check_trace(row, item)
+        if m.get("publication"):
+            verify_publications(row, lifecycle=m.get("publication_lifecycle", False))
+        else:
+            require(
+                "producer_end" not in row
+                and all(
+                    not {
+                        "published_at",
+                        "observed_at",
+                        "signal_generation",
+                        "signal_closing",
+                    }.intersection(o)
+                    for o in row["readings"]
+                ),
+                "unexpected publication evidence",
+            )
+        if models:
+            replay = playback(row, models.nets)
+            for kind, outputs in replay.items():
+                for pred, stored in zip(outputs, row["shadow"][kind], strict=True):
+                    require(
+                        pred["index"] == stored["index"]
+                        and pred["proposal"] == stored["proposal"]
+                        and np.allclose(
+                            pred["logits"], stored["logits"], rtol=1e-5, atol=1e-5
+                        ),
+                        "local policy replay mismatch",
+                    )
+    return report(rows)
+
+
+def local(name):
+    folder = run_path(name)
+    m = load(folder / "manifest.json")
+    meta = {
+        "format": FORMAT,
+        "manifest": m,
+        "postflight": load(folder / "postflight.json"),
+    }
+    ids = [entry["run"] for entry in m["order"]]
+    require(
+        all(re.fullmatch("s[0-9]{3}", key) for key in ids)
+        and set(ids) == {f.stem for f in folder.glob("s*.json")},
+        "incomplete or mixed session",
+    )
+    rows = [load(folder / (key + ".json")) for key in ids]
+    result = check(meta, rows)
+    for key in sorted({f["rgb"] for row in rows for f in row["captures"]}):
+        require(re.fullmatch("[0-9a-f]{64}", key), "invalid image key")
+        verify_rgb(folder / "images" / (key + ".png"), key)
+    return meta, rows, result
+
+
+def export(name):
+    meta, rows, result = local(name)
+    ARCHIVE.mkdir(exist_ok=True)
+    target = ARCHIVE / f"{name}.jsonl.gz"
+    summary = ARCHIVE / f"{name}.json"
+    if target.exists() or summary.exists():
+        raise FileExistsError("choose a new id or pass --verify")
+    with (
+        target.open("xb") as out,
+        gzip.GzipFile(filename="", fileobj=out, mode="wb", mtime=0) as gz,
+    ):
+        for row in (meta, *rows):
+            gz.write(
+                json.dumps(
+                    row, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+                ).encode("utf8")
+                + b"\n"
+            )
+    write(summary, {"archive_sha256": digest(target), **result})
+
+
+def archived(name, models=None):
+    run_path(name)
+    path = ARCHIVE / f"{name}.jsonl.gz"
+    data = load(ARCHIVE / f"{name}.json")
+    require(data.pop("archive_sha256") == digest(path), "session digest")
+    with gzip.open(path, "rt", encoding="utf8") as gz:
+        meta = json.loads(next(gz))
+        rows = [json.loads(line) for line in gz]
+    require(check(meta, rows, models) == data, "session report changed")
+    return meta, rows, data
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ids", nargs="+")
+    parser.add_argument("--verify", action="store_true")
+    parser.add_argument(
+        "--weights",
+        action="store_true",
+        help="also reproduce all shadow logits with the same local weights",
+    )
+    args = parser.parse_args()
+    torch.set_num_threads(1)
+    nets = cpu_models() if args.weights else None
+    for name in args.ids:
+        if not args.verify:
+            export(name)
+        _, _, result = archived(name, nets)
+        print(
+            name,
+            result["passed"],
+            "/",
+            result["sessions"],
+            "sessions;",
+            result["clicks"],
+            "/",
+            result["queries"],
+            "queries",
+            result["deliveries"],
+        )

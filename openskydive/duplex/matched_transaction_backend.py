@@ -26,21 +26,13 @@ class DecodeTrace:
     error_type: str | None
 
 
-class ExistingQwenBackend:
-    """No Qwen acquisition; actual GPU use belongs to separately authorized caller."""
+class ExistingTokenizerRenderer:
+    """Shared exact rendering/counting, usable offline without model acquisition."""
 
-    def __init__(self, qwen):
-        tok = getattr(qwen, "tok", None)
-        if (not callable(getattr(tok, "apply_chat_template", None)) or not callable(tok)
-                or not callable(getattr(qwen, "generate_stream_json", None))):
-            raise InputError("missing existing Qwen transport/tokenizer interface")
-        self.qwen = qwen
+    def __init__(self, tok):
+        if not callable(getattr(tok, "apply_chat_template", None)) or not callable(tok):
+            raise InputError("missing existing tokenizer interface")
         self.tok = tok
-        self._traces = []
-
-    @property
-    def traces(self):
-        return tuple(self._traces)
 
     def render(self, messages):
         return self.tok.apply_chat_template(messages, tokenize=False,
@@ -54,6 +46,20 @@ class ExistingQwenBackend:
         if type(ids) is not list or any(type(i) is not int for i in ids):
             raise InputError("unexpected single-prompt tokenizer format")
         return len(ids)
+
+class ExistingQwenBackend(ExistingTokenizerRenderer):
+    """No Qwen acquisition; actual GPU use belongs to separately authorized caller."""
+
+    def __init__(self, qwen):
+        super().__init__(getattr(qwen, "tok", None))
+        if not callable(getattr(qwen, "generate_stream_json", None)):
+            raise InputError("missing existing Qwen transport interface")
+        self.qwen = qwen
+        self._traces = []
+
+    @property
+    def traces(self):
+        return tuple(self._traces)
 
     def generate(self, prompt, limit, cancelled):
         start = perf_counter()

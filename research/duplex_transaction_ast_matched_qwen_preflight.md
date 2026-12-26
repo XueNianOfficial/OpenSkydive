@@ -83,7 +83,7 @@ Select the smallest prompt tier in {4096,6144,8192} at least 1.15 times
 the maximum observed static prompt length (round up integer). Select the
 smallest generation tier in {1024,1536,2048} at least 1.20 times the
 maximum static complete output syntax token length plus one EOS token (ceil).
-Both choices derive solely from static syntax length, **not actual
+Require the selected prompt tier + generation tier <= the verified actual effective text context limit from the pinned model/config/runtime (including any lower implementation limit), not a marketing/spec assumption. If the limit cannot be verified, stop before GPU. Both choices derive solely from static syntax length, **not actual
 model answer correctness** or later 48. The same selected tiers apply
 to all three arms. If no tier fits, stop and revise the representation
 before creating data. This is not a theoretical guarantee every valid
@@ -102,7 +102,7 @@ Additional fixed allocator reserved cap 16 GiB and CPU worker limit 4.
 Do not change clocks, voltage, driver, system settings or any other
 process. Load exactly one existing Qwen, 120 s load deadline. Each
 decode deadline 120 s with sticky cooperative cancellation; total
-GPU time deadline 12 minutes. Abort rather than retry/fix prompt on
+GPU time deadline 12 minutes, and a separately coordinated absolute slot-end deadline. Use the earlier deadline; do not load if the remaining slot cannot support the bounded load and planned probes, and do not start another call without room before the slot cutoff. Deadline cancellation is sticky. If cooperative cancellation cannot stop the current own worker at the hard slot end, preserve evidence and only the separately approved supervisor may terminate that exact experiment process; never another process or a later allocation. Abort rather than retry/fix prompt on
 resource failure, preserving partial diagnostic. Never kill unrelated
 processes; loss of cooperative stop leaves no further launch in that
 process. Actual board total utilization is not per-op latency.

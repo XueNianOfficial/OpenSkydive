@@ -198,6 +198,9 @@ class Attempt:
     prompt_ready_ms: float | None
     decode_start_ms: float | None
     decode_end_ms: float | None
+    current_check_total: int
+    cancel_check_index: int | None
+    transport_cancel_checks: int
     elapsed_ms: float
 
     @property
@@ -334,6 +337,7 @@ class _Trace:
     prompt_ready_ms: float | None = None
     decode_start_ms: float | None = None
     decode_end_ms: float | None = None
+    transport_cancel_checks: int = 0
 
 
 class _RenderToken:
@@ -452,11 +456,16 @@ class ArmRunner:
         begin = perf_counter()
         stamp = current if current is not None else _static_stamp(turn.identity)
         expired = False
+        current_check_total = 0
+        cancel_check_index = None
 
         def cancelled():
-            nonlocal expired
+            nonlocal expired, current_check_total, cancel_check_index
+            current_check_total += 1
             if not expired:
                 expired = not _current(stamp, turn.identity)
+                if expired:
+                    cancel_check_index = current_check_total
             return expired
 
         def compile_stamp():
@@ -493,10 +502,12 @@ class ArmRunner:
                     raise _NoResult("cancelled", "request cancelled before decode")
                 trace.called = True
                 trace.decode_start_ms = (perf_counter() - begin) * 1000
+                before_transport_checks = current_check_total
                 try:
                     g = backend.generate(prompt, self.limits.max_new_tokens, cancelled)
                 finally:
                     trace.decode_end_ms = (perf_counter() - begin) * 1000
+                    trace.transport_cancel_checks = current_check_total - before_transport_checks
                 if (type(g) is not Generation or type(g.raw) is not str or type(g.tokens) is not int
                         or not 0 <= g.tokens <= self.limits.max_new_tokens
                         or type(g.termination) is not str or g.termination not in TERMINATIONS):
@@ -618,7 +629,9 @@ class ArmRunner:
             ast_edits=tuple(e.wire() for e in plan.edits) if plan else (),
             ast_constraints=tuple(c.wire() for c in plan.constraints) if plan else (),
             prompt_ready_ms=trace.prompt_ready_ms, decode_start_ms=trace.decode_start_ms,
-            decode_end_ms=trace.decode_end_ms, elapsed_ms=(perf_counter() - begin) * 1000,
+            decode_end_ms=trace.decode_end_ms, current_check_total=current_check_total,
+            cancel_check_index=cancel_check_index, transport_cancel_checks=trace.transport_cancel_checks,
+            elapsed_ms=(perf_counter() - begin) * 1000,
         )
         records.append(_Stored(turn, _canon(attempt.wire())))
         return attempt

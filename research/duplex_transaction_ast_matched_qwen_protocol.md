@@ -278,3 +278,92 @@ at this preparation lock was checked as 2d5ffe5e09f2cdaa1424a29ca25df1f8563215ae
 No independent language set has been generated and the proposed
 resource preflight is unexecuted. Final actual model/limits lock
 will be later, subject to approval and independent evaluation design.
+
+## Independent source/score review amendments (before independent data)
+
+Independent reviewer (4) showed that the earlier exact 306ccf0 scorer
+could count a real unlinked pair (both caller link fields null) as an
+exact external revision/retention based only on erroneous gold linkage;
+same-mother metadata also met the pilot design. Reviewer (6) showed
+five proposed AST rows with inconsistent acquired evidence (missing
+raw/hash, missing prompt/hash/count, replaced plan hash, replaced raw
+with self-consistent SHA, replaced seal with self-consistent SHA)
+still counted as exact. On unchanged 306ccf0, all seven expected-block
+opaque tests failed before source changes. No natural corpus or model
+was involved.
+
+The score entry now requires the separately frozen source-only Pairing,
+expected source-manifest and schedule SHA-256, exact acquired ordered
+attempt-manifest SHA-256, frozen limits and independently supplied
+renderer/token counter. Registered pilot mode defaults to 48 target
+turns; small developer controls explicitly set nonpilot. All acquired
+rows must be the exact scheduled order/source identity/hash and include
+actual prompt/count and captured raw/count/termination for complete
+model calls. Missing or re-pinned content alone cannot be trusted.
+Before even iterating gold, matched_transaction_replay independently
+recreates each arm's original prompt via its frozen renderer, checks
+actual token count, replays only captured raw transport and original
+caller facts into fresh isolated arm runners. It reruns old flat
+parser/native V3 binder and the B mechanical seal/compiler plus all
+that arm's actual prior canonical replays. Exact resulting sealed
+bytes/hash, decision, ordered targets, AST occurrence/scope/edit/
+constraint evidence, plan digest and native diagnostic must match.
+Complete EOS reason must match too. Scoring uses the replayed semantic
+records rather than self-signed projected claims.
+
+For cancellation/technical rows, the acquisition records current-check
+total, first observed stale/cancel index and transport callback count;
+offline replay injects that recorded observation and repeats callbacks,
+not actual clocks. Technical no-output backend/render/count failures
+remain denominator misses; their external cause is not independently
+authenticated. No nonproposal may retain active plan/digest/scope.
+ExistingTokenizerRenderer uses exactly the same pinned render/count
+logic without constructing a model; real offline audit must supply
+that independent tokenizer only after approval. All developer tests
+use fake renderer/count, never real weights/tokenizer.
+
+After source replay, gold's keys, text hashes and claimed earlier parent
+are bound to the actual frozen SourceTurn/link metadata. Unlinked
+source cannot become external gold; linked explicit must have actual
+immediate same caller/session adjacent epoch, strict clocks, complete
+all-pending synthetic receipt facts. Intentionally invalid relations
+remain as authored transport facts and cannot be silently converted
+to valid history. The actual claimed earlier ID is preserved for
+unresolved analytic linkage if present; unknown/future link has no
+earlier gold parent. Exact 48 distinct mothers and <=72 total source
+turns (<=24 prerequisites) are required for registered pilot; 24
+explicit with four fixed six-row families, eight each nonexplicit
+label, six external explicit = six genuine linked explicit with
+independent retention annotation (empty allowed). A partial or
+mislabelled registered dataset fails rather than quietly becoming a
+tiny-control score. The paired endpoint still distinguishes current
+only from whole prior chain exact, model-declared abstain from
+structural/technical no proposal, and hypothetical C diagnostic from
+an active shadow candidate.
+
+Replay is consistency verification of independently frozen acquisition
+bytes, never external signature, actual model-output authorship or real
+receipt/clock authentication. A self-signed alternate acquisition is
+not equivalent to independently trusted freeze. A correct internal
+replay still does not prove a natural-language proposal truthful.
+Two reported external flat-history fabrications (impossible nested
+round indices and an older leaf splitting a newly inserted origin
+block) were tested only at this replay boundary: refreshed projected
+refs/evidence/digest could not replace the actual source/own sealed
+compiler output. No standalone AST fuzz expansion was required.
+No actual model, GPU, natural 48, real action or default path changed.
+
+Final source-only replay preparation regression: **73 matched fake
+controls +55 AST +131 existing pure V3 +11 native V3 route =
+270/270 passed** (2.18 s pytest, not real-model latency), including
+all seven formerly red independent controls, valid true linked
+same-text/same-schedule but differing source-manifest case, frozen
+acquisition vs self-repinned metadata, independent render/count,
+cancelled/EOS and technical/length/no-output/input-budget retained
+denominators, and gold iteration after source replay rejection only.
+Pure replay and score module import introduced no torch, transformers,
+atlas.semantic or old navigation fixture loader. The audited compiler
+dependency is still exact 6ebf (no unreviewed change to its source).
+Actual main checked at preparation freeze remained 2d5ffe5.
+This is a finite CPU research checkpoint, not actual preflight or
+final independent natural-data evaluation.

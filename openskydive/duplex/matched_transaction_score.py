@@ -8,7 +8,8 @@ import json
 import math
 import re
 
-from .matched_transaction_shadow import ARMS, APPS, Attempt
+from .matched_transaction_shadow import ARMS, APPS, Attempt, TERMINATIONS
+from .matched_transaction_replay import ReplayError, verify_source_replay
 
 LABELS = frozenset(("explicit", "ambiguous", "outside", "unresolved_context"))
 GOLD_KEYS = frozenset(("episode_id", "turn_id", "source_sha256", "role", "label", "targets", "prior_turn_id",
@@ -90,7 +91,8 @@ def _attempt_record(value):
               "raw_sha256", "sealed", "sealed_sha256", "pre_gate", "native_status",
               "native_candidate_targets", "status", "reason", "targets", "plan_sha256",
               "ast_occurrences", "ast_scopes", "ast_edits", "ast_constraints",
-              "prompt_ready_ms", "decode_start_ms", "decode_end_ms", "elapsed_ms", "commit_authorized"}
+              "prompt_ready_ms", "decode_start_ms", "decode_end_ms", "elapsed_ms", "commit_authorized",
+              "current_check_total", "cancel_check_index", "transport_cancel_checks"}
     if (type(row) is not dict or set(row) != needed or row["arm"] not in ARMS
             or row["commit_authorized"] is not False or not _text(row["episode_id"])
             or not _text(row["turn_id"]) or type(row["model_called"]) is not bool
@@ -114,6 +116,27 @@ def _attempt_record(value):
                 raise ScoreError("invalid attempt content unicode") from None
             if actual is None or digest != actual:
                 raise ScoreError("attempt content hash mismatch")
+    checks, first, transport_checks = row["current_check_total"], row["cancel_check_index"], row["transport_cancel_checks"]
+    if (type(checks) is not int or checks < 1 or type(transport_checks) is not int
+            or not 0 <= transport_checks <= checks
+            or (first is not None and (type(first) is not int or not 1 <= first <= checks or row["status"] != "cancelled"))
+            or (not row["model_called"] and transport_checks != 0)):
+        raise ScoreError("invalid recorded cancellation check boundary")
+    tokens, raw, ending = row["generated_tokens"], row["raw"], row["termination"]
+    if row["prompt"] is None and row["prompt_tokens"] is not None:
+        raise ScoreError("token count without rendered prompt")
+    if row["prompt_tokens"] is not None and (type(row["prompt_tokens"]) is not int or row["prompt_tokens"] < 1):
+        raise ScoreError("invalid recorded prompt tokens")
+    if row["model_called"] and (not _text(row["prompt"]) or row["prompt_tokens"] is None):
+        raise ScoreError("model call lacks actual prompt/token evidence")
+    if ending is not None:
+        if (not row["model_called"] or type(ending) is not str or ending not in TERMINATIONS
+                or type(raw) is not str or type(tokens) is not int or tokens < 0 or (tokens == 0 and raw)):
+            raise ScoreError("invalid captured transport evidence")
+    elif raw is not None or tokens is not None or row["model_called"] and row["status"] not in ("error", "cancelled"):
+        raise ScoreError("missing captured transport output")
+    if row["sealed"] is not None and (row["arm"] != "ast" or ending != "eos"):
+        raise ScoreError("unexpected host seal without complete AST transport")
     if row["native_candidate_targets"] and (row["arm"] != "ledger" or row["native_status"] != "ready"):
         raise ScoreError("mislabelled native diagnostic candidate")
     times = [row[k] for k in ("prompt_ready_ms", "decode_start_ms", "decode_end_ms", "elapsed_ms")]
@@ -129,8 +152,8 @@ def _attempt_record(value):
         if (not 1 <= len(row["targets"]) <= 8 or type(row["plan_sha256"]) is not str
                 or re.fullmatch(r"[0-9a-f]{64}", row["plan_sha256"]) is None or not row["model_called"]):
             raise ScoreError("incomplete proposed result")
-        if row["termination"] != "eos":
-            raise ScoreError("proposed without natural EOS")
+        if row["termination"] != "eos" or not _text(row["raw"]) or row["generated_tokens"] <= 0:
+            raise ScoreError("proposed without natural EOS and actual raw evidence")
     elif (row["targets"] or row["plan_sha256"] is not None or row["ast_occurrences"]
           or row["ast_scopes"] or row["ast_edits"] or row["ast_constraints"]):
         raise ScoreError("blocked attempt contains active plan")
@@ -179,9 +202,13 @@ def validate_external_design(explicit):
         raise ScoreError("external family/link mismatch or missing independent retention annotation")
 
 
-def _pilot_design(targets):
+def _pilot_design(targets, source_count=None):
     if len(targets) != 48:
         return False
+    if len({g.mother_id for g in targets}) != 48:
+        raise ScoreError("48 target pilot not 48 distinct mothers")
+    if source_count is not None and (type(source_count) is not int or not 48 <= source_count <= 72):
+        raise ScoreError("pilot exceeds frozen total source/prerequisite budget")
     explicit = [g for g in targets if g.label == "explicit"]
     validate_external_design(explicit)
     if (Counter(g.family for g in explicit) != {"local_revision": 6, "repeat_occurrence": 6,
@@ -191,7 +218,37 @@ def _pilot_design(targets):
         raise ScoreError("48-target pre-registered pilot stratum mismatch")
     return True
 
-def score(attempts, adjudicated):
+def _validate_gold_source(gold, pairing):
+    source = {(t.episode_id, t.turn_id): t for t in pairing.sources}
+    if set(source) != set(gold):
+        raise ScoreError("adjudication does not match frozen source manifest")
+    index = {(t.episode_id, t.turn_id): i for i, t in enumerate(pairing.sources)}
+    previous = {}
+    for turn in pairing.sources:
+        key = turn.episode_id, turn.turn_id
+        g = gold[key]
+        if g.source_sha256 != turn.identity.source_sha256:
+            raise ScoreError("gold/source exact text hash mismatch")
+        link = turn.link
+        claimed = None if link is None else source.get((turn.episode_id, link.previous_turn_id))
+        earlier_claim = (claimed if claimed is not None and
+                         index[(claimed.episode_id, claimed.turn_id)] < index[key] else None)
+        expected_prior_id = earlier_claim.turn_id if earlier_claim is not None else None
+        if g.prior_turn_id != expected_prior_id:
+            raise ScoreError("gold predecessor differs from genuine frozen caller link")
+        if g.label == "explicit" and (g.family == "external_revision" or link is not None):
+            old = previous.get(turn.episode_id)
+            if (link is None or old is None or claimed != old or old.caller_id != link.predecessor_caller_id
+                    or old.session_id != link.predecessor_session_id or old.epoch != link.predecessor_epoch
+                    or old.caller_id != turn.caller_id or old.session_id != turn.session_id
+                    or turn.epoch != old.epoch + 1 or not link.submitted_at < link.invalidated_at < link.observed_at
+                    or not link.complete or link.receipt_policy != "all_pending"):
+                raise ScoreError("explicit linked gold lacks matching genuine prior caller facts")
+        previous[turn.episode_id] = turn
+
+
+def score(attempts, adjudicated, *, pairing, expected_source_manifest_sha256,
+          expected_schedule_sha256, expected_attempt_manifest_sha256, limits, renderer, registered_pilot=True):
     """All source keys/arms must be complete. No generation, model or dataset access.
 
     This returns aggregate counts only. No raw content or individual gold is
@@ -199,6 +256,18 @@ def score(attempts, adjudicated):
     are kept distinct, so an invalid generation isn't credited as linguistic
     understanding.
     """
+    # Source-only replay occurs first; adjudication has no way to influence
+    # generation, rendering, host seal, previous state or replay decisions.
+    if type(registered_pilot) is not bool:
+        raise ScoreError("invalid evaluation mode")
+    actual_rows = [_attempt_record(value) for value in attempts]
+    try:
+        replayed_rows = verify_source_replay(
+            pairing, actual_rows, expected_source_manifest_sha256=expected_source_manifest_sha256,
+            expected_schedule_sha256=expected_schedule_sha256,
+            expected_attempt_manifest_sha256=expected_attempt_manifest_sha256, limits=limits, renderer=renderer)
+    except (ReplayError, ValueError, TypeError, AttributeError, KeyError) as exc:
+        raise ScoreError("offline source replay rejected: " + str(exc)) from None
     gold = {}
     for raw in adjudicated:
         g = gold_turn(raw)
@@ -207,6 +276,7 @@ def score(attempts, adjudicated):
         gold[g.key] = g
     if not gold:
         raise ScoreError("empty adjudication")
+    _validate_gold_source(gold, pairing)
     for g in gold.values():
         if g.prior_turn_id is not None:
             parent = gold.get((g.episode_id, g.prior_turn_id))
@@ -225,8 +295,7 @@ def score(attempts, adjudicated):
             seen.add(p.key)
             p = gold[(p.episode_id, p.prior_turn_id)]
     rows = {}
-    for raw in attempts:
-        row = _attempt_record(raw)
+    for row in replayed_rows:
         key = (row["arm"], row["episode_id"], row["turn_id"])
         if key in rows or key[1:] not in gold:
             raise ScoreError("unexpected/duplicate attempt")
@@ -236,7 +305,9 @@ def score(attempts, adjudicated):
     targets = [g for g in gold.values() if g.role == "target"]
     if not targets:
         raise ScoreError("no predefined target turns")
-    eligible = _pilot_design(targets)
+    if registered_pilot and len(targets) != 48:
+        raise ScoreError("registered pilot requires all 48 target denominators")
+    eligible = _pilot_design(targets, len(gold)) if registered_pilot else False
     # The same key must be the same exact source in all arms. A source hash
     # mismatch is a stopped experiment, not merely a model miss.
     for k in gold:
@@ -342,4 +413,5 @@ def score(attempts, adjudicated):
             "paired_primary_joint_episode": paired, "paired_current_only": paired_current,
             "numeric_exploratory_gate": numeric_gate,
             "independent_structural_gate_required_separately": True,
+            "registered_pilot": registered_pilot, "source_replay_verified": True,
             "real_execution_or_safety_evidence": False}

@@ -1,0 +1,71 @@
+{
+  "schema": "listwise-developer-diagnostics.v1",
+  "source_commit": "99d322c47e1e7a86b2a64ac42cf004847c432db5",
+  "tested_base": "c0669eccf3e7462be43a60ef1473c284b0720fbb",
+  "scope": "frozen model scores on already-used development only; no threshold fit, D or blind evaluation",
+  "weighted_target_mass": {
+    "train": {
+      "gold": 109.5,
+      "null": 265.5,
+      "total_mothers": 375
+    },
+    "development": {
+      "gold": 44,
+      "null": 101,
+      "total_mothers": 145
+    }
+  },
+  "pointwise": {
+    "faithful_lists": 96,
+    "null_top1": 17,
+    "wrong_plan_top1": 58,
+    "gold_top1": 21,
+    "gold_nonnegative_margin": 48,
+    "gold_null_margin": {
+      "min": -5.619525909423828,
+      "median": -0.010975837707519531,
+      "max": 0.8544169664382935
+    },
+    "same_bag_gold_wins": [
+      78,
+      148
+    ],
+    "gold_vs_wrong_wins": [
+      488,
+      672
+    ],
+    "context_rank_both_correct": [
+      5,
+      16
+    ],
+    "commit_authorized_count": 0
+  },
+  "listwise": {
+    "faithful_lists": 96,
+    "null_top1": 96,
+    "wrong_plan_top1": 0,
+    "gold_top1": 0,
+    "gold_nonnegative_margin": 0,
+    "gold_null_margin": {
+      "min": -3.618135154247284,
+      "median": -1.6196067035198212,
+      "max": -0.8614045679569244
+    },
+    "same_bag_gold_wins": [
+      76,
+      148
+    ],
+    "gold_vs_wrong_wins": [
+      525,
+      672
+    ],
+    "context_rank_both_correct": [
+      0,
+      16
+    ],
+    "commit_authorized_count": 0
+  },
+  "model_selection": "listwise per fixed development temperature-scaled mother-weighted CE; no switch",
+  "calibration_D_consumed": false,
+  "formal_blind_consumed": false
+}

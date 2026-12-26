@@ -14,6 +14,7 @@ import torch
 
 from ..relay import APPS, BUTTONS, CLASSES
 from . import COMMANDS, Session, visual_command
+from .candidate_lane import CandidateLane
 
 # Journal stamps use six decimals in ms. Relay timeline exports three.
 ROUNDING_MS = 0.000501
@@ -188,6 +189,7 @@ def validate(journal, ticket, now_ms):
     floor = sent["at"]
     generation = counter(sent["generation"])
     for i, check in enumerate(checks):
+        require(not check.get("interrupted"), "interrupted")
         at = number(check["at"])
         require(floor <= at <= now_ms, "check_time")
         last = i == len(checks) - 1
@@ -234,9 +236,14 @@ class VerifiedMemory:
 
     Register each save at dispatch. Register each newer request, including
     stops, immediately. Use a monotonic clock relative to this run in ms.
+    Latest-only staging is deliberately lossy for concurrent receipt arrivals.
+    If saves are independent and must accumulate, await their consume result
+    before dispatching the next action (and before a dependent query). A newer
+    action/command can invalidate a valid but uncommitted receipt even when
+    the newer action later fails. Never defer genuine user cancellation for this.
     """
 
-    def __init__(self, run, model, gate, clock: Callable[[], float]):
+    def __init__(self, run, model, gate, clock: Callable[[], float], *, latest_only=False):
         require(isinstance(run, str) and run, "run")
         self.run = run
         self.clock = clock
@@ -246,19 +253,37 @@ class VerifiedMemory:
         self.ordinal = -1
         self.pending = None
         self.revision = 0
+        self._lane = CandidateLane() if latest_only else None
+
+    def _bump(self):
+        self.revision += 1
+        if self._lane is not None:
+            self._lane.invalidate()
+
+    async def close_staging(self):
+        """Stop opt-in receipt writes, invalidate queued work and wait for a running job.
+
+        This is an abort fence, not a flush of a valid pending receipt. If a final
+        accepted save must publish, await its consume result first, provided that
+        it has not been cancelled or superseded. Does not preempt a noncooperative
+        model thread or close the default memory.
+        """
+        if self._lane is not None:
+            self._bump()
+            await self._lane.close()
 
     def submit(self, version):
         require(counter(version) > self.version, "old_request")
         self.version = version
         self.pending = None
-        self.revision += 1
+        self._bump()
 
     def command(self, scores, message):
         # An explicit command takes precedence over any pending model computation.
         require(message in COMMANDS[1:], "command")
         logits = self.session.advance(scores, message)
         self.pending = None
-        self.revision += 1
+        self._bump()
         return logits
 
     def expect(self, version, ordinal, goal):
@@ -267,7 +292,7 @@ class VerifiedMemory:
         require(goal in APPS and len(goal) == 1, "goal")
         self.ordinal = ordinal
         self.pending = Ticket(self.run, version, ordinal, goal)
-        self.revision += 1
+        self._bump()
         return self.pending
 
     @torch.inference_mode()
@@ -285,12 +310,23 @@ class VerifiedMemory:
         self.pending = None
         revision = self.revision
         try:
+            if self._lane is not None and self._lane.closed:
+                return "obsolete"
+            # Terminal evidence must already be valid on delivery. Waiting must not
+            # let an initially truncated journal heal and become an eligible save.
             start = number(self.clock())
             scores = validate(journal, ticket, start)
+            if self._lane is not None and self._lane.busy:
+                if not await self._lane.wait_turn() or revision != self.revision:
+                    return "obsolete"
+                admitted = number(self.clock())
+                require(admitted >= start, "clock")
+                current = validate(journal, ticket, admitted)
+                require(torch.equal(scores, current), "changed_observation")
+                start = admitted
             # Session.advance creates new hidden tensors. It never mutates its input cache.
-            staged = await asyncio.to_thread(
-                self._candidate, copy.copy(self.session), scores
-            )
+            stage = asyncio.to_thread if self._lane is None else self._lane.run
+            staged = await stage(self._candidate, copy.copy(self.session), scores)
             if revision != self.revision:
                 return "obsolete"
             end = number(self.clock())
@@ -303,5 +339,5 @@ class VerifiedMemory:
             return "malformed"
         # No suspension between the final lifetime check and publishing the new state.
         self.session = staged
-        self.revision += 1
+        self._bump()
         return "committed"

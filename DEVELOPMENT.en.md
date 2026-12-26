@@ -8,6 +8,7 @@ For the current release, start with the [Relay and Atlas setup guide](./docs/REP
 
 | Stage | Source Path | Reports & Replays | Summary |
 |---|---|---|---|
+| Flow · Research | [Video and timing](./openskydive/flow/) | [Capture](./research/FLOW.en.md) · [Timestamps](./research/FLOW_CLOCK.en.md) · [Memory and clocks](./research/FLOW_TIME.en.md) | Isolated change recognition, queuing and elapsed time. Independent of the default action policy. |
 | 15 · Decoding | [Opt-in CUDA Graphs](./openskydive/fastdecode/) | [Language and browser trials](./research/FASTDECODE.en.md) | 82 inputs × 4 arms, 640 formal browser trials. First action with two graphs and streaming took about 36 ms, above 30 ms. |
 | 15 · Duplex | [Scheduler](./openskydive/duplex/) · [Browser evaluation](./openskydive/paired/) | [Review](./research/DUPLEX.en.md) · [Paired trials](./research/PAIRED.en.md) | 448 fixed, 192 held-out and 256 language trials in the isolated browser. Separate transient probes. V3 missed repetitions and abstained; defaults unchanged. |
 | 14 · Relay | [openskydive/relay](./openskydive/relay/) | [RELAY.en.md](./research/RELAY.en.md) · [Replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip) | Concurrent visual processing, plan updates and learned action verification |

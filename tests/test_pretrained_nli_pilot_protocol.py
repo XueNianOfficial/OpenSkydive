@@ -74,7 +74,10 @@ def structural_fixture():
                 plans[x] = ["same_bag_order"]
             if r["family"] in p.REPEAT_FAMILIES:
                 plans[g + (g[0],)] = ["multiplicity"]
-                plans[g[1:]] = ["group_count"]
+                if r["family"] == "EXPLICIT_GROUP_REPEAT":
+                    plans[g[2:]] = ["group_count"]
+                else:
+                    plans[g[1:]] = ["multiplicity"]
         for n in (1, 2, 3):
             for x in product(p.APP_NAMES, repeat=n):
                 if len(plans) == 8:
@@ -183,3 +186,71 @@ def test_synthetic_scores_strict_ties_and_shuffle():
     assert tied["variant_metrics"]["faithful"]["strict_gold_top1"] == 23
     assert tied["variant_metrics"]["faithful"]["ties"] == 1
     assert tied["offline_rank_invariant"]
+
+@pytest.mark.parametrize("gold", [
+    ["notepad", "notes", "notepad", "notes"],
+    ["files", "notepad", "notes", "notepad", "notes", "calc"],
+    ["files", "notepad", "notes", "calc", "notepad", "notes", "calc", "calendar"],
+    ["notepad", "notes", "calc", "files", "notepad", "notes", "calc", "files"],
+])
+def test_group_repeat_accepts_adjacent_subblock_and_original_periodic_shapes(gold):
+    raw, _ = structural_fixture()
+    row = next(r for r in raw["rows"] if r["family"] == "EXPLICIT_GROUP_REPEAT")
+    row["gold"] = gold
+    p.validate_raw(raw)
+
+
+@pytest.mark.parametrize("gold", [
+    ["notepad", "notepad", "notepad", "notepad"],
+    ["files", "notepad", "notes", "calc", "notepad", "notes", "calendar"],
+    ["notepad", "notes", "notes", "notepad"],
+    ["files", "notepad", "notes", "notepad", "notes", "calc", "mail", "settings", "terminal"],
+])
+def test_group_repeat_rejects_single_target_gapped_reversed_and_overlong(gold):
+    raw, _ = structural_fixture()
+    row = next(r for r in raw["rows"] if r["family"] == "EXPLICIT_GROUP_REPEAT")
+    row["gold"] = gold
+    with pytest.raises(ValueError):
+        p.validate_raw(raw)
+
+
+def test_group_count_tag_still_checks_changed_multiplicity_with_prefix_suffix():
+    g = ("files", "notepad", "notes", "notepad", "notes", "calc")
+    fewer = ["files", "notepad", "notes", "calc"]
+    wrong = [{"plan": fewer, "tags": ["group_count"]}] + [
+        {"plan": [a], "tags": ["filler"]} for a in list(p.APP_NAMES)[:7]
+    ]
+    p.validate_wrong(wrong, g)
+    # A changed singleton outside the repeated block is not an actual count change.
+    tagged_unrelated = deepcopy(wrong)
+    tagged_unrelated[0]["plan"] = ["calendar", "notepad", "notes", "notepad", "notes", "calc"]
+    with pytest.raises(ValueError):
+        p.validate_wrong(tagged_unrelated, g)
+
+
+def test_group_count_exact_round_change_with_surroundings():
+    g = ("files", "notepad", "notes", "notepad", "notes", "calc")
+    assert p.group_count_difference(g, ("files", "notepad", "notes", "calc"))
+    assert p.group_count_difference(g, ("files", "notepad", "notes", "notepad", "notes", "notepad", "notes", "calc"))
+    # A single repeated target deletion would have satisfied the old generic count check.
+    one_target_deleted = ("files", "notes", "notepad", "notes", "calc")
+    assert p.count_difference(g, one_target_deleted)
+    assert not p.group_count_difference(g, one_target_deleted)
+    # Removing a round but moving the unrelated prefix is not the same change.
+    assert not p.group_count_difference(g, ("notepad", "notes", "files", "calc"))
+    assert not p.group_count_difference(("notepad", "notepad", "notes"), ("notepad", "notes"))
+    assert not p.group_count_difference(g, ("files", "calc"))
+
+
+def test_group_count_tag_rejects_generic_multiplicity_but_multiplicity_unchanged():
+    g = ("files", "notepad", "notes", "notepad", "notes", "calc")
+    wrong = [{"plan": ["files", "notes", "notepad", "notes", "calc"], "tags": ["group_count"]}] + [
+        {"plan": [a], "tags": ["filler"]} for a in list(p.APP_NAMES)[:7]
+    ]
+    with pytest.raises(ValueError):
+        p.validate_wrong(wrong, g)
+    wrong[0]["tags"] = ["multiplicity"]
+    p.validate_wrong(wrong, g)
+    wrong[0]["tags"] = ["group_count"]
+    with pytest.raises(ValueError):
+        p.validate_wrong(wrong, None)

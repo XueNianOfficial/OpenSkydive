@@ -68,8 +68,12 @@ Each group is unique except the two predeclared pairs per author.
 
 The order and local/group repetition explicit families must involve >=2
 different apps. Local/group repetition has a repeated target; the group
-family is a complete repeated ordered group of length 2, 3 or 4,
-repeated at least twice within the 8-action bound. Exclusion/local
+family contains a contiguous ordered block of length 2, 3 or 4 with
+at least two distinct target apps, repeated adjacently at least twice
+within the 8-action complete-plan bound. Other explicit prefix/suffix
+steps are allowed; a whole-plan periodic group remains valid.
+This is the transparent pre-inference schema amendment documented in
+the adjacent amendment note, not a changed language label. Exclusion/local
 revision/external revision still have a uniquely recoverable final plan.
 The context-valid ambiguous scope and context-valid outside content
 rows are intentional, as is the context-valid unresolved insufficient
@@ -194,7 +198,15 @@ sources: change order with exactly the same multiset, change repeated
 multiplicity or whole-group multiplicity, omit/add action, use revoked
 or excluded choice. Assign suitable diagnostic tags; count tags
 require an actual differing repeated-app count, not merely another
-unrelated app. Same-bag stratum is computed from actual multiset
+unrelated app. A group_count tag additionally requires the candidate
+to be a structural match for changing an adjacent repeated multi-app
+block of length 2..4 and r>=2 rounds to exactly r-1 or r+1, preserving
+all surrounding prefix/suffix steps and the 1..8 action bound.
+Without a unique gold it cannot carry this tag. The independent
+evaluator separately records the actual intended repeat-block identity
+from the raw request; structural compatibility alone does not prove
+that identity. A single-target multiplicity change is not group_count.
+Same-bag stratum is computed from actual multiset
 equality, not the supplied tag. Independent evaluator confirms
 mutation validity and that wrong probes cannot be alternative unique
 gold. Tags and raw labels are never model features.

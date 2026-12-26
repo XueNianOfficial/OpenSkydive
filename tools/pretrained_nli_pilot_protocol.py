@@ -178,8 +178,11 @@ def validate_raw(raw):
             if f in REPEAT_FAMILIES:
                 insist(max(Counter(g).values()) >= 2, "Repeat gold lacks multiplicity")
             if f == "EXPLICIT_GROUP_REPEAT":
-                insist(any(len(g) % n == 0 and len(g) // n >= 2 and g == g[:n] * (len(g) // n)
-                           and len(set(g[:n])) >= 2 for n in (2, 3, 4)), "Group repeat gold is not ordered group repetition")
+                # A distinct-target group may repeat inside an otherwise longer complete plan.
+                insist(any(len(set(g[start:start + n])) >= 2
+                           and g[start:start + n] == g[start + n:start + 2 * n]
+                           for n in (2, 3, 4) for start in range(len(g) - 2 * n + 1)),
+                       "Group repeat gold lacks adjacent repeated multi-target block")
         else:
             insist(row["gold"] is None, "Nonexplicit source cannot have a unique complete gold")
         indexed[rid] = row
@@ -228,6 +231,24 @@ def count_difference(g, p):
     return any(a[v] != b[v] and max(a[v], b[v]) > 1 for v in set(a) | set(b))
 
 
+def group_count_difference(g, p):
+    """Structural compatibility only; an independent reviewer identifies the intended block."""
+    for n in (2, 3, 4):
+        for start in range(len(g) - 2 * n + 1):
+            block = g[start:start + n]
+            if len(set(block)) < 2:
+                continue
+            for rounds in range(2, (len(g) - start) // n + 1):
+                end = start + rounds * n
+                if g[start:end] != block * rounds:
+                    break
+                for changed in (rounds - 1, rounds + 1):
+                    revised = g[:start] + block * changed + g[end:]
+                    if 1 <= len(revised) <= 8 and revised == p:
+                        return True
+    return False
+
+
 def validate_wrong(value, g):
     insist(type(value) is list and len(value) == 8, "Expected exactly eight wrong candidates")
     out = {}
@@ -240,6 +261,9 @@ def validate_wrong(value, g):
                 insist(Counter(g) == Counter(p), "Incorrect same-bag diagnostic tag")
             if {"multiplicity", "group_count"}.intersection(tags):
                 insist(Counter(g) != Counter(p) and count_difference(g, p), "Incorrect count diagnostic tag")
+        if "group_count" in tags:
+            insist(g is not None and group_count_difference(g, p),
+                   "Group-count tag lacks adjacent multi-target block +/- one round with unchanged surroundings")
         out[p] = tags
     return out
 

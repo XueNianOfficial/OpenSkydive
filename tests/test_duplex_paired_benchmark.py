@@ -23,7 +23,9 @@ def manifest():
         "schema": SCHEMA, "evidence_label": "synthetic", "controls": controls,
         "pairs": [
             {"pair_id": i, "layout": layout, "direction": d, "order": order,
-             "prompt_sha256": h("prompt-" + d), "start_scene_sha256": h(f"scene-{i}")}
+             "prompt_sha256": h("prompt-" + d),
+             "start_scene_sha256": h((layout, 0 if d == "F" else 1)),
+             "goal_scene_sha256": h((layout, 1 if d == "F" else 0))}
             for i, (layout, d, order) in enumerate(SCHEDULE, 1)
         ],
     }
@@ -41,7 +43,7 @@ def trial(m, p, arm, visible=1_000_000, terminal="completed"):
          "page": initial, "visual_receipt_sha256": h(f"visual:{i}:{arm}:1")},
         {"seq": 2, "capture_start_us": visible - 30_000, "source_us": visible - 20_000,
          "capture_end_us": visible - 10_000, "ready_us": visible, **owned,
-         "rgb_sha256": h(f"result:{i}:{arm}"), "scene_sha256": h(f"goal:{i}"),
+         "rgb_sha256": h(f"result:{i}:{arm}"), "scene_sha256": p["goal_scene_sha256"],
          "page": 1 - initial, "visual_receipt_sha256": h(f"visual:{i}:{arm}:2")},
     ]
     return {
@@ -49,6 +51,7 @@ def trial(m, p, arm, visible=1_000_000, terminal="completed"):
         "prompt_sha256": p["prompt_sha256"], "reset_scene_sha256": p["start_scene_sha256"],
         "mode_sha256": m["controls"]["serial" if arm == "A" else "duplex"],
         "audit": {"owned_scope": True, "policy_isolated": True, "trace_complete": True,
+                  "source_clock_verified": True, "non_target_state_unchanged": True,
                   "receipt_sha256": h(f"audit:{i}:{arm}")},
         "terminal": {"reason": terminal, "at_us": DEADLINE_US if terminal == "deadline"
                      else min(DEADLINE_US, visible + 1_000)},
@@ -90,13 +93,18 @@ def test_schedule_and_visible_latencies_on_all_synthetic_trials():
     d = ledger()
     s = get(d)
     assert s["evidence_scope"] == "offline_ledger_only_unverified_producers"
-    assert s["gpu_overlap"] == "not_measured"
+    assert s["observation_basis"] == "policy_capture_readiness"
+    assert s["independent_user_visible_latency"] == "not_measured_mode_agnostic_observer_required"
+    assert s["gpu_overlap"] == s["host_overlap"] == "not_measured"
+    assert s["session_complete"] and s["comparison_scope"] == "descriptive_complete_pilot"
     assert s["per_arm"]["A"]["strict"] == s["per_arm"]["B"]["eventual"] == 8
     assert [(r["layout"], r["direction"], r["order"]) for r in s["pairs"]] == list(SCHEDULE)
     assert s["paired_capped"] == {"planned_pairs": 8, "both_scored_pairs": 8,
                                   "median_B_minus_A_us": -200_000}
+    assert s["paired_visible_capped"] == s["paired_capped"]
+    assert s["per_arm"]["A"]["observed_visible"] == 8
     assert s["pairs"][0]["A"]["observed_correct_visible_us"] == 1_000_000
-    assert d["records"][0]["terminal"]["at_us"] == 1_001_000  # not used as latency
+    assert s["pairs"][0]["A"]["terminal_us"] == 1_001_000  # separate from visible latency
 
 
 @pytest.mark.parametrize("t,expected", [(STRICT_US, Outcome.STRICT), (STRICT_US + 1, Outcome.EVENTUAL),
@@ -116,6 +124,10 @@ def test_timeout_retains_observed_effect_without_inflating_completion():
     assert b["outcome"] == Outcome.TIMEOUT and b["observed_correct_visible_us"] == 500_000
     assert not b["eventual"] and b["capped_us"] == DEADLINE_US
     assert s["paired_capped"]["median_B_minus_A_us"] == 11_000_000
+    assert b["visible_capped_us"] == 500_000
+    assert s["paired_visible_capped"]["median_B_minus_A_us"] == -500_000
+    assert s["per_arm"]["B"]["observed_visible"] == 1
+    assert not s["session_complete"] and s["comparison_scope"] == "partial_diagnostic_only"
     assert s["per_arm"]["B"]["attempted"] == 1 and s["per_arm"]["B"]["outcomes"]["not_run"] == 7
 
 
@@ -161,6 +173,10 @@ def test_timeout_with_no_action_is_measured_but_not_a_success():
     (lambda r: r["transitions"][0].update(at_us=100_000), "no matching"),
     (lambda r: r["frames"][0].update(page=False), "invalid independent"),
     (lambda r: r["audit"].update(trace_complete=False), "incomplete trace"),
+    (lambda r: r["audit"].update(source_clock_verified=False), "source clock/order"),
+    (lambda r: r["audit"].update(non_target_state_unchanged=False), "non-target"),
+    (lambda r: r["frames"][1].update(scene_sha256=h("corrupt other control"),
+                                     rgb_sha256=h("wrong full layout")), "unexpected semantic"),
     (lambda r: r.update(reset_scene_sha256=h("wrong reset")), "unmatched"),
     (lambda r: r.update(mode_sha256=h("wrong mode")), "wrong mode"),
 ])
@@ -183,6 +199,58 @@ def test_newer_scene_and_regressing_rgb_read_invalidate_old_action():
     assert "regressed" in invalid(regress)
 
 
+@pytest.mark.parametrize("source", [70_000, 200_000])
+def test_delayed_delivery_cannot_hide_pre_action_or_tied_changed_source(source):
+    def change(r):
+        new = copy.deepcopy(r["frames"][1])
+        new.update(seq=2, capture_start_us=source - 10_000, source_us=source,
+                   capture_end_us=source + 10_000, ready_us=220_000,
+                   page=r["frames"][0]["page"], visual_receipt_sha256=h("delayed-independent"))
+        r["frames"][1]["seq"] = 3
+        r["frames"].insert(1, new)
+        # Source precedes/ties emission, but the newly changed scene isn't delivered until after it.
+    assert "stale/changed" in invalid(change)
+
+
+@pytest.mark.parametrize("same_scene,source", [(True, 70_000), (False, 210_000)])
+def test_delayed_same_scene_or_genuinely_post_action_source_not_false_stale(same_scene, source):
+    d = ledger(1)
+    r = d["records"][0]
+    scene = r["frames"][0] if same_scene else r["frames"][1]
+    new = copy.deepcopy(scene)
+    new.update(seq=2, capture_start_us=source - 10_000, source_us=source,
+               capture_end_us=source + 5_000, ready_us=220_000,
+               page=r["frames"][0]["page"] if same_scene else None,
+               scene_sha256=r["frames"][0]["scene_sha256"] if same_scene else h("intermediate"),
+               visual_receipt_sha256=h("independent-late"))
+    r["frames"][1]["seq"] = 3
+    r["frames"].insert(1, new)
+    assert get(d)["pairs"][0]["A"]["outcome"] == Outcome.STRICT
+
+
+def test_full_expected_goal_must_remain_stable_after_first_proof():
+    def corrupt_later(r):
+        frame = copy.deepcopy(r["frames"][1])
+        frame.update(seq=3, capture_start_us=1_000_100, source_us=1_000_200,
+                     capture_end_us=1_000_300, ready_us=1_000_400,
+                     scene_sha256=h("later other-control mutation"), rgb_sha256=h("later corrupted"),
+                     visual_receipt_sha256=h("later visual"))
+        r["frames"].append(frame)
+    # With the page bit still at goal but semantic state corrupted, this is invalid.
+    assert "unexpected semantic" in invalid(corrupt_later)
+    def obscured_later(r):
+        corrupt_later(r)
+        r["frames"][-1]["page"] = None
+    assert "contradicted" in invalid(obscured_later)
+
+
+def test_goal_frozen_as_complementary_layout_semantic_state():
+    d = ledger(1)
+    d["manifest"]["pairs"][0]["goal_scene_sha256"] = h("unmatched goal")
+    with pytest.raises(ContractError, match="complementary"):
+        get(d)
+
+
 def test_abort_not_run_and_no_capped_pair():
     d = ledger(2)
     r = d["records"][1]
@@ -193,7 +261,8 @@ def test_abort_not_run_and_no_capped_pair():
     s = get(d)
     assert s["pairs"][0]["B"]["outcome"] == Outcome.INTERRUPTED
     assert s["pairs"][1]["B"]["outcome"] == Outcome.NOT_RUN
-    assert s["paired_capped"]["both_scored_pairs"] == 0
+    assert s["paired_capped"]["both_scored_pairs"] == s["paired_visible_capped"]["both_scored_pairs"] == 0
+    assert not s["session_complete"] and s["comparison_scope"] == "partial_diagnostic_only"
     assert s["per_arm"]["A"]["strict"] == 1
 
 

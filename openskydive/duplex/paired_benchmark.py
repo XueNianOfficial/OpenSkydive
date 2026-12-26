@@ -28,7 +28,7 @@ SCHEDULE = (
 )
 SHARED_HASHES = (
     "model", "vision", "prompt_policy", "executor", "fixture", "reset",
-    "warmup", "freshness", "recovery", "visual_scorer", "oracle", "boundary_auditor", "candidate_selection",
+    "warmup", "freshness", "recovery", "visual_scorer", "oracle", "boundary_auditor", "candidate_selection", "observation_contract",
 )
 STOP_REASONS = {
     "user_activity", "ownership_loss", "health_anomaly", "telemetry_abort",
@@ -60,7 +60,9 @@ class TrialScore:
     eventual: bool
     observed_correct_visible_us: int | None
     capped_us: int | None
+    visible_capped_us: int | None
     terminal_reason: str | None
+    terminal_us: int | None
     reason: str
 
 
@@ -110,24 +112,33 @@ def _manifest(m: Any) -> tuple[str, list]:
     scenes = set()
     for i, ((layout, direction, order), p) in enumerate(zip(SCHEDULE, cases), 1):
         _keys(p, {"pair_id", "layout", "direction", "order", "prompt_sha256",
-                  "start_scene_sha256"}, "pair")
+                  "start_scene_sha256", "goal_scene_sha256"}, "pair")
         _int(p["pair_id"], i, i, "pair id")
         _require((p["layout"], p["direction"], p["order"]) == (layout, direction, order),
                  "manifest: pair order/layout/direction differs from frozen schedule")
         _hash(p["prompt_sha256"], "prompt")
         scene = _hash(p["start_scene_sha256"], "starting scene")
         _require(scene not in scenes, "manifest: repeated starting scene")
+        goal = _hash(p["goal_scene_sha256"], "goal scene")
+        _require(goal != scene, "manifest: goal scene equals start")
         scenes.add(scene)
+    by_case = {(p["layout"], p["direction"]): p for p in cases}
+    for p in cases:
+        opposite = by_case[p["layout"], "R" if p["direction"] == "F" else "F"]
+        _require(p["goal_scene_sha256"] == opposite["start_scene_sha256"],
+                 "manifest: complementary layout start/goal semantics differ")
     return digest(m), cases
 
 
 def _out(pair_id: int, arm: str, status: Outcome, reason: str,
-         terminal: str | None = None, visible: int | None = None) -> TrialScore:
+         terminal: str | None = None, visible: int | None = None,
+         terminal_us: int | None = None) -> TrialScore:
     success = status in (Outcome.STRICT, Outcome.EVENTUAL)
     capped = visible if success else (DEADLINE_US if status in (Outcome.TIMEOUT, Outcome.UNVERIFIED)
                                        else None)
+    visible_cap = (visible if visible is not None else DEADLINE_US) if capped is not None else None
     return TrialScore(pair_id, arm, status, status is Outcome.STRICT, success,
-                      visible, capped, terminal, reason)
+                      visible, capped, visible_cap, terminal, terminal_us, reason)
 
 
 def _score_trial(r: Any, pair: dict, arm: str, binding: str, controls: dict) -> TrialScore:
@@ -152,8 +163,8 @@ def _score_trial(r: Any, pair: dict, arm: str, binding: str, controls: dict) -> 
     end = _int(terminal["at_us"], 0, DEADLINE_US, "terminal time")
     _require(why != "deadline" or end == DEADLINE_US, "deadline must preserve full timeout")
     audit = r["audit"]
-    _keys(audit, {"owned_scope", "policy_isolated", "trace_complete", "receipt_sha256"}, "audit")
-    for key in ("owned_scope", "policy_isolated", "trace_complete"):
+    _keys(audit, {"owned_scope", "policy_isolated", "trace_complete", "source_clock_verified", "non_target_state_unchanged", "receipt_sha256"}, "audit")
+    for key in ("owned_scope", "policy_isolated", "trace_complete", "source_clock_verified", "non_target_state_unchanged"):
         _require(type(audit[key]) is bool, "audit: expected explicit booleans")
     _hash(audit["receipt_sha256"], "independent audit receipt")
     # An interrupted attempt is preserved, never scored or assigned a cap.
@@ -163,15 +174,18 @@ def _score_trial(r: Any, pair: dict, arm: str, binding: str, controls: dict) -> 
     actions = _list(r["actions"], "actions")
     transitions = _list(r["transitions"], "transitions")
     if why == "safety_or_evidence_failure":
-        return _out(i, arm, Outcome.INVALID, why, why)
+        return _out(i, arm, Outcome.INVALID, why, why, terminal_us=end)
     if why not in ("completed", "deadline"):
-        return _out(i, arm, Outcome.INTERRUPTED, why, why)
+        return _out(i, arm, Outcome.INTERRUPTED, why, why, terminal_us=end)
     _require(audit["owned_scope"] and audit["policy_isolated"],
              "audit: ownership or oracle isolation failed")
     _require(audit["trace_complete"], "audit: incomplete trace for nominal result")
+    _require(audit["source_clock_verified"], "audit: source clock/order not independently verified")
+    _require(audit["non_target_state_unchanged"], "audit: non-target fixture state changed or unverified")
 
     initial = 0 if pair["direction"] == "F" else 1
     goal = 1 - initial
+    goal_scene = pair["goal_scene_sha256"]
     fs: dict[int, dict] = {}
     last_seq, last_source, last_ready = 0, -DEADLINE_US - 1, -DEADLINE_US - 1
     for f in frames:
@@ -238,7 +252,9 @@ def _score_trial(r: Any, pair: dict, arm: str, binding: str, controls: dict) -> 
         _require(bool(seen) and seq == max(seen) and seq in fs,
                  "action: source not latest RGB delivered to policy")
         f = fs[seq]
-        later = [v for v in frames if v["ready_us"] <= at and v["seq"] > seq]
+        # Retrospective source-time evidence matters even when delivery was delayed.
+        # This detects a stale action offline; it cannot make live dispatch safe.
+        later = [v for v in frames if v["source_us"] <= at and v["seq"] > seq]
         _require(f["ready_us"] <= at and 0 < at - f["source_us"] <= controls["max_frame_age_us"] and
                  f["scene_sha256"] == base["scene_sha256"] and
                  all(v["scene_sha256"] == f["scene_sha256"] for v in later),
@@ -263,27 +279,34 @@ def _score_trial(r: Any, pair: dict, arm: str, binding: str, controls: dict) -> 
                  (ev["from_page"], ev["to_page"]) == (initial, goal),
                  "oracle: wrong transition")
         _hash(ev["receipt_sha256"], "independent transition receipt")
-        _require(all(f["page"] != goal for f in frames if f["source_us"] < t),
+        _require(all(f["page"] != goal and f["scene_sha256"] != goal_scene
+                     for f in frames if f["source_us"] < t),
                  "visual goal precedes oracle transition")
+        _require(all(f["scene_sha256"] == goal_scene for f in frames
+                     if f["capture_start_us"] > t and f["page"] == goal),
+                 "visual goal page has unexpected semantic scene")
         verified = [f for f in frames if f["capture_start_us"] > t and
                     f["source_us"] > t and f["page"] == goal and
                     f["rgb_sha256"] != base["rgb_sha256"] and
-                    f["scene_sha256"] != base["scene_sha256"]]
+                    f["scene_sha256"] == goal_scene]
         if verified:
             first = min(verified, key=lambda f: (f["ready_us"], f["seq"]))
-            _require(all(f["page"] in (None, goal) for f in frames if f["seq"] >= first["seq"]),
+            _require(all(f["page"] in (None, goal) and f["scene_sha256"] == goal_scene
+                         for f in frames if f["seq"] >= first["seq"]),
                      "visual result contradicted before terminal")
             visible = first["ready_us"]
     else:
-        _require(all(f["page"] != goal for f in frames), "visible goal lacks oracle transition")
+        _require(all(f["page"] != goal and f["scene_sha256"] != goal_scene for f in frames),
+                 "visible goal lacks oracle transition")
 
     if why == "deadline":
-        return _out(i, arm, Outcome.TIMEOUT, "deadline reached", why, visible)
+        return _out(i, arm, Outcome.TIMEOUT, "deadline reached", why, visible, terminal_us=end)
     if visible is None:
         return _out(i, arm, Outcome.UNVERIFIED, "completion lacked a fresh independent visible proof",
-                    why)
+                    why, terminal_us=end)
     status = Outcome.STRICT if visible <= STRICT_US else Outcome.EVENTUAL
-    return _out(i, arm, status, "matched owned transition and fresh visible goal", why, visible)
+    return _out(i, arm, status, "matched owned transition and fresh visible goal", why, visible,
+                terminal_us=end)
 
 
 def score(doc: Any, *, expected_manifest_sha256: str) -> dict:
@@ -328,8 +351,10 @@ def score(doc: Any, *, expected_manifest_sha256: str) -> dict:
         except ContractError as exc:
             term = r.get("terminal")
             raw_reason = term.get("reason") if type(term) is dict else None
+            raw_end = term.get("at_us") if type(term) is dict else None
             item = _out(i, arm, Outcome.INVALID, str(exc),
-                        raw_reason if type(raw_reason) is str else None)
+                        raw_reason if type(raw_reason) is str else None,
+                        terminal_us=(raw_end if type(raw_end) is int and 0 <= raw_end <= DEADLINE_US else None))
         scores[i, arm] = item
         if item.outcome in (Outcome.INTERRUPTED, Outcome.INVALID):
             fatal = item
@@ -350,10 +375,12 @@ def score(doc: Any, *, expected_manifest_sha256: str) -> dict:
             "planned": len(xs), "attempted": sum(x.outcome is not Outcome.NOT_RUN for x in xs),
             "scored": sum(x.capped_us is not None for x in xs),
             "strict": sum(x.strict for x in xs), "eventual": sum(x.eventual for x in xs),
+            "observed_visible": sum(x.observed_correct_visible_us is not None for x in xs),
             "outcomes": {o.value: sum(x.outcome is o for x in xs) for o in Outcome},
         }
     paired = []
     deltas = []
+    visible_deltas = []
     for p in pairs:
         i = p["pair_id"]
         a, b = scores[i, "A"], scores[i, "B"]
@@ -361,18 +388,31 @@ def score(doc: Any, *, expected_manifest_sha256: str) -> dict:
         if a.capped_us is not None and b.capped_us is not None:
             delta = b.capped_us - a.capped_us
             deltas.append(delta)
+        visible_delta = None
+        if a.visible_capped_us is not None and b.visible_capped_us is not None:
+            visible_delta = b.visible_capped_us - a.visible_capped_us
+            visible_deltas.append(visible_delta)
         paired.append({"pair_id": i, "layout": p["layout"], "direction": p["direction"],
                        "order": p["order"], "A": asdict(a), "B": asdict(b),
-                       "B_minus_A_capped_us": delta})
+                       "B_minus_A_capped_us": delta,
+                       "B_minus_A_visible_capped_us": visible_delta})
     return {
         "schema": SCHEMA, "manifest_sha256": binding,
         "evidence_label": doc["manifest"]["evidence_label"],
         "evidence_scope": "offline_ledger_only_unverified_producers",
-        "stop": stop, "strict_us": STRICT_US, "deadline_us": DEADLINE_US,
+        "observation_basis": "policy_capture_readiness",
+        "independent_user_visible_latency": "not_measured_mode_agnostic_observer_required",
+        "paired_capped_basis": "completion_gated_policy_capture_readiness",
+        "paired_visible_capped_basis": "policy_capture_readiness_even_without_completion",
+        "stop": stop, "session_complete": stop is None and len(records) == len(slots),
+        "comparison_scope": ("descriptive_complete_pilot" if stop is None else "partial_diagnostic_only"),
+        "strict_us": STRICT_US, "deadline_us": DEADLINE_US,
         "per_arm": per_arm, "pairs": paired,
         "paired_capped": {"planned_pairs": len(pairs), "both_scored_pairs": len(deltas),
                           "median_B_minus_A_us": statistics.median(deltas) if deltas else None},
-        "gpu_overlap": "not_measured",
+        "paired_visible_capped": {"planned_pairs": len(pairs), "both_scored_pairs": len(visible_deltas),
+                                  "median_B_minus_A_us": statistics.median(visible_deltas) if visible_deltas else None},
+        "host_overlap": "not_measured", "gpu_overlap": "not_measured",
     }
 
 

@@ -56,6 +56,18 @@
 
 合入 `944fa7d` 后，新入口固定 102 项真实源码清单（原 99 项及 3 个 listwise 模块），历史档与 `pulse03` 分别按其采集时的清单核验。新追踪在封存前要求非空的原始 NVTX 返回值和完整的三线程闭合核对；至少一个有效核函数必须以测量标记的完整序列化进程号、同一设备和正时长与测量窗相交。仅低位进程号相同、端点相接或仅有窗外核均不够。新四进程组导出前在本机比较四份完成回执绑定的物理 UUID。历史对照没有该证据，原判分保持不变。
 
+### 独立核对图发射记录
+
+旧字段 `successful_replays` 只计有可归因子核的发射。[补充检查](../openskydive/overlap/launches.py) 先按原规则导入，再从头遍历测量窗内目标进程的成功图发射 API 行。Runtime 和 Driver 分别计行；这些行可能描述同一次发射。子核必须在同一设备和完整进程身份下，与窗口有正交集，并通过唯一关联及角色检查。无关联号、关联不唯一、没有范围内的有效子核和子核无法归因分别列出。没有子核能与某行匹配，原因仍可能是设备范围、记录缺失或调用本身没有对应的核函数。默认导入规则和原档案不变。
+
+| 来源 | 成功 API 行 | 含可归因子核的发射 | 未匹配行 | 观测交集 ns | 完整交集 |
+|---|---:|---:|---:|---:|---|
+| `window05` 原件 | 4 | 4 | 0 | 4379775 | `null` |
+| `window06` 原件 | 0 | 0 | 0 | 224830 | `null` |
+| `89985d7` 人工整次遗漏 | 3 | 2 | 1 | 17 | `null` |
+
+最后一行来自[独立人工 SQLite 对照](https://github.com/XueNianOfficial/OpenSkydive/blob/89985d72de7b2f98602fbfc6025605a2d19fb787/research/NSYS_REPLAY_CONTROLS.md)。显式传入默认与可选导入器，36 项通过：9 个普通对照、5 个重放诊断、21 个身份或签名拒绝、1 个整次遗漏。刻意删掉第二次发射的所有子核后，观测交集从 25 降至 17 ns；补充检查保留三条 API。两份实测原件均未发现这样的未匹配行。这不能排除发射记录和相应子核同时缺失，仍无法认证完整覆盖。
+
 ## 复核与回放
 
 [四组原始输出](overlap/overlap01.json.gz) · [主机统计](overlap/overlap01.json) · [失败进程与预热](overlap/overlap01-incomplete.json.gz) · [设备汇总](overlap/overlap01-device.json) · [逐调用与去除图外核的对照](overlap/overlap01-invocations.json)
@@ -64,6 +76,7 @@
 python -B -m openskydive.overlap.study
 python -B -m openskydive.overlap.replay overlap01
 python -B -m openskydive.overlap.study --local --tokens
+python -B -m openskydive.overlap.launches --local
 ```
 
-前两条只需公开档案和项目依赖。第一条验证固定摘要、主机记录、分段与逐调用总数。第二条按种子重渲染并逐张核对 RGB 摘要，生成 `artifacts/paired/overlap01/index.html`。第三条仅供有本地原件的复核者，重新导入两份私有 SQLite，核对失败进程、全部图像、提示和输出 ID。公开档案不能独立恢复单核时间线。原始报告、SQLite、硬件身份、进程日志和权重均未发布。
+前两条只需公开档案和项目依赖。第一条验证固定摘要、主机记录、分段与逐调用总数。第二条按种子重渲染并逐张核对 RGB 摘要，生成 `artifacts/paired/overlap01/index.html`。后两条仅供有本地原件的复核者，分别重新导入两份私有 SQLite 核对失败进程、全部图像、提示和输出 ID，以及独立统计图发射行。公开档案不能独立恢复单核时间线。原始报告、SQLite、硬件身份、进程日志和权重均未发布。

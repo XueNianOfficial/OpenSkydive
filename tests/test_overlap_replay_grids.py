@@ -8,6 +8,7 @@ import pytest
 from openskydive.duplex import nsys_overlap as nsys
 from openskydive.duplex.device_overlap_audit import sha256
 from openskydive.overlap.bins import census
+from openskydive.overlap.launches import launch_census
 from openskydive.overlap.segments import by_invocation
 
 PID = (1 << 56) | (61 << 24)
@@ -195,3 +196,100 @@ def test_replay_does_not_ignore_ambiguous_or_conflicting_execution(mutation):
 def test_missing_graph_attestations_cannot_use_replay_mode(key, value):
     with pytest.raises(ValueError, match="requires node-level"):
         nsys.audit_sqlite(*synthetic(**{key: value}), replay_grids=True)
+
+
+def test_missing_launch_is_visible_without_changing_frozen_importer():
+    raw, meta = synthetic(
+        f"""
+        INSERT INTO NVTX_EVENTS VALUES(130,155,{Q},59,0,'openskydive.qwen.graph',NULL);
+        INSERT INTO {A} VALUES(131,152,{Q},4,1,0);
+        """,
+        complete=False,
+        lost_records=None,
+    )
+    with pytest.raises(ValueError, match="duplicate scoped grid ID"):
+        launch_census(raw, meta)
+    before = nsys.audit_sqlite(raw, meta, replay_grids=True)
+    assert before["observed_attributed_intersection_ns"] == 36
+    assert before["kernel_intersection_ns"] is None
+    assert "record_loss_unknown" in before["import_conditions_missing"]
+    assert launch_census(raw, meta, replay_grids=True) == {
+        "successful_graph_api_rows": 3,
+        "graph_launches_with_attributed_children": 2,
+        "successful_graph_api_rows_without_attributed_children": 1,
+        "unmatched_by_reason": {"no_valid_child_in_scope": 1},
+    }
+    assert nsys.audit_sqlite(raw, meta, replay_grids=True) == before
+
+
+def test_count_rows_across_runtime_and_driver_without_guessing_correlation():
+    raw, meta = synthetic(f"""
+        INSERT INTO StringIds VALUES(5,'cuGraphLaunch_ptsz_v10000');
+        CREATE TABLE {nsys.DRIVER} AS SELECT * FROM {A} WHERE 0;
+        INSERT INTO {nsys.DRIVER} VALUES
+            (30,35,{Q},4,5,0),(40,45,{Q},NULL,5,0),(45,49,{Q},0,5,0),
+            (50,60,{Q},5,5,1),(3,10,{Q},6,5,0),(210,221,{Q},7,5,0),
+            (11,12,{Q + (1 << 56)},8,5,0);
+        INSERT INTO {A} VALUES(31,34,{Q},4,1,0),(10,15,{Q},9,1,0),(200,210,{Q},10,1,0);
+        """)
+    assert launch_census(raw, meta, replay_grids=True) == {
+        "successful_graph_api_rows": 8,
+        "graph_launches_with_attributed_children": 2,
+        "successful_graph_api_rows_without_attributed_children": 6,
+        "unmatched_by_reason": {
+            "missing_correlation": 2,
+            "ambiguous_correlation": 2,
+            "no_valid_child_in_scope": 2,
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    "mutation,reason",
+    [
+        (f"UPDATE {K} SET deviceId=1 WHERE correlationId=3", "no_valid_child_in_scope"),
+        (
+            f"UPDATE {K} SET globalPid=globalPid+(1<<56) WHERE correlationId=3",
+            "no_valid_child_in_scope",
+        ),
+        (
+            f"UPDATE {K} SET start=210,end=240 WHERE correlationId=3",
+            "no_valid_child_in_scope",
+        ),
+        (f"UPDATE {K} SET end=NULL WHERE correlationId=3", "no_valid_child_in_scope"),
+        (
+            f"UPDATE {A} SET globalTid={Q + 1} WHERE correlationId=3",
+            "unattributed_children",
+        ),
+        (f"INSERT INTO {A} VALUES(80,90,{Q},3,2,0)", "ambiguous_correlation"),
+    ],
+)
+def test_only_valid_in_scope_children_are_matched(mutation, reason):
+    raw, meta = synthetic(
+        f"UPDATE {K} SET gridId=gridId+10 WHERE correlationId=3;{mutation}",
+        complete=False,
+    )
+    assert launch_census(raw, meta) == {
+        "successful_graph_api_rows": 2,
+        "graph_launches_with_attributed_children": 1,
+        "successful_graph_api_rows_without_attributed_children": 1,
+        "unmatched_by_reason": {reason: 1},
+    }
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        f"9,11,{Q},4,1,0",
+        f"207,215,{Q},4,1,0",
+        f"10,10,{Q},4,1,0",
+        f"11,14,{Q},4,1,NULL",
+        f"11,14,{Q},4,222,0",
+        "11,14,NULL,4,1,0",
+    ],
+)
+def test_incomplete_api_inventory_never_converted_to_zero(values):
+    with pytest.raises(ValueError):
+        launch_census(
+            *synthetic(f"INSERT INTO {A} VALUES({values})"), replay_grids=True
+        )

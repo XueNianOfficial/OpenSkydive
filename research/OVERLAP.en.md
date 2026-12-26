@@ -56,6 +56,18 @@ Host exports check fields and frozen model, environment and source inventories, 
 
 After merging `944fa7d`, new runs pin the actual 102-file inventory (the previous 99 and three listwise modules). Historical traces and `pulse03` retain their respective collection inventories. Sealing a new trace requires nonempty raw NVTX returns and a complete three-thread stack check. At least one valid kernel must match the full serialized process ID from the measurement marker, match the device and have positive overlap with the measurement window. Matching only the low PID bits, touching an endpoint or observing only out-of-window kernels is insufficient. Before exporting a new four-process study, the collector privately compares the physical UUIDs bound to all four completion receipts. The historical controls lack this evidence and retain their original results.
 
+### Independent graph API count
+
+The historical `successful_replays` field counts launches with attributable child kernels. A [supplementary check](../openskydive/overlap/launches.py) runs the original importer first, then independently scans successful graph launch API rows in the target process and measurement window. Runtime and Driver rows are counted separately and can describe the same launch. A child needs the matching device and full process identity, positive window overlap, unique correlation and valid role. Separate counts cover missing correlation, ambiguous correlation, no valid in-scope child and unattributed children. An unmatched API row could reflect device scope, missing records or an API that produced no corresponding kernel. The original archive and default importer remain unchanged.
+
+| Source | Successful API rows | Launches with attributed children | Unmatched rows | Observed intersection ns | Complete intersection |
+|---|---:|---:|---:|---:|---|
+| `window05` original | 4 | 4 | 0 | 4379775 | `null` |
+| `window06` original | 0 | 0 | 0 | 224830 | `null` |
+| `89985d7` synthetic omission | 3 | 2 | 1 | 17 | `null` |
+
+The last row comes from [independent synthetic SQLite controls](https://github.com/XueNianOfficial/OpenSkydive/blob/89985d72de7b2f98602fbfc6025605a2d19fb787/research/NSYS_REPLAY_CONTROLS.md). Explicitly supplying both importers passed all 36 cases: 9 ordinary controls, 5 replay diagnostics, 21 identity or signature rejections and 1 whole-launch omission. Removing every child of the second launch reduced the observed intersection from 25 to 17 ns; the supplementary count retained all three APIs. Neither real export showed such an unmatched row. Simultaneous omission of an API and its children remains possible. Complete coverage is still unknown.
+
 ## Verification and replay
 
 [Four raw host runs](overlap/overlap01.json.gz) · [Host summary](overlap/overlap01.json) · [Failed process and warmups](overlap/overlap01-incomplete.json.gz) · [Device aggregates](overlap/overlap01-device.json) · [Invocations and staging ablation](overlap/overlap01-invocations.json)
@@ -64,6 +76,7 @@ After merging `944fa7d`, new runs pin the actual 102-file inventory (the previou
 python -B -m openskydive.overlap.study
 python -B -m openskydive.overlap.replay overlap01
 python -B -m openskydive.overlap.study --local --tokens
+python -B -m openskydive.overlap.launches --local
 ```
 
-The first two commands use the public files and project dependencies. The first checks pinned digests, host evidence, bins and invocation totals. The second rerenders the seeds, verifies each RGB hash and builds `artifacts/paired/overlap01/index.html`. The third requires the private originals. It reimports both SQLite exports and checks the failed attempt, images, prompts and output IDs. Public aggregates cannot reconstruct individual kernel timelines. Raw reports, SQLite files, hardware identifiers, process logs and weights remain local.
+The first two commands use the public files and project dependencies. The first checks pinned digests, host evidence, bins and invocation totals. The second rerenders the seeds, verifies each RGB hash and builds `artifacts/paired/overlap01/index.html`. The last two require the private originals. The third reimports both SQLite exports and checks the failed attempt, images, prompts and output IDs. The fourth counts graph launch API rows independently. Public aggregates cannot reconstruct individual kernel timelines. Raw reports, SQLite files, hardware identifiers, process logs and weights remain local.

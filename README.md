@@ -11,6 +11,8 @@
 
 **[下载 Relay 离线回放](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip)** · [从零复现](./docs/REPRODUCE.md) · [架构与消融](./research/RELAY.md) · [在爱发电赞助项目](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)
 
+**[第十五阶段 · Duplex 审查与实验](./research/DUPLEX.md)**　主分支新增并发调度、计划校验和离线评分。优先视觉默认关闭，下载回放仍对应第十四阶段。
+
 ## 第十四阶段 · Relay
 
 [178 条浏览器轨迹](./research/relay_results.json) · [配对复核](./research/relay_audit.json) · [源码](./openskydive/relay/)

@@ -11,6 +11,8 @@ Give a goal in Chinese and let a local model operate the screen step by step. Op
 
 **[Download Relay offline replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip)** · [Setup](./docs/REPRODUCE.en.md) · [Architecture and ablations](./research/RELAY.en.md) · [Sponsor on Afdian](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)
 
+**[Stage 15 · Duplex research review](./research/DUPLEX.en.md)** — The main branch includes experimental scheduling, planning and offline scoring. Priority vision is opt-in. The downloadable replay covers Stage 14.
+
 ## Stage 14 · Relay
 
 [178 browser trials](./research/relay_results.json) · [Paired comparisons](./research/relay_audit.json) · [Source](./openskydive/relay/)

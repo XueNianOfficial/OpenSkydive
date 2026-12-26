@@ -116,9 +116,7 @@ def pixel_state(item):
     matches = [
         s
         for s in (0, 1)
-        if all(
-            x[s] <= 8 * samples and x[1 - s] - x[s] >= 10 * samples for x in sites
-        )
+        if all(x[s] <= 8 * samples and x[1 - s] - x[s] >= 10 * samples for x in sites)
     ]
     check(matches == [item["state"]], "unknown or conflicting public pixel state")
     return matches[0]

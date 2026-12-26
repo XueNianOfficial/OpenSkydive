@@ -1,0 +1,797 @@
+{
+  "archive_sha256": "9cef6af2a586cca47a4a05b8012f91dbeafd1e9232f4e3e022849b0bf20cdeb2",
+  "sessions": 2,
+  "passed": 2,
+  "jobs": 22,
+  "queries": 44,
+  "clicks": 44,
+  "injections": 14,
+  "deliveries": {
+    "obsolete": 12,
+    "committed": 4,
+    "not_accepted": 4
+  },
+  "rejected_duplicates": 20,
+  "rejected_prior_tickets": 18,
+  "rejected_in_flight": 2,
+  "attempts": {
+    "ready": 72,
+    "changed_view": 2,
+    "obsolete": 4
+  },
+  "inputs": {
+    "save": 20,
+    "open": 44,
+    "page": 8
+  },
+  "captures": 628,
+  "reads": 196,
+  "blocked_reads": 26,
+  "paired_backup": 4,
+  "same_rgb_and_command": 4,
+  "proposals": {
+    "frame": {
+      "correct": 2,
+      "whole_session": 0,
+      "paused_wait": 58,
+      "paused_events": 58,
+      "matched_both": 0
+    },
+    "gru": {
+      "correct": 26,
+      "whole_session": 0,
+      "paused_wait": 58,
+      "paused_events": 58,
+      "matched_both": 2
+    },
+    "transformer": {
+      "correct": 39,
+      "whole_session": 0,
+      "paused_wait": 58,
+      "paused_events": 58,
+      "matched_both": 2
+    },
+    "hybrid": {
+      "correct": 43,
+      "whole_session": 1,
+      "paused_wait": 58,
+      "paused_events": 58,
+      "matched_both": 4
+    },
+    "additive": {
+      "correct": 26,
+      "whole_session": 0,
+      "paused_wait": 58,
+      "paused_events": 58,
+      "matched_both": 4
+    },
+    "delta": {
+      "correct": 44,
+      "whole_session": 2,
+      "paused_wait": 58,
+      "paused_events": 58,
+      "matched_both": 4
+    },
+    "terminal_only": {
+      "correct": 26,
+      "whole_session": 0,
+      "paused_wait": 58,
+      "paused_events": 58,
+      "matched_both": 4
+    },
+    "no_replacements": {
+      "correct": 26,
+      "whole_session": 0,
+      "paused_wait": 58,
+      "paused_events": 58,
+      "matched_both": 4
+    },
+    "dictionary": {
+      "correct": 44,
+      "whole_session": 2,
+      "paused_wait": 58,
+      "paused_events": 58,
+      "matched_both": 4
+    }
+  },
+  "ms": {
+    "reader_forward": {
+      "n": 506,
+      "p50_p95": [
+        10.456,
+        12.339
+      ],
+      "under_30_ms": 506
+    },
+    "capture_to_prediction": {
+      "n": 506,
+      "p50_p95": [
+        29.427,
+        33.871
+      ],
+      "under_30_ms": 333
+    },
+    "capture_to_publication": {
+      "n": 506,
+      "p50_p95": [
+        29.467,
+        33.904
+      ],
+      "under_30_ms": 329
+    },
+    "capture_to_read": {
+      "n": 196,
+      "p50_p95": [
+        29.313,
+        31.682
+      ],
+      "under_30_ms": 149
+    },
+    "comparison": {
+      "n": 16,
+      "p50_p95": [
+        3.764,
+        5.048
+      ],
+      "under_30_ms": 16
+    },
+    "receipt_to_consume": {
+      "n": 20,
+      "p50_p95": [
+        0.275,
+        0.981
+      ],
+      "under_30_ms": 20
+    },
+    "all_consumption": {
+      "n": 20,
+      "p50_p95": [
+        0.113,
+        4.639
+      ],
+      "under_30_ms": 20
+    },
+    "worker_compute": {
+      "n": 6,
+      "p50_p95": [
+        0.981,
+        1.687
+      ],
+      "under_30_ms": 6
+    },
+    "receipt_to_commit": {
+      "n": 4,
+      "p50_p95": [
+        4.015,
+        5.099
+      ],
+      "under_30_ms": 4
+    },
+    "committed_consume": {
+      "n": 4,
+      "p50_p95": [
+        3.729,
+        4.707
+      ],
+      "under_30_ms": 4
+    },
+    "resume_or_select_policy": {
+      "n": 44,
+      "p50_p95": [
+        0.584,
+        0.757
+      ],
+      "under_30_ms": 44
+    },
+    "initial_query_to_proposal": {
+      "n": 44,
+      "p50_p95": [
+        35.542,
+        40.069
+      ],
+      "under_30_ms": 2
+    },
+    "initial_query_to_first_issue": {
+      "n": 44,
+      "p50_p95": [
+        36.479,
+        70.053
+      ],
+      "under_30_ms": 1
+    },
+    "initial_query_to_first_open": {
+      "n": 44,
+      "p50_p95": [
+        37.009,
+        107.795
+      ],
+      "under_30_ms": 1
+    },
+    "initial_query_to_verified_open": {
+      "n": 44,
+      "p50_p95": [
+        109.596,
+        180.462
+      ],
+      "under_30_ms": 0
+    },
+    "query_total": {
+      "n": 44,
+      "p50_p95": [
+        109.605,
+        180.47
+      ],
+      "under_30_ms": 0
+    },
+    "session": {
+      "n": 2,
+      "p50_p95": [
+        5790.891,
+        5901.004
+      ],
+      "under_30_ms": 0
+    }
+  },
+  "by_condition": {
+    "candidate": {
+      "jobs": 2,
+      "obsolete": 2,
+      "passed": 2,
+      "clicks": 4,
+      "valid": 0,
+      "injection": 2
+    },
+    "before_wait": {
+      "jobs": 2,
+      "obsolete": 2,
+      "passed": 2,
+      "clicks": 4,
+      "valid": 0,
+      "injection": 2
+    },
+    "clean": {
+      "jobs": 2,
+      "committed": 2,
+      "passed": 2,
+      "clicks": 4,
+      "valid": 2,
+      "injection": 2
+    },
+    "in_comparison": {
+      "jobs": 2,
+      "obsolete": 2,
+      "passed": 2,
+      "clicks": 4,
+      "valid": 0,
+      "injection": 2
+    },
+    "before_enter": {
+      "jobs": 2,
+      "obsolete": 2,
+      "passed": 2,
+      "clicks": 4,
+      "valid": 0,
+      "injection": 2
+    },
+    "corrupt": {
+      "jobs": 2,
+      "not_accepted": 2,
+      "passed": 2,
+      "clicks": 4,
+      "valid": 0,
+      "injection": 2
+    },
+    "refuse": {
+      "jobs": 2,
+      "not_accepted": 2,
+      "passed": 2,
+      "clicks": 4,
+      "valid": 0,
+      "injection": 2
+    },
+    "at_receipt": {
+      "jobs": 2,
+      "obsolete": 2,
+      "passed": 2,
+      "clicks": 4,
+      "valid": 0,
+      "injection": 2
+    },
+    "after_wait": {
+      "jobs": 2,
+      "obsolete": 2,
+      "passed": 2,
+      "clicks": 4,
+      "valid": 0,
+      "injection": 2
+    },
+    "before_issue": {
+      "jobs": 2,
+      "blocked": 2,
+      "passed": 2,
+      "clicks": 4,
+      "valid": 0,
+      "injection": 2
+    },
+    "delay": {
+      "jobs": 2,
+      "committed": 2,
+      "passed": 2,
+      "clicks": 4,
+      "valid": 2,
+      "injection": 2
+    }
+  },
+  "pairs": [
+    {
+      "runs": [
+        "s044",
+        "s045"
+      ],
+      "job": 0,
+      "targets": "GB",
+      "same_command_and_rgb": true,
+      "both_correct": {
+        "frame": false,
+        "gru": true,
+        "transformer": false,
+        "hybrid": true,
+        "additive": true,
+        "delta": true,
+        "terminal_only": true,
+        "no_replacements": true,
+        "dictionary": true
+      }
+    },
+    {
+      "runs": [
+        "s044",
+        "s045"
+      ],
+      "job": 4,
+      "targets": "GB",
+      "same_command_and_rgb": true,
+      "both_correct": {
+        "frame": false,
+        "gru": false,
+        "transformer": true,
+        "hybrid": true,
+        "additive": true,
+        "delta": true,
+        "terminal_only": true,
+        "no_replacements": true,
+        "dictionary": true
+      }
+    },
+    {
+      "runs": [
+        "s044",
+        "s045"
+      ],
+      "job": 8,
+      "targets": "GB",
+      "same_command_and_rgb": true,
+      "both_correct": {
+        "frame": false,
+        "gru": false,
+        "transformer": true,
+        "hybrid": true,
+        "additive": true,
+        "delta": true,
+        "terminal_only": true,
+        "no_replacements": true,
+        "dictionary": true
+      }
+    },
+    {
+      "runs": [
+        "s044",
+        "s045"
+      ],
+      "job": 9,
+      "targets": "GB",
+      "same_command_and_rgb": true,
+      "both_correct": {
+        "frame": false,
+        "gru": true,
+        "transformer": false,
+        "hybrid": true,
+        "additive": true,
+        "delta": true,
+        "terminal_only": true,
+        "no_replacements": true,
+        "dictionary": true
+      }
+    }
+  ],
+  "runs": {
+    "s044": {
+      "jobs": [
+        {
+          "condition": "candidate",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "obsolete",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "before_wait",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "obsolete",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "clean",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": true,
+          "result": "committed",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "in_comparison",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "obsolete",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "before_enter",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "obsolete",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "corrupt",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "not_accepted",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "refuse",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "not_accepted",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "at_receipt",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "obsolete",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "after_wait",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "obsolete",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "before_issue",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "blocked",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "delay",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": true,
+          "result": "committed",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        }
+      ],
+      "arms": {
+        "frame": {
+          "proposed": "E-E-E-J-A-E-E-A---E-E-",
+          "correct": 1,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "gru": {
+          "proposed": "GCCGAGAGGGAAAG-A--GGKK",
+          "correct": 14,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "transformer": {
+          "proposed": "CCCGAGAGGAAGAGAGGAJJKG",
+          "correct": 19,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "hybrid": {
+          "proposed": "GCCGAGAGGAAGAEAGGAGAKG",
+          "correct": 21,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "additive": {
+          "proposed": "GCCGCGCGGCCGCGCGGCGCCG",
+          "correct": 13,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "delta": {
+          "proposed": "GCCGAGAGGAAGAGAGGAGAKG",
+          "correct": 22,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "terminal_only": {
+          "proposed": "GJKGAGIGGIIGIGFGGLGLKG",
+          "correct": 13,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "no_replacements": {
+          "proposed": "GCCGCGCGGCCGCGCGGCGCCG",
+          "correct": 13,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "dictionary": {
+          "proposed": "GCCGAGAGGAAGAGAGGAGAKG",
+          "correct": 22,
+          "paused_wait": 29,
+          "paused_events": 29
+        }
+      },
+      "targets": "GCCGAGAGGAAGAGAGGAGAKG",
+      "passed": true
+    },
+    "s045": {
+      "jobs": [
+        {
+          "condition": "candidate",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "obsolete",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "before_wait",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "obsolete",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "clean",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": true,
+          "result": "committed",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "in_comparison",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "obsolete",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "before_enter",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "obsolete",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "corrupt",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "not_accepted",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "refuse",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "not_accepted",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "at_receipt",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "obsolete",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "after_wait",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "obsolete",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "before_issue",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": false,
+          "result": "blocked",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "condition": "delay",
+          "injection": true,
+          "save_ok": true,
+          "write_valid": true,
+          "result": "committed",
+          "navigation": [
+            true,
+            true
+          ],
+          "passed": true
+        }
+      ],
+      "arms": {
+        "frame": {
+          "proposed": "E-E-E-J-A-E-E-A---E-E-",
+          "correct": 1,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "gru": {
+          "proposed": "BCBBABAB-B-B-B----BBKB",
+          "correct": 12,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "transformer": {
+          "proposed": "CCCBABABBAABABABBAJAKB",
+          "correct": 20,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "hybrid": {
+          "proposed": "BCCBABABBAABABABBABAKB",
+          "correct": 22,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "additive": {
+          "proposed": "BCCBCBCBBCCBCBCBBCBCCB",
+          "correct": 13,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "delta": {
+          "proposed": "BCCBABABBAABABABBABAKB",
+          "correct": 22,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "terminal_only": {
+          "proposed": "BJKBABIBBIIBIBFBBLBLKB",
+          "correct": 13,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "no_replacements": {
+          "proposed": "BCCBCBCBBCCBCBCBBCBCCB",
+          "correct": 13,
+          "paused_wait": 29,
+          "paused_events": 29
+        },
+        "dictionary": {
+          "proposed": "BCCBABABBAABABABBABAKB",
+          "correct": 22,
+          "paused_wait": 29,
+          "paused_events": 29
+        }
+      },
+      "targets": "BCCBABABBAABABABBABAKB",
+      "passed": true
+    }
+  }
+}

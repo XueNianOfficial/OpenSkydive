@@ -1,0 +1,797 @@
+{
+  "preflight": {
+    "protocol": "4b07d36ea4dd820a173b10ef6459a994bde44cd6",
+    "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+    "sources": "3f71ad856f21273d5571f434c66ccf089482eeaab5813660ad12494a0996d037",
+    "source_count": 172,
+    "models": "b51315d97766278793f100eb742c8c0926a220cc36115b80ee1b1b8a750dc7c3",
+    "probe": {
+      "A": {
+        "endpoints": {
+          "before_class": 1,
+          "after_class": 1,
+          "same_processor": true
+        },
+        "active": [
+          16,
+          16
+        ],
+        "restored": [
+          16,
+          16
+        ],
+        "restored_after_error": [
+          16,
+          16
+        ]
+      },
+      "H": {
+        "endpoints": {
+          "before_class": 1,
+          "after_class": 1,
+          "same_processor": true
+        },
+        "active": [
+          0,
+          16
+        ],
+        "restored": [
+          16,
+          16
+        ],
+        "restored_after_error": [
+          16,
+          16
+        ]
+      },
+      "L": {
+        "endpoints": {
+          "before_class": 0,
+          "after_class": 0,
+          "same_processor": true
+        },
+        "active": [
+          16,
+          0
+        ],
+        "restored": [
+          16,
+          16
+        ],
+        "restored_after_error": [
+          16,
+          16
+        ]
+      }
+    }
+  },
+  "complete": {
+    "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+    "batches": [
+      "rclass01",
+      "rclass02",
+      "rclass03",
+      "rclass04",
+      "rclass05",
+      "rclass06",
+      "rclass07",
+      "rclass08",
+      "rclass09",
+      "rclass10",
+      "rclass11",
+      "rclass12",
+      "rclass13",
+      "rclass14",
+      "rclass15",
+      "rclass16",
+      "rclass17",
+      "rclass18"
+    ]
+  },
+  "processes": {
+    "rclass01": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:53:29.641216+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass01",
+          "--pairs",
+          "1",
+          "--offset",
+          "17",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "A"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:53:44.296661+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "ed98099bcecf3db5729aef51e23ed90b9224ee02cade266e762806e0f788b8fb",
+          "postflight.json": "17de2762560761f5f96f28e8a34dbdf2c2f6911f98e1dbc0f3b603906d4f484c",
+          "s034.json": "b4be09c6caa12f286053455372ae63039492f1aa900c397cb3b7825887a80400",
+          "s035.json": "b382e96c3b55884659b077adea538f18f611669f61446a65617d95ba14d9d08e"
+        }
+      }
+    },
+    "rclass02": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:53:44.449316+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass02",
+          "--pairs",
+          "1",
+          "--offset",
+          "17",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "H"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:53:58.808528+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "cdea9e27bc5a3b8a09c3e1d9c560ed8cd77cf372183e19427f095ec750fe653d",
+          "postflight.json": "c11b31d15f8c6a5478ffc5b1ef5489de997f3047c0685bdaa157b42ee501bf0f",
+          "s034.json": "655e5c9dc0a5623492eaf19a7b0281fff5b73ed5e41ca7866cb4dd586a05ec4e",
+          "s035.json": "e145a245ea95a6a0f0af02b40d9f3f5fb137607205d01ef79637a21c3891d6b6"
+        }
+      }
+    },
+    "rclass03": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:53:58.963520+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass03",
+          "--pairs",
+          "1",
+          "--offset",
+          "17",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "L"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:54:18.534768+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "a00a0d527d34d76e1b868e121186ff4924cbea836b36966957fe3eaa622acfc7",
+          "postflight.json": "2983a02aaa2f11112655535401b981716e9089a8c2eab288fdb053d49603a50b",
+          "s034.json": "60ff919a6f595078c1a77b6502c1f9acb934f654aea1fbccdb3ee1d515ed080c",
+          "s035.json": "a9fe33a3a48710cf237a7185182e1691ed70a6a504f29a9665ff571c97951c3f"
+        }
+      }
+    },
+    "rclass04": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:54:18.705745+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass04",
+          "--pairs",
+          "1",
+          "--offset",
+          "18",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "H"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:54:33.670591+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "af97305cb1c18c592e610dbed6fb48214751859ca857742086d80962cd2d1d1d",
+          "postflight.json": "e4a0d369c0c9e95bf962e8fb76a28c9f41b2edba28de0400c1126362c5dff385",
+          "s036.json": "e052760360807c9cebdfd1ba917e2bab0bf6630fee4f1b6e059ef22b4fddbf8c",
+          "s037.json": "178e9af82ae386b395d99cb3ba90bd9705387b1b4b19f8e8ef2f867b1c5c4cd0"
+        }
+      }
+    },
+    "rclass05": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:54:33.828323+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass05",
+          "--pairs",
+          "1",
+          "--offset",
+          "18",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "L"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:54:53.959217+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "8193eb2ff82236b660e23e2ba698ef6fa4b9479899817993bd7fddbfddcf3049",
+          "postflight.json": "1611ebca1798f8d1214479f0dbf1642837fb250ef5455b1b85bd7e119b092110",
+          "s036.json": "ab587c3442b89041bf08945d9e01fce2288c1472d5e294b55168760bc1d79cb5",
+          "s037.json": "22855a5b6219bc930d61c8a5b560bbacb63fada1e5c244bf037c4fc22960586c"
+        }
+      }
+    },
+    "rclass06": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:54:54.119293+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass06",
+          "--pairs",
+          "1",
+          "--offset",
+          "18",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "A"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:55:09.037143+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "18323cb3c8d83990158b1498f634f0bae274b8495aad270f5ff9a800cac8b382",
+          "postflight.json": "d94a9536fe6122320d0d2a754dc82922763ac9b08b5b30b40a394a9f068a15ad",
+          "s036.json": "1a6bd22bad9e462065085326be603d4241600e6696f78956540848b5cd28acf0",
+          "s037.json": "59b09b4119e51e13175739b084a120bb3b381632d2d2569cbbebb6017d5ce132"
+        }
+      }
+    },
+    "rclass07": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:55:09.196540+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass07",
+          "--pairs",
+          "1",
+          "--offset",
+          "19",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "L"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:55:29.022133+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "04bfe3c30b43bb1073885f1562be8b81e3c5a6672441863f2145cf746a9b3e6f",
+          "postflight.json": "671ac606904b26baf14aef62d1f13d054ec093c00b7ef68164777333556037b6",
+          "s038.json": "5a1182aefcc3a4e167c3cfe53defa01434138a54c97d9ffaa3dd5e9d833c28f9",
+          "s039.json": "18690161c9887c62288d3a5e0cc00aaf72eea16677addaf43ed14d1f4716529b"
+        }
+      }
+    },
+    "rclass08": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:55:29.185254+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass08",
+          "--pairs",
+          "1",
+          "--offset",
+          "19",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "A"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:55:44.007315+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "72b03341b17883b745f1440bfd49e734e4f671a128777cf5fe94ab5663597026",
+          "postflight.json": "04a47be0600bc8aa7e051adb4d93086974a63ffc3f283d1fe28891e842b8073b",
+          "s038.json": "b6e37b96cbd3603c03ade9781b3295e370deb5dc1734562ca3f80ad3ae10b945",
+          "s039.json": "d2c66da7ca6e27fbfb42349f16d079abb8845c834667f715209fa66622f62689"
+        }
+      }
+    },
+    "rclass09": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:55:44.173150+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass09",
+          "--pairs",
+          "1",
+          "--offset",
+          "19",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "H"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:55:58.746860+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "a432da11b101c9ccfd9994c698b7ac5955a4f346597bec3146d24f7b4ac13958",
+          "postflight.json": "22b72a08e924ff18680e701f0e03e4e37bb4ca14fa2b050bf2a086ca70a5f09b",
+          "s038.json": "638aeb9fa1ca8433de9870c567d33e8b2116f7891cf6c3bdf2cde13669413f9d",
+          "s039.json": "2ee58301ed25bee6590b7e8c29baedb4ca223ad38419553538abb9ef24b547e2"
+        }
+      }
+    },
+    "rclass10": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:55:58.899488+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass10",
+          "--pairs",
+          "1",
+          "--offset",
+          "20",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "L"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:56:18.329393+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "5932bef07fdb1f2c5ac3c5f96347a93e7e64d738957fb8f364ea5f7fa0c40e21",
+          "postflight.json": "de11e3f99496cbb36e43b8626f5c8a403e5a11c04fc39ed57430f794c56612ca",
+          "s040.json": "81fe5b728d0342903df04298423d8d8718b1127bc1dc333d410f7d1997edb1a7",
+          "s041.json": "1f11c82755b63c122fede5771c0e9210287c3b0d9e5e5eb88969e6bfb0f20c37"
+        }
+      }
+    },
+    "rclass11": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:56:18.491526+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass11",
+          "--pairs",
+          "1",
+          "--offset",
+          "20",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "H"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:56:33.233550+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "92e0abd95881f4ef48a73ca149aede81ce17f4f0e90ff2e46ea54f84b60d88b5",
+          "postflight.json": "bdfdafa0b2b7b84cf1e95d6c421366ea8588644d5a202af004da1851ae796cb8",
+          "s040.json": "445311f3e8161605a9b7ab24a5d0fa443da0ef86063dd6edcde8d23db87fce56",
+          "s041.json": "283672315183c95c71b9c6893baa122b990c24e445dfa6f22aebe9245241f7ce"
+        }
+      }
+    },
+    "rclass12": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:56:33.394507+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass12",
+          "--pairs",
+          "1",
+          "--offset",
+          "20",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "A"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:56:48.332528+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "b01e30c0011fab2e7a33e78db996c4b05dcc00a005b7a9b6d89bdb0dd8bcacbc",
+          "postflight.json": "b8e00009d47420990eaa6004077b37a2e20d85e5b410e77c90e48e9a9f6adf12",
+          "s040.json": "b5f881b086f87097be39fdf2e0d11f7963158141cf6b56bcba959480d48586d4",
+          "s041.json": "ef702603fdcd30d95c38272645d67371974ff37fced7bef521de10126c0074c8"
+        }
+      }
+    },
+    "rclass13": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:56:48.520436+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass13",
+          "--pairs",
+          "1",
+          "--offset",
+          "21",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "H"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:57:04.132465+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "512e3cc75c9c78654d2dd95d300b914d89efebac40f32bbc63b209c4864e5b43",
+          "postflight.json": "7846f1cab3bc2e520dc592091b8dfb7673dd1147f69162ebdf9c8e73ef4e2df0",
+          "s042.json": "0c4cf926a7748d2c1a89c39a6971233fd105a01f46903b54d95c03f5b38ee5df",
+          "s043.json": "95fcffdd028732ba0acc62db71594a957012734b2df4c2d89cffb0d20f053d19"
+        }
+      }
+    },
+    "rclass14": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:57:04.300859+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass14",
+          "--pairs",
+          "1",
+          "--offset",
+          "21",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "A"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:57:24.127216+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "069041259e87f68f7c7d3d0b56a2536e0bee57545f458a9d0b4a0ebada194f12",
+          "postflight.json": "d5881930ebc98c30330ccc885d3c65b32639c3a2174a0cb33b58aeacf5418a00",
+          "s042.json": "c3fced0403b3996b287844c3b9c3f141b8b1453f28cf689e20fed33bf158bb80",
+          "s043.json": "914bc9bd02352243d7ba620954d5555f6b8389fba494317873e80e0bb64ea724"
+        }
+      }
+    },
+    "rclass15": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:57:24.311195+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass15",
+          "--pairs",
+          "1",
+          "--offset",
+          "21",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "L"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:57:47.375932+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "6c326d7af2d3892562c70086d0bd64d6bc2dbc466c8ad90a393c1cd4431afd08",
+          "postflight.json": "010238394a743a2b482c09ce68460f5770835b3c6c28057224eb414522915393",
+          "s042.json": "8e98b7438b6f319e781fbc9d6092367665532cd109a463b0a5822b545f111a77",
+          "s043.json": "7525c55fd401fce0bf33a0c44f2b87d891e31b6e00431b6222d8d8e9bb5bd6ea"
+        }
+      }
+    },
+    "rclass16": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:57:47.543874+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass16",
+          "--pairs",
+          "1",
+          "--offset",
+          "22",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "A"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:58:09.354886+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "30ba2159ceeb6a1039571e8e815e466cf747c076b238da8446382356608a47c0",
+          "postflight.json": "092b8d560367aadb47b586eb4ada32b3c3ac2724bb658eb6c29a98ff35046419",
+          "s044.json": "955415829c092ef51de9866ab99ee187c14db84e5d8a10f6723ddf669d95615b",
+          "s045.json": "48a128ea400bb269ea491ad1866f036c4e95e4be00fa853e5be25a93ae686788"
+        }
+      }
+    },
+    "rclass17": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:58:09.526449+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass17",
+          "--pairs",
+          "1",
+          "--offset",
+          "22",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "L"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:58:31.430338+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "fed56563af8f7acab188b255b3e68ffeaab1b415daaf520c3fb164c4c2e67ed7",
+          "postflight.json": "9cc2c0129b20245386f718b58baac24e92c2d150c18a8f6953026212ccad9192",
+          "s044.json": "0053427895dd4aa6186a9b55568401d13aa15df4d232689f494b90a9ee4803f9",
+          "s045.json": "d4d5686f1542524746e77fea9425e2b72c390b03cb93c60fa47733e01dcda2cb"
+        }
+      }
+    },
+    "rclass18": {
+      "launch": {
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "start": "2026-12-26T11:58:31.600071+00:00",
+        "args": [
+          "-X",
+          "utf8",
+          "-B",
+          "-m",
+          "openskydive.online.run",
+          "rclass18",
+          "--pairs",
+          "1",
+          "--offset",
+          "22",
+          "--cpu-placement",
+          "--verify-publication",
+          "--reader-schedule",
+          "H"
+        ],
+        "threads": 1,
+        "cuda_mask_empty": true
+      },
+      "exit": {
+        "status": 0,
+        "end": "2026-12-26T11:58:49.042700+00:00",
+        "head": "3fe78a8bb0caa1845afc64718d240a51bd3cc96a",
+        "files": {
+          "manifest.json": "19471586215a906e0b28752ad69228c3d2225d33b7d4c08a022e2c7a57179927",
+          "postflight.json": "4b874bf05498d6b436cd829bf3d66204ef9f23ecb75fca3414b0550e25237075",
+          "s044.json": "38e9f60a46a42778330d469b122659d2c9494c6b679f71c13da8d5e6934063bf",
+          "s045.json": "90462a6abbd5b811ef29461c8c2a69a9b62c9947586f8559ebced07c1de08a1c"
+        }
+      }
+    }
+  },
+  "archives": {
+    "rclass01": {
+      ".jsonl.gz": "d93b374b2109f9374b392ae025f946318828729d27876c4777ef486c036ca4e1",
+      ".json": "a9d9b176344e6be2892a96e9674e7ca62bf0d259b6c69ec660b256e606219d93"
+    },
+    "rclass02": {
+      ".jsonl.gz": "67ef409e0f50dea371988c99d485592d72e40fc99c623bb70fcbc4cecb19cf0e",
+      ".json": "9f4e0fe3848d6f9f2d20d06847495e53773ead2ada3106a80891893df9fd096c"
+    },
+    "rclass03": {
+      ".jsonl.gz": "1d9d17bf335247d91ea871617acc5bee0bf0090fa55f862a4a5f10a426e7a7b3",
+      ".json": "f73ed4e12b989c4ace4ff1e740f3f00b4abee70da2258b2dc80cac0d638e82cd"
+    },
+    "rclass04": {
+      ".jsonl.gz": "2abfbae43dbf1e0722737573eeb6fc9510bb7f94fbf482ff49a580a435e58d02",
+      ".json": "63dc5f4e63d0a87d73a9f78ebfb197c7a6b05fd6e369a7fa044f8bcce502d74d"
+    },
+    "rclass05": {
+      ".jsonl.gz": "f998c7beee35d02306e0ccf1b142b676413adc976ead496ba73f34b88e6d1880",
+      ".json": "eb4dfaea31f652c2fb9a01ddb7b6cd53551a65631c1e36ce3cb59c10ab8ccf2d"
+    },
+    "rclass06": {
+      ".jsonl.gz": "aa3044863a83395c28cee5f97627babdc1acd313e888984cb866b85ef31889e6",
+      ".json": "860c64733917b89fee5cf515353a726f7f6fcffe0f9fca16560b9bc351456f9d"
+    },
+    "rclass07": {
+      ".jsonl.gz": "aa9e64d1eb507b5058071c38985e374e225436c10e9ec9f13c2161872ba9a985",
+      ".json": "f1f673b376504e20ba8a086931525558c027d1fc51e3cad0c7d3ca77b4f8a669"
+    },
+    "rclass08": {
+      ".jsonl.gz": "4c162c908007ea45e3079ae85e5c89166ee2fd2975a3d3b2de4e1781582d1220",
+      ".json": "2a193af77d5a41e34d7b10f6446f638c24205957a5601a3266a04e17663f6c16"
+    },
+    "rclass09": {
+      ".jsonl.gz": "877d520df5b5be9db6d0bdb635ea5591739d4bd156b4bae6089a67ef757bd350",
+      ".json": "90f2db4ed529e46f25090dbedebc09ca62ff28679a37de63de8db84eb8304651"
+    },
+    "rclass10": {
+      ".jsonl.gz": "a54b994101fa779981d32b165d49d018e30739331147e5601813f8232fe99789",
+      ".json": "a158ee39eebb9d0e3e866c781697399f4a7e7fb4e091145315ec90259fb76e1c"
+    },
+    "rclass11": {
+      ".jsonl.gz": "2b5a685872952952ae6531caa54836cfff6528cd0d03f4c4f42ebd37e18b3bf6",
+      ".json": "c120a624e42d616e74942473c0f7be39c7ae14cd6eb93d8323a1697c2225526f"
+    },
+    "rclass12": {
+      ".jsonl.gz": "fbc594db6a7b69f2c52b49a2600f4062b92b72af84114092c42d0f7609351df5",
+      ".json": "63835f3f6e2bf270f01e81a300a053c133093f4a6809642c36320ec1f3013737"
+    },
+    "rclass13": {
+      ".jsonl.gz": "98c75fae62160d4a460b508f7a6e5d73f578b7ef21e7d0dfc4eb17295654910c",
+      ".json": "9605b8f1fd1a886e04e2b82dcb3be2b2dc7dd9d07d3dcdfd6dd8186c4d704766"
+    },
+    "rclass14": {
+      ".jsonl.gz": "5cb536ad7772c1226f8844d74b787dea37862b13705a89cf1b26c7b2f1bcf655",
+      ".json": "189dab57c8450a3623af2cc5e280d857db95fc52751b57f85d435c8fce90dc94"
+    },
+    "rclass15": {
+      ".jsonl.gz": "4f7dc44d0c21780416ee7cde69823eb95185b3115aac2f719fc84e928e78a7e8",
+      ".json": "1b2fd37ca1f6d54e054695855552b6d8a60edf9b3ae7bbf312fb9422121828af"
+    },
+    "rclass16": {
+      ".jsonl.gz": "dbe81f8d481afa6c6657fd39d92fc408b5c7c42b4042380bcb5c380a2f6f26f3",
+      ".json": "744b1d225fe0d9a10e3f6d8d8e91804c45958b8322df7b2ca4da2064c906151e"
+    },
+    "rclass17": {
+      ".jsonl.gz": "012c5a4fc6d3514eda03ae998ad625666aa6436c4ab6e6c142306dee60696922",
+      ".json": "ad1e4b50cf25f63ee20dea6d9c2a05a7608988c74d6686b7656cf1b928ac3ca2"
+    },
+    "rclass18": {
+      ".jsonl.gz": "9cef6af2a586cca47a4a05b8012f91dbeafd1e9232f4e3e022849b0bf20cdeb2",
+      ".json": "9218128e47188530f40073d55b8151b055dad5cb1d83d5d42ebc0d96c31715ef"
+    }
+  }
+}

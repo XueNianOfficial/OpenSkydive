@@ -25,8 +25,41 @@ ARCHIVE = ROOT / "research" / "online"
 FORMAT = ONLINE_PUBLICATION
 
 
+def check_worker_sources(manifest, post):
+    """The scheduled collector always records one pair and the runtime imports."""
+    if "reader_affinity" not in manifest:
+        require("imported_sources" not in post, "undeclared worker source evidence")
+        return
+    files = manifest.get("sources")
+    imports = post.get("imported_sources")
+    required = {
+        "openskydive/online/" + name + ".py"
+        for name in ("actor", "affinity", "models", "placement", "run")
+    }
+    require(
+        type(manifest.get("pairs")) is int
+        and manifest["pairs"] == 1
+        and type(post.get("sessions")) is int
+        and post["sessions"] == 2
+        and type(files) is dict
+        and all(
+            type(name) is str
+            and re.fullmatch(r"openskydive/(?:[a-zA-Z0-9_]+/)*[a-zA-Z0-9_]+\.py", name)
+            and type(value) is str
+            and re.fullmatch("[a-f0-9]{64}", value)
+            for name, value in files.items()
+        )
+        and type(imports) is list
+        and all(type(s) is str for s in imports)
+        and imports == sorted(set(imports))
+        and required <= set(imports) <= files.keys(),
+        "missing or invalid worker source evidence",
+    )
+
+
 def check(meta, rows, models=None):
     m, p = meta["manifest"], meta["postflight"]
+    check_worker_sources(m, p)
     require(
         meta["format"] == FORMAT
         and m["seed"] == SEED

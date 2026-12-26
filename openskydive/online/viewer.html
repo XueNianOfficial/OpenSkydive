@@ -63,7 +63,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:center}td:first-child{overflow-wr
 <div class="bar"><b id="caption"></b><label><input id="source" type="checkbox">查看编码来源帧</label></div>
 <input type="range" min="0" value="0" id="cursor" aria-label="事件序号">
 <div class="bar"><div class="controls"><button id="prev">上一步</button><button id="play">播放</button><button id="next">下一步</button></div><span id="position"></span></div>
-<p id="evidence"></p><p id="processor"></p><p>图像来自事件所依赖的读取；时间均以会话开始为零点，单位 ms。播放按事件推进。</p>
+<p id="evidence"></p><p id="processor"></p><p id="affinity" hidden></p><p>图像来自事件所依赖的读取；时间均以会话开始为零点，单位 ms。播放按事件推进。</p>
 <details><summary>原始事件、Reader 输出与读取边界</summary><pre id="raw"></pre></details>
 </section>
 <aside>
@@ -164,8 +164,15 @@ function show(i){
  set("caption",`${e.title} · v${e.version} · ${fmt(e.at)} ms`);
  set("evidence",`画面 ${f.seq} · 来源 ${r.source.seq} · 采集开始 ${fmt(r.source.start)} · 预测结束 ${fmt(r.prediction.end)} · 发布 ${fmt(r.published)} · 读取 ${fmt(r.read.end)}`);
  const cpu=r.reader_forward;
- set("processor",`来源 Reader 前向 ${fmt(cpu.end-cpu.start)} ms`+("before_class" in cpu?
-   ` · CPU 效率类别 ${cpu.before_class} → ${cpu.after_class} · 两端${cpu.same_processor?"同一":"不同"}逻辑处理器`:" · 无 CPU 位置记录"));
+  set("processor",`来源 Reader 前向 ${fmt(cpu.end-cpu.start)} ms`+("before_class" in cpu?
+    ` · CPU 效率类别 ${cpu.before_class} → ${cpu.after_class} · 两端${cpu.same_processor?"同一":"不同"}逻辑处理器`:" · 无 CPU 位置记录"));
+ const scope=r.reader_affinity;
+ $("affinity").hidden=!scope;
+ if(scope){
+   const mode={A:"A · 原调度",H:"H · 仅类别 1",L:"L · 仅类别 0"}[data.reader_affinity.arm];
+   const sets=[scope.original,scope.active,scope.on_return,scope.restored].map(ns=>ns.join("/")).join(" → ");
+   set("affinity",`${mode} · 可用逻辑处理器数（类别 0/1）· 调用前、前向开始、返回、恢复：${sets}。准备 ${fmt(scope.bound_at-scope.start)} ms，恢复核对 ${fmt(scope.end-scope.returned_at)} ms。`);
+ }
  set("position",`${index+1} / ${job.events.length} 　+${fmt(e.at-job.start)} ms`);
  set("raw",json({event:e,...r}));$("cursor").value=index;
  $("prev").disabled=index===0;$("next").disabled=index===job.events.length-1;

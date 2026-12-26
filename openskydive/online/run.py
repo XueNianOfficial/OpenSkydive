@@ -3,10 +3,12 @@
 import argparse
 import asyncio
 import platform
+import sys
 import threading
 from dataclasses import replace
 from datetime import UTC, datetime
 from importlib.metadata import version
+from pathlib import Path
 from time import perf_counter as now
 
 import torch
@@ -22,6 +24,7 @@ from ..relay.environment import desktop
 from ..studio.capture import browser_feed
 from . import POLICIES, REVISING, SEED, schedule
 from .actor import Actor
+from .affinity import CLASSES, Schedule
 from .models import cpu_models
 from .placement import Placement
 
@@ -216,6 +219,7 @@ async def episode(
     close_in_reader=False,
     publication_contract=None,
     placement=None,
+    reader_schedule=None,
 ):
     await desk.reset(item["seed"], item["flipped"])
     j = Journal()
@@ -249,9 +253,14 @@ async def episode(
 
     reader = models.vision.reader
     try:
+        vision = (
+            models.vision
+            if reader_schedule is None
+            else reader_schedule.wrap(models.vision, j)
+        )
         with reader.register_forward_pre_hook(begin), reader.register_forward_hook(end):
             async with source:
-                _, eyes = components("paced", source, models.vision, j)
+                _, eyes = components("paced", source, vision, j)
                 eyes.signal = Publication(eyes, lifecycle=True)
                 async with eyes:
                     actor = Actor(
@@ -306,36 +315,7 @@ async def episode(
         raise
 
 
-async def run(
-    name,
-    pairs,
-    offset,
-    *,
-    comparison=True,
-    close_in_reader=False,
-    verify_publication=False,
-    cpu_placement=False,
-):
-    require(
-        type(verify_publication) is bool and type(cpu_placement) is bool,
-        "invalid consumer or CPU sampling option",
-    )
-    jobs = order(pairs, offset, comparison=comparison)
-    folder = new_run(name)
-    torch.set_num_threads(1)
-    models = cpu_models()
-    placement = None
-    if cpu_placement:
-        try:
-            placement = Placement()
-        except Exception as exc:
-            # No manifest exists yet. Leave a minimal local stage marker; the
-            # supervising process independently retains stderr and exit status.
-            write(
-                folder / "placement.error.json",
-                {"stage": "reader_placement_init", "exception": type(exc).__name__},
-            )
-            raise
+def sources(*, extended=False):
     paths = [
         p
         for module in (
@@ -349,6 +329,80 @@ async def run(
         )
         for p in (ROOT / "openskydive" / module).glob("*.py")
     ]
+    if extended:
+        paths.append(ROOT / "openskydive/__init__.py")
+        for name in ("atlas", "fastdecode", "motor"):
+            paths.extend((ROOT / "openskydive" / name).glob("*.py"))
+    return {p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(paths)}
+
+
+def imported_sources():
+    """Check delayed imports as well as the collector invoked with python -m."""
+    return sorted(
+        {
+            Path(m.__file__).resolve().relative_to(ROOT).as_posix()
+            for key, m in sys.modules.copy().items()
+            if (key == "openskydive" or key.startswith("openskydive."))
+            and getattr(m, "__file__", None)
+        }
+        | {"openskydive/online/run.py"}
+    )
+
+
+async def run(
+    name,
+    pairs,
+    offset,
+    *,
+    comparison=True,
+    close_in_reader=False,
+    verify_publication=False,
+    cpu_placement=False,
+    reader_schedule=None,
+):
+    require(
+        type(verify_publication) is bool and type(cpu_placement) is bool,
+        "invalid consumer or CPU sampling option",
+    )
+    require(
+        reader_schedule is None
+        or (
+            reader_schedule in CLASSES
+            and cpu_placement
+            and verify_publication
+            and comparison is True
+            and close_in_reader is False
+            and pairs == 1
+        ),
+        "Reader scheduling requires one paired, sampled, explicit natural-shutdown batch",
+    )
+    jobs = order(pairs, offset, comparison=comparison)
+    folder = new_run(name)
+    torch.set_num_threads(1)
+    models = cpu_models()
+    placement = None
+    scope = None
+    if cpu_placement:
+        try:
+            placement = Placement()
+        except Exception as exc:
+            # No manifest exists yet. Leave a minimal local stage marker; the
+            # supervising process independently retains stderr and exit status.
+            write(
+                folder / "placement.error.json",
+                {"stage": "reader_placement_init", "exception": type(exc).__name__},
+            )
+            raise
+    if reader_schedule is not None:
+        try:
+            scope = Schedule(placement, reader_schedule)
+            scope.manifest()
+        except Exception as exc:
+            write(
+                folder / "affinity.error.json",
+                {"stage": "reader_affinity_init", "exception": type(exc).__name__},
+            )
+            raise
     async with desktop() as (desk, cdp):
         manifest = {
             "scope": "isolated_headless_edge_cpu_reader_effect_receipt_live_delta",
@@ -366,9 +420,7 @@ async def run(
             "models": models.meta,
             "python": platform.python_version(),
             "packages": {k: version(k) for k in ("torch", "playwright", "numpy")},
-            "sources": {
-                p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(paths)
-            },
+            "sources": sources(extended=scope is not None),
         }
         if verify_publication:
             manifest.update(
@@ -376,6 +428,8 @@ async def run(
             )
         if placement is not None:
             manifest["reader_placement"] = placement.manifest()
+        if scope is not None:
+            manifest["reader_affinity"] = scope.manifest()
         contract = consumer_contract(manifest)
         write(folder / "manifest.json", manifest)
         for item in jobs:
@@ -388,6 +442,7 @@ async def run(
                 close_in_reader=close_in_reader,
                 publication_contract=contract,
                 placement=placement,
+                reader_schedule=scope,
             )
             print(
                 item["run"],
@@ -403,12 +458,22 @@ async def run(
                 },
                 flush=True,
             )
+    extra = {}
+    if scope is not None:
+        imported = imported_sources()
+        require(
+            set(imported) <= manifest["sources"].keys()
+            and manifest["sources"] == sources(extended=True),
+            "unlisted or changed source",
+        )
+        extra = {"imported_sources": imported}
     write(
         folder / "postflight.json",
         {
             "sessions": len(jobs),
             "torch_cuda_initialized": torch.cuda.is_initialized(),
             "ended_utc": datetime.now(UTC).isoformat(),
+            **extra,
         },
     )
 
@@ -427,6 +492,11 @@ if __name__ == "__main__":
         "--cpu-placement",
         action="store_true",
         help="Record Windows CPU efficiency classes around each Reader forward",
+    )
+    parser.add_argument(
+        "--reader-schedule",
+        choices=tuple(CLASSES),
+        help="Restrict only the Reader worker during forward (A unchanged, H class 1, L class 0)",
     )
     parser.add_argument(
         "--close-in-reader",
@@ -448,5 +518,6 @@ if __name__ == "__main__":
             close_in_reader=args.close_in_reader,
             verify_publication=args.verify_publication,
             cpu_placement=args.cpu_placement,
+            reader_schedule=args.reader_schedule,
         )
     )

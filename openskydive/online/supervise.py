@@ -10,13 +10,17 @@ from ..paired import ROOT
 from ..paired.evidence import digest, require, run_path, write
 
 
-def arguments(name, offset, explicit, probe):
+def arguments(name, offset, explicit, probe, *, reader_schedule=None):
     run_path(name)
     require(
         name[0].isalnum()
         and type(offset) is int
         and 0 <= offset <= 100
-        and type(explicit) is type(probe) is bool,
+        and type(explicit) is type(probe) is bool
+        and (
+            reader_schedule is None
+            or (reader_schedule in ("A", "H", "L") and explicit and not probe)
+        ),
         "invalid experiment arguments",
     )
     return [
@@ -33,6 +37,11 @@ def arguments(name, offset, explicit, probe):
         "--cpu-placement",
         *(["--verify-publication"] if explicit else []),
         *(["--close-in-reader"] if probe else []),
+        *(
+            ["--reader-schedule", reader_schedule]
+            if reader_schedule is not None
+            else []
+        ),
     ]
 
 
@@ -48,8 +57,8 @@ def head():
     ).strip()
 
 
-def supervise(name, offset, *, explicit=False, probe=False):
-    args = arguments(name, offset, explicit, probe)
+def supervise(name, offset, *, explicit=False, probe=False, reader_schedule=None):
+    args = arguments(name, offset, explicit, probe, reader_schedule=reader_schedule)
     revision = head()
     folder = run_path(name)
     require(not folder.exists(), "occupied run ID")
@@ -107,6 +116,7 @@ if __name__ == "__main__":
     parser.add_argument("--offset", type=int, required=True)
     parser.add_argument("--verify-publication", action="store_true")
     parser.add_argument("--close-in-reader", action="store_true")
+    parser.add_argument("--reader-schedule", choices=("A", "H", "L"))
     opt = parser.parse_args()
     sys.exit(
         supervise(
@@ -114,5 +124,6 @@ if __name__ == "__main__":
             opt.offset,
             explicit=opt.verify_publication,
             probe=opt.close_in_reader,
+            reader_schedule=opt.reader_schedule,
         )
     )

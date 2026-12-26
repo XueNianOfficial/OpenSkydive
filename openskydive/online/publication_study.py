@@ -90,15 +90,33 @@ def raw_digest(obj):
 def verify_process(name, meta, rows, receipt, prior=None):
     """Link the original outer-process records to the inner manifest and all JSON bytes."""
     arm, offset, probe = DESIGN[name]
+    verify_selection(name, meta["manifest"])
+    return verify_envelope(
+        meta,
+        rows,
+        receipt,
+        prior,
+        collector=COLLECTOR,
+        args=arguments(name, offset, arm == "A", probe),
+        schema=ARMS[arm],
+        probe=probe,
+    )
+
+
+def verify_envelope(meta, rows, receipt, prior, *, collector, args, schema, probe):
+    """The study supplies an independently fixed command, revision and consumer."""
     manifest, post = meta["manifest"], meta["postflight"]
-    verify_selection(name, manifest)
+    require(
+        type(receipt) is dict and set(receipt) == {"launch", "exit"},
+        "incomplete process receipt",
+    )
     launch, exit_record = receipt["launch"], receipt["exit"]
     require(
-        set(receipt) == {"launch", "exit"}
+        type(launch) is type(exit_record) is dict
         and set(launch) == {"head", "start", "args", "threads", "cuda_mask_empty"}
         and set(exit_record) == {"head", "status", "end", "files"}
-        and launch["head"] == exit_record["head"] == COLLECTOR
-        and launch["args"] == arguments(name, offset, arm == "A", probe)
+        and launch["head"] == exit_record["head"] == collector
+        and launch["args"] == args
         and type(launch["threads"]) is int
         and launch["threads"] == 1
         and launch["cuda_mask_empty"] is True
@@ -130,12 +148,12 @@ def verify_process(name, meta, rows, receipt, prior=None):
         verify_placement(manifest, spans)
         require(
             len(spans) == sum(o["reason"] != "cache" for o in row["readings"]) > 0
-            and row.get("format") == ARMS[arm]
+            and row.get("format") == schema
             and ("close_probe" in row) == probe
             and "producer_end" in row
             and all(
                 "receipt_publication_schema" in d
-                and d["receipt_publication_schema"] == ARMS[arm]
+                and d["receipt_publication_schema"] == schema
                 and d.get("live_producer_end") is False
                 for tx in row["transactions"]
                 if (d := tx["delivery"]) is not None

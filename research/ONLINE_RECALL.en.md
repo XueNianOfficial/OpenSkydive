@@ -72,6 +72,12 @@ Two successful commits exceeded 30 ms. In `s008/delay`, candidate work accounted
 
 The default consumer is unchanged. The [paired follow-up](ONLINE_PUBLICATION_PROTOCOL.en.md) records publication and shutdown in both conditions. Only `--verify-publication` passes `ONLINE_PUBLICATION` to the consumer. It explicitly includes the format and both enabled flags in live evidence and logs the selected mode on every ticket. The event loop keeps its actual prediction, read, action and request lists live through candidate return. Offline checks add the final lifecycle after drain. The separate Windows option `--cpu-placement` samples efficiency classes and logical processor equality at both endpoints of each Reader forward without changing scheduling. Historical logs retain their original fields.
 
+### Reader worker experiment
+
+The [scheduling protocol](ONLINE_READER_PROTOCOL.en.md) enables a distinct intervention with `--reader-schedule A/H/L` on a Windows host with one group and 16 logical processors in each of two classes. `python -B -m openskydive.online.reader_plan` verifies Git, weights and six schedules, then exercises application and restoration on normal and exceptional returns in a dedicated worker, without opening a page. `--collect` additionally starts the exclusive series of live batches and cannot replay existing data. A is read-only. H and L temporarily restrict the calling worker to class 1 and 0 respectively after resize and before pooling in `observe`, restoring on return or error. The manifest records class counts. Replay shows forward endpoints and mask check costs for the actual encoded source.
+
+[18 live scheduling batches](ONLINE_READER.en.md): each arm navigated correctly 264/264 times. A, H and L issued 41, 49 and 0 first dispatches under 30 ms respectively. The H−A paired median difference was −2.87935 ms, negative on all six layouts. H issued only 32 opens within 30 ms and no arm verified one that quickly. H gets priority for follow-up experiments. The default scheduler remains unchanged.
+
 ## Evidence and reproduction
 
 | Batch | Purpose | Actual navigation | Evidence |

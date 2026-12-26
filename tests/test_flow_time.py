@@ -42,11 +42,22 @@ def test_counterfactuals_differ_only_in_interval_order(suite):
     truth = tp.labels(x, dt)
     assert np.all(truth[::2] == 0)
     assert np.all(truth[1::2, -1] > 0)
-    model = tp.TimePolicy("gru")
+    # Keep each observation in the same batch row when varying its clock.
+    # Identical observations in different rows can differ by a few FP32 bits
+    # on multithreaded CPU builds. The chosen action must still agree at every step.
+    with torch.random.fork_rng(devices=[]):
+        torch.random.default_generator.manual_seed(4121)
+        model = tp.TimePolicy("gru").eval()
+    events, gaps = torch.from_numpy(x), torch.from_numpy(dt)
+    swapped = gaps.view(-1, 2, gaps.shape[1]).flip(1).reshape_as(gaps)
+    assert torch.equal(swapped[::2], gaps[1::2])
     with torch.inference_mode():
-        pred = model(torch.from_numpy(x), torch.from_numpy(dt))
-    torch.testing.assert_close(pred[::2], pred[1::2], atol=0, rtol=0)
-    result = tp.counts(x, truth, pred.argmax(-1).numpy(), paired=True)
+        pred = model(events, gaps)
+        alternative = model(events, swapped)
+    torch.testing.assert_close(pred, alternative, atol=0, rtol=0)
+    actions = pred.argmax(-1)
+    assert torch.equal(actions[::2], actions[1::2])
+    result = tp.counts(x, truth, actions.numpy(), paired=True)
     assert result["both_final"] == 0 and result["final_correct"] <= result["pairs"]
 
 

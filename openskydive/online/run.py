@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import platform
+import threading
 from dataclasses import replace
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -170,17 +171,30 @@ async def drive(actor, desk, item):
     j.ticks = actor.memory.session.tick
 
 
-async def episode(folder, item, desk, cdp, models):
+async def episode(folder, item, desk, cdp, models, *, close_in_reader=False):
     await desk.reset(item["seed"], item["flipped"])
     j = Journal()
     source = BrowserLatest(browser_feed(cdp).acquire, j)
     spans = []
+    loop = asyncio.get_running_loop()
+    armed = threading.Event()
+    staged = asyncio.Event()
+    release = threading.Event()
 
     def begin(*_):
         spans.append({"start": j.at()})
 
     def end(*_):
         spans[-1]["end"] = j.at()
+        if armed.is_set() and spans[-1]["start"] >= j.close_probe["armed"]:
+            # Pause once after the real Reader forward, before see() returns.
+            # Only the measured session's final, extra inference is eligible.
+            armed.clear()
+            j.close_probe["forward_at"] = spans[-1]["end"]
+            loop.call_soon_threadsafe(staged.set)
+            if not release.wait(4):
+                raise TimeoutError("Reader shutdown barrier not released")
+            j.close_probe["released_at"] = j.at()
 
     reader = models.vision.reader
     try:
@@ -191,6 +205,17 @@ async def episode(folder, item, desk, cdp, models):
                 async with eyes:
                     actor = Actor(item["run"], eyes, desk.dispatch, models)
                     await drive(actor, desk, item)
+                    if close_in_reader:
+                        j.close_probe = {"armed": j.at()}
+                        armed.set()
+                        eyes.request_fresh()
+                        try:
+                            await asyncio.wait_for(staged.wait(), 2)
+                        finally:
+                            armed.clear()
+                            # No yield between scheduling release and __aexit__.
+                            # The producer first marks itself closing, then drains.
+                            loop.call_soon(release.set)
                 eyes.signal.finish()
         require(not torch.cuda.is_initialized(), "unexpected CUDA context")
         row = {
@@ -224,7 +249,7 @@ async def episode(folder, item, desk, cdp, models):
         raise
 
 
-async def run(name, pairs, offset, *, comparison=True):
+async def run(name, pairs, offset, *, comparison=True, close_in_reader=False):
     jobs = order(pairs, offset, comparison=comparison)
     folder = new_run(name)
     torch.set_num_threads(1)
@@ -253,6 +278,7 @@ async def run(name, pairs, offset, *, comparison=True):
                 "comparison": comparison,
                 "publication": True,
                 "publication_lifecycle": True,
+                "close_in_reader": close_in_reader,
                 "order": jobs,
                 "started_utc": datetime.now(UTC).isoformat(),
                 "edge": desk.page.context.browser.version,
@@ -265,7 +291,9 @@ async def run(name, pairs, offset, *, comparison=True):
             },
         )
         for item in jobs:
-            row = await episode(folder, item, desk, cdp, models)
+            row = await episode(
+                folder, item, desk, cdp, models, close_in_reader=close_in_reader
+            )
             print(
                 item["run"],
                 round(row["end"], 2),
@@ -296,11 +324,22 @@ if __name__ == "__main__":
     parser.add_argument("--pairs", type=int, default=1)
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument(
+        "--close-in-reader",
+        action="store_true",
+        help="after the last job, hold a Reader forward at return while shutting down",
+    )
+    parser.add_argument(
         "--original-smoke",
         action="store_true",
         help="repeat the original ten-condition pilot without comparison injection",
     )
     args = parser.parse_args()
     asyncio.run(
-        run(args.id, args.pairs, args.offset, comparison=not args.original_smoke)
+        run(
+            args.id,
+            args.pairs,
+            args.offset,
+            comparison=not args.original_smoke,
+            close_in_reader=args.close_in_reader,
+        )
     )

@@ -64,6 +64,9 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:center}td:first-child{overflow-wr
 <aside>
 <div class="bar"><h2>事件与版本</h2><small>时间 / 版本 / 操作</small></div><div id="events"></div>
 <p id="actual"></p><details><summary>页面回执与恢复结果</summary><pre id="outcome"></pre></details>
+<details id="shutdown" hidden><summary>会话结束与未发布结果</summary>
+<p id="terminal"></p><img id="discarded" hidden alt="关闭时仅完成计算、未发布的输入帧">
+<pre id="closeTrace"></pre></details>
 </aside>
 </div>
 <article><div class="bar"><h2>同一记录上的策略提议</h2><b id="targets"></b></div>
@@ -110,6 +113,17 @@ function selectJob(match){
  set("paired",p?`配对 ${p.runs.join(" / ")}，恢复目标 ${p.targets.split("").join(" / ")}。${p.same_command_and_rgb?"两侧最终恢复提议的编码来源图像和指令相同。切换时定位到此事件。":"两侧图像或指令有差异。"} `:"首次恢复的目标没有因备用窗口而变化。");
  set("actual",`页面保存 ${job.outcome.saves.map(v=>v.join("：")).join("、")||"无"}　实际打开 ${job.outcome.queries.map(q=>q.opens.join("→")||"无").join(" / ")}`);
  set("outcome",json(job.outcome)); set("targets",`预期 ${job.targets[0]} → ${job.targets[1]}`);
+ const end=data.runs[name].shutdown;
+ $("shutdown").hidden=!end;
+ if(end){
+   const last=end.discarded[0];
+   set("terminal",`会话 ${name} · 发布 ${end.published} 次 · 读取 ${end.read} 次 · 最后发布帧 ${end.latest}。`+
+     (last?`关闭时帧 ${last.frame.seq} 已进入编码，排空时丢弃，没有发布或读取。`:"没有未发布的编码。"));
+   $("discarded").hidden=!last;
+   if(last)$("discarded").src="images/"+last.frame.rgb+".png";
+   else $("discarded").removeAttribute("src");
+   set("closeTrace",json(end));
+ }
  set("logits",json({live:job.decisions,shadow:job.shadow}));
  $("events").replaceChildren(...job.events.map((e,i)=>{
    const btn=document.createElement("button");btn.className=e.kind;

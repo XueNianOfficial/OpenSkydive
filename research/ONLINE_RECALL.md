@@ -75,14 +75,20 @@
 | [memory03](online/memory03.json) | 上述正式批，单列得分 | 352/352 | [原始记录](online/memory03.jsonl.gz) |
 | [memory04](online/memory04.json) | 合入线程排空后的新种子冒烟 | 44/44 | [原始记录](online/memory04.jsonl.gz) |
 | [memory05](online/memory05.json) | 标记关闭、排空和信号代次 | 44/44 | [原始记录](online/memory05.jsonl.gz) · [分解](online/memory05-diagnostics.json) |
+| [memory06](online/memory06.json) | 合入 `75c6ea2` 后自然关闭 | 44/44 | [原始记录](online/memory06.jsonl.gz) · [分解](online/memory06-diagnostics.json) |
+| [memory07](online/memory07.json) | 真实 Reader 返回前受控关闭 | 44/44 | [原始记录](online/memory07.jsonl.gz) · [分解](online/memory07-diagnostics.json) |
 
-`memory05` 记录了 669 次发布，其中 344 次发布时编码代次已落后，均未供读取。未出现关闭中发布或排空未发布。末次编码已完成而未发布的情形另用受控屏障测试；早期批次缺少关闭证据，逐条保留其原有字段。被动观察与实际消费分开记录，以上记忆批次未启动额外观察者。
+`memory05` 和 `memory06` 分别记录 669、709 次发布，其中 344、326 次发布时编码代次已落后，均未供读取。两批自然关闭均未出现排空未发布。早期批次缺少关闭证据，逐条保留其原有字段。被动观察与实际消费分开记录，以上记忆批次未启动额外观察者。
 
-压缩档案含来源摘要、训练条件、模型摘要、浏览器事件、原始预测和时间；图像和权重留在本地。正式批 SHA-256 为 `7fe83dfe75ac12f88d0693b3c405376240112699a9d144ae38d70797671daf68`。Edge 159.0.4402.78、Python 3.12.13、Torch 2.12.1+cu132、Playwright 1.66.1；Recall 900 步、种子 6126。五批均已按原权重复验。正式批按不同图像缓存了 483 次 Reader 前向，复核 4,322 个预测、924 个 Effect、128 个 Receipt、880 个命令、48 个候选和 7,344 个影子输出；浮点 `rtol=atol=1e-5`，位置及选择精确匹配。
+`memory07` 在最后一次实际任务结束后额外请求刷新。利用前向钩子停在 CPU Reader 已计算、`see()` 尚未返回的位置，事件循环开始关闭后释放线程。682 条预测记录中 680 次发布，实际读取 206 次。`s027` 最后发布 467，468 在 8624.5324 ms 前向结束，8624.7217 开始关闭，8625.0573 返回后丢弃。`s026` 最后发布 444，445 依次为 8248.7842、8248.9608、8249.2661 ms，同样丢弃。两帧均无发布或消费，已用本地原图及权重复验。回放中可展开「会话结束与未发布结果」单独查看。受控时序不用于估计自然发生频率；诊断的 Reader 调用数包含额外前向。
+
+独立复核用 `memory05/s023` 副本构造第 347 帧跨越关闭的情形，发现初版校验会接受同步修改终态后的关闭中发布。当前生命周期校验要求 `signal_closing is False` 且发布时间不晚于关闭；允许末次在途计算排空后丢弃。测试分别覆盖标志为真、伪造为假和修改末帧清单的情况。原记录未发生关闭后发布。
+
+压缩档案含来源摘要、训练条件、模型摘要、浏览器事件、原始预测和时间；图像和权重留在本地。正式批 SHA-256 为 `7fe83dfe75ac12f88d0693b3c405376240112699a9d144ae38d70797671daf68`。Edge 159.0.4402.78、Python 3.12.13、Torch 2.12.1+cu132、Playwright 1.66.1；Recall 900 步、种子 6126。七批均已按原权重复验。正式批按不同图像缓存了 483 次 Reader 前向，复核 4,322 个预测、924 个 Effect、128 个 Receipt、880 个命令、48 个候选和 7,344 个影子输出；浮点 `rtol=atol=1e-5`，位置及选择精确匹配。
 
 ```powershell
-python -m openskydive.online.archive --verify memory01 memory02 memory03 memory04 memory05
-python -m openskydive.online.diagnostics memory03 memory05
+python -m openskydive.online.archive --verify memory01 memory02 memory03 memory04 memory05 memory06 memory07
+python -m openskydive.online.diagnostics memory03 memory05 memory06 memory07
 # 以下需要对应的 Relay 和 Recall 本地权重或原始目录
 python -m openskydive.online.archive --verify --weights memory03
 python -m openskydive.online.reproduce memory03 --scores-only
@@ -91,6 +97,7 @@ python -m openskydive.online.replay --zip memory03
 # 重复布局须使用未用过的 ID
 python -m openskydive.online.run example_online --pairs 8 --offset 2
 python -m openskydive.online.archive --weights example_online
+python -m openskydive.online.run example_close --offset 13 --close-in-reader
 ```
 
 本地 `artifacts/paired/memory03/index.html` 可按失败、改口、同图异目标筛选，切换配对会话查看编码源图、实际动作、各策略提议及原始输出。`--scores-only` 从档案的 Reader 分数重放策略；完整复验要求原图。回放 ZIP 和含图目录不进仓库。

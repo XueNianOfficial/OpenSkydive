@@ -38,6 +38,8 @@ def check(meta, rows, models=None):
         and type(m.get("publication", False)) is bool
         and type(m.get("publication_lifecycle", False)) is bool
         and (not m.get("publication_lifecycle") or m.get("publication"))
+        and type(m.get("close_in_reader", False)) is bool
+        and (not m.get("close_in_reader") or m.get("publication_lifecycle"))
         and m["order"]
         == order(m["pairs"], m["offset"], comparison=m.get("comparison", False)),
         "session schedule changed",
@@ -61,6 +63,29 @@ def check(meta, rows, models=None):
                     for o in row["readings"]
                 ),
                 "unexpected publication evidence",
+            )
+        require(
+            ("close_probe" in row) == m.get("close_in_reader", False),
+            "shutdown probe declaration",
+        )
+        if m.get("close_in_reader"):
+            probe = row["close_probe"]
+            end = row["producer_end"]
+            result = row["readings"][-1]
+            last = row["timings"]["cpu_reader"][-1]
+            require(
+                end["unpublished"] == [result["seq"]]
+                and row["end"]
+                <= probe["armed"]
+                <= last["start"]
+                <= probe["forward_at"]
+                == last["end"]
+                <= end["closing_at"]
+                <= probe["released_at"]
+                <= result["end"]
+                <= end["drained_at"]
+                and all(r["end"] <= row["end"] for r in row["reads"]),
+                "no in-flight Reader at shutdown",
             )
         if models:
             replay = playback(row, models.nets)

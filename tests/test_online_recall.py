@@ -500,3 +500,76 @@ def test_explicit_lifecycle_is_bound_to_all_sessions():
     meta["manifest"]["publication_lifecycle"] = False
     with pytest.raises(ValueError, match="lifecycle"):
         check(meta, rows)
+
+
+def test_real_reader_drains_at_close_without_fabricated_publication():
+    meta, rows, summary = archived("memory07")
+    assert summary["clicks"] == summary["queries"] == 44
+    assert meta["manifest"]["close_in_reader"] is True
+    d = report(rows, summary)
+    assert d["predictions"] == 682 and d["published"] == 680
+    assert d["drained_unpublished"] == 2 and not d["published_while_closing"]
+    for r in rows:
+        last = r["readings"][-1]
+        assert "published_at" not in last
+        assert last["seq"] not in [x["seq"] for x in r["reads"]]
+        end = review(r, summary)["shutdown"]
+        assert end["discarded"][0]["prediction"] == last
+        assert end["discarded"][0]["frame"] == r["captures"][last["seq"] - 1]
+        assert end["latest"] < last["seq"]
+    corrupt = deepcopy(rows)
+    corrupt[0]["close_probe"]["released_at"] = corrupt[0]["end"]
+    with pytest.raises(ValueError, match="in-flight"):
+        check(meta, corrupt)
+    corrupt = deepcopy(rows)
+    r = corrupt[0]
+    last = r["readings"][-1]
+    last.update(
+        published_at=last["end"],
+        signal_closing=True,
+        signal_generation=r["producer_end"]["generation"],
+    )
+    r["producer_end"].update(latest=last["seq"], unpublished=[])
+    with pytest.raises(ValueError, match="signal lifetime"):
+        check(meta, corrupt)
+    del meta["manifest"]["close_in_reader"]
+    with pytest.raises(ValueError, match="probe declaration"):
+        check(meta, rows)
+
+
+def test_memory05_s023_synthetic_last_frame_may_drain_but_never_publish_after_close():
+    """Replicate the independent review mutation without touching the original archive."""
+    meta, rows, _ = archived("memory05")
+    r = next(x for x in rows if x["run"] == "s023")
+    closing = r["producer_end"]["closing_at"]
+    frame = r["captures"][-1]
+    assert frame["seq"] == 347 and r["readings"][-1]["seq"] == 346
+    frame["end"] = closing - 0.15
+    last = deepcopy(r["readings"][-1])
+    for key in ("signal_closing", "signal_generation", "published_at"):
+        del last[key]
+    last.update(
+        entry=closing - 0.12,
+        entry_seq=347,
+        seq=347,
+        source=347,
+        source_start=frame["start"],
+        start=closing - 0.10,
+        end=closing + 0.01,
+    )
+    r["readings"].append(last)
+    r["timings"]["cpu_reader"].append({"start": closing - 0.09, "end": closing + 0.005})
+    r["producer_end"]["unpublished"] = [347]
+    assert check(meta, rows)["clicks"] == 44
+    r["producer_end"].update(latest=347, unpublished=[])
+    for flag in (True, False):
+        last.update(
+            published_at=closing + 0.02, signal_closing=flag, signal_generation=155
+        )
+        with pytest.raises(ValueError, match="signal lifetime"):
+            check(meta, rows)
+    # Even a timestamp before the boundary cannot excuse a closing signal.
+    last.update(end=closing - 0.05, published_at=closing - 0.01, signal_closing=True)
+    r["timings"]["cpu_reader"][-1]["end"] = closing - 0.06
+    with pytest.raises(ValueError, match="signal lifetime"):
+        check(meta, rows)

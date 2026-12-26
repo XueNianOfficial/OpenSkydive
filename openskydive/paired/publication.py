@@ -29,6 +29,10 @@ class Publication(asyncio.Event):
         obs = self.eyes.latest
         if obs is None or obs.frame.seq <= self.last:
             return
+        require(
+            not self.lifecycle or (not self.eyes.closing and self.closing_at is None),
+            "new publication after close",
+        )
         row = self.j.readings[-1]
         require(row["seq"] == obs.frame.seq, "publication provenance")
         row["published_at"] = self.j.at()
@@ -140,13 +144,8 @@ def verify_publications(row, *, passive=False, lifecycle=False):
                 type(current) is int
                 and generation <= current <= end["generation"]
                 and r["generation"] <= current
-                and type(r["signal_closing"]) is bool
-                and stamp <= end["drained_at"]
-                and (
-                    stamp >= end["closing_at"]
-                    if r["signal_closing"]
-                    else stamp <= end["closing_at"]
-                ),
+                and r["signal_closing"] is False
+                and stamp <= end["closing_at"],
                 "invalid signal lifetime",
             )
             generation = current

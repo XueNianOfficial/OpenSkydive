@@ -75,14 +75,20 @@ Two successful commits exceeded 30 ms. In `s008/delay`, candidate work accounted
 | [memory03](online/memory03.json) | Formal batch reported above | 352/352 | [Raw](online/memory03.jsonl.gz) |
 | [memory04](online/memory04.json) | New seed after integrating worker drain | 44/44 | [Raw](online/memory04.jsonl.gz) |
 | [memory05](online/memory05.json) | Shutdown, drain and signal generation | 44/44 | [Raw](online/memory05.jsonl.gz) · [Timing](online/memory05-diagnostics.json) |
+| [memory06](online/memory06.json) | Natural close after integrating `75c6ea2` | 44/44 | [Raw](online/memory06.jsonl.gz) · [Timing](online/memory06-diagnostics.json) |
+| [memory07](online/memory07.json) | Controlled close during real Reader return | 44/44 | [Raw](online/memory07.jsonl.gz) · [Timing](online/memory07-diagnostics.json) |
 
-`memory05` recorded 669 publications. In 344 the encoded generation was already behind at signal time. None supplied a read. There were no closing publications or drained unpublished results. A separate barrier test exercises a final completed encode discarded at shutdown. Earlier archives retain their original fields. A passive watcher is separate from consumption and was disabled in these memory runs.
+`memory05` and `memory06` recorded 669 and 709 publications respectively. In 344 and 326 the encoded generation was already behind at signal time. None supplied a read. Neither natural shutdown discarded a result. Earlier archives retain their original fields. A passive watcher is separate from consumption and was disabled in these memory runs.
 
-Compressed archives include source and weight digests, training settings, browser events, raw predictions and times. Images and weights stay local. Formal archive SHA-256: `7fe83dfe75ac12f88d0693b3c405376240112699a9d144ae38d70797671daf68`. Edge 159.0.4402.78, Python 3.12.13, Torch 2.12.1+cu132, Playwright 1.66.1; Recall 900 steps, seed 6126. All five batches were replayed with the original weights. In the formal batch, caching 483 distinct Reader inputs reproduced 4,322 predictions, 924 Effects, 128 Receipts, 880 commands, 48 candidates and 7,344 shadow outputs. Floats use `rtol=atol=1e-5`; cells and choices match exactly.
+`memory07` requested one additional refresh after the final job. A forward hook held the CPU worker after Reader finished computing and before `see()` returned. The event loop began closing and released the worker. There were 682 prediction records, 680 publications and 206 reads. In `s027`, frame 467 remained the last publication. Frame 468 finished its forward at 8624.5324 ms, shutdown began at 8624.7217 and the result was discarded on return at 8625.0573. In `s026`, frame 444 remained current and 445 was discarded, with corresponding times 8248.7842, 8248.9608 and 8249.2661 ms. Neither frame was published or consumed. Both were replayed with local pixels and weights. Expand the session shutdown details in the viewer to inspect them separately. The controlled schedule cannot estimate natural incidence. Diagnostic Reader counts include the extra forward.
+
+Independent review simulated frame 347 spanning shutdown in a copy of `memory05/s023`. The initial checker accepted a closing publication with correspondingly modified terminal metadata. Lifecycle validation now requires `signal_closing is False` and publication no later than close. A final in-flight encode can drain and be discarded. Regression tests cover true and falsely cleared flags and a modified terminal list. No post-close publication occurred in the original recordings.
+
+Compressed archives include source and weight digests, training settings, browser events, raw predictions and times. Images and weights stay local. Formal archive SHA-256: `7fe83dfe75ac12f88d0693b3c405376240112699a9d144ae38d70797671daf68`. Edge 159.0.4402.78, Python 3.12.13, Torch 2.12.1+cu132, Playwright 1.66.1; Recall 900 steps, seed 6126. All seven batches were replayed with the original weights. In the formal batch, caching 483 distinct Reader inputs reproduced 4,322 predictions, 924 Effects, 128 Receipts, 880 commands, 48 candidates and 7,344 shadow outputs. Floats use `rtol=atol=1e-5`; cells and choices match exactly.
 
 ```powershell
-python -m openskydive.online.archive --verify memory01 memory02 memory03 memory04 memory05
-python -m openskydive.online.diagnostics memory03 memory05
+python -m openskydive.online.archive --verify memory01 memory02 memory03 memory04 memory05 memory06 memory07
+python -m openskydive.online.diagnostics memory03 memory05 memory06 memory07
 # The following commands need local Relay and Recall weights or the original directory
 python -m openskydive.online.archive --verify --weights memory03
 python -m openskydive.online.reproduce memory03 --scores-only
@@ -91,6 +97,7 @@ python -m openskydive.online.replay --zip memory03
 # Repeating the layouts requires an unused ID
 python -m openskydive.online.run example_online --pairs 8 --offset 2
 python -m openskydive.online.archive --weights example_online
+python -m openskydive.online.run example_close --offset 13 --close-in-reader
 ```
 
 Filter failures, revisions and matched pairs in `artifacts/paired/memory03/index.html`. Switch sessions to inspect the encoded source, actions, proposals and raw outputs. `--scores-only` replays policies from archived Reader scores. Full verification requires the original images. The viewer ZIP and image directories stay local.

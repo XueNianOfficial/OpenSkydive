@@ -200,7 +200,21 @@ def review(row, summary):
             "published": readings[seq].get("published_at"),
             "read": rd,
         }
-    return {"jobs": jobs, "frames": frames}
+    shutdown = None
+    if "producer_end" in row:
+        end = row["producer_end"]
+        shutdown = {
+            **end,
+            "session_end": row["end"],
+            "probe": row.get("close_probe"),
+            "published": sum("published_at" in x for x in row["readings"]),
+            "read": len(reads),
+            "discarded": [
+                {"frame": row["captures"][seq - 1], "prediction": readings[seq]}
+                for seq in end["unpublished"]
+            ],
+        }
+    return {"jobs": jobs, "frames": frames, "shutdown": shutdown}
 
 
 def export(name, package=False):
@@ -231,6 +245,12 @@ def export(name, package=False):
         for frame in r["frames"].values()
         for field in ("frame", "source")
     }
+    keys.update(
+        d["frame"]["rgb"]
+        for r in runs.values()
+        if r["shutdown"]
+        for d in r["shutdown"]["discarded"]
+    )
     if package:
         archive = folder / f"{name}.zip"
         with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:

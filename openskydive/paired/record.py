@@ -123,6 +123,12 @@ class Passive:
         if error:
             raise RuntimeError("passive browser feed unavailable") from error
 
+    def watch_terminal(self, signal):
+        self.source.watch_terminal(signal)
+
+    def unwatch_terminal(self, signal):
+        self.source.unwatch_terminal(signal)
+
     @property
     def latest(self):
         self.check()

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "scope": "Independent P0 WGC stage instrumentation static source and CPU/API-only safety audit. No actual P0 capture, D3D device, GUI, input, replay, GPU workload or system settings changes by reviewer.",
+  "candidate": {
+    "artifact_relpath": "artifacts/duplex/wgc_owned_bridge_stage_qpc_p0/openskydive_wgc_owned.exe",
+    "sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+    "api_probe_flags": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "unchanged_old_helper_sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96",
+    "unchanged_strict_helper_sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7"
+  },
+  "prospective_plan": {
+    "relpath": "research/duplex_wgc_p0_stage_diagnostic_plan.json",
+    "sha256": "000cc83b0ecd1fafbeec07e190c25c46ffb74630c8dd78a59a3433fb7c19001c",
+    "frozen_source_plan_sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+    "indices_1based": [
+      1,
+      2,
+      11,
+      12
+    ],
+    "seeds": [
+      82000,
+      82001,
+      128000,
+      128001
+    ],
+    "max_seconds": 14,
+    "parent_READY_timeout_seconds": 3,
+    "work_deadline_reserve_100ns": 500000,
+    "all_eight_pinned_source_file_hashes_matched_at_review": true,
+    "training_admissible": false,
+    "executed": false
+  },
+  "independent_tests": {
+    "python_stage_provider_owned_provider_and_strict_helper_fake_passed": 54,
+    "cpp_pure_strict_QPC_cases_passed": 4096,
+    "cpp_pure_absolute_deadline_cases_passed": 84,
+    "cpp_checked_close_fault_cases_passed": 5,
+    "note": "API probe accesses availability metadata/activation factory only; tests do not start real WGC."
+  },
+  "review_findings": {
+    "initial_blockers_fixed": [
+      "Normal session-close END previously followed a destructor suppressing Close exceptions. Final success path explicitly checks removal of hook, session.Close, pool.Close and reference release before END and FRAME. Any exception fails; destructor only best-effort exceptional cleanup.",
+      "Absolute native work cutoff previously checked after whole setup. Final P0 checks before non-cleanup stages and sensitive native calls; cleanup allowed late; owner/work rechecked after emit_frame BEGIN before stdout.",
+      "Parent trace previously could accept late or future stage timestamps or work-end too late. Final ledger rejects stage QPC/receipt outside absolute READY, verifies session-close END/emit BEGIN and FRAME capture_end before work deadline; original parent strict frame QPC gate unchanged.",
+      "Empty ARM-only ledger no longer reports complete. Missing, malformed, over-limit, incomplete or non-durable native emit trace aborts before frame acceptance. Final manifest incomplete if trace invalid/missing."
+    ],
+    "invariants_verified": [
+      "No scope expansion: exact registered parent-owned HWND/PID/TID/process creation/children, current session, geometry, occlusion/activity and helper challenge/hash checks remain; only CreateForWindow, no monitor/picker/screen fallback/global input/forced focus; old Job KILL_ON_JOB_CLOSE exact child ownership remains.",
+      "No per-run persistent native session reuse: each READY opens its own WGC item/device/pool/session, latest-only bounded pool, checked closure before FRAME emission, no frames captured between READY.",
+      "Bounded tracing: allowed stages/phases and numeric values only, no pixels/challenge/path/window titles; max 256 bytes per stderr line, 128 records per generation, 1024 per run; separate reader drains independently, writer fsync off GUI, durable terminal emit required inside original READY parent deadline.",
+      "Pure CPU build/probe leaves old two binaries unchanged; optional P0 collector requires explicit execute authorization, exact plan/helper hash and scene binding, 5–14 sec limit, passive-only diagnostic, training inadmissible."
+    ]
+  },
+  "limitations": [
+    "Actual native latency and durability remain unvalidated for P0; passing pure tests and API probe are not a real capture.",
+    "P0 instrumentation overhead differs from baseline; an open BEGIN without END is last observed native phase only, not proof of a specific blocked call or driver fault.",
+    "Late stage/error evidence may be lost when parent/Job deadline aborts; incomplete traces must remain UNKNOWN, never authorize frame/training.",
+    "Current source pin matching was explicitly verified externally; immediately recheck the exact eight source hashes before any future launch, because current runtime checks immutable plan hash/helper hash/scene scope but does not itself verify plan source-file hashes."
+  ],
+  "verdict": {
+    "static_and_CPU": "PASS_FOR_PROSPECTIVE_DIAGNOSTIC_ONLY",
+    "live_now": "HOLD",
+    "future_conditions": [
+      "Fresh read-only postrepair system health and user actually idle (minimum existing 5s untouched preflight plus no held inputs); abort on any external input/anomaly.",
+      "Root specific authorization for exactly one hash-pinned frozen four-scene P0 diagnostic, <=14 seconds, no retries/replay, no training.",
+      "Reverify all helper/plan/source pins immediately before launch, exact owner scope and all existing guards unchanged; no broad capture/input/focus.",
+      "After run independently verify full stage trace completeness, hashes, strict timestamps, no residual helper/worker and relevant system health."
+    ],
+    "no_current_health_claim": "No additional health query performed under this P0 offline review; user active earlier."
+  }
+}

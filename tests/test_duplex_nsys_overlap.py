@@ -55,6 +55,7 @@ def fixture(change=None, **capture):
     finally:
         db.close()
     meta = {"format": FORMAT, "db_sha256": sha256(raw), "evidence_kind": "synthetic_fixture",
+            "run": "fixture-r01", "mode": "graph_stream",
             "capture": {"clock": CLOCK, "global_pid": PID, "device_id": 0, "nvtx_domain_id": 0,
                         "complete": True, "concurrent_kernel_activity": True,
                         "graph_node_level": True, "warmup_drained": True,
@@ -74,6 +75,7 @@ def test_overlap_and_host_are_distinct_intervals():
     assert out["reader_union_ns"] == out["qwen_union_ns"] == 30
     assert out["host_marker_intersection_ns"] == 35
     assert out["device_result"] == "synthetic_only"
+    assert out["run"] == "fixture-r01" and out["mode"] == "graph_stream"
     assert out["window_duration_ns"] == 100
 
 
@@ -148,6 +150,50 @@ def test_api_time_must_precede_kernel_execution():
     assert out["unknown_attribution"] == {"invalid_api": 1}
 
 
+def test_peer_prewindow_launch_and_role_cannot_attribute_retained_kernel():
+    out = run(f"UPDATE NVTX_EVENTS SET start=60,end=90 WHERE globalTid={READ_TID}; "
+              f"UPDATE {R} SET start=65,end=70 WHERE correlationId=7")
+    assert out["kernel_intersection_ns"] is None
+    assert out["device_result"] == "inconclusive"
+    assert out["unknown_attribution"] == {"api_outside_measurement_window": 1}
+    assert out["observed_attributed_intersection_ns"] is None
+    assert out["observed_host_marker_intersection_ns"] is None
+
+
+@pytest.mark.parametrize("a,b", [(90, 160), (110, 210)])
+def test_role_range_crossing_measurement_window_is_unknown(a, b):
+    out = run(f"UPDATE NVTX_EVENTS SET start={a},end={b} WHERE globalTid={READ_TID}")
+    assert out["kernel_intersection_ns"] is None
+    assert out["unknown_attribution"] == {"role_outside_measurement_window": 1}
+    assert "role_marker_crosses_measurement_window" in out["import_conditions_missing"]
+
+
+def test_api_crossing_left_and_right_measurement_bounds_is_unknown():
+    left = run(f"UPDATE NVTX_EVENTS SET start=90,end=160 WHERE globalTid={READ_TID}; "
+               f"UPDATE {R} SET start=95,end=105 WHERE correlationId=7")
+    right = run(f"UPDATE NVTX_EVENTS SET start=185,end=210 WHERE globalTid={QWEN_TID}; "
+                f"UPDATE {R} SET start=190,end=205 WHERE correlationId=8; "
+                f"UPDATE {K} SET start=195,end=215 WHERE correlationId=8")
+    for out in (left, right):
+        assert out["kernel_intersection_ns"] is None
+        assert out["unknown_attribution"] == {"api_outside_measurement_window": 1}
+
+
+def test_exact_api_and_role_window_boundaries_are_accepted():
+    out = run(f"UPDATE NVTX_EVENTS SET start=100,end=160 WHERE globalTid={READ_TID}; "
+              f"UPDATE {R} SET start=100,end=101 WHERE correlationId=7; "
+              f"UPDATE NVTX_EVENTS SET start=185,end=200 WHERE globalTid={QWEN_TID}; "
+              f"UPDATE {R} SET start=190,end=200 WHERE correlationId=8; "
+              f"UPDATE {K} SET start=195,end=210 WHERE correlationId=8")
+    assert out["kernel_intersection_ns"] == 0
+
+
+def test_unrelated_pre_window_marker_without_retained_launch_is_excluded():
+    out = run(f"INSERT INTO NVTX_EVENTS VALUES (60,90,{PID | 99},59,0,"
+              "'openskydive.reader',NULL,NULL)")
+    assert out["kernel_intersection_ns"] == 20
+
+
 def test_same_thread_conflicting_stage_labels():
     out = run(f"INSERT INTO NVTX_EVENTS VALUES(111,155,{READ_TID},59,0,'openskydive.qwen',NULL,NULL)")
     assert out["kernel_intersection_ns"] is None
@@ -214,7 +260,11 @@ def test_unusable_scope_or_timestamps_are_unknown(assignment):
 
 
 def test_empty_or_missing_kernel_table_not_measured_zero():
-    assert run(f"DELETE FROM {K}")["kernel_intersection_ns"] is None
+    empty = run(f"DELETE FROM {K}")
+    assert empty["kernel_intersection_ns"] is None
+    assert empty["device_result"] == "inconclusive"
+    assert empty["observed_attributed_intersection_ns"] is None
+    assert "empty_kernel_records" in empty["conditions_missing"]
     missing = run(f"DROP TABLE {K}")
     assert missing["kernel_intersection_ns"] is None
     assert "kernel_table_missing" in missing["import_conditions_missing"]
@@ -347,3 +397,33 @@ def test_cli_rejects_modified_manifest(tmp_path, capsys):
     with pytest.raises(SystemExit, match="2"):
         main([str(path), str(mpath), "--manifest-sha256", "0"*64])
     assert "manifest digest mismatch" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("field", ["run", "mode"])
+@pytest.mark.parametrize("bad", [None, "", "path/private", "white space", True])
+def test_nsys_manifest_identity_required_and_typed(field, bad):
+    raw, meta = fixture()
+    meta[field] = bad
+    with pytest.raises(ValueError, match="invalid measurement"):
+        audit_sqlite(raw, meta)
+    del meta[field]
+    with pytest.raises(ValueError, match="invalid measurement"):
+        audit_sqlite(raw, meta)
+
+
+def test_nsys_cli_does_not_echo_missing_manifest_or_database_path(tmp_path, capsys):
+    missing = tmp_path / "private_manifest_marker_file.json"
+    with pytest.raises(SystemExit, match="2"):
+        main([str(missing), str(missing), "--manifest-sha256", "0"*64])
+    err = capsys.readouterr().err
+    assert missing.name not in err and str(missing) not in err
+    assert "local input could not be read" in err
+    raw, meta = fixture()
+    manifest_path = tmp_path / "manifest.json"
+    data = json.dumps(meta).encode()
+    manifest_path.write_bytes(data)
+    with pytest.raises(SystemExit, match="2"):
+        main([str(missing), str(manifest_path), "--manifest-sha256", sha256(data)])
+    err = capsys.readouterr().err
+    assert str(missing) not in err and missing.name not in err
+    assert "local input could not be read" in err

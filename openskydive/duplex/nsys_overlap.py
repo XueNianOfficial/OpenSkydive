@@ -7,7 +7,10 @@ import re
 import sqlite3
 from pathlib import Path
 
-from .device_overlap_audit import audit_kernels, integer, intersection, load, merge, require, sha256, size
+from .device_overlap_audit import (
+    audit_kernels, integer, intersection, load, measurement_id, merge, require,
+    safe_input_error, sha256, size,
+)
 from .nvtx_roles import STAGE_LABELS, WINDOW_LABEL
 
 
@@ -37,11 +40,14 @@ def flags(value, label):
 
 
 def manifest(m, raw):
-    require(m.get("format") == FORMAT, "unsupported manifest format")
+    require(type(m) is dict and m.get("format") == FORMAT, "unsupported manifest format")
     require(m["db_sha256"] == sha256(raw), "SQLite digest mismatch")
+    measurement_id(m.get("run"), "run")
+    measurement_id(m.get("mode"), "mode")
     require(m["evidence_kind"] in ("synthetic_fixture", "nsys_sqlite_export"), "evidence_kind")
     c = m["capture"]
-    require(c["clock"] == CLOCK, "measurement window uses non-export timestamps")
+    require(type(c) is dict and c.get("clock") == CLOCK,
+            "measurement window uses non-export timestamps")
     pid = integer(c["global_pid"], "serialized PID", 1)
     require(pid & THREAD_BITS == 0, "global_pid must be serialized, not OS PID")
     integer(c["device_id"], "process-local device ordinal")
@@ -161,7 +167,7 @@ def scope_of(pid, device, c):
     return "included" if device == c["device_id"] else "excluded"
 
 
-def stage_for(c, by_corr, stage, correlation, node, start):
+def stage_for(c, by_corr, stage, correlation, node, start, lo, hi):
     if type(correlation) is not int or correlation <= 0:
         return None, "missing_correlation"
     candidates = by_corr.get(correlation, ())
@@ -171,11 +177,19 @@ def stage_for(c, by_corr, stage, correlation, node, start):
     if (not interval(api_start, api_end) or api_start > start or type(name) is not str
             or type(result) is not int or result != 0):
         return None, "invalid_api"
+    # The measurement contract starts only after prior work is drained. A
+    # retained kernel initiated outside this window contradicts that scope;
+    # never infer its in-window role from a pre-window launch/marker.
+    if not (lo <= api_start < api_end <= hi):
+        return None, "api_outside_measurement_window"
     ranges = stage.get(api_tid, ())
     if any(a < api_end and api_start < b and not (a <= api_start and api_end <= b)
            for a, b, _ in ranges):
         return None, "partial_role_range"
-    matches = {role for a, b, role in ranges if a <= api_start < b and api_end <= b}
+    containing = [(a, b, role) for a, b, role in ranges if a <= api_start < b and api_end <= b]
+    if any(not (lo <= a < b <= hi) for a, b, _ in containing):
+        return None, "role_outside_measurement_window"
+    matches = {role for _, _, role in containing}
     if len(matches) != 1:
         return None, "missing_role_range" if not matches else "ambiguous_role_range"
     role, graph_tag = matches.pop()
@@ -196,6 +210,8 @@ def report(db, m, c):
     windows, stage, malformed = nvtx_ranges(db, present, c, strings)
     require(len(windows) == 1, "need exactly one closed measurement window in the declared process/domain")
     lo, hi = windows[0]
+    crossing_markers = sum(a < hi and lo < b and not (lo <= a < b <= hi)
+                           for ranges in stage.values() for a, b, _ in ranges)
     issues = [key for missing, key in (
         (c["complete"] is not True, "capture_not_attested_complete"),
         (c["concurrent_kernel_activity"] is not True, "concurrent_kernel_activity_not_verified"),
@@ -207,6 +223,7 @@ def report(db, m, c):
         (c["lost_records"] is None, "record_loss_unknown"),
         (c["lost_records"] not in (0, None), "lost_records"),
         (malformed > 0, "malformed_role_or_window_markers"),
+        (crossing_markers > 0, "role_marker_crosses_measurement_window"),
         (not ({RUNTIME, DRIVER} & present), "missing_cuda_api_tables"),
     ) if missing]
     by_corr = api_records(db, present, c, strings)
@@ -244,7 +261,7 @@ def report(db, m, c):
             if graph not in (None, 0) and node in (None, 0):
                 role, why = None, "missing_graph_node"
             else:
-                role, why = stage_for(c, by_corr, stage, corr, node, a)
+                role, why = stage_for(c, by_corr, stage, corr, node, a, lo, hi)
             # Resolve actual PID-scoped API correlation before converting to a
             # per-observation ID for the stricter generic census. Graph children
             # can legitimately share one actual launch correlation.
@@ -277,20 +294,23 @@ def report(db, m, c):
                        "call_cap_hit": c["call_cap_hit"] is not False,
                        "lost_records": c["lost_records"] or 0},
            "correlations": correlations, "kernels": kernels}
-    core = audit_kernels(doc)
+    # No usable in-scope rows can arise from a genuinely empty table or
+    # failed collection; allow reporting the diagnostics, never a known zero.
+    core = audit_kernels(doc, allow_empty=True)
     host = {"reader": [], "qwen": []}
     for ranges in stage.values():
         for a, b, (role, _) in ranges:
             if role in host and max(a, lo) < min(b, hi):
                 host[role].append((max(a, lo), min(b, hi)))
-    return {**core, "schema": FORMAT, "nsys_clock": CLOCK, "window_duration_ns": hi-lo,
+    host_overlap = intersection(host["reader"], host["qwen"]) if all(host.values()) else None
+    return {**core, "schema": FORMAT, "run": m["run"], "mode": m["mode"],
+            "nsys_clock": CLOCK, "window_duration_ns": hi-lo,
             "import_conditions_missing": issues, "record_counts": counts,
             "unknown_attribution": unknown,
             "host_marker_reader_union_ns": size(merge(host["reader"])),
             "host_marker_qwen_union_ns": size(merge(host["qwen"])),
-            "observed_host_marker_intersection_ns": intersection(host["reader"], host["qwen"]),
-            "host_marker_intersection_ns": (intersection(host["reader"], host["qwen"])
-                if all(host.values()) and not issues and not unknown else None)}
+            "observed_host_marker_intersection_ns": host_overlap,
+            "host_marker_intersection_ns": host_overlap if not issues and not unknown else None}
 
 
 def audit_sqlite(raw, m):
@@ -326,8 +346,9 @@ def main(argv=None):
         with a.database.open("rb") as f:
             raw = f.read(MAX_SQLITE_BYTES + 1)
         result = audit_sqlite(raw, m)
-    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as exc:
-        p.exit(2, f"trace rejected: {exc}\n")
+    except (OSError, ValueError, KeyError, TypeError, ArithmeticError, sqlite3.Error) as exc:
+        reason = "SQLite export could not be decoded" if isinstance(exc, sqlite3.Error) else safe_input_error(exc)
+        p.exit(2, "trace rejected: " + reason + "\n")
     print(json.dumps({"database_sha256": m["db_sha256"],
                       "manifest_sha256": a.manifest_sha256, **result}, sort_keys=True))
 

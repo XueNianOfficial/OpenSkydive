@@ -1,0 +1,1430 @@
+{
+  "schema": "duplex_wgc_whole4_prospective_plan_v1",
+  "status": "prospective_unpinned_not_acquired",
+  "native_acquisition": false,
+  "training": false,
+  "registry_template": {
+    "schema": "duplex_wgc_whole_run_fold_registry_v1",
+    "registry_id": "wgc-whole4-candidate-v1",
+    "domain": "native_singlewindow_wgc_passive_v1",
+    "capture_backend": "owned_hwnd_wgc_createforwindow",
+    "input_backend": "passive_only_no_input",
+    "purpose": "passive_localization_candidate_noncausal",
+    "helper_sha256": null,
+    "source_bundle_sha256": null,
+    "coverage_policy": {
+      "min_runs_per_fold": 2,
+      "min_unique_frames_per_fold": 24,
+      "min_layout_families_per_fold": 2,
+      "min_font_families_per_fold": 2,
+      "min_app_examples_per_fold": 2,
+      "min_state_examples_per_fold": 2,
+      "min_target_positives_per_fold": 3,
+      "min_target_negatives_per_fold": 3
+    },
+    "shards": [
+      {
+        "shard_id": "wgc-whole4-candidate-v1-train-01",
+        "run_id": "wgc-whole4-candidate-v1-train-01-run",
+        "fold": "train",
+        "scenes": [
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660100",
+            "split": "train",
+            "seed": 660100,
+            "layout_family": "left_narrow",
+            "font_family": "Segoe UI",
+            "app": "none",
+            "state": "ready",
+            "page": 0,
+            "theme": 1,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660101",
+            "split": "train",
+            "seed": 660101,
+            "layout_family": "left_narrow",
+            "font_family": "Tahoma",
+            "app": "notepad",
+            "state": "ready",
+            "page": 1,
+            "theme": 1,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660102",
+            "split": "train",
+            "seed": 660102,
+            "layout_family": "left_wide",
+            "font_family": "Segoe UI",
+            "app": "notes",
+            "state": "saved",
+            "page": 0,
+            "theme": 2,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660103",
+            "split": "train",
+            "seed": 660103,
+            "layout_family": "left_wide",
+            "font_family": "Tahoma",
+            "app": "calc",
+            "state": "ready",
+            "page": 1,
+            "theme": 0,
+            "slider_value": 15,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-train-02",
+        "run_id": "wgc-whole4-candidate-v1-train-02-run",
+        "fold": "train",
+        "scenes": [
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660104",
+            "split": "train",
+            "seed": 660104,
+            "layout_family": "left_narrow",
+            "font_family": "Segoe UI",
+            "app": "settings",
+            "state": "ready",
+            "page": 0,
+            "theme": 1,
+            "slider_value": 15,
+            "toggles": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660105",
+            "split": "train",
+            "seed": 660105,
+            "layout_family": "left_narrow",
+            "font_family": "Tahoma",
+            "app": "files",
+            "state": "modal",
+            "page": 1,
+            "theme": 2,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660106",
+            "split": "train",
+            "seed": 660106,
+            "layout_family": "left_wide",
+            "font_family": "Segoe UI",
+            "app": "calendar",
+            "state": "busy",
+            "page": 0,
+            "theme": 0,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660107",
+            "split": "train",
+            "seed": 660107,
+            "layout_family": "left_wide",
+            "font_family": "Tahoma",
+            "app": "mail",
+            "state": "unfocused",
+            "page": 1,
+            "theme": 1,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-train-03",
+        "run_id": "wgc-whole4-candidate-v1-train-03-run",
+        "fold": "train",
+        "scenes": [
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660108",
+            "split": "train",
+            "seed": 660108,
+            "layout_family": "left_narrow",
+            "font_family": "Segoe UI",
+            "app": "terminal",
+            "state": "saved",
+            "page": 0,
+            "theme": 2,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660109",
+            "split": "train",
+            "seed": 660109,
+            "layout_family": "left_narrow",
+            "font_family": "Tahoma",
+            "app": "notepad",
+            "state": "busy",
+            "page": 1,
+            "theme": 0,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660110",
+            "split": "train",
+            "seed": 660110,
+            "layout_family": "left_wide",
+            "font_family": "Segoe UI",
+            "app": "notes",
+            "state": "ready",
+            "page": 0,
+            "theme": 1,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660111",
+            "split": "train",
+            "seed": 660111,
+            "layout_family": "left_wide",
+            "font_family": "Tahoma",
+            "app": "calc",
+            "state": "busy",
+            "page": 1,
+            "theme": 2,
+            "slider_value": 35,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-train-04",
+        "run_id": "wgc-whole4-candidate-v1-train-04-run",
+        "fold": "train",
+        "scenes": [
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660112",
+            "split": "train",
+            "seed": 660112,
+            "layout_family": "left_narrow",
+            "font_family": "Segoe UI",
+            "app": "settings",
+            "state": "saved",
+            "page": 0,
+            "theme": 0,
+            "slider_value": 35,
+            "toggles": [
+              true,
+              false,
+              true
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660113",
+            "split": "train",
+            "seed": 660113,
+            "layout_family": "left_narrow",
+            "font_family": "Tahoma",
+            "app": "files",
+            "state": "ready",
+            "page": 1,
+            "theme": 1,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660114",
+            "split": "train",
+            "seed": 660114,
+            "layout_family": "left_wide",
+            "font_family": "Segoe UI",
+            "app": "calendar",
+            "state": "modal",
+            "page": 0,
+            "theme": 2,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660115",
+            "split": "train",
+            "seed": 660115,
+            "layout_family": "left_wide",
+            "font_family": "Tahoma",
+            "app": "mail",
+            "state": "ready",
+            "page": 1,
+            "theme": 0,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-train-05",
+        "run_id": "wgc-whole4-candidate-v1-train-05-run",
+        "fold": "train",
+        "scenes": [
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660116",
+            "split": "train",
+            "seed": 660116,
+            "layout_family": "left_wide",
+            "font_family": "Segoe UI",
+            "app": "terminal",
+            "state": "busy",
+            "page": 0,
+            "theme": 2,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660117",
+            "split": "train",
+            "seed": 660117,
+            "layout_family": "left_narrow",
+            "font_family": "Tahoma",
+            "app": "notepad",
+            "state": "unfocused",
+            "page": 1,
+            "theme": 2,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660118",
+            "split": "train",
+            "seed": 660118,
+            "layout_family": "left_wide",
+            "font_family": "Segoe UI",
+            "app": "notes",
+            "state": "busy",
+            "page": 0,
+            "theme": 0,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660119",
+            "split": "train",
+            "seed": 660119,
+            "layout_family": "left_wide",
+            "font_family": "Tahoma",
+            "app": "calc",
+            "state": "saved",
+            "page": 1,
+            "theme": 1,
+            "slider_value": 65,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-train-06",
+        "run_id": "wgc-whole4-candidate-v1-train-06-run",
+        "fold": "train",
+        "scenes": [
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660120",
+            "split": "train",
+            "seed": 660120,
+            "layout_family": "left_narrow",
+            "font_family": "Segoe UI",
+            "app": "settings",
+            "state": "unfocused",
+            "page": 0,
+            "theme": 2,
+            "slider_value": 65,
+            "toggles": [
+              false,
+              true,
+              true
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660121",
+            "split": "train",
+            "seed": 660121,
+            "layout_family": "left_narrow",
+            "font_family": "Tahoma",
+            "app": "none",
+            "state": "modal",
+            "page": 1,
+            "theme": 0,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660122",
+            "split": "train",
+            "seed": 660122,
+            "layout_family": "left_wide",
+            "font_family": "Segoe UI",
+            "app": "calc",
+            "state": "unfocused",
+            "page": 0,
+            "theme": 1,
+            "slider_value": 85,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-train-s660123",
+            "split": "train",
+            "seed": 660123,
+            "layout_family": "left_wide",
+            "font_family": "Tahoma",
+            "app": "settings",
+            "state": "busy",
+            "page": 1,
+            "theme": 2,
+            "slider_value": 85,
+            "toggles": [
+              true,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-val-01",
+        "run_id": "wgc-whole4-candidate-v1-val-01-run",
+        "fold": "val",
+        "scenes": [
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760100",
+            "split": "val",
+            "seed": 760100,
+            "layout_family": "right_narrow",
+            "font_family": "Arial",
+            "app": "none",
+            "state": "ready",
+            "page": 1,
+            "theme": 1,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760101",
+            "split": "val",
+            "seed": 760101,
+            "layout_family": "right_narrow",
+            "font_family": "Calibri",
+            "app": "files",
+            "state": "modal",
+            "page": 0,
+            "theme": 2,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760102",
+            "split": "val",
+            "seed": 760102,
+            "layout_family": "right_wide",
+            "font_family": "Arial",
+            "app": "notes",
+            "state": "ready",
+            "page": 1,
+            "theme": 0,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760103",
+            "split": "val",
+            "seed": 760103,
+            "layout_family": "right_wide",
+            "font_family": "Calibri",
+            "app": "mail",
+            "state": "ready",
+            "page": 0,
+            "theme": 1,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-val-02",
+        "run_id": "wgc-whole4-candidate-v1-val-02-run",
+        "fold": "val",
+        "scenes": [
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760104",
+            "split": "val",
+            "seed": 760104,
+            "layout_family": "right_narrow",
+            "font_family": "Arial",
+            "app": "settings",
+            "state": "unfocused",
+            "page": 1,
+            "theme": 2,
+            "slider_value": 15,
+            "toggles": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760105",
+            "split": "val",
+            "seed": 760105,
+            "layout_family": "right_narrow",
+            "font_family": "Calibri",
+            "app": "notepad",
+            "state": "ready",
+            "page": 0,
+            "theme": 0,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760106",
+            "split": "val",
+            "seed": 760106,
+            "layout_family": "right_wide",
+            "font_family": "Arial",
+            "app": "calendar",
+            "state": "busy",
+            "page": 1,
+            "theme": 1,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760107",
+            "split": "val",
+            "seed": 760107,
+            "layout_family": "right_wide",
+            "font_family": "Calibri",
+            "app": "calc",
+            "state": "busy",
+            "page": 0,
+            "theme": 2,
+            "slider_value": 15,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-val-03",
+        "run_id": "wgc-whole4-candidate-v1-val-03-run",
+        "fold": "val",
+        "scenes": [
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760108",
+            "split": "val",
+            "seed": 760108,
+            "layout_family": "right_narrow",
+            "font_family": "Arial",
+            "app": "terminal",
+            "state": "busy",
+            "page": 1,
+            "theme": 0,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760109",
+            "split": "val",
+            "seed": 760109,
+            "layout_family": "right_narrow",
+            "font_family": "Calibri",
+            "app": "none",
+            "state": "modal",
+            "page": 0,
+            "theme": 1,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760110",
+            "split": "val",
+            "seed": 760110,
+            "layout_family": "right_wide",
+            "font_family": "Arial",
+            "app": "notes",
+            "state": "saved",
+            "page": 1,
+            "theme": 2,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760111",
+            "split": "val",
+            "seed": 760111,
+            "layout_family": "right_wide",
+            "font_family": "Calibri",
+            "app": "mail",
+            "state": "unfocused",
+            "page": 0,
+            "theme": 0,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-val-04",
+        "run_id": "wgc-whole4-candidate-v1-val-04-run",
+        "fold": "val",
+        "scenes": [
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760112",
+            "split": "val",
+            "seed": 760112,
+            "layout_family": "right_narrow",
+            "font_family": "Arial",
+            "app": "settings",
+            "state": "saved",
+            "page": 1,
+            "theme": 1,
+            "slider_value": 35,
+            "toggles": [
+              true,
+              false,
+              true
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760113",
+            "split": "val",
+            "seed": 760113,
+            "layout_family": "right_narrow",
+            "font_family": "Calibri",
+            "app": "notepad",
+            "state": "unfocused",
+            "page": 0,
+            "theme": 2,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760114",
+            "split": "val",
+            "seed": 760114,
+            "layout_family": "right_wide",
+            "font_family": "Arial",
+            "app": "calc",
+            "state": "unfocused",
+            "page": 1,
+            "theme": 0,
+            "slider_value": 35,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760115",
+            "split": "val",
+            "seed": 760115,
+            "layout_family": "right_wide",
+            "font_family": "Calibri",
+            "app": "calc",
+            "state": "ready",
+            "page": 0,
+            "theme": 1,
+            "slider_value": 65,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-val-05",
+        "run_id": "wgc-whole4-candidate-v1-val-05-run",
+        "fold": "val",
+        "scenes": [
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760116",
+            "split": "val",
+            "seed": 760116,
+            "layout_family": "right_narrow",
+            "font_family": "Arial",
+            "app": "terminal",
+            "state": "saved",
+            "page": 1,
+            "theme": 2,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760117",
+            "split": "val",
+            "seed": 760117,
+            "layout_family": "right_narrow",
+            "font_family": "Calibri",
+            "app": "files",
+            "state": "ready",
+            "page": 0,
+            "theme": 0,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760118",
+            "split": "val",
+            "seed": 760118,
+            "layout_family": "right_wide",
+            "font_family": "Arial",
+            "app": "notes",
+            "state": "busy",
+            "page": 1,
+            "theme": 1,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760119",
+            "split": "val",
+            "seed": 760119,
+            "layout_family": "right_wide",
+            "font_family": "Calibri",
+            "app": "settings",
+            "state": "busy",
+            "page": 0,
+            "theme": 2,
+            "slider_value": 65,
+            "toggles": [
+              false,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-val-06",
+        "run_id": "wgc-whole4-candidate-v1-val-06-run",
+        "fold": "val",
+        "scenes": [
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760120",
+            "split": "val",
+            "seed": 760120,
+            "layout_family": "right_narrow",
+            "font_family": "Arial",
+            "app": "settings",
+            "state": "ready",
+            "page": 1,
+            "theme": 0,
+            "slider_value": 85,
+            "toggles": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760121",
+            "split": "val",
+            "seed": 760121,
+            "layout_family": "right_narrow",
+            "font_family": "Calibri",
+            "app": "notepad",
+            "state": "busy",
+            "page": 0,
+            "theme": 1,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760122",
+            "split": "val",
+            "seed": 760122,
+            "layout_family": "right_wide",
+            "font_family": "Arial",
+            "app": "calendar",
+            "state": "modal",
+            "page": 1,
+            "theme": 2,
+            "slider_value": 47,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "scene_id": "wgc-whole4-candidate-v1-val-s760123",
+            "split": "val",
+            "seed": 760123,
+            "layout_family": "right_wide",
+            "font_family": "Calibri",
+            "app": "calc",
+            "state": "saved",
+            "page": 0,
+            "theme": 0,
+            "slider_value": 85,
+            "toggles": [
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "draft_template_sha256": "d61a0af76c09b47b9ba8f3d0f492b7eb79cf4670da1b1eb94a211524004b7bf5",
+  "registry_sha256": null,
+  "actual_rgb_records": 0,
+  "candidate_index_records": 0,
+  "history": {
+    "seed_ranges": [
+      [
+        0,
+        0
+      ],
+      [
+        41000,
+        41999
+      ],
+      [
+        61000,
+        61023
+      ],
+      [
+        82000,
+        82009
+      ],
+      [
+        83000,
+        83009
+      ],
+      [
+        91000,
+        91999
+      ],
+      [
+        97000,
+        97011
+      ],
+      [
+        128000,
+        128005
+      ],
+      [
+        129000,
+        129005
+      ],
+      [
+        310000,
+        310143
+      ],
+      [
+        470000,
+        470047
+      ]
+    ],
+    "known_scene_ids": 68,
+    "exact_scene_definitions": 71,
+    "projected_render_signatures": 69,
+    "known_run_ids": 9,
+    "metadata_sources": [
+      {
+        "path": "artifacts/duplex/native_singlewindow_pilot24_12_20261225_v1/planned_manifest.json",
+        "sha256": "08d7aab862e7d20def0d80c1cd65517f7714dec844c60e914c7807916f3dc724",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "artifacts/duplex/native_singlewindow_smoke_20261225_v1/planned_manifest.json",
+        "sha256": "5d6c7e05cbfb1616414503f4e1f3f9fee9905c91ae8ab1c27ebaa0d4a52e45d5",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "artifacts/duplex/native_singlewindow_wgc_balanced10_6_20261226_v1/planned_manifest.json",
+        "sha256": "4a75b6667ddf2bbb98626a4d37afe6506e56ed6a065d4091da7e72be271cc239",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "artifacts/duplex/native_singlewindow_wgc_qpc_diagnostic_old_20261226_v1/planned_manifest.json",
+        "sha256": "cd72ef57d9c9e7c1d0e11530b26ca774bb66cfff0bec2f48cd9431f4ffff24ac",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "artifacts/duplex/native_singlewindow_wgc_qpc_diagnostic_strict_20261226_v1/planned_manifest.json",
+        "sha256": "846c9e31f9a3a95bc69a6cc23c7b93f850437b2c08ff39980b1ac2ac6cfc81c8",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "artifacts/duplex/native_singlewindow_wgc_smoke_20261226_v1/planned_manifest.json",
+        "sha256": "c224edbbe87a8b818501c8d31c3c26ac7667b16b9f8836dcef96c246866975f7",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "artifacts/duplex/native_singlewindow_wgc_stage_p0_diagnostic_20261226_v1/planned_manifest.json",
+        "sha256": "f7beb6f635091f54516352c64e48902c7b2a103b79725e41024a4811f99a8c06",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "artifacts/duplex/native_singlewindow_wgc_stage_p0_strict16_replay_20261226_v1/planned_manifest.json",
+        "sha256": "520d7efb56666fc92e3c9039b8d63be7fc18e959540c39c37864bc06da1a7d80",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "artifacts/duplex/native_singlewindow_wgc_strict_balanced10_6_20261226_v2/planned_manifest.json",
+        "sha256": "583e3e076379e35e7e943ef41e069b53038893fd7bfd7cea2056749853a3e437",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_native_smoke.json",
+        "sha256": "ee8a0db9f7c055c4d4dc0bab84acadeeb093f08df722306c562388bbbebac968",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_passive_singlewindow_pilot_abort.json",
+        "sha256": "7fffbdb18f72d7420ba8d86e612311487a8625f5dc9349ee39b6210e4dfa69e7",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_passive_singlewindow_smoke.json",
+        "sha256": "6a7b0369dea23e44cb2d447772211a05b1044bb407531fa9bbde0a44e94599d5",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_passive_synthetic_native_pilot.json",
+        "sha256": "0eb72774a4346a144978fddda8bc30f1e7ff81edf58290e7a0e7573baa071d35",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_passive_synthetic_protocol.json",
+        "sha256": "87a252cfc791df6791fa8348b36902cbdebb225d2ddb69ecc547a54e787a630b",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_wgc_balanced_pilot_abort.json",
+        "sha256": "4420095190ef86d77aa6f0dea87421afb56dd17858141acc3021a1d865d12417",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_wgc_balanced_pilot_plan.json",
+        "sha256": "6334568e3047c70a43b733bbd90ab6a684b226ffe98b11819dbba349d869a956",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_wgc_native_smoke.json",
+        "sha256": "356d96081b7eb02e47726dacd55b5634d8c87d1d70b423835a4871aef4383613",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_wgc_p0_stage_diagnostic_plan.json",
+        "sha256": "000cc83b0ecd1fafbeec07e190c25c46ffb74630c8dd78a59a3433fb7c19001c",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_wgc_p0_strict16_replay_plan.json",
+        "sha256": "ca347466e5c522ca7ce64c67e47001a5e0e19bf30b45a7d1efaa8560e996c2b8",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_wgc_qpc_diagnostic_old_actual.json",
+        "sha256": "414cffa306ca5340f3d3d5b1f6f5288ef674c26a2dddb67d00e7d71ba0661c11",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_wgc_qpc_diagnostic_plan.json",
+        "sha256": "916c09011b4899239258d15214aafe4ecad9dd04b482c4af092448253f64efb1",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_wgc_qpc_diagnostic_strict_actual.json",
+        "sha256": "4ed074e990ac2d477c9210143dd4e08d5003a604ee1ab41bc9381b74ccd6cb68",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_wgc_qpc_diagnostic_strict_comparison_plan.json",
+        "sha256": "a28f69d55f0050894e0308c1ba5d35b85c0843229187a507fc9067bf5d903bb3",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_wgc_smoke_independent.json",
+        "sha256": "940223f7dd98954e02924407b8cd0a16d4b3f9fef3f5fdcec1454c20b6c0d59f",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_wgc_strict_balanced_pilot_abort.json",
+        "sha256": "62c07c17ee34c019b35e7d9ab31f96abfa402aed8d0aeaf4d11cc9eadd5cce57",
+        "role": "historical_metadata"
+      },
+      {
+        "path": "research/duplex_wgc_strict_balanced_pilot_plan.json",
+        "sha256": "0f5d4507b8d94baee28969e84ae861655c161de7e63cb5beec380e6633a066b4",
+        "role": "historical_metadata"
+      }
+    ],
+    "scope": "metadata-only historical inventory plus source RESERVED ranges; no screen/NPZ reads"
+  },
+  "source_geometry_sha256": {
+    "openskydive/duplex/__init__.py": "c1553fa2869daa3388c45776b9caa48a09879041f24389a4a9f2df2904fa7f5f",
+    "openskydive/duplex/passive_scene_runner.py": "af942f4adb724e8ee3e1ebcc990794896c76fd49231558acd1e867e3359a6e61",
+    "openskydive/duplex/passive_scene_tk.py": "6e889a64d2283f0c4f384f1e6a842c6e62307cc9086a6b88400cf6a3cb135d54"
+  },
+  "required_reviewed_source_bundle_minimum": [
+    "openskydive/duplex/__init__.py",
+    "openskydive/duplex/passive_scene_runner.py",
+    "openskydive/duplex/passive_scene_tk.py",
+    "openskydive/duplex/passive_scene_wgc.py",
+    "openskydive/duplex/passive_scene_wgc_tk.py",
+    "openskydive/duplex/passive_scene_wgc_manifest.py",
+    "openskydive/duplex/wgc_owned_provider.py",
+    "openskydive/duplex/native_guard.py",
+    "tools/native_wgc_helper/wgc_owned_helper.cpp",
+    "tools/native_wgc_helper/build.ps1"
+  ],
+  "planned_coverage": {
+    "train": {
+      "planned_scenes": 24,
+      "runs": 6,
+      "projected_unique_crops": 24,
+      "layout_families": [
+        "left_narrow",
+        "left_wide"
+      ],
+      "font_families": [
+        "Segoe UI",
+        "Tahoma"
+      ],
+      "foreground_apps": {
+        "none": 2,
+        "notepad": 3,
+        "notes": 3,
+        "calc": 4,
+        "settings": 4,
+        "files": 2,
+        "calendar": 2,
+        "mail": 2,
+        "terminal": 2
+      },
+      "states": {
+        "ready": 7,
+        "saved": 4,
+        "modal": 3,
+        "busy": 6,
+        "unfocused": 4
+      },
+      "pages": {
+        "0": 12,
+        "1": 12
+      },
+      "themes": {
+        "1": 8,
+        "2": 9,
+        "0": 7
+      },
+      "target_positive": {
+        "app_notepad": 12,
+        "app_notes": 12,
+        "app_calc": 12,
+        "app_settings": 12,
+        "app_files": 12,
+        "app_calendar": 12,
+        "app_mail": 12,
+        "app_terminal": 12,
+        "page_flip": 24,
+        "notepad_editor": 3,
+        "notes_input": 3,
+        "notes_save": 3,
+        "notes_clear": 3,
+        "calc_0": 4,
+        "calc_1": 4,
+        "calc_2": 4,
+        "calc_3": 4,
+        "calc_4": 4,
+        "calc_5": 4,
+        "calc_6": 4,
+        "calc_7": 4,
+        "calc_8": 4,
+        "calc_9": 4,
+        "calc_plus": 4,
+        "calc_minus": 4,
+        "calc_mul": 4,
+        "calc_eq": 4,
+        "calc_clear": 4,
+        "slider_start": 8,
+        "slider_end": 8,
+        "slider_knob": 8,
+        "toggle_sync": 4,
+        "toggle_notify": 4,
+        "toggle_turbo": 4,
+        "modal_dismiss": 3,
+        "modal_confirm": 3
+      },
+      "target_negative": {
+        "app_notepad": 12,
+        "app_notes": 12,
+        "app_calc": 12,
+        "app_settings": 12,
+        "app_files": 12,
+        "app_calendar": 12,
+        "app_mail": 12,
+        "app_terminal": 12,
+        "page_flip": 0,
+        "notepad_editor": 21,
+        "notes_input": 21,
+        "notes_save": 21,
+        "notes_clear": 21,
+        "calc_0": 20,
+        "calc_1": 20,
+        "calc_2": 20,
+        "calc_3": 20,
+        "calc_4": 20,
+        "calc_5": 20,
+        "calc_6": 20,
+        "calc_7": 20,
+        "calc_8": 20,
+        "calc_9": 20,
+        "calc_plus": 20,
+        "calc_minus": 20,
+        "calc_mul": 20,
+        "calc_eq": 20,
+        "calc_clear": 20,
+        "slider_start": 16,
+        "slider_end": 16,
+        "slider_knob": 16,
+        "toggle_sync": 20,
+        "toggle_notify": 20,
+        "toggle_turbo": 20,
+        "modal_dismiss": 21,
+        "modal_confirm": 21
+      },
+      "undercovered_positive": [],
+      "undercovered_negative": [],
+      "toggle_values_expected": {
+        "toggle_sync": {
+          "false": 2,
+          "true": 2
+        },
+        "toggle_notify": {
+          "false": 2,
+          "true": 2
+        },
+        "toggle_turbo": {
+          "false": 2,
+          "true": 2
+        }
+      },
+      "slider_values_expected": [
+        15,
+        15,
+        35,
+        35,
+        65,
+        65,
+        85,
+        85
+      ],
+      "all_36_planned_coverage_pass": true
+    },
+    "val": {
+      "planned_scenes": 24,
+      "runs": 6,
+      "projected_unique_crops": 24,
+      "layout_families": [
+        "right_narrow",
+        "right_wide"
+      ],
+      "font_families": [
+        "Arial",
+        "Calibri"
+      ],
+      "foreground_apps": {
+        "none": 2,
+        "files": 2,
+        "notes": 3,
+        "mail": 2,
+        "settings": 4,
+        "notepad": 3,
+        "calendar": 2,
+        "calc": 4,
+        "terminal": 2
+      },
+      "states": {
+        "ready": 7,
+        "modal": 3,
+        "unfocused": 4,
+        "busy": 6,
+        "saved": 4
+      },
+      "pages": {
+        "1": 12,
+        "0": 12
+      },
+      "themes": {
+        "1": 8,
+        "2": 8,
+        "0": 8
+      },
+      "target_positive": {
+        "app_notepad": 12,
+        "app_notes": 12,
+        "app_calc": 12,
+        "app_settings": 12,
+        "app_files": 12,
+        "app_calendar": 12,
+        "app_mail": 12,
+        "app_terminal": 12,
+        "page_flip": 24,
+        "notepad_editor": 3,
+        "notes_input": 3,
+        "notes_save": 3,
+        "notes_clear": 3,
+        "calc_0": 4,
+        "calc_1": 4,
+        "calc_2": 4,
+        "calc_3": 4,
+        "calc_4": 4,
+        "calc_5": 4,
+        "calc_6": 4,
+        "calc_7": 4,
+        "calc_8": 4,
+        "calc_9": 4,
+        "calc_plus": 4,
+        "calc_minus": 4,
+        "calc_mul": 4,
+        "calc_eq": 4,
+        "calc_clear": 4,
+        "slider_start": 8,
+        "slider_end": 8,
+        "slider_knob": 8,
+        "toggle_sync": 4,
+        "toggle_notify": 4,
+        "toggle_turbo": 4,
+        "modal_dismiss": 3,
+        "modal_confirm": 3
+      },
+      "target_negative": {
+        "app_notepad": 12,
+        "app_notes": 12,
+        "app_calc": 12,
+        "app_settings": 12,
+        "app_files": 12,
+        "app_calendar": 12,
+        "app_mail": 12,
+        "app_terminal": 12,
+        "page_flip": 0,
+        "notepad_editor": 21,
+        "notes_input": 21,
+        "notes_save": 21,
+        "notes_clear": 21,
+        "calc_0": 20,
+        "calc_1": 20,
+        "calc_2": 20,
+        "calc_3": 20,
+        "calc_4": 20,
+        "calc_5": 20,
+        "calc_6": 20,
+        "calc_7": 20,
+        "calc_8": 20,
+        "calc_9": 20,
+        "calc_plus": 20,
+        "calc_minus": 20,
+        "calc_mul": 20,
+        "calc_eq": 20,
+        "calc_clear": 20,
+        "slider_start": 16,
+        "slider_end": 16,
+        "slider_knob": 16,
+        "toggle_sync": 20,
+        "toggle_notify": 20,
+        "toggle_turbo": 20,
+        "modal_dismiss": 21,
+        "modal_confirm": 21
+      },
+      "undercovered_positive": [],
+      "undercovered_negative": [],
+      "toggle_values_expected": {
+        "toggle_sync": {
+          "false": 2,
+          "true": 2
+        },
+        "toggle_notify": {
+          "false": 2,
+          "true": 2
+        },
+        "toggle_turbo": {
+          "false": 2,
+          "true": 2
+        }
+      },
+      "slider_values_expected": [
+        15,
+        15,
+        35,
+        35,
+        65,
+        65,
+        85,
+        85
+      ],
+      "all_36_planned_coverage_pass": true
+    }
+  },
+  "target_vocabulary_count": 36,
+  "pending": "Choose and independently approve exact helper binary and executed source bundle after whole-run collector integration; pin registry before any run.",
+  "limitations": [
+    "Predicted source geometry/visibility only, not captured RGB or oracle; actual complete-only audit must recheck all 36 targets, exact and near duplicates.",
+    "Page_flip always rendered; no planned negative examples for that class.",
+    "Six 4-scene runs per fold are distinct run groups but not arbitrary UI/task/domain holdout or continuous 16-scene proof.",
+    "No source/helper deployment approval or collection is implied by this draft."
+  ]
+}

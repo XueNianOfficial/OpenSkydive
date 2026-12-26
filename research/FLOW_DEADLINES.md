@@ -1,5 +1,7 @@
 # Flow · 任务恢复后，何时唤醒循环策略？
 
+[下一轮 · 派发前撤销与重试](FLOW_REVISIONS.md)
+
 [English](FLOW_DEADLINES.en.md) · [上轮视频交付实验](FLOW_DELIVERY.md) · [时钟](../openskydive/flow/deadline_stream.py) · [预测门控](../openskydive/flow/deadline_gate.py) · [计分](../openskydive/flow/deadline_score.py) · [实验](../openskydive/flow/deadlines.py) · [动作与提议记录](flow/deadlines.json.gz)
 
 **模拟派发等待 8 ms 时，按帧到达和指令唤醒，在九组条件中都比固定周期取得更多正确派发。** 四线程变长遮挡组从 109/132 提高到 116/132，但只有 18 次在目标首次可用后 30 ms 内正确派发。多等一帧能减少误动，也会错过操作机会。默认策略保持不变。

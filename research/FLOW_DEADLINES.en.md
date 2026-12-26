@@ -1,5 +1,7 @@
 # Flow · Can a resumed task act before its next command?
 
+[Next experiment · Revising a pending action](FLOW_REVISIONS.en.md)
+
 [简体中文](FLOW_DEADLINES.md) · [Prior delivery experiment](FLOW_DELIVERY.en.md) · [Scheduler](../openskydive/flow/deadline_stream.py) · [Forecast gate](../openskydive/flow/deadline_gate.py) · [Scoring](../openskydive/flow/deadline_score.py) · [Replay](../openskydive/flow/deadlines.py) · [Archived decisions](flow/deadlines.json.gz)
 
 **Reacting to arrivals improved correct dispatch counts in all nine conditions at 8 ms of simulated dispatch lag.** With variable occlusion and four Reader threads, it raised successes from 109 to 116 of 132 opportunities. Only 18 met the 30 ms deadline. Requiring confirmation cut false actions from eight to five and eliminated every 30 ms hit. A learned forecast gate never exceeded the ungated arrival policy in success count at this lag.

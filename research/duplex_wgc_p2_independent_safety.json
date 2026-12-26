@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "scope": "Independent event-triggered P2 static source, pure CPU fake/geometry and frozen plan/hash review. No actual P2 window, native capture, input, D3D device, GPU workload or system settings changes by this reviewer.",
+  "candidate": {
+    "variant": "wgc_gui_header_pulse_p2_v1",
+    "same_pinned_P0_helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+    "helper_binary_independently_verified_unchanged": true,
+    "no_Cpp_native_guard_base_provider_or_win32_driver_diff": true
+  },
+  "prospective_plan": {
+    "path": "research/duplex_wgc_p2_header_pulse_replay_plan.json",
+    "sha256": "15bb71761115ef289177ab3c964fe161c29a5d22825a014a6f5068f3233c0b26",
+    "scene_count": 16,
+    "seed_order": [
+      83000,
+      83001,
+      83002,
+      83003,
+      83004,
+      83005,
+      83006,
+      83007,
+      83008,
+      83009,
+      129000,
+      129001,
+      129002,
+      129003,
+      129004,
+      129005
+    ],
+    "independent_pure_selector_exact_match_historical16_and_P0_replay16": true,
+    "all_fixed22_source_pins_matched": true,
+    "max_seconds": 14,
+    "parent_READY_timeout_seconds": 3,
+    "native_work_reserve_100ns": 500000,
+    "additional_pulse_tail_reserve_100ns": 2000000,
+    "training_admissible": false,
+    "executed": false
+  },
+  "reviewed_policy": {
+    "trigger": "first_validated_future_discard_same_ready",
+    "blocks_xyxy": [
+      [
+        2,
+        1,
+        10,
+        5
+      ],
+      [
+        12,
+        1,
+        20,
+        5
+      ],
+      [
+        22,
+        1,
+        30,
+        5
+      ],
+      [
+        32,
+        1,
+        40,
+        5
+      ],
+      [
+        42,
+        1,
+        50,
+        5
+      ],
+      [
+        52,
+        1,
+        60,
+        5
+      ],
+      [
+        62,
+        1,
+        70,
+        5
+      ],
+      [
+        72,
+        1,
+        80,
+        5
+      ]
+    ],
+    "neutral_colors_RGB": [
+      [
+        32,
+        48,
+        64
+      ],
+      [
+        224,
+        208,
+        192
+      ]
+    ],
+    "period_ms": 125,
+    "max_pulses_per_generation": 8,
+    "max_total_requests": 128,
+    "max_UTF8_record_bytes": 8192,
+    "trace_scope": "request_only_no_compositor_presentation_claim",
+    "unchanged_immutable_core_witness_sample_rows": [
+      8,
+      16
+    ],
+    "unchanged_semantic_crop_starts_row": 24
+  },
+  "independent_tests": {
+    "P2_header_pulse_stage_provider_owned_provider_fake_tests_passed": 92,
+    "native_window_or_capture_started": false,
+    "geometry_test_scope": "Four controlled synthetic ready digests times all eight active IDs; entire core rows 8:16 and semantic body crop unchanged byte-for-byte, changes confined to expected blocks, Walsh code distance>=4. Fake canvas only eight prebuilt hidden marker items change. Mixed/partial/corrupt/unissued/future/stale/canceled/cutoff/owner failure cases fail closed. Original strict fake frame rejection occurs before pulse attestation; positive actual header saved alongside unchanged semantic RGB in fake NPZ."
+  },
+  "static_findings": [
+    "Optional stage-reader sink only after P0 validated discard appended, outside ledger lock; bounded max16 inbox, one trigger per generation, no blocking GUI/IO on reader.",
+    "GUI pumps only after regular ACK logic while exact same immutable ReadyScene object and waiting_ack phase, no periodic baseline pulse, checks active input/live exact owned scene geometry/children before painting, rechecks live/cutoff/current READY, no catch-up, max8 spaced from prior paint return. Stale/ACK/abort/user/deadline prevents further paint. No global force focus, input, monitor capture, native session restart, deadline extension or timestamp modification.",
+    "Pulse header only eight neutral code cells outside core decoder sample and body crop; positively recognized pristine baseline0, invalid/mixed/unknown active code rejected; positive actual captured header must bind unique request, same generation/digest/spec/oracle/run/session/helper, actual frame timestamp after rejected timestamp and request and before capture end. Old strict parent/native QPC and ownership gates unchanged.",
+    "Actual captured owned witness_rgb already persisted inside NPZ with header hash for independent audit. `post_discard_pulse_correlated` explicitly indicates visual temporal association, not proven causal effect. Baseline0 does not claim pulse correlation.",
+    "Fixed exact22 source allowlist and P0 helper hash checked at runtime; no arbitrary extras/missing source pins. P2 explicit plan and duration limit, optional route; old paths remain default.",
+    "Bounded request-only sideband UTF8 per-record cap checked before write, GUI only append immutable request before painting; independent writer LF byte-preserving output and fsync even empty trace/trace validation, final incomplete on loss/invalid. Request timestamp is not proof of successful repaint/compositor presentation; actual header code is the positive observation."
+  ],
+  "limitations": [
+    "P2 tests liveness stimulus hypothesis only. Historical P0 gen2 observed one future-stamped rejection and no second qualifying candidate; does not establish WGC compositor update behavior or prior f43 gen8 cause.",
+    "Request record alone does not demonstrate pixels painted or presented. Positive captured pulse corroborates actual requested marker and timing, not causality. If no trigger/pulse, baseline0 only, or trace incomplete, outcome remains non-reproduction or inconclusive as appropriate.",
+    "Pure tests cannot establish actual real desktop behavior or system stability. No new health query made during offline P2 source review; fresh preflight required."
+  ],
+  "verdict": {
+    "static_CPU_and_pins": "PASS_FOR_PROSPECTIVE_DIAGNOSTIC_ONLY",
+    "live_now": "HOLD_WITHOUT_FRESH_EXPLICIT_ROOT_APPROVAL",
+    "future_conditions": [
+      "Fresh read-only relevant system health, verified user idle and held-input gate unchanged.",
+      "One exact hash-pinned historical16 P2 diagnostic only, <=14s overall, original READY/work deadline unchanged, stop on first safety boundary/failure/user activity, no retry.",
+      "No training admission or broad capture/input; reverify helper, source and plan pins before launch, independently audit actual pulse/header/trace and postflight cleanup."
+    ]
+  }
+}

@@ -206,6 +206,10 @@ def history_paths(repo:Path):
             candidates.append(p)
     for p in (root/"artifacts"/"duplex").glob("*/planned_manifest.json"):
         candidates.append(p)
+    # A P2 whole-run registry reserves even its not-yet-acquired scenes once
+    # pinned. New nested acquisition manifests also remain historical evidence.
+    candidates.extend(research.glob("duplex_wgc_p2_whole4_binding_*/registry.json"))
+    candidates.extend((root/"artifacts"/"duplex"/"native_singlewindow_wgc_p2_whole_run_shards_v1").glob("*/*/planned_manifest.json"))
     for p in sorted(set(candidates)):
         actual=p.resolve()
         need(actual.is_relative_to(root),"historical_metadata_outside_project")

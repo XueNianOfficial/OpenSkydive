@@ -1,5 +1,7 @@
 # Flow · When should a resumed task wait?
 
+[Next experiment on first-frame object memory](FLOW_AFFORDANCE.en.md)
+
 [Resume experiment](FLOW_RESUME.en.md) · [Training](../openskydive/flow/evidence_policy.py) · [Reader](../openskydive/flow/evidence_reader.py) · [Evaluation](../openskydive/flow/evidence.py) · [Reader scores](flow/reader_bank.json) · [Predictions](flow/evidence.json.gz)
 
 Training the recurrent policy to wait during occlusion brought all three seeds to **64/64 complete episodes** with accurate availability signals. A faint disabled state exposed a separate failure. The frozen Reader treated every disabled launcher as available at its default threshold. Even after calibration, only **2/64** occluded episodes passed per seed.

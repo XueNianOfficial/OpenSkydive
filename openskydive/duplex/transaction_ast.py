@@ -586,7 +586,7 @@ def _trusted_history(history, identity, digest):
                 raise _Clarify("predecessor repeat scope descendants mismatch")
     # Edits may delete rounds or interpose newer origin leaves. They
     # cannot reverse the retained rounds of the same Repeat instance.
-    latest_rounds, body_rounds = {}, {}
+    latest_rounds, body_rounds, definition_blocks = {}, {}, {}
     for occurrence in old.occurrences:
         ref = occurrence.ref
         for depth, (repeat_id, number) in enumerate(ref.rounds):
@@ -599,10 +599,29 @@ def _trusted_history(history, identity, digest):
             # relative Repeat paths; new-origin insertions cannot enter it.
             relative = (ref.node_id, ref.rounds[depth + 1:])
             body_rounds.setdefault(instance, {}).setdefault(number, []).append(relative)
-    for rounds in body_rounds.values():
+            # A Repeat definition is also shared across its different outer
+            # invocations. Forget the inner round number at this level:
+            # each nearest nested Repeat is one contiguous body block,
+            # while a leaf not under a nested Repeat is its own block.
+            # Seq wrappers do not change this ordered projection.
+            definition = (ref.origin_epoch, repeat_id)
+            invocation_round = ref.rounds[:depth + 1]
+            projected = definition_blocks.setdefault(definition, {}).setdefault(invocation_round, [])
+            block = (("repeat", ref.rounds[depth + 1][0]) if len(ref.rounds) > depth + 1
+                     else ("open", ref.node_id))
+            # New-origin insertions and leaves outside this Repeat do not
+            # enter the projection. Surviving members of one source block
+            # may be adjacent after filtering, but cannot straddle another
+            # block from the same fixed body round.
+            if not projected or projected[-1] != block:
+                if block in projected:
+                    raise _Clarify("predecessor repeat body block is not contiguous")
+                projected.append(block)
+    for rounds in (*body_rounds.values(), *definition_blocks.values()):
         # Surviving per-round orders must be compatible subsequences of one
-        # fixed body order. Deletions may conceal comparisons but cannot make
-        # the union of their observed precedence relations cyclic.
+        # fixed body order, both for relative leaf occurrences within an
+        # invocation and for direct blocks across all invocations. Deletion
+        # may conceal comparisons but cannot make their union cyclic.
         earlier = {}
         for members in rounds.values():
             for member in members:

@@ -1,0 +1,236 @@
+{
+  "schema": "listwise-navigation-prereg.v1",
+  "base": "a50cacc2826986706cf2676ab206ecb02828f65c",
+  "roles": {
+    "train_A": {
+      "templates_min": 36,
+      "templates_max": 48
+    },
+    "train_B": {
+      "templates_min": 36,
+      "templates_max": 48
+    },
+    "dev_C": {
+      "templates_min": 30,
+      "templates_max": 36
+    },
+    "calibration_D": {
+      "templates_min": 30,
+      "templates_max": 36,
+      "withheld_until_frozen": true
+    }
+  },
+  "assignment_salt": "listwise-navigation-20261226-v1",
+  "families": {
+    "SEQ2": [
+      22,
+      9,
+      16
+    ],
+    "SEQ3": [
+      22,
+      9,
+      16
+    ],
+    "LOCAL_REPEAT_AB": [
+      22,
+      9,
+      16
+    ],
+    "LOCAL_REPEAT_BA": [
+      22,
+      9,
+      16
+    ],
+    "GROUP_REPEAT": [
+      22,
+      9,
+      16
+    ],
+    "EXCLUDE": [
+      22,
+      9,
+      15
+    ],
+    "TEMPORAL_NEG": [
+      22,
+      9,
+      15
+    ],
+    "LOCAL_FULL_RESET": [
+      22,
+      9,
+      15
+    ],
+    "LOCAL_PARTIAL": [
+      22,
+      8,
+      15
+    ],
+    "EXTERNAL_FULL": [
+      21,
+      8,
+      14
+    ],
+    "EXTERNAL_PARTIAL": [
+      21,
+      8,
+      14
+    ],
+    "AMB_ORDER": [
+      12,
+      5,
+      10
+    ],
+    "AMB_COUNT": [
+      24,
+      10,
+      18
+    ],
+    "AMB_CHOICE": [
+      32,
+      12,
+      20
+    ],
+    "AMB_SCOPE": [
+      32,
+      12,
+      20
+    ],
+    "OUTSIDE": [
+      50,
+      20,
+      36
+    ],
+    "UNRESOLVED_OLD": [
+      10,
+      5,
+      8
+    ]
+  },
+  "outside_kinds": [
+    "content",
+    "non_open",
+    "visual_state",
+    "unknown_app"
+  ],
+  "outside_allocations": [
+    [
+      13,
+      13,
+      12,
+      12
+    ],
+    [
+      5,
+      5,
+      5,
+      5
+    ],
+    [
+      9,
+      9,
+      9,
+      9
+    ]
+  ],
+  "mother_counts": [
+    400,
+    160,
+    280
+  ],
+  "maximum_source_rows": [
+    960,
+    192,
+    320
+  ],
+  "expected_full_author_rows": [
+    884,
+    176,
+    308
+  ],
+  "candidate_count": 8,
+  "null_choice": true,
+  "missing_gold_counterfactual": true,
+  "context_pairs": true,
+  "loss": {
+    "listwise_ce": 1,
+    "pairwise_margin_weight": 0.5,
+    "pairwise_margin": 1,
+    "support_ce": 0.25
+  },
+  "temperature_grid": [
+    0.5,
+    0.75,
+    1,
+    1.25,
+    1.5,
+    2,
+    3
+  ],
+  "support_threshold_grid": [
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+  ],
+  "absolute_margin_grid": [
+    0,
+    0.25,
+    0.5,
+    1,
+    2,
+    3,
+    4
+  ],
+  "calibration_rule": "zero source wrong-ready across faithful, withheld and single wrong candidates; maximize faithful gold; ties higher support then margin; explicit reject-all if no positive coverage",
+  "independent_blind_test_sources": 120,
+  "blind_trigger": "frozen calibration nonzero coverage under zero wrong-ready gate",
+  "execution_authorized": false,
+  "unknown_app_names": [
+    "图片查看器",
+    "音乐播放器",
+    "网页浏览器",
+    "截图工具"
+  ],
+  "reviewed_aliases": {
+    "notepad": [
+      "文本编辑器"
+    ],
+    "notes": [
+      "备忘录"
+    ],
+    "settings": [
+      "系统设置"
+    ],
+    "files": [
+      "网盘"
+    ],
+    "calendar": [
+      "日程"
+    ],
+    "mail": [
+      "邮箱",
+      "收件箱"
+    ],
+    "terminal": [
+      "命令行终端"
+    ]
+  },
+  "valid_context_clock": [
+    10,
+    20,
+    30
+  ],
+  "invalid_context_kinds": [
+    "missing",
+    "cross_session",
+    "wrong_version",
+    "missing_invalidation",
+    "reversed_time",
+    "tied_time"
+  ]
+}

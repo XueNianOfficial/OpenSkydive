@@ -1,0 +1,2544 @@
+{
+  "schema": "openskydive.transient-followup.v1",
+  "post_hoc": true,
+  "archive_sha256": "94176e5028b1d3eccbc260552c6cdc100ee7df0e657beb22994afb0875fc7fdf",
+  "report_sha256": "ff4e3085db11c665433c5c24b15ebe4ef1148aa0327c45771f76a23fc1926f7b",
+  "hypothetical_cost_ms": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    12
+  ],
+  "replay": {
+    "including_warmup": true,
+    "images": 9,
+    "predictions": 250,
+    "all_scores_exact": 0,
+    "all_cells_exact": 218,
+    "all_thresholds_exact": 250,
+    "search_cell_exact": 250,
+    "changed_class_indices": {
+      "13": 32
+    },
+    "max_abs_score_delta": 9.5367431640625e-07,
+    "cpu_outputs": {
+      "0f8dd0a8d85c76064ac9d6073c408c2f593db7a2c9f8192e728ba3085bb99b8e": {
+        "scores": [
+          0.9996637105941772,
+          0.9996929168701172,
+          0.0001369761157548055,
+          0.9998213648796082,
+          0.999813973903656,
+          8.28478587209247e-05,
+          8.524779696017504e-05,
+          5.1441777031868696e-05,
+          6.504092016257346e-05,
+          0.9999172687530518,
+          0.9998574256896973,
+          6.600691267522052e-05,
+          0.9999377727508545,
+          3.1803461752133444e-05,
+          0.9997894167900085,
+          5.9731297369580716e-05,
+          4.776945570483804e-05,
+          5.566135951085016e-05,
+          4.197823363938369e-05,
+          3.639709757408127e-05,
+          4.256153988535516e-05,
+          3.6291206924943253e-05,
+          5.002711986890063e-05,
+          8.085089939413592e-05,
+          4.097807322978042e-05,
+          0.999836802482605,
+          6.709800800308585e-05,
+          8.212631655624136e-05,
+          5.1182931201765314e-05
+        ],
+        "cells": [
+          248,
+          158,
+          248,
+          161,
+          251,
+          189,
+          227,
+          131,
+          139,
+          334,
+          244,
+          124,
+          154,
+          189,
+          168,
+          138,
+          333,
+          252,
+          157,
+          227,
+          124,
+          227,
+          333,
+          138,
+          228,
+          348,
+          250,
+          157,
+          275
+        ]
+      },
+      "443123d7b990a42a2fadd694e1ed917fa5b0a9e324b194ad80f33baf9fc0ce0d": {
+        "scores": [
+          0.9999696016311646,
+          0.9999206066131592,
+          0.00017334580479655415,
+          0.999958872795105,
+          6.599258631467819e-05,
+          9.415824752068147e-05,
+          0.00016613017942290753,
+          5.47161944268737e-05,
+          0.9999194145202637,
+          0.9999501705169678,
+          0.9995725750923157,
+          9.189994307234883e-05,
+          0.9999086856842041,
+          4.254659143043682e-05,
+          0.9994217157363892,
+          5.084246367914602e-05,
+          8.52079174364917e-05,
+          9.947697981260717e-05,
+          4.377077129902318e-05,
+          3.9161135646281764e-05,
+          5.588843487203121e-05,
+          5.735365266446024e-05,
+          4.235454252921045e-05,
+          5.832918031956069e-05,
+          4.557598731480539e-05,
+          0.999836802482605,
+          9.102218609768897e-05,
+          0.00013421960466075689,
+          8.969549526227638e-05
+        ],
+        "cells": [
+          160,
+          250,
+          213,
+          153,
+          184,
+          213,
+          213,
+          363,
+          246,
+          243,
+          333,
+          182,
+          157,
+          190,
+          167,
+          242,
+          167,
+          158,
+          158,
+          158,
+          216,
+          158,
+          242,
+          137,
+          167,
+          347,
+          213,
+          158,
+          213
+        ]
+      },
+      "662f35df14216710418ce1ad9ce45cc15924a81544715c59ef05b1b8e5f1239b": {
+        "scores": [
+          0.999946117401123,
+          0.9999196529388428,
+          0.9999548196792603,
+          8.342982619069517e-05,
+          5.607373168459162e-05,
+          8.493800123687834e-05,
+          0.9999446868896484,
+          5.625686753774062e-05,
+          8.580875146435574e-05,
+          0.999890923500061,
+          0.999901533126831,
+          6.653663876932114e-05,
+          0.9999607801437378,
+          4.9188431148650125e-05,
+          0.9997033476829529,
+          5.5991218687267974e-05,
+          4.9641104851616547e-05,
+          4.790269667864777e-05,
+          4.065981920575723e-05,
+          4.996708230464719e-05,
+          4.001547858933918e-05,
+          3.321113035781309e-05,
+          4.7325615014415234e-05,
+          5.345119643607177e-05,
+          2.978616248583421e-05,
+          0.999836802482605,
+          4.341061503509991e-05,
+          5.103501825942658e-05,
+          5.581813456956297e-05
+        ],
+        "cells": [
+          251,
+          154,
+          161,
+          304,
+          170,
+          304,
+          244,
+          364,
+          281,
+          158,
+          334,
+          183,
+          247,
+          185,
+          168,
+          138,
+          168,
+          347,
+          273,
+          131,
+          132,
+          312,
+          131,
+          138,
+          273,
+          348,
+          94,
+          94,
+          215
+        ]
+      },
+      "6d9f69013648524518693c43fdb258cada001c360bf385b88e938afdbe52b494": {
+        "scores": [
+          0.9998262524604797,
+          0.9998175501823425,
+          0.00010163176921196282,
+          0.999829888343811,
+          0.9998233914375305,
+          0.00011681751493597403,
+          8.524779696017504e-05,
+          5.943699579802342e-05,
+          7.13071713107638e-05,
+          0.9999172687530518,
+          0.9998574256896973,
+          0.00011356481263646856,
+          0.9999377727508545,
+          7.235001976368949e-05,
+          0.9997894167900085,
+          5.9731297369580716e-05,
+          4.946959234075621e-05,
+          5.56565064471215e-05,
+          3.931831452064216e-05,
+          5.3702318837167695e-05,
+          6.726998253725469e-05,
+          8.511186752002686e-05,
+          7.09368396201171e-05,
+          8.085089939413592e-05,
+          5.703839269699529e-05,
+          0.999836802482605,
+          9.018550917971879e-05,
+          6.5050226112362e-05,
+          5.1168208301533014e-05
+        ],
+        "cells": [
+          158,
+          248,
+          124,
+          161,
+          251,
+          189,
+          227,
+          131,
+          219,
+          334,
+          244,
+          219,
+          154,
+          189,
+          168,
+          138,
+          189,
+          252,
+          219,
+          189,
+          189,
+          189,
+          189,
+          138,
+          189,
+          348,
+          219,
+          124,
+          275
+        ]
+      },
+      "78d7681bb729de691828c6773a87aeb84e950f2e21f7cbe806259b4d6fd133ae": {
+        "scores": [
+          0.9999696016311646,
+          0.9999206066131592,
+          0.00017334580479655415,
+          0.999958872795105,
+          6.599258631467819e-05,
+          9.415824752068147e-05,
+          0.00016613017942290753,
+          5.47161944268737e-05,
+          0.9999194145202637,
+          0.9999501705169678,
+          0.9995725750923157,
+          9.189994307234883e-05,
+          0.9999086856842041,
+          4.254659143043682e-05,
+          0.9994217157363892,
+          5.084246367914602e-05,
+          8.52079174364917e-05,
+          9.947697981260717e-05,
+          4.377077129902318e-05,
+          3.9161135646281764e-05,
+          5.588843487203121e-05,
+          5.735365266446024e-05,
+          4.235454252921045e-05,
+          5.832918031956069e-05,
+          4.557598731480539e-05,
+          0.999836802482605,
+          9.102218609768897e-05,
+          0.00013421960466075689,
+          8.969549526227638e-05
+        ],
+        "cells": [
+          160,
+          250,
+          213,
+          153,
+          184,
+          213,
+          213,
+          363,
+          246,
+          243,
+          333,
+          182,
+          157,
+          190,
+          167,
+          242,
+          167,
+          158,
+          158,
+          158,
+          216,
+          158,
+          242,
+          137,
+          167,
+          347,
+          213,
+          158,
+          213
+        ]
+      },
+      "7b6995ccef67754c76da570379d245b17fc669e7d66278848e1982ec48cc967a": {
+        "scores": [
+          0.9999432563781738,
+          0.9998810291290283,
+          0.00017334580479655415,
+          0.999958872795105,
+          6.599258631467819e-05,
+          9.415824752068147e-05,
+          0.00016613017942290753,
+          5.47161944268737e-05,
+          0.9999194145202637,
+          0.9999501705169678,
+          0.9995725750923157,
+          9.189994307234883e-05,
+          0.9999085664749146,
+          4.470869680517353e-05,
+          0.9994217157363892,
+          5.084246367914602e-05,
+          8.52079174364917e-05,
+          0.00017611293878871948,
+          7.20076568541117e-05,
+          4.6816883696010336e-05,
+          7.700344576733187e-05,
+          6.10510614933446e-05,
+          5.095080268802121e-05,
+          5.832918031956069e-05,
+          4.557598731480539e-05,
+          0.999836802482605,
+          9.950987441698089e-05,
+          0.0001713718957034871,
+          0.00010397622099844739
+        ],
+        "cells": [
+          250,
+          160,
+          213,
+          153,
+          184,
+          213,
+          213,
+          363,
+          246,
+          243,
+          333,
+          182,
+          157,
+          158,
+          167,
+          242,
+          167,
+          158,
+          158,
+          158,
+          158,
+          158,
+          158,
+          137,
+          167,
+          347,
+          158,
+          158,
+          158
+        ]
+      },
+      "8a195efbec74ad7dbd2c55d82f331f6e0c1ee73dad903543e77e8928b8d121af": {
+        "scores": [
+          0.9999436140060425,
+          0.9999324083328247,
+          0.9999548196792603,
+          8.342982619069517e-05,
+          5.607373168459162e-05,
+          8.493800123687834e-05,
+          0.999948263168335,
+          5.625686753774062e-05,
+          8.037203224375844e-05,
+          0.9998911619186401,
+          0.999901533126831,
+          5.712786878575571e-05,
+          0.9999598264694214,
+          4.672793875215575e-05,
+          0.9997033476829529,
+          5.5991218687267974e-05,
+          4.9641104851616547e-05,
+          4.790269667864777e-05,
+          4.066012843395583e-05,
+          4.996708230464719e-05,
+          4.001547858933918e-05,
+          4.095190524822101e-05,
+          4.7325615014415234e-05,
+          6.716353527735919e-05,
+          2.9787441235384904e-05,
+          0.999836802482605,
+          4.250235724612139e-05,
+          4.6193148591555655e-05,
+          5.30305624124594e-05
+        ],
+        "cells": [
+          154,
+          251,
+          161,
+          304,
+          170,
+          304,
+          244,
+          364,
+          140,
+          158,
+          334,
+          200,
+          247,
+          125,
+          168,
+          138,
+          168,
+          347,
+          273,
+          131,
+          132,
+          215,
+          131,
+          125,
+          273,
+          348,
+          200,
+          200,
+          304
+        ]
+      },
+      "e2594135c543cc9b3de987f6789dc7e204e204fb3d5f9cd3fac60410b46aaf27": {
+        "scores": [
+          0.999946117401123,
+          0.9999196529388428,
+          0.9999548196792603,
+          8.342982619069517e-05,
+          5.607373168459162e-05,
+          8.493800123687834e-05,
+          0.9999446868896484,
+          5.625686753774062e-05,
+          8.580875146435574e-05,
+          0.999890923500061,
+          0.999901533126831,
+          6.653663876932114e-05,
+          0.9999607801437378,
+          4.9188431148650125e-05,
+          0.9997033476829529,
+          5.5991218687267974e-05,
+          4.9641104851616547e-05,
+          4.790269667864777e-05,
+          4.065981920575723e-05,
+          4.996708230464719e-05,
+          4.001547858933918e-05,
+          3.321113035781309e-05,
+          4.7325615014415234e-05,
+          5.345119643607177e-05,
+          2.978616248583421e-05,
+          0.999836802482605,
+          4.341061503509991e-05,
+          5.103501825942658e-05,
+          5.581813456956297e-05
+        ],
+        "cells": [
+          251,
+          154,
+          161,
+          304,
+          170,
+          304,
+          244,
+          364,
+          281,
+          158,
+          334,
+          183,
+          247,
+          185,
+          168,
+          138,
+          168,
+          347,
+          273,
+          131,
+          132,
+          312,
+          131,
+          138,
+          273,
+          348,
+          94,
+          94,
+          215
+        ]
+      },
+      "eb85cc7d7647e2cbb71d3d0858ef86c10406fc41365f1ad44cbab81eee369c00": {
+        "scores": [
+          0.9998262524604797,
+          0.9998175501823425,
+          0.00010163176921196282,
+          0.999829888343811,
+          0.9998233914375305,
+          0.00011681751493597403,
+          8.524779696017504e-05,
+          5.943699579802342e-05,
+          7.13071713107638e-05,
+          0.9999172687530518,
+          0.9998574256896973,
+          0.00011356481263646856,
+          0.9999377727508545,
+          7.235001976368949e-05,
+          0.9997894167900085,
+          5.9731297369580716e-05,
+          4.946959234075621e-05,
+          5.56565064471215e-05,
+          3.931831452064216e-05,
+          5.3702318837167695e-05,
+          6.726998253725469e-05,
+          8.511186752002686e-05,
+          7.09368396201171e-05,
+          8.085089939413592e-05,
+          5.703839269699529e-05,
+          0.999836802482605,
+          9.018550917971879e-05,
+          6.5050226112362e-05,
+          5.1168208301533014e-05
+        ],
+        "cells": [
+          158,
+          248,
+          124,
+          161,
+          251,
+          189,
+          227,
+          131,
+          219,
+          334,
+          244,
+          219,
+          154,
+          189,
+          168,
+          138,
+          189,
+          252,
+          219,
+          189,
+          189,
+          189,
+          189,
+          138,
+          189,
+          348,
+          219,
+          124,
+          275
+        ]
+      }
+    }
+  },
+  "formal_misses": [
+    {
+      "run": "p01-paced",
+      "index": 1,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        26
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p01-paced",
+      "index": 2,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        28,
+        29
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p01-paced",
+      "index": 3,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        31,
+        32
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p01-paced",
+      "index": 4,
+      "arm": "paced-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        34
+      ],
+      "visible_published": null,
+      "returned_sources": [
+        null
+      ],
+      "path": "skipped"
+    },
+    {
+      "run": "p01-paced",
+      "index": 5,
+      "arm": "paced-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        37
+      ],
+      "visible_published": null,
+      "returned_sources": [
+        null
+      ],
+      "path": "skipped"
+    },
+    {
+      "run": "p01-paced",
+      "index": 6,
+      "arm": "paced-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        39,
+        40
+      ],
+      "visible_published": null,
+      "returned_sources": [
+        null,
+        null
+      ],
+      "path": "skipped"
+    },
+    {
+      "run": "p01-paced",
+      "index": 7,
+      "arm": "paced-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        42
+      ],
+      "visible_published": null,
+      "returned_sources": [
+        null
+      ],
+      "path": "skipped"
+    },
+    {
+      "run": "p02-priority",
+      "index": 4,
+      "arm": "priority-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        32
+      ],
+      "visible_published": 31,
+      "returned_sources": [
+        31
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 32,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 29617700,
+        "remaining_ns": 10858900
+      },
+      "new_capture": {
+        "seq": 33,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 46109700,
+        "remaining_ns": -5633100
+      }
+    },
+    {
+      "run": "p03-priority",
+      "index": 3,
+      "arm": "priority-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        30
+      ],
+      "visible_published": 29,
+      "returned_sources": [
+        29
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 30,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 31842200,
+        "remaining_ns": 8667600
+      },
+      "new_capture": {
+        "seq": 31,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 49807700,
+        "remaining_ns": -9297900
+      }
+    },
+    {
+      "run": "p03-priority",
+      "index": 6,
+      "arm": "priority-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        37
+      ],
+      "visible_published": 36,
+      "returned_sources": [
+        36
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 37,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 29310600,
+        "remaining_ns": 10897900
+      },
+      "new_capture": {
+        "seq": 38,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 43551300,
+        "remaining_ns": -3342800
+      }
+    },
+    {
+      "run": "p04-paced",
+      "index": 5,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        34,
+        35
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p04-paced",
+      "index": 6,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        37,
+        38
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p04-paced",
+      "index": 7,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        40
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p05-paced",
+      "index": 3,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        40,
+        41,
+        42,
+        43
+      ],
+      "visible_published": 39,
+      "returned_sources": [
+        39,
+        39,
+        39,
+        39
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 40,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 27816100,
+        "remaining_ns": 47659000
+      },
+      "new_capture": {
+        "seq": 41,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 41601500,
+        "remaining_ns": 33873600
+      }
+    },
+    {
+      "run": "p05-paced",
+      "index": 4,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        45,
+        46,
+        47,
+        48
+      ],
+      "visible_published": 44,
+      "returned_sources": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 45,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 28286400,
+        "remaining_ns": 47138300
+      },
+      "new_capture": {
+        "seq": 46,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 43112600,
+        "remaining_ns": 32312100
+      }
+    },
+    {
+      "run": "p05-paced",
+      "index": 5,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        50,
+        51,
+        52,
+        53
+      ],
+      "visible_published": 49,
+      "returned_sources": [
+        49,
+        49,
+        49,
+        49
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 50,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 28037100,
+        "remaining_ns": 47242400
+      },
+      "new_capture": {
+        "seq": 51,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 45600500,
+        "remaining_ns": 29679000
+      }
+    },
+    {
+      "run": "p05-paced",
+      "index": 6,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        55,
+        56
+      ],
+      "visible_published": 54,
+      "returned_sources": [
+        54,
+        54
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 55,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 41925200,
+        "remaining_ns": 33384500
+      },
+      "new_capture": {
+        "seq": 56,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 63182300,
+        "remaining_ns": 12127400
+      }
+    },
+    {
+      "run": "p06-priority",
+      "index": 1,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        29,
+        30,
+        31,
+        32
+      ],
+      "visible_published": 28,
+      "returned_sources": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 29,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 26510500,
+        "remaining_ns": 48963900
+      },
+      "new_capture": {
+        "seq": 30,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 38809500,
+        "remaining_ns": 36664900
+      }
+    },
+    {
+      "run": "p06-priority",
+      "index": 5,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        47,
+        48
+      ],
+      "visible_published": 46,
+      "returned_sources": [
+        46,
+        46
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 47,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 34235700,
+        "remaining_ns": 40992200
+      },
+      "new_capture": {
+        "seq": 48,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 53979600,
+        "remaining_ns": 21248300
+      }
+    },
+    {
+      "run": "p06-priority",
+      "index": 6,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        51,
+        52,
+        53,
+        54
+      ],
+      "visible_published": 50,
+      "returned_sources": [
+        50,
+        50,
+        50,
+        50
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 51,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 29341200,
+        "remaining_ns": 45935300
+      },
+      "new_capture": {
+        "seq": 52,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 41337500,
+        "remaining_ns": 33939000
+      }
+    },
+    {
+      "run": "p06-priority",
+      "index": 7,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        56,
+        57,
+        58
+      ],
+      "visible_published": 55,
+      "returned_sources": [
+        55,
+        55,
+        55
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 56,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 31012100,
+        "remaining_ns": 44408600
+      },
+      "new_capture": {
+        "seq": 57,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 52672000,
+        "remaining_ns": 22748700
+      }
+    },
+    {
+      "run": "p07-priority",
+      "index": 4,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        40,
+        41,
+        42
+      ],
+      "visible_published": 39,
+      "returned_sources": [
+        39,
+        39,
+        39
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 40,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 38310500,
+        "remaining_ns": 37495800
+      },
+      "new_capture": {
+        "seq": 41,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 54216900,
+        "remaining_ns": 21589400
+      }
+    },
+    {
+      "run": "p07-priority",
+      "index": 5,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        44,
+        45,
+        46
+      ],
+      "visible_published": 43,
+      "returned_sources": [
+        43,
+        43,
+        43
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 44,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 29715200,
+        "remaining_ns": 45978500
+      },
+      "new_capture": {
+        "seq": 45,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 49292100,
+        "remaining_ns": 26401600
+      }
+    },
+    {
+      "run": "p08-paced",
+      "index": 4,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        44,
+        45,
+        46,
+        47
+      ],
+      "visible_published": 43,
+      "returned_sources": [
+        43,
+        43,
+        43,
+        43
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 44,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 30166700,
+        "remaining_ns": 45479600
+      },
+      "new_capture": {
+        "seq": 45,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 41540100,
+        "remaining_ns": 34106200
+      }
+    },
+    {
+      "run": "p08-paced",
+      "index": 7,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        58,
+        59,
+        60
+      ],
+      "visible_published": 57,
+      "returned_sources": [
+        57,
+        57,
+        57
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 58,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 34366000,
+        "remaining_ns": 41057300
+      },
+      "new_capture": {
+        "seq": 59,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 51311100,
+        "remaining_ns": 24112200
+      }
+    },
+    {
+      "run": "p09-paced",
+      "index": 0,
+      "arm": "paced-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        24,
+        25
+      ],
+      "visible_published": 23,
+      "returned_sources": [
+        23,
+        23
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 24,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 26159300,
+        "remaining_ns": 14169800
+      },
+      "new_capture": {
+        "seq": 25,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 38244300,
+        "remaining_ns": 2084800
+      }
+    },
+    {
+      "run": "p09-paced",
+      "index": 4,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        35
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p09-paced",
+      "index": 5,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        37,
+        38
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p09-paced",
+      "index": 6,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        41
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p09-paced",
+      "index": 7,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        43,
+        44
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p10-priority",
+      "index": 4,
+      "arm": "priority-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        33
+      ],
+      "visible_published": 32,
+      "returned_sources": [
+        32
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 33,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 36728300,
+        "remaining_ns": 3576700
+      },
+      "new_capture": {
+        "seq": 34,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 55356800,
+        "remaining_ns": -15051800
+      }
+    },
+    {
+      "run": "p11-priority",
+      "index": 2,
+      "arm": "priority-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        28
+      ],
+      "visible_published": 27,
+      "returned_sources": [
+        27
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 28,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 26936300,
+        "remaining_ns": 13516900
+      },
+      "new_capture": {
+        "seq": 29,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 43050300,
+        "remaining_ns": -2597100
+      }
+    },
+    {
+      "run": "p11-priority",
+      "index": 6,
+      "arm": "priority-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        39
+      ],
+      "visible_published": 38,
+      "returned_sources": [
+        38
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 39,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 28431400,
+        "remaining_ns": 11940100
+      },
+      "new_capture": {
+        "seq": 40,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 40726400,
+        "remaining_ns": -354900
+      }
+    },
+    {
+      "run": "p11-priority",
+      "index": 7,
+      "arm": "priority-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        42
+      ],
+      "visible_published": 41,
+      "returned_sources": [
+        41
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 42,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 34556000,
+        "remaining_ns": 6082100
+      },
+      "new_capture": {
+        "seq": 43,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 51396800,
+        "remaining_ns": -10758700
+      }
+    },
+    {
+      "run": "p12-paced",
+      "index": 2,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        27
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p12-paced",
+      "index": 3,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        29
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p12-paced",
+      "index": 6,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        37,
+        38
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p12-paced",
+      "index": 7,
+      "arm": "paced-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        40
+      ],
+      "visible_published": null,
+      "returned_sources": [
+        null
+      ],
+      "path": "skipped"
+    },
+    {
+      "run": "p13-paced",
+      "index": 1,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        27,
+        28,
+        29
+      ],
+      "visible_published": 26,
+      "returned_sources": [
+        26,
+        26,
+        26
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 27,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 32632100,
+        "remaining_ns": 42743200
+      },
+      "new_capture": {
+        "seq": 28,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 50462700,
+        "remaining_ns": 24912600
+      }
+    },
+    {
+      "run": "p13-paced",
+      "index": 3,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        37,
+        38,
+        39
+      ],
+      "visible_published": 36,
+      "returned_sources": [
+        36,
+        36,
+        36
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 37,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 37316300,
+        "remaining_ns": 38330300
+      },
+      "new_capture": {
+        "seq": 38,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 56920000,
+        "remaining_ns": 18726600
+      }
+    },
+    {
+      "run": "p13-paced",
+      "index": 6,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        50,
+        51
+      ],
+      "visible_published": 49,
+      "returned_sources": [
+        49,
+        49
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 50,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 40128000,
+        "remaining_ns": 35320500
+      },
+      "new_capture": {
+        "seq": 51,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 58689200,
+        "remaining_ns": 16759300
+      }
+    },
+    {
+      "run": "p13-paced",
+      "index": 7,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        54,
+        55,
+        56
+      ],
+      "visible_published": 53,
+      "returned_sources": [
+        53,
+        53,
+        53
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 54,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 35088700,
+        "remaining_ns": 40279000
+      },
+      "new_capture": {
+        "seq": 55,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 53002700,
+        "remaining_ns": 22365000
+      }
+    },
+    {
+      "run": "p14-priority",
+      "index": 0,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        25,
+        26,
+        27
+      ],
+      "visible_published": 24,
+      "returned_sources": [
+        24,
+        24,
+        24
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 25,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 33205100,
+        "remaining_ns": 42647200
+      },
+      "new_capture": {
+        "seq": 26,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 46084600,
+        "remaining_ns": 29767700
+      }
+    },
+    {
+      "run": "p14-priority",
+      "index": 1,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        30,
+        31,
+        32
+      ],
+      "visible_published": 29,
+      "returned_sources": [
+        29,
+        29,
+        29
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 30,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 29526500,
+        "remaining_ns": 45864500
+      },
+      "new_capture": {
+        "seq": 31,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 47217600,
+        "remaining_ns": 28173400
+      }
+    },
+    {
+      "run": "p14-priority",
+      "index": 3,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        39,
+        40,
+        41,
+        42
+      ],
+      "visible_published": 38,
+      "returned_sources": [
+        38,
+        38,
+        38,
+        38
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 39,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 30935400,
+        "remaining_ns": 44747700
+      },
+      "new_capture": {
+        "seq": 40,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 42076100,
+        "remaining_ns": 33607000
+      }
+    },
+    {
+      "run": "p14-priority",
+      "index": 7,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        58,
+        59,
+        60
+      ],
+      "visible_published": 57,
+      "returned_sources": [
+        57,
+        57,
+        57
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 58,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 23760100,
+        "remaining_ns": 51561000
+      },
+      "new_capture": {
+        "seq": 59,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 42882000,
+        "remaining_ns": 32439100
+      }
+    },
+    {
+      "run": "p15-priority",
+      "index": 2,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        31,
+        32,
+        33,
+        34
+      ],
+      "visible_published": 30,
+      "returned_sources": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 31,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 22670300,
+        "remaining_ns": 52968800
+      },
+      "new_capture": {
+        "seq": 32,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 31379700,
+        "remaining_ns": 44259400
+      }
+    },
+    {
+      "run": "p15-priority",
+      "index": 7,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        54,
+        55,
+        56,
+        57
+      ],
+      "visible_published": 53,
+      "returned_sources": [
+        53,
+        53,
+        53,
+        53
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 54,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 32088800,
+        "remaining_ns": 43886700
+      },
+      "new_capture": {
+        "seq": 55,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 48756900,
+        "remaining_ns": 27218600
+      }
+    },
+    {
+      "run": "p16-paced",
+      "index": 0,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        24,
+        25,
+        26
+      ],
+      "visible_published": 23,
+      "returned_sources": [
+        23,
+        23,
+        23
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 24,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 26223700,
+        "remaining_ns": 49138100
+      },
+      "new_capture": {
+        "seq": 25,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 49877700,
+        "remaining_ns": 25484100
+      }
+    },
+    {
+      "run": "p17-paced",
+      "index": 6,
+      "arm": "paced-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        41
+      ],
+      "visible_published": 40,
+      "returned_sources": [
+        40
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 41,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 28474200,
+        "remaining_ns": 11981900
+      },
+      "new_capture": {
+        "seq": 43,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 62408300,
+        "remaining_ns": -21952200
+      }
+    },
+    {
+      "run": "p18-priority",
+      "index": 0,
+      "arm": "priority-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        24
+      ],
+      "visible_published": 23,
+      "returned_sources": [
+        23
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 24,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 26209400,
+        "remaining_ns": 14159300
+      },
+      "new_capture": {
+        "seq": 25,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 45116300,
+        "remaining_ns": -4747600
+      }
+    },
+    {
+      "run": "p18-priority",
+      "index": 3,
+      "arm": "priority-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        32
+      ],
+      "visible_published": 31,
+      "returned_sources": [
+        31
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 32,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 30589900,
+        "remaining_ns": 9895100
+      },
+      "new_capture": {
+        "seq": 33,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 46635200,
+        "remaining_ns": -6150200
+      }
+    },
+    {
+      "run": "p19-priority",
+      "index": 2,
+      "arm": "priority-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        29
+      ],
+      "visible_published": 28,
+      "returned_sources": [
+        28
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 29,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 32920300,
+        "remaining_ns": 7598300
+      },
+      "new_capture": {
+        "seq": 30,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 45151200,
+        "remaining_ns": -4632600
+      }
+    },
+    {
+      "run": "p19-priority",
+      "index": 6,
+      "arm": "priority-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        40
+      ],
+      "visible_published": 39,
+      "returned_sources": [
+        39
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 40,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 32839200,
+        "remaining_ns": 7523200
+      },
+      "new_capture": {
+        "seq": 41,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 48934500,
+        "remaining_ns": -8572100
+      }
+    },
+    {
+      "run": "p20-paced",
+      "index": 2,
+      "arm": "paced-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        30
+      ],
+      "visible_published": 29,
+      "returned_sources": [
+        29
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 30,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 33722400,
+        "remaining_ns": 6978100
+      },
+      "new_capture": {
+        "seq": 32,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 68794200,
+        "remaining_ns": -28093700
+      }
+    },
+    {
+      "run": "p20-paced",
+      "index": 6,
+      "arm": "paced-40",
+      "miss": "not_encoded",
+      "strict_sources": [
+        40
+      ],
+      "visible_published": 39,
+      "returned_sources": [
+        39
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 40,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 33355900,
+        "remaining_ns": 6972600
+      },
+      "new_capture": {
+        "seq": 42,
+        "capturing_at_trigger": false,
+        "strict_source": false,
+        "delay_ns": 67272400,
+        "remaining_ns": -26943900
+      }
+    },
+    {
+      "run": "p20-paced",
+      "index": 7,
+      "arm": "paced-40",
+      "miss": "late",
+      "strict_sources": [
+        42
+      ],
+      "visible_published": null,
+      "path": "late"
+    },
+    {
+      "run": "p21-paced",
+      "index": 5,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        49,
+        50,
+        51
+      ],
+      "visible_published": 48,
+      "returned_sources": [
+        48,
+        48,
+        48
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 49,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 40081100,
+        "remaining_ns": 35648400
+      },
+      "new_capture": {
+        "seq": 50,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 52817900,
+        "remaining_ns": 22911600
+      }
+    },
+    {
+      "run": "p22-priority",
+      "index": 6,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        53,
+        54,
+        55
+      ],
+      "visible_published": 52,
+      "returned_sources": [
+        52,
+        52,
+        52
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 53,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 32656800,
+        "remaining_ns": 42798800
+      },
+      "new_capture": {
+        "seq": 54,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 45671900,
+        "remaining_ns": 29783700
+      }
+    },
+    {
+      "run": "p23-priority",
+      "index": 1,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        30,
+        31,
+        32
+      ],
+      "visible_published": 29,
+      "returned_sources": [
+        29,
+        29,
+        29
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 30,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 29197000,
+        "remaining_ns": 46215400
+      },
+      "new_capture": {
+        "seq": 31,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 46355700,
+        "remaining_ns": 29056700
+      }
+    },
+    {
+      "run": "p23-priority",
+      "index": 3,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        40,
+        41,
+        42
+      ],
+      "visible_published": 39,
+      "returned_sources": [
+        39,
+        39,
+        39
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 40,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 29511100,
+        "remaining_ns": 45859100
+      },
+      "new_capture": {
+        "seq": 41,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 47783000,
+        "remaining_ns": 27587200
+      }
+    },
+    {
+      "run": "p23-priority",
+      "index": 4,
+      "arm": "priority-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        44,
+        45,
+        46
+      ],
+      "visible_published": 43,
+      "returned_sources": [
+        43,
+        43,
+        43
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 44,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 30512700,
+        "remaining_ns": 44972300
+      },
+      "new_capture": {
+        "seq": 45,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 50039600,
+        "remaining_ns": 25445400
+      }
+    },
+    {
+      "run": "p24-paced",
+      "index": 1,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        29,
+        30,
+        31,
+        32
+      ],
+      "visible_published": 28,
+      "returned_sources": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 29,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 32836500,
+        "remaining_ns": 42906200
+      },
+      "new_capture": {
+        "seq": 30,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 44797600,
+        "remaining_ns": 30945100
+      }
+    },
+    {
+      "run": "p24-paced",
+      "index": 4,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        45,
+        46,
+        47
+      ],
+      "visible_published": 44,
+      "returned_sources": [
+        44,
+        44,
+        44
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 45,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 29684700,
+        "remaining_ns": 45638200
+      },
+      "new_capture": {
+        "seq": 46,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 51471500,
+        "remaining_ns": 23851400
+      }
+    },
+    {
+      "run": "p24-paced",
+      "index": 7,
+      "arm": "paced-75",
+      "miss": "not_encoded",
+      "strict_sources": [
+        60,
+        61,
+        62
+      ],
+      "visible_published": 59,
+      "returned_sources": [
+        59,
+        59,
+        59
+      ],
+      "path": "reused_crossing",
+      "next_frame": {
+        "seq": 60,
+        "capturing_at_trigger": true,
+        "strict_source": true,
+        "delay_ns": 29833100,
+        "remaining_ns": 45574100
+      },
+      "new_capture": {
+        "seq": 61,
+        "capturing_at_trigger": false,
+        "strict_source": true,
+        "delay_ns": 42840100,
+        "remaining_ns": 32567100
+      }
+    }
+  ],
+  "per_arm": {
+    "paced-40": {
+      "misses": {
+        "late": 14,
+        "skipped": 5,
+        "reused_crossing": 4
+      },
+      "capture_p50_p95_ms": [
+        16.164,
+        21.662
+      ],
+      "qwen_event_p50_p95_ms": [
+        48.498,
+        62.476
+      ],
+      "next_in_flight": 1,
+      "hypotheses": {
+        "next_frame": {
+          "0": {
+            "in_window": 4,
+            "also_under_30_ms": 2
+          },
+          "2": {
+            "in_window": 4,
+            "also_under_30_ms": 1
+          },
+          "4": {
+            "in_window": 4,
+            "also_under_30_ms": 0
+          },
+          "6": {
+            "in_window": 4,
+            "also_under_30_ms": 0
+          },
+          "8": {
+            "in_window": 2,
+            "also_under_30_ms": 0
+          },
+          "12": {
+            "in_window": 1,
+            "also_under_30_ms": 0
+          }
+        },
+        "new_capture": {
+          "0": {
+            "in_window": 1,
+            "also_under_30_ms": 0
+          },
+          "2": {
+            "in_window": 1,
+            "also_under_30_ms": 0
+          },
+          "4": {
+            "in_window": 0,
+            "also_under_30_ms": 0
+          },
+          "6": {
+            "in_window": 0,
+            "also_under_30_ms": 0
+          },
+          "8": {
+            "in_window": 0,
+            "also_under_30_ms": 0
+          },
+          "12": {
+            "in_window": 0,
+            "also_under_30_ms": 0
+          }
+        }
+      }
+    },
+    "paced-75": {
+      "misses": {
+        "reused_crossing": 15
+      },
+      "capture_p50_p95_ms": [
+        15.981,
+        21.217
+      ],
+      "qwen_event_p50_p95_ms": [
+        50.797,
+        69.754
+      ],
+      "next_in_flight": 15,
+      "hypotheses": {
+        "next_frame": {
+          "0": {
+            "in_window": 15,
+            "also_under_30_ms": 6
+          },
+          "2": {
+            "in_window": 15,
+            "also_under_30_ms": 2
+          },
+          "4": {
+            "in_window": 15,
+            "also_under_30_ms": 0
+          },
+          "6": {
+            "in_window": 15,
+            "also_under_30_ms": 0
+          },
+          "8": {
+            "in_window": 15,
+            "also_under_30_ms": 0
+          },
+          "12": {
+            "in_window": 15,
+            "also_under_30_ms": 0
+          }
+        },
+        "new_capture": {
+          "0": {
+            "in_window": 15,
+            "also_under_30_ms": 0
+          },
+          "2": {
+            "in_window": 15,
+            "also_under_30_ms": 0
+          },
+          "4": {
+            "in_window": 15,
+            "also_under_30_ms": 0
+          },
+          "6": {
+            "in_window": 15,
+            "also_under_30_ms": 0
+          },
+          "8": {
+            "in_window": 15,
+            "also_under_30_ms": 0
+          },
+          "12": {
+            "in_window": 15,
+            "also_under_30_ms": 0
+          }
+        }
+      }
+    },
+    "priority-40": {
+      "misses": {
+        "reused_crossing": 11
+      },
+      "capture_p50_p95_ms": [
+        16.506,
+        21.19
+      ],
+      "qwen_event_p50_p95_ms": [
+        50.32,
+        67.961
+      ],
+      "next_in_flight": 11,
+      "hypotheses": {
+        "next_frame": {
+          "0": {
+            "in_window": 11,
+            "also_under_30_ms": 5
+          },
+          "2": {
+            "in_window": 11,
+            "also_under_30_ms": 2
+          },
+          "4": {
+            "in_window": 10,
+            "also_under_30_ms": 0
+          },
+          "6": {
+            "in_window": 10,
+            "also_under_30_ms": 0
+          },
+          "8": {
+            "in_window": 7,
+            "also_under_30_ms": 0
+          },
+          "12": {
+            "in_window": 2,
+            "also_under_30_ms": 0
+          }
+        },
+        "new_capture": {
+          "0": {
+            "in_window": 0,
+            "also_under_30_ms": 0
+          },
+          "2": {
+            "in_window": 0,
+            "also_under_30_ms": 0
+          },
+          "4": {
+            "in_window": 0,
+            "also_under_30_ms": 0
+          },
+          "6": {
+            "in_window": 0,
+            "also_under_30_ms": 0
+          },
+          "8": {
+            "in_window": 0,
+            "also_under_30_ms": 0
+          },
+          "12": {
+            "in_window": 0,
+            "also_under_30_ms": 0
+          }
+        }
+      }
+    },
+    "priority-75": {
+      "misses": {
+        "reused_crossing": 16
+      },
+      "capture_p50_p95_ms": [
+        16.763,
+        21.686
+      ],
+      "qwen_event_p50_p95_ms": [
+        51.848,
+        76.801
+      ],
+      "next_in_flight": 16,
+      "hypotheses": {
+        "next_frame": {
+          "0": {
+            "in_window": 16,
+            "also_under_30_ms": 8
+          },
+          "2": {
+            "in_window": 16,
+            "also_under_30_ms": 3
+          },
+          "4": {
+            "in_window": 16,
+            "also_under_30_ms": 2
+          },
+          "6": {
+            "in_window": 16,
+            "also_under_30_ms": 2
+          },
+          "8": {
+            "in_window": 16,
+            "also_under_30_ms": 0
+          },
+          "12": {
+            "in_window": 16,
+            "also_under_30_ms": 0
+          }
+        },
+        "new_capture": {
+          "0": {
+            "in_window": 16,
+            "also_under_30_ms": 0
+          },
+          "2": {
+            "in_window": 16,
+            "also_under_30_ms": 0
+          },
+          "4": {
+            "in_window": 16,
+            "also_under_30_ms": 0
+          },
+          "6": {
+            "in_window": 16,
+            "also_under_30_ms": 0
+          },
+          "8": {
+            "in_window": 16,
+            "also_under_30_ms": 0
+          },
+          "12": {
+            "in_window": 16,
+            "also_under_30_ms": 0
+          }
+        }
+      }
+    }
+  }
+}

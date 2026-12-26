@@ -66,6 +66,8 @@ The held-out suite was scored separately: 48/48 final, 40/48 strict and 12/12 re
 
 ### Did the priority branch run during transient changes?
 
+The subsequent [preregistered `pulse03` study](./PULSE_PUBLICATION.en.md) distinguishes completion, publication and consumption. At 40 ms, pacing and priority achieved 25/48 and 37/48 strict publications. At 75 ms they achieved 33/48 and 32/48. Both had zero reads during stimulation. The following `pulse01` and `pulse02` scores retain their historical definitions.
+
 Separate passive probe with **no motor dispatch**. After Qwen published Search as the first target, it continued decoding an eight-step plan. The page changed an activity strip and repeatedly swapped 56×56 patches containing Search and Home. Three layouts, two durations, AB and BA per layout and duration, eight changes per trial. Each timer ran independently. Strict detection requires capture starting after `img.decode()` acknowledgement, matching new pixels, a fresh Reader encode, score ≥0.5 and position within 16 pixels on both axes before the next change. “Pixel ready” also allows capture to begin before acknowledgement, provided that both matching pixels and the prediction return inside the window. This diagnostic cannot authorize dispatch. Acknowledgement is a page protocol boundary; physical display latency was not measured.
 
 | Timer / nominal ms | Actual P50 (paced / priority) | Strict (of 48 each) | Pixel ready (of 48 each) | Reader calls (paced / priority) |

@@ -1,0 +1,625 @@
+{
+  "artifact": "artifacts/duplex/native_singlewindow_wgc_p2_whole_run_shards_v1/wgc-whole4-candidate-v1/wgc-whole4-candidate-v1-val-01",
+  "auditor_commit": "f18857a",
+  "manifest_sha256": "feecb261db48e56b0e82132af4e4ad32ed281700aab3d227c7e6ff8914d83f51",
+  "stage_trace_sha256": "047fb37407441518f574a9a9a96b80aa5cddf12314d599b25633b0a798f9b4af",
+  "stage_manifest_sha256": "068dd9e3a6eda441e8c04d06ad6599439a35410e78c21eea0825c45ca5dc2b5f",
+  "pulse_trace_sha256": "bc6a9b256f9f500658457760431d82a4dcabf9f3982f01d594fbcb4a6dc50728",
+  "supervisor_log_sha256": "d00f32a5baaf3a8d2a3542d77084cf6d26ebeef6ae69a365eb841e656c09e017",
+  "supervisor_clean_result": [
+    {
+      "domain": "native_singlewindow_wgc_p2_whole_run_passive_v1",
+      "complete": true,
+      "accepted_count": 4,
+      "train_frames": 0,
+      "val_frames": 4,
+      "abort_reason": "",
+      "training_admissible": false,
+      "worker_still_live_at_shutdown": false
+    }
+  ],
+  "supervisor_log_exists": true,
+  "actual_stage_durable_count": 111,
+  "actual_frame_files": 4,
+  "actual_ACK_journals": 4,
+  "worker_still_live_at_shutdown": false,
+  "diagnostic_failed": false,
+  "actual_capture_complete": true,
+  "candidate_audit": {
+    "schema": "duplex_wgc_p2_acquisition_independent_audit_v1",
+    "domain": "native_singlewindow_wgc_p2_whole_run_passive_v1",
+    "artifact": "wgc-whole4-candidate-v1-val-01",
+    "candidate_run_valid": true,
+    "verified_rows": [
+      {
+        "shard_id": "wgc-whole4-candidate-v1-val-01",
+        "run_id": "wgc-whole4-candidate-v1-val-01-run",
+        "session_id": "046ff0ee79a9491baec0d3e33aa5cae4",
+        "owner_process": [
+          14996,
+          134427213564887420
+        ],
+        "fold": "val",
+        "generation": 1,
+        "spec": {
+          "scene_id": "wgc-whole4-candidate-v1-val-s760100",
+          "split": "val",
+          "seed": 760100,
+          "layout_family": "right_narrow",
+          "font_family": "Arial",
+          "app": "none",
+          "state": "ready",
+          "page": 1,
+          "theme": 1,
+          "slider_value": 47,
+          "toggles": [
+            false,
+            true,
+            false
+          ]
+        },
+        "visible_targets": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip"
+        ],
+        "valid_boxes": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip"
+        ],
+        "rgb_sha256": "a83538c756befee255f459f656d7ab4011b4d323efa6b62a5376129577372281",
+        "file_sha256": "c8677e95f1efa29bcd287b8cb48531191a7772feb760c77f3954ccfcdc5da3ba",
+        "ack_journal_sha256": "cf2576171e3a63e12ed2ba76c69c8b93ef883de918a3d016b5b1813952893656",
+        "scene_digest": "197106bc2c3052b234b39e599f9414a217f4f3cec7907af68dfeb659a783de74",
+        "frame_ref": "frames/generation-00001.npz",
+        "ack_journal_ref": "ack_journal/generation-00001.json"
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-val-01",
+        "run_id": "wgc-whole4-candidate-v1-val-01-run",
+        "session_id": "046ff0ee79a9491baec0d3e33aa5cae4",
+        "owner_process": [
+          14996,
+          134427213564887420
+        ],
+        "fold": "val",
+        "generation": 2,
+        "spec": {
+          "scene_id": "wgc-whole4-candidate-v1-val-s760101",
+          "split": "val",
+          "seed": 760101,
+          "layout_family": "right_narrow",
+          "font_family": "Calibri",
+          "app": "files",
+          "state": "modal",
+          "page": 0,
+          "theme": 2,
+          "slider_value": 47,
+          "toggles": [
+            false,
+            true,
+            false
+          ]
+        },
+        "visible_targets": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip",
+          "modal_dismiss",
+          "modal_confirm"
+        ],
+        "valid_boxes": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip",
+          "modal_dismiss",
+          "modal_confirm"
+        ],
+        "rgb_sha256": "cb92190f1522f9d48ecea72ece5ed88c8ca6c14ee9be533b76a0b75d1bd2bafc",
+        "file_sha256": "d9b7721e330f588100d97ccaa40e043e9579110a872e6d7e21ae5c6d5d8908d9",
+        "ack_journal_sha256": "cf87e80ea3ac5ee14888fdc95c2c711df5271781fafed520f80842a2fd6f6dbb",
+        "scene_digest": "c6d715b9636a767ede919a77e15c194cf1d975eae832b594640720e54ae4da6e",
+        "frame_ref": "frames/generation-00002.npz",
+        "ack_journal_ref": "ack_journal/generation-00002.json"
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-val-01",
+        "run_id": "wgc-whole4-candidate-v1-val-01-run",
+        "session_id": "046ff0ee79a9491baec0d3e33aa5cae4",
+        "owner_process": [
+          14996,
+          134427213564887420
+        ],
+        "fold": "val",
+        "generation": 3,
+        "spec": {
+          "scene_id": "wgc-whole4-candidate-v1-val-s760102",
+          "split": "val",
+          "seed": 760102,
+          "layout_family": "right_wide",
+          "font_family": "Arial",
+          "app": "notes",
+          "state": "ready",
+          "page": 1,
+          "theme": 0,
+          "slider_value": 47,
+          "toggles": [
+            false,
+            true,
+            false
+          ]
+        },
+        "visible_targets": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip",
+          "notes_input",
+          "notes_save",
+          "notes_clear"
+        ],
+        "valid_boxes": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip",
+          "notes_input",
+          "notes_save",
+          "notes_clear"
+        ],
+        "rgb_sha256": "77657f9576d276f69d8998776efd7dba52ed02f6ddcba654b077fae4073fa075",
+        "file_sha256": "27df2ff38812609cbb6c0a6823dee02db2dd1d7aa7c7afa212c02800b13da84d",
+        "ack_journal_sha256": "6183afc96b0696fa69290bb03aecaacecf9ef5d447d09a46899216ff168665b9",
+        "scene_digest": "20e7542b27264288c9681b414d9732ecdfb50638286bdc55ba06bc5501d608d8",
+        "frame_ref": "frames/generation-00003.npz",
+        "ack_journal_ref": "ack_journal/generation-00003.json"
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-val-01",
+        "run_id": "wgc-whole4-candidate-v1-val-01-run",
+        "session_id": "046ff0ee79a9491baec0d3e33aa5cae4",
+        "owner_process": [
+          14996,
+          134427213564887420
+        ],
+        "fold": "val",
+        "generation": 4,
+        "spec": {
+          "scene_id": "wgc-whole4-candidate-v1-val-s760103",
+          "split": "val",
+          "seed": 760103,
+          "layout_family": "right_wide",
+          "font_family": "Calibri",
+          "app": "mail",
+          "state": "ready",
+          "page": 0,
+          "theme": 1,
+          "slider_value": 47,
+          "toggles": [
+            false,
+            true,
+            false
+          ]
+        },
+        "visible_targets": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip"
+        ],
+        "valid_boxes": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip"
+        ],
+        "rgb_sha256": "104872d149276cc7b98155a59a202af5c6393fefa7b2b7f7789eb6efffc19de1",
+        "file_sha256": "23b9055e6244de8543584e6b9fee6d0d508d2772ad9d81faeea4c677c48687d2",
+        "ack_journal_sha256": "accd33e910150a74fda995253ff05735904ae90b9688b4c5ca962f72914a6760",
+        "scene_digest": "c9d912218ef0004607e666d086869fa6883852f680342da87e4e61f87b19acaf",
+        "frame_ref": "frames/generation-00004.npz",
+        "ack_journal_ref": "ack_journal/generation-00004.json"
+      }
+    ],
+    "training_admitted": false,
+    "training_eligible_records": 0,
+    "causal_transition_pairs": 0,
+    "receipt_pairs": 0,
+    "scope": "Offline per-run candidate provenance only; aggregate admission separate.",
+    "declared_accepted_records": 4,
+    "verified_acknowledged_records": 4,
+    "unique_RGB_records": 4,
+    "orphan_frames": 0,
+    "orphan_journals": 0,
+    "faults": {},
+    "shard_assignment": {
+      "schema": "duplex_wgc_p2_whole_run_fold_assignment_v2",
+      "registry_id": "wgc-whole4-candidate-v1",
+      "registry_sha256": "f0b66211ec85ae88c4d1b4cdbe5c2d22ed84505ee5ae8e888a6c69795777ed59",
+      "shard_id": "wgc-whole4-candidate-v1-val-01",
+      "run_id": "wgc-whole4-candidate-v1-val-01-run",
+      "whole_run_fold": "val",
+      "purpose": "passive_localization_candidate_noncausal",
+      "diagnostic_only": false,
+      "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+      "source_bundle_sha256": "d47949ef859e0ef6fd5755bccf756e8fe15c489d91427dd6b6049009715e03e7",
+      "planned_scenes_sha256": "36957e486588f4b48c21e2e2703b33b15a30c540cc450e8ddbd1c00f75203a5e"
+    },
+    "source_pins_verified": 24,
+    "reviewed_draft_raw_sha256": "7a5e0f341010125a4ba32423f4810d7e87314b1c52fb469ccde84d40bbb1e0a3",
+    "reviewed_draft_template_sha256": "d61a0af76c09b47b9ba8f3d0f492b7eb79cf4670da1b1eb94a211524004b7bf5",
+    "helper_binary_hash_reverified": true,
+    "external_capture_plan_sha256": "75c5566ba3a12f92e6efd644278a10c385de351b023ad31ea497dd66da5d6d6e",
+    "manifest_complete": true,
+    "manifest_sha256": "feecb261db48e56b0e82132af4e4ad32ed281700aab3d227c7e6ff8914d83f51",
+    "telemetry": {
+      "stage_trace_verified": true,
+      "stage_record_count": 111,
+      "stage_durable_count": 111,
+      "all_four_terminal_EMITs": true,
+      "stage_summary": {
+        "trace_stream_drained": true,
+        "trace_all_expected_generations_terminal": true,
+        "expected_generation_count": 4,
+        "terminal_generation_count": 4,
+        "source_plan_sha256": "75c5566ba3a12f92e6efd644278a10c385de351b023ad31ea497dd66da5d6d6e",
+        "parent_stage_manifest_binding_verified": true
+      },
+      "pulse_trace_verified": true,
+      "pulse_request_count": 1,
+      "pulse_statistics": {
+        "request_count": 1,
+        "requested_generations": [
+          3
+        ],
+        "request_count_per_generation": {
+          "3": 1
+        },
+        "native_future_discard_generations": [
+          3
+        ],
+        "triggered_generations_without_request": [],
+        "request_only_scope": "Request timestamp precedes paint API; no unstamped paint completion/presentation claim.",
+        "failed_generation_READY_digest_scope": "Recomputed frozen SceneSpec + recorded immutable oracle digest, not proof of uncaptured pixels."
+      },
+      "pulse_observations": [
+        {
+          "pulse_id": 0,
+          "immutable_marker_verified": true,
+          "nonpulse_header_pixel_count": 22784,
+          "nonpulse_header_pixels_over24": 0,
+          "nonpulse_header_pixels_nonexact": 0,
+          "declared_pulse_mask_pixels": 256,
+          "pulse_mask_outside_crop": true,
+          "requested_qpc_100ns": null,
+          "trigger_sequence": null,
+          "frame_qpc_100ns": 62740513643,
+          "post_discard_pulse_correlated": false,
+          "generation": 1,
+          "scope": "Captured baseline 0; no positive pulse recovery evidence."
+        },
+        {
+          "pulse_id": 0,
+          "immutable_marker_verified": true,
+          "nonpulse_header_pixel_count": 22784,
+          "nonpulse_header_pixels_over24": 0,
+          "nonpulse_header_pixels_nonexact": 0,
+          "declared_pulse_mask_pixels": 256,
+          "pulse_mask_outside_crop": true,
+          "requested_qpc_100ns": null,
+          "trigger_sequence": null,
+          "frame_qpc_100ns": 62744088812,
+          "post_discard_pulse_correlated": false,
+          "generation": 2,
+          "scope": "Captured baseline 0; no positive pulse recovery evidence."
+        },
+        {
+          "pulse_id": 1,
+          "immutable_marker_verified": true,
+          "nonpulse_header_pixel_count": 22784,
+          "nonpulse_header_pixels_over24": 0,
+          "nonpulse_header_pixels_nonexact": 0,
+          "declared_pulse_mask_pixels": 256,
+          "pulse_mask_outside_crop": true,
+          "requested_qpc_100ns": 62747615624,
+          "trigger_sequence": 72,
+          "frame_qpc_100ns": 62747845976,
+          "post_discard_pulse_correlated": true,
+          "generation": 3,
+          "scope": "A captured positive post-request strict frame is recovery evidence, not causal proof that pulse caused delivery."
+        },
+        {
+          "pulse_id": 0,
+          "immutable_marker_verified": true,
+          "nonpulse_header_pixel_count": 22784,
+          "nonpulse_header_pixels_over24": 0,
+          "nonpulse_header_pixels_nonexact": 0,
+          "declared_pulse_mask_pixels": 256,
+          "pulse_mask_outside_crop": true,
+          "requested_qpc_100ns": null,
+          "trigger_sequence": null,
+          "frame_qpc_100ns": 62751239800,
+          "post_discard_pulse_correlated": false,
+          "generation": 4,
+          "scope": "Captured baseline 0; no positive pulse recovery evidence."
+        }
+      ],
+      "positive_post_discard_correlated_count": 1,
+      "scope": "Strict stage/ACK and actual cropped-header proof; positive pulse is observational, not required for localization or causal proof."
+    }
+  },
+  "frames": [
+    {
+      "generation": 1,
+      "scene_id": "wgc-whole4-candidate-v1-val-s760100",
+      "seed": 760100,
+      "split": "val",
+      "layout": "right_narrow",
+      "font": "Arial",
+      "app": "none",
+      "state": "ready",
+      "rgb_sha256": "a83538c756befee255f459f656d7ab4011b4d323efa6b62a5376129577372281",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "pulse_id": 0,
+      "outside_mask_nonexact_pixels": 0,
+      "strict_end_minus_frame_ms": 13.4838,
+      "READY_to_ACK_ms": 250.05550000059884,
+      "deadline_margin_ms": 2749.944499999401,
+      "stage_records": 25,
+      "targets": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip"
+      ],
+      "prior_matches": []
+    },
+    {
+      "generation": 2,
+      "scene_id": "wgc-whole4-candidate-v1-val-s760101",
+      "seed": 760101,
+      "split": "val",
+      "layout": "right_narrow",
+      "font": "Calibri",
+      "app": "files",
+      "state": "modal",
+      "rgb_sha256": "cb92190f1522f9d48ecea72ece5ed88c8ca6c14ee9be533b76a0b75d1bd2bafc",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "pulse_id": 0,
+      "outside_mask_nonexact_pixels": 0,
+      "strict_end_minus_frame_ms": 11.9832,
+      "READY_to_ACK_ms": 186.38840000039636,
+      "deadline_margin_ms": 2813.6115999996036,
+      "stage_records": 25,
+      "targets": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip",
+        "modal_dismiss",
+        "modal_confirm"
+      ],
+      "prior_matches": []
+    },
+    {
+      "generation": 3,
+      "scene_id": "wgc-whole4-candidate-v1-val-s760102",
+      "seed": 760102,
+      "split": "val",
+      "layout": "right_wide",
+      "font": "Arial",
+      "app": "notes",
+      "state": "ready",
+      "rgb_sha256": "77657f9576d276f69d8998776efd7dba52ed02f6ddcba654b077fae4073fa075",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "pulse_id": 1,
+      "outside_mask_nonexact_pixels": 0,
+      "strict_end_minus_frame_ms": 8.978,
+      "READY_to_ACK_ms": 218.70080000007874,
+      "deadline_margin_ms": 2781.2991999999213,
+      "stage_records": 36,
+      "targets": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip",
+        "notes_input",
+        "notes_save",
+        "notes_clear"
+      ],
+      "prior_matches": []
+    },
+    {
+      "generation": 4,
+      "scene_id": "wgc-whole4-candidate-v1-val-s760103",
+      "seed": 760103,
+      "split": "val",
+      "layout": "right_wide",
+      "font": "Calibri",
+      "app": "mail",
+      "state": "ready",
+      "rgb_sha256": "104872d149276cc7b98155a59a202af5c6393fefa7b2b7f7789eb6efffc19de1",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "pulse_id": 0,
+      "outside_mask_nonexact_pixels": 0,
+      "strict_end_minus_frame_ms": 10.5443,
+      "READY_to_ACK_ms": 183.6937999996735,
+      "deadline_margin_ms": 2816.3062000003265,
+      "stage_records": 25,
+      "targets": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip"
+      ],
+      "prior_matches": []
+    }
+  ],
+  "pulse_correlation": {
+    "generation": 3,
+    "seed": 760102,
+    "sequence": 72,
+    "discarded_stamp": 62747482374,
+    "discarded_end": 62747475189,
+    "discard_future_margin_ms": 0.7185,
+    "requested_qpc": 62747615624,
+    "captured_frame_qpc": 62747845976,
+    "strict_frame_after_request_ms": 23.0352,
+    "request_after_trigger_parent_receipt_ms": 14.018,
+    "new_strict_frame_after_discard_stamp_ms": 36.3602,
+    "strict_end_minus_positive_stamp_ms": 8.978,
+    "repeat_wait_ms": 44.3404,
+    "request_to_ACK_ms": 77.9061
+  },
+  "timing": {
+    "strict_end_minus_frame_ms": {
+      "min": 8.978,
+      "median": 11.2637,
+      "max": 13.4838
+    },
+    "READY_to_ACK_ms": {
+      "min": 183.6938,
+      "median": 202.5446,
+      "max": 250.0555
+    },
+    "deadline_margin_ms": {
+      "min": 2749.9445,
+      "median": 2797.4554,
+      "max": 2816.3062
+    }
+  },
+  "prior_accepted_records_scanned": 45,
+  "historical_exact_RGB_replay_count": 0,
+  "unique_new_RGB_vs_history_count": 4,
+  "ROI_count": 25,
+  "ROI_nonuniform_over12_count": 25,
+  "ROI_ring_distinct_over10percent_count": 23,
+  "ROI_min_channel_range": 208,
+  "ROI_min_ring_distinct_fraction": 0.05678184631253223,
+  "target_instances": {
+    "app_files": 2,
+    "app_calendar": 2,
+    "app_mail": 2,
+    "app_terminal": 2,
+    "page_flip": 4,
+    "app_notepad": 2,
+    "app_notes": 2,
+    "app_calc": 2,
+    "app_settings": 2,
+    "modal_dismiss": 1,
+    "modal_confirm": 1,
+    "notes_input": 1,
+    "notes_save": 1,
+    "notes_clear": 1
+  },
+  "training": {
+    "admitted": false,
+    "eligible_records": 0,
+    "aggregate_coverage_qualified": false
+  },
+  "scope": "Actual val01 exact4 candidate run validated offline only, including prior train01. Positive captured pulse following discard is temporal correlation not causal proof. Four newly observed RGB records do not constitute sufficient aggregate coverage or training permission.",
+  "first_pair": {
+    "train_manifest_sha256": "830b71699cddebf9c2239319f0fb20ef6dc0d3fe5d8bb20bf695d4488cb6ddcb",
+    "train_unchanged_from_independent_previous": true,
+    "train_rows": 4,
+    "val_rows": 4,
+    "exact_unique_RGB_pair": 8,
+    "overlap": {
+      "seed": 0,
+      "scene_id": 0,
+      "layout_family": 0,
+      "font_family": 0,
+      "run_id": 0,
+      "session_id": 0,
+      "owner_process": 0,
+      "rgb_sha256": 0
+    },
+    "train_owner_process": [
+      11200,
+      134427209344204740
+    ],
+    "val_owner_process": [
+      14996,
+      134427213564887420
+    ],
+    "total_candidate_records": 8,
+    "aggregate_minimum_coverage_met": false,
+    "training_admitted": false
+  },
+  "registry_output_inventory": [
+    "wgc-whole4-candidate-v1-train-01",
+    "wgc-whole4-candidate-v1-train-01.supervisor.log",
+    "wgc-whole4-candidate-v1-val-01",
+    "wgc-whole4-candidate-v1-val-01.supervisor.log"
+  ],
+  "implementation_reported_exit_code": 0,
+  "independent_candidate_audit_pass": true,
+  "ROI_below_ring_distinct_10percent": [
+    {
+      "generation": 2,
+      "target": "modal_dismiss",
+      "ring_distinct_fraction": 0.05678184631253223,
+      "channel_range": 208
+    },
+    {
+      "generation": 2,
+      "target": "modal_confirm",
+      "ring_distinct_fraction": 0.06054667354306344,
+      "channel_range": 208
+    }
+  ],
+  "ROI_scope": "Ring-median contrast is a supplemental nonblank visual signal, not a learned localization result or independent target semantics. Both lower-contrast modal controls remain nonuniform."
+}

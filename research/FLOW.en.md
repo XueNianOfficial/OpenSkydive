@@ -2,6 +2,8 @@
 
 [简体中文](FLOW.md) · [Video timestamps and missed observations](FLOW_CLOCK.en.md) · [Learning when to act](FLOW_TIME.en.md) · [Benchmark](../openskydive/flow/benchmark.py) · [Scoring](../openskydive/flow/metrics.py)
 
+[Event gating](FLOW_ACTIVATION.en.md) · [Pointer feedback](FLOW_SERVO.en.md) · [Retries](FLOW_REACQUIRE.en.md) · [Cancellation](FLOW_CANCEL.en.md) · [In-flight actions](FLOW_PREDISPATCH.en.md)
+
 **Four CPU threads brought 162 of 192 video changes inside 30 ms.** Skipping identical frames helped on static screens, but moving a small square eliminated that benefit. On fresh layouts with the same motion, a contrast threshold brought all 192 changes inside 30 ms in one completed run. The threshold can suppress real changes such as a caret or a dim status light. Test those cases before using it for control.
 
 [OpenAI’s Skydive introduction](https://openai.com/index/meet-skydive/) motivates the broader project. This independent experiment measures one component, from a scripted canvas draw to the frozen Relay Reader identifying the current app. It excludes language, planning, input delivery and action verification.

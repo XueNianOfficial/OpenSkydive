@@ -2,11 +2,15 @@ from collections import Counter
 from pathlib import Path
 import json
 
-from openskydive.duplex.listwise_navigation_data import developer_corpus, developer_templates
+import pytest
+
+from openskydive.duplex.listwise_navigation_data import developer_corpus, developer_templates, instantiate
 
 
 def test_reviewed_train_and_development_exact_counts_and_hashes():
     sources,report=developer_corpus()
+    frozen = Path(__file__).resolve().parents[1] / "research" / "duplex_listwise_developer_data_manifest.json"
+    assert report == json.loads(frozen.read_text(encoding="utf-8"))
     assert report["train"]["sources"]==834 and report["development"]["sources"]==161
     assert report["train"]["source_data_sha256"]=="ca41644ba516b899e4ebc3956b3cce4713ddbe672e13770a65026b79244ee43f"
     assert report["development"]["source_data_sha256"]=="9ceb53dcbf211df2dffa5bbc33a896db4e919099cc50a92e12fe87136973b011"
@@ -15,6 +19,17 @@ def test_reviewed_train_and_development_exact_counts_and_hashes():
     assert not report["train"]["duplicate_rows_removed"] and not report["development"]["cross_split_text_collision_rows_removed"]
     assert {s.text for s in sources["train"]}.isdisjoint(s.text for s in sources["development"])
     assert {s.mother for s in sources["train"]}.isdisjoint(s.mother for s in sources["development"])
+
+
+def test_split_keys_cannot_relabel_a_reviewed_template():
+    authors = developer_templates()
+    for split, groups in (
+        ("development", {"C": authors["A"]}),
+        ("development", {"C": authors["C"] + authors["B"][:1]}),
+        ("train", {"A": authors["B"], "B": authors["A"]}),
+    ):
+        with pytest.raises(ValueError, match="Template author role"):
+            instantiate(split, groups)
 
 
 def test_reviewed_template_rules_and_context_lists_are_not_augmented_from_d():

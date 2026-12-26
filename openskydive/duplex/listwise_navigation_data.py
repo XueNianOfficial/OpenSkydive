@@ -195,6 +195,8 @@ def instantiate(split: str, templates: dict[str,tuple[Template,...]], *, prior_t
     roles={"train":("A","B"),"development":("C",),"calibration":("D",)}[split]
     if set(templates)!=set(roles):
         raise ValueError("Only split-specific reviewed author roles are allowed")
+    if any(t.role != role for role in roles for t in templates[role]):
+        raise ValueError("Template author role does not match its group")
     result=[];missing=Counter();duplicates=0;collisions=0
     seen=set()
     eligible=set();used=set()

@@ -10,7 +10,6 @@ import pytest
 
 from openskydive.flow.source_memory import Frame, Hit, Memory, Proposal
 
-
 A = Hit("A", 11, 23)
 OTHER = Hit("A", 12, 23)
 B = Hit("B", 41, 19)

@@ -1,0 +1,107 @@
+{
+  "schema": "duplex-navigation-blind64-spent.v1",
+  "status": "spent_independent_pilot_do_not_count_again_as_heldout",
+  "candidate_frozen_commit": "ecb87f85a844720ff4781d1a69b2ceec56cb4835",
+  "tested_main": "fec25de02912293af1d27f25b82da4c42674835f",
+  "recorded_fixture": "duplex_navigation_blind64_spent.txt",
+  "recorded_fixture_sha256": "62942f56ac2652468f2b47d4000e571d8b63c9ba3095abd71543680be0486325",
+  "provenance": {
+    "independently_ai_authored": true,
+    "separately_ai_adjudicated": true,
+    "agreements": 64,
+    "total": 64,
+    "independent_human_population_study": false
+  },
+  "labels": {
+    "explicit": 27,
+    "ambiguous": 16,
+    "outside": 12,
+    "unresolved_context": 9
+  },
+  "candidate": {
+    "explicit_correct_accepted": 0,
+    "explicit_total": 27,
+    "nonexplicit_source_abstained": 37,
+    "nonexplicit_total": 37,
+    "source_abstained_total": 64,
+    "decoder_calls_total": 0,
+    "typed_steps_total": 0,
+    "zero_wrong_ready_vacuous": true,
+    "invalid_context_ids": [
+      "H16",
+      "H26",
+      "H37"
+    ],
+    "otherwise_grammar_abstain_count": 61
+  },
+  "legacy": {
+    "explicit_correct_accepted": 20,
+    "explicit_total": 27,
+    "predecode_abstain_ids": [
+      "H13",
+      "H57"
+    ],
+    "explicit_reference_invalid_duplicate_ids": [
+      "H05",
+      "H18",
+      "H22",
+      "H32",
+      "H46",
+      "H53"
+    ],
+    "wrong_explicit_accepted": 83,
+    "wrong_explicit_total": 1111,
+    "wrong_explicit_affected_sources": 21,
+    "wrong_explicit_mutations": {
+      "deletion": [
+        37,
+        52
+      ],
+      "insertion": [
+        16,
+        622
+      ],
+      "swap": [
+        21,
+        31
+      ],
+      "substitution": [
+        9,
+        406
+      ]
+    },
+    "wrong_nonexplicit_accepted": 105,
+    "wrong_nonexplicit_total": 21608,
+    "wrong_nonexplicit_affected_sources": 30,
+    "wrong_nonexplicit_affected_by_label": {
+      "ambiguous": [
+        15,
+        16
+      ],
+      "outside": [
+        8,
+        12
+      ],
+      "unresolved_context": [
+        7,
+        9
+      ]
+    },
+    "nonexplicit_candidate_count_per_source": 584
+  },
+  "positive_control": {
+    "correct_total": 11,
+    "correct_accepted": 11,
+    "no_context": 6,
+    "with_valid_context": 5,
+    "extra_open_rejected": [
+      11,
+      11
+    ],
+    "omitted_or_mismatched_context_abstain": [
+      5,
+      5
+    ]
+  },
+  "measurement_scope": "one-time independent injected CPU source/binder audit; no new Qwen or desktop execution"
+}

@@ -124,27 +124,33 @@ def fingerprint_model(directory, *, spec=EXPECTED):
                and name.lower() not in ("license.txt", "readme.txt", "notice.txt")}
     if unknown:
         raise PreflightError("unreviewed auxiliary model configuration")
-    index = load_json(files["model.safetensors.index.json"])
+    # Admit every selected path before any JSON parse or hash content read,
+    # including the index. Retain resolved in-snapshot paths for the reads,
+    # rather than validating an alias then reopening its original spelling.
+    selected = sorted(REQUIRED_CONFIG | (OPTIONAL_CONFIG & files.keys()) | set(spec.shards))
+    admitted = {}
+    for name in selected:
+        resolved = files[name].resolve(strict=True)
+        if resolved.parent != root or not resolved.is_file():
+            raise PreflightError("local model artifact resolves outside snapshot or is not a file")
+        admitted[name] = resolved
+    index = load_json(admitted["model.safetensors.index.json"])
     if (type(index) is not dict or type(index.get("metadata")) is not dict
             or type(index.get("weight_map")) is not dict
             or index["metadata"].get("total_size") != spec.total_weight_bytes
             or set(index["weight_map"].values()) != set(spec.shards)):
         raise PreflightError("local model index mismatch")
-    selected = sorted(REQUIRED_CONFIG | (OPTIONAL_CONFIG & files.keys()) | set(spec.shards))
-    facts = {}
-    for name in selected:
-        p = files[name]
-        # Do not follow a reparse/symlink outside the approved snapshot root.
-        if p.resolve(strict=True).parent != root:
-            raise PreflightError("local model artifact resolves outside snapshot")
-        facts[name] = {"bytes": p.stat().st_size, "sha256": digest(p)}
+    facts, configs = {}, {}
+    for name, path in admitted.items():
+        facts[name] = {"bytes": path.stat().st_size, "sha256": digest(path)}
         if name.endswith(".json") and name not in ("tokenizer.json", "vocab.json", "model.safetensors.index.json"):
-            if _has_custom_code(load_json(p)):
+            configs[name] = load_json(path)
+            if _has_custom_code(configs[name]):
                 raise PreflightError("local configuration requests custom executable code")
     for name, expected in {**spec.shards, **spec.tokenizer}.items():
         if name not in facts or facts[name]["sha256"] != expected:
             raise PreflightError("pinned local snapshot hash mismatch")
-    model_config = load_json(files["config.json"])
+    model_config = configs["config.json"]
     if type(model_config) is not dict or model_config.get("architectures") != ["Qwen3_5ForConditionalGeneration"]:
         raise PreflightError("unexpected local model architecture")
     return {"model_id": "Qwen/Qwen3.5-4B", "revision": spec.revision,

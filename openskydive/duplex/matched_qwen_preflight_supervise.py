@@ -417,7 +417,9 @@ def validate_terminal_evidence(launch, started, ready, cpu, model, phases, calls
                 or exited["status"] not in (0, 1) or release_verified is not True):
             raise p.PreflightError("actual direct worker/exit/release identity mismatch")
         device = launch["physical_uuid"]
-        if device != ident.normalize_uuid(device) or terminal.get("physical_uuid") != device:
+        driver = launch["driver_version"]
+        if (device != ident.normalize_uuid(device) or terminal.get("physical_uuid") != device
+                or not ident.valid_driver_version(driver) or terminal.get("driver_version") != driver):
             raise p.PreflightError("physical CUDA identity mismatch")
         for evidence in (cpu, model, released, postflight):
             if (evidence.get("session") != who["session"] or type(evidence.get("pid")) is not int
@@ -433,6 +435,9 @@ def validate_terminal_evidence(launch, started, ready, cpu, model, phases, calls
                            "physical_uuid": device}
         if (type(actual) is not dict or set(actual) != set(expected_actual)
                 or not ident.matches_identity(actual, expected_actual)
+                or model.get("driver_version") != driver
+                or type(model.get("gpu_backend_cuda")) is not str
+                or re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}", model["gpu_backend_cuda"]) is None
                 or not p.finite(model.get("peak_reserved_mib"), 0, p.RESERVED_CAP_MIB)
                 or not p.finite(model.get("peak_allocated_mib"), 0, model["peak_reserved_mib"])):
             raise p.PreflightError("actual loaded model receipt mismatch")
@@ -453,8 +458,10 @@ def validate_terminal_evidence(launch, started, ready, cpu, model, phases, calls
         if not phase_times[-2] <= released_at <= phase_times[-1] <= post_at < slot_end:
             raise p.PreflightError("release/postflight time outside registered phase")
         measured = p.resource_gate(calls, limits, cpu["planned_calls"])
-        if (released.get("physical_uuid") != device or not p.finite(released.get("reserved_mib"), 0, 512)
-                or postflight.get("physical_uuid") != device or postflight.get("fingerprint") != cpu["fingerprint"]
+        if (released.get("physical_uuid") != device or released.get("driver_version") != driver
+                or not p.finite(released.get("reserved_mib"), 0, 512)
+                or postflight.get("physical_uuid") != device or postflight.get("driver_version") != driver
+                or postflight.get("fingerprint") != cpu["fingerprint"]
                 or postflight.get("source_hashes") != launch["expected_sources"]
                 or type(postflight.get("phase_count")) is not int or postflight["phase_count"] != len(PHASES)):
             raise p.PreflightError("release or postflight fingerprint receipt mismatch")
@@ -469,10 +476,10 @@ def validate_terminal_evidence(launch, started, ready, cpu, model, phases, calls
         raise p.PreflightError("incomplete required parent evidence") from None
 
 
-def _valid_release(row, session, pid, physical):
+def _valid_release(row, session, pid, physical, driver):
     return (type(row) is dict and row.get("session") == session and type(row.get("pid")) is int
             and row["pid"] == pid and row.get("physical_uuid") == physical
-            and p.finite(row.get("reserved_mib"), 0, 512))
+            and row.get("driver_version") == driver and p.finite(row.get("reserved_mib"), 0, 512))
 
 
 def supervise(run_id, *, root, model_directory, expected_head, slot_start, slot_end):
@@ -491,7 +498,7 @@ def supervise(run_id, *, root, model_directory, expected_head, slot_start, slot_
     parent_pid = os.getpid()
     deadline = time.monotonic() + available
     proc = job = monitor = None
-    ready = cpu = started = launch = physical = None
+    ready = cpu = started = launch = physical = driver = None
     exit_status = None
     admitted = release_verified = verified_actual_job = False
     release_observed = None
@@ -526,7 +533,7 @@ def supervise(run_id, *, root, model_directory, expected_head, slot_start, slot_
         nonlocal release_observed, release_verified
         receipt = read_if(path / "gpu_released.json")
         if receipt is not None:
-            if not ready or not _valid_release(receipt, token, ready["pid"], physical):
+            if not ready or not _valid_release(receipt, token, ready["pid"], physical, driver):
                 stop("invalid actual GPU release receipt")
             elif release_observed is None:
                 release_observed = time.monotonic()
@@ -534,7 +541,8 @@ def supervise(run_id, *, root, model_directory, expected_head, slot_start, slot_
             release_verified = True
 
     try:
-        physical = ident.physical_device()  # explicitly approved parent only
+        device_record = ident.physical_device()  # explicitly approved parent only
+        physical, driver = device_record["physical_uuid"], device_record["driver_version"]
         env = {**os.environ, SESSION_ENV: token, JOB_ENV: job_name,
                "OPENSKYDIVE_MODEL_DIR": str(model), "CUDA_VISIBLE_DEVICES": physical,
                "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "HF_DATASETS_OFFLINE": "1",
@@ -542,7 +550,7 @@ def supervise(run_id, *, root, model_directory, expected_head, slot_start, slot_
         binary, env = ident.direct_interpreter(env)
         launch = {"session": token, "head": expected_head, "expected_sources": hashes,
                   "slot_start": slot_start.isoformat(), "slot_end": slot_end.isoformat(), "started_utc": utc().isoformat(),
-                  "absolute_available_seconds": available, "physical_uuid": physical, "direct_python": True,
+                  "absolute_available_seconds": available, "physical_uuid": physical, "driver_version": driver, "direct_python": True,
                   "parent_pid": parent_pid, "runtime": runtime}
         write_new(path / "launch.json", launch)
         job = OwnedJob(job_name)
@@ -591,7 +599,7 @@ def supervise(run_id, *, root, model_directory, expected_head, slot_start, slot_
                         else:
                             board_gate.begin_active()
                             write_new(path / "go.json", {"session": token, "pid": proc.pid,
-                                      "physical_uuid": physical, "slot_end": slot_end.isoformat(),
+                                      "physical_uuid": physical, "driver_version": driver, "slot_end": slot_end.isoformat(),
                                       "remaining_seconds": remaining})
                             admitted = True
                     if cpu_ready_at is not None and now-cpu_ready_at > p.COLD_WAIT_SECONDS:
@@ -649,7 +657,7 @@ def supervise(run_id, *, root, model_directory, expected_head, slot_start, slot_
         if job is not None:
             job.close()
         samples = [] if monitor is None else monitor.samples
-        write_new(path / "board.json", {"physical_uuid": physical,
+        write_new(path / "board.json", {"physical_uuid": physical, "driver_version": driver,
                   "samples": [[round(t-launched,4), *r] for t,*r in samples],
                   "entire_board_not_per_operation": True, "release_verified": release_verified,
                   "admit_free_mib": board_gate.admit_free})
@@ -674,6 +682,7 @@ def supervise(run_id, *, root, model_directory, expected_head, slot_start, slot_
         except Exception:
             stop_reason = stop_reason or "postflight independent receipt verification failed"
         write_new(path / "exit.json", {"session": token, "direct_identity": started,
+                  "physical_uuid": physical, "driver_version": driver,
                   "launcher_pid": proc.pid if proc else None, "launcher_assigned": launcher_assigned,
                   "actual_pid": ready.get("pid") if ready else None, "exit_code": exit_status,
                   "admitted": admitted, "stop_reason": stop_reason, "resource_pass": success,

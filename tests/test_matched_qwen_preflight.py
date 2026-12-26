@@ -361,7 +361,7 @@ def terminal_fixture():
     token, runtime, card = "a"*48, "b"*64, "GPU-11111111-2222-3333-4444-555555555555"
     who = ident.identity(token, 111, 222, 333, runtime)
     start = s.utc()
-    launch = {"session": token, "parent_pid": 111, "runtime": runtime, "physical_uuid": card,
+    launch = {"session": token, "parent_pid": 111, "runtime": runtime, "physical_uuid": card, "driver_version": "591.59",
               "expected_sources": {"synthetic": "abc"}, "slot_start": start.isoformat(),
               "slot_end": (start+timedelta(minutes=12)).isoformat()}
     started, ready = dict(who), {**who, "job_joined": True}
@@ -377,7 +377,7 @@ def terminal_fixture():
            "fingerprint":{"revision":p.EXPECTED_REVISION,"weight_bytes":p.EXPECTED_WEIGHT_BYTES,
                           "files":files,"manifest_sha256":p._json_digest(files)}}
     model = {"session":token,"pid":222,"peak_reserved_mib":9000,"peak_allocated_mib":8000,
-             "utc":(start+timedelta(seconds=1.5)).isoformat(),
+             "utc":(start+timedelta(seconds=1.5)).isoformat(), "driver_version": "591.59", "gpu_backend_cuda": "12.8",
              "actual":{"context_limit":8192,"dtype":"bfloat16","attention":"sdpa","training":False,
                        "greedy":True,"single_cuda_device":True,"eos":[248044,248046],"local_only":True,
                        "use_kernels":False,"physical_uuid":card}}
@@ -385,13 +385,13 @@ def terminal_fixture():
                "utc":(start+timedelta(seconds=i)).isoformat()} for i,name in enumerate(s.PHASES,1)]
     calls = [{**r,"session":token,"pid":222,"resource_only_no_semantic_score":True,"commit_authorized":False,
               "completed_utc":(start+timedelta(seconds=i+2.5)).isoformat()} for i,r in enumerate(rows)]
-    released = {"session":token,"pid":222,"physical_uuid":card,"reserved_mib":0,
+    released = {"session":token,"pid":222,"physical_uuid":card,"reserved_mib":0,"driver_version":"591.59",
                 "utc":(start+timedelta(seconds=9.5)).isoformat()}
-    post = {"session":token,"pid":222,"physical_uuid":card,"fingerprint":cpu["fingerprint"],
+    post = {"session":token,"pid":222,"physical_uuid":card,"driver_version":"591.59","fingerprint":cpu["fingerprint"],
             "source_hashes":launch["expected_sources"],"phase_count":len(phases),
             "utc":(start+timedelta(seconds=10.5)).isoformat()}
     measured = p.resource_gate(calls, limits, planned)
-    terminal = {**who,**measured,"physical_uuid":card,"post_fingerprint_match":True,"calls":len(calls),
+    terminal = {**who,**measured,"physical_uuid":card,"driver_version":"591.59","post_fingerprint_match":True,"calls":len(calls),
                 "no_semantic_score":True,"no_action":True,"commit_authorized":False}
     exited = {**who,"status":0}
     return [launch,started,ready,cpu,model,phases,calls,released,post,terminal,exited,True]
@@ -447,3 +447,136 @@ def test_parent_recomputes_complete_resource_insufficiency_as_negative_not_pass(
     args[9].update(expected)
     args[10]["status"] = 1
     assert s.validate_terminal_evidence(*args) == expected
+
+@pytest.mark.parametrize("escaped_name", ["model.safetensors.index.json", "config.json"])
+def test_snapshot_paths_are_all_admitted_before_any_json_or_hash_read(tmp_path, monkeypatch, escaped_name):
+    inside = tmp_path / "snapshot"
+    inside.mkdir()
+    spec = fake_snapshot(inside)
+    outside = tmp_path / "outside.json"
+    outside.write_text("{}", encoding="utf-8")
+    real_resolve = Path.resolve
+    admitted_root = real_resolve(inside, strict=True)
+    escaped_path = real_resolve(outside, strict=True)
+
+    def resolve(self, *args, **kwargs):
+        if self.name == escaped_name and self.parent == admitted_root:
+            return escaped_path
+        return real_resolve(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "resolve", resolve)
+    json_read, hash_read = p.load_json, p.digest
+    reads = []
+
+    def record_json(path):
+        reads.append(("json", Path(path).name))
+        return json_read(path)
+
+    def record_hash(path):
+        reads.append(("hash", Path(path).name))
+        return hash_read(path)
+
+    monkeypatch.setattr(p, "load_json", record_json)
+    monkeypatch.setattr(p, "digest", record_hash)
+    with pytest.raises(p.PreflightError, match="outside snapshot"):
+        p.fingerprint_model(inside, spec=spec)
+    assert reads == []  # any escaped selected path fails before any data content read
+
+
+def test_physical_inventory_query_independently_captures_driver_version_mock(monkeypatch):
+    card = "GPU-11111111-2222-3333-4444-555555555555"
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    calls = []
+
+    def query(argv, **kwargs):
+        calls.append(argv)
+        if "--query-gpu=index,uuid,driver_version" in argv:
+            return f"0, {card}, 591.59\n"
+        return f"0, {card}\n"
+
+    monkeypatch.setattr(ident.subprocess, "check_output", query)
+    assert ident.physical_device() == {"physical_uuid": card, "driver_version": "591.59"}
+    assert calls == [["nvidia-smi", "--query-gpu=index,uuid,driver_version", "--format=csv,noheader,nounits"]]
+
+def test_model_content_reads_use_admitted_resolved_path_not_original_alias(tmp_path, monkeypatch):
+    inside = tmp_path / "snapshot"
+    inside.mkdir()
+    spec = fake_snapshot(inside)
+    original = inside / "config.json"
+    alias_target = inside / "opaque_config_copy"
+    alias_target.write_bytes(original.read_bytes())
+    real_resolve = Path.resolve
+    admitted_root = real_resolve(inside, strict=True)
+    target = real_resolve(alias_target, strict=True)
+
+    def resolve(self, *args, **kwargs):
+        if self.name == "config.json" and self.parent == admitted_root:
+            return target
+        return real_resolve(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "resolve", resolve)
+    original_json, original_digest = p.load_json, p.digest
+    reads = []
+
+    def read_json(path):
+        reads.append(("json", Path(path)))
+        return original_json(path)
+
+    def read_digest(path):
+        reads.append(("hash", Path(path)))
+        return original_digest(path)
+
+    monkeypatch.setattr(p, "load_json", read_json)
+    monkeypatch.setattr(p, "digest", read_digest)
+    out = p.fingerprint_model(inside, spec=spec)
+    assert out["text_config"]["max_position_embeddings"] == 65536
+    assert ("hash", target) in reads and reads.count(("json", target)) == 1
+    assert not any(path == admitted_root/"config.json" for _, path in reads)
+
+
+def test_physical_driver_missing_invalid_or_conflicting_record_fails_closed():
+    card = "GPU-11111111-2222-3333-4444-555555555555"
+    assert ident.parse_physical_snapshot(f"0, {card}, 591.59", card) == {
+        "physical_uuid": card, "driver_version": "591.59"}
+    for text, mask in [
+        (f"0, {card}", None),
+        (f"0, {card}, N/A", None),
+        (f"0, {card}, driver unknown", None),
+        (f"0, {card}, 591.59\n1, {card}, 591.59", None),
+        (f"0, {card}, 591.59", "0"),
+    ]:
+        with pytest.raises(p.PreflightError):
+            ident.parse_physical_snapshot(text, mask)
+
+
+def test_parent_driver_and_toolkit_distinct_and_consistent_receipts():
+    from copy import deepcopy
+    args = terminal_fixture()
+    assert args[0]["driver_version"] == "591.59" and args[4]["gpu_backend_cuda"] == "12.8"
+    assert s.validate_terminal_evidence(*args)["resource_pass"]
+    for index, field, value in [
+        (0, "driver_version", "N/A"),
+        (4, "driver_version", "590.0"),
+        (4, "gpu_backend_cuda", ""),
+        (7, "driver_version", "590.0"),
+        (8, "driver_version", "590.0"),
+        (9, "driver_version", "590.0"),
+    ]:
+        bad = deepcopy(args)
+        bad[index][field] = value
+        with pytest.raises(p.PreflightError):
+            s.validate_terminal_evidence(*bad)
+    bad = deepcopy(args)
+    del bad[0]["driver_version"]
+    with pytest.raises(p.PreflightError):
+        s.validate_terminal_evidence(*bad)
+
+
+def test_worker_go_driver_must_match_parent_inventory_before_any_cuda(tmp_path):
+    card = "GPU-11111111-2222-3333-4444-555555555555"
+    end = (s.utc()+timedelta(seconds=30)).isoformat()
+    launch = {"slot_end": end, "physical_uuid": card, "driver_version": "591.59"}
+    s.write_new(tmp_path/"go.json", {"session":"synthetic","pid":os.getpid(),
+          "slot_end":end,"physical_uuid":card,"driver_version":"590.0","remaining_seconds":20})
+    with pytest.raises(p.PreflightError, match="parent go"):
+        w._wait_go(tmp_path, "synthetic", launch)

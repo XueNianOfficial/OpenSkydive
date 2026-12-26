@@ -91,7 +91,7 @@ def _wait_go(path, token, launch):
             raise p.PreflightError("parent stopped before GPU go")
         go = read_if(path / "go.json")
         if go is not None:
-            if go.get("session") != token or go.get("pid") != os.getpid() or go.get("slot_end") != launch["slot_end"] or go.get("physical_uuid") != launch["physical_uuid"]:
+            if go.get("session") != token or go.get("pid") != os.getpid() or go.get("slot_end") != launch["slot_end"] or go.get("physical_uuid") != launch["physical_uuid"] or go.get("driver_version") != launch["driver_version"]:
                 raise p.PreflightError("invalid exact parent go receipt")
             return go
         sleep(.1)
@@ -186,7 +186,7 @@ def run_worker(run_id):
     if path.parent != base or not path.is_dir():
         raise SystemExit("unsafe preflight run path")
     launch = p.load_json(path / "launch.json")
-    if launch.get("session") != token or utc() >= parse_utc(launch["slot_end"]):
+    if launch.get("session") != token or not ident.valid_driver_version(launch.get("driver_version")) or utc() >= parse_utc(launch["slot_end"]):
         raise SystemExit("invalid parent receipt or expired slot")
     # A random session string alone does not prove a direct child. The parent
     # binds its exact Popen handle PID+creation time, we bind our actual OS
@@ -203,7 +203,7 @@ def run_worker(run_id):
         raise SystemExit("direct parent/child process identity mismatch")
     join_parent_job(job)
     write_new(path / "ready.json", {**who, "job_joined": True, "utc": utc().isoformat()})
-    final = {**who, "physical_uuid": launch["physical_uuid"], "resource_pass": False,
+    final = {**who, "physical_uuid": launch["physical_uuid"], "driver_version": launch["driver_version"], "resource_pass": False,
              "no_semantic_score": True, "no_action": True, "commit_authorized": False}
     qwen = backend = guard = None
     try:
@@ -259,7 +259,8 @@ def run_worker(run_id):
         if actual_static != static or p.planned_calls(backend, limits) != planned:
             raise p.PreflightError("actual model tokenizer/template static fingerprint mismatch")
         write_new(path / "model_ready.json", {"session": token, "pid": os.getpid(), "actual": actual,
-                  "gpu_name": torch.cuda.get_device_name(0), "gpu_backend_cuda": torch.version.cuda, "utc": utc().isoformat(),
+                  "gpu_name": torch.cuda.get_device_name(0), "driver_version": launch["driver_version"],
+                  "gpu_backend_cuda": torch.version.cuda, "utc": utc().isoformat(),
                   "peak_reserved_mib": torch.cuda.max_memory_reserved() / 2**20,
                   "peak_allocated_mib": torch.cuda.max_memory_allocated() / 2**20})
         rows = _run_calls(backend, renderer, limits, planned, guard, path, token, torch)
@@ -275,6 +276,7 @@ def run_worker(run_id):
         guard.require()
         write_new(path / "gpu_released.json", {"session": token, "pid": os.getpid(),
                                                "reserved_mib": torch.cuda.memory_reserved() / 2**20, "physical_uuid": physical,
+                                               "driver_version": launch["driver_version"],
                                                "utc": utc().isoformat()})
         guard.start("postfingerprint")
         after = p.fingerprint_model(model_directory)
@@ -282,6 +284,7 @@ def run_worker(run_id):
             raise p.PreflightError("postflight source/model fingerprint changed")
         guard.require()
         write_new(path / "postflight.json", {"session": token, "pid": os.getpid(), "physical_uuid": physical,
+                  "driver_version": launch["driver_version"],
                   "fingerprint": clean_fingerprint, "source_hashes": launch["expected_sources"],
                   "phase_count": guard.phase_number, "utc": utc().isoformat()})
         final.update(measured)

@@ -341,3 +341,53 @@ before this lock e3010fdd214955fed8c33214c94403863e9f309b, unrelated
 Flow paths only between tested base 2d5ffe5 and checked newer main.
 This is the next finite CPU executable freeze for independent review,
 not an actual resource experiment.
+
+## Bounded local-path and distinct driver provenance correction (before launch)
+
+The prior exact a144fe1 executable was not run in its missed candidate
+14:00–14:12 UTC slot. No GPU/SMI, real tokenizer, model or natural
+48 data were accessed. Two subsequently reviewed reminders concern
+the existing resource preparation rather than language performance.
+
+First, selected checkpoint artifacts must be admitted as paths before
+content access. On unchanged a144fe1, two synthetic path-resolution
+controls for an escaped index or config observed JSON/hash reads before
+the complete admitted-path check. All selected index, config, tokenizer
+and shard paths are now resolved and checked as files directly inside the
+explicit admitted snapshot root **before any JSON parse or digest read**.
+Reads use the checked canonical paths; the parsed config is retained
+instead of reopening an unchecked original alias. A synthetic in-root
+alias control verifies reads go to its resolved target. This is bounded
+local-path admission and pre/post fingerprint checking, not a claim of
+an OS-external authenticated or locked snapshot; the authorized local
+snapshot must remain unchanged through actual model load.
+
+Second, the actual NVIDIA driver version must not be confused with the
+CUDA toolkit/backend version reported by the model process. The old
+parent mock inventory returned only the physical UUID, so a requested
+driver record was absent. The approved future parent performs one
+read-only SMI inventory query for index, canonical physical UUID and
+driver_version, requiring exactly one board, a well-formed driver
+version and the existing CUDA visibility compatibility. The driver
+version is separately stored alongside the private physical UUID in
+launch/go, board, child model-ready/release/postflight/terminal and
+parent exit evidence. The parent checks those exact driver records for
+consistency and separately requires an actual reported CUDA backend
+version in model-ready. No equality assumption between NVIDIA driver
+and CUDA toolkit version. Missing, malformed or inconsistent driver
+evidence fails closed, including a mismatched go before CUDA. Neither
+physical UUID nor local paths are published in aggregate research.
+
+Both escaped-path controls and the driver-inventory mock were red on
+unchanged a144fe1 (3 expected-block failures), then passed after these
+finite corrections. Added synthetic canonical alias, invalid/missing
+driver/visibility, distinct driver/toolkit parent-receipt and pre-go
+mismatch controls. **32 preflight CPU +270 preceding pure/fake
+regressions =302/302 passed** (2.72s pytest, no model timing). All four
+preflight modules still import no torch, transformers, atlas.semantic
+or old fixture loader. Actual main checked was
+970cb2646b5db50689b1e883fd9a8be01f08d599; intervening Flow, reencode
+and transient research paths did not overlap the frozen matched
+runner/Qwen/native semantic dependencies. This is a new CPU-only
+preparation lock before an independently approved exclusive slot;
+nothing here authorizes actual GPU, language evaluation or action.

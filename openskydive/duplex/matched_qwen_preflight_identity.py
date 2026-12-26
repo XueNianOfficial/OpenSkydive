@@ -101,11 +101,28 @@ def parse_physical_inventory(text, existing_mask):
     return fields[1]
 
 
+def valid_driver_version(value):
+    return type(value) is str and re.fullmatch(r"[0-9]{2,5}(?:\.[0-9]{1,4}){1,3}", value) is not None
+
+
+def parse_physical_snapshot(text, existing_mask):
+    lines = text.strip().splitlines()
+    if len(lines) != 1:
+        raise PreflightError("resource preflight requires exactly one physical board")
+    fields = [x.strip() for x in lines[0].split(",")]
+    if len(fields) != 3 or not valid_driver_version(fields[2]):
+        raise PreflightError("missing or invalid physical driver version")
+    physical = parse_physical_inventory(",".join(fields[:2]), existing_mask)
+    return {"physical_uuid": physical, "driver_version": fields[2]}
+
+
 def physical_device():
-    # Invoked only in the separately approved live supervisor.
-    text = subprocess.check_output(["nvidia-smi", "--query-gpu=index,uuid",
+    # One independent parent query: physical board and its actual driver,
+    # separately from the later PyTorch/CUDA toolkit version. Only live
+    # approved supervisor calls here; CPU controls replace check_output.
+    text = subprocess.check_output(["nvidia-smi", "--query-gpu=index,uuid,driver_version",
                                     "--format=csv,noheader,nounits"], text=True, timeout=10)
-    return parse_physical_inventory(text, os.environ.get("CUDA_VISIBLE_DEVICES"))
+    return parse_physical_snapshot(text, os.environ.get("CUDA_VISIBLE_DEVICES"))
 
 
 def bind_cuda(expected, cuda, mask):

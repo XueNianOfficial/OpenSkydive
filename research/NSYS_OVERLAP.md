@@ -2,7 +2,9 @@
 
 This is a **short-trace, one-export, one-serialized-process, one CUDA device ordinal** importer. It complements the generic [device overlap auditor](DEVICE_OVERLAP_AUDIT.md). It does not invoke Nsight, CUDA, a model, a desktop, or any capture. The SQLite fixture tests are synthetic; no actual Nsight trace was collected or analyzed in this round.
 
-## Future capture contract
+The [later measured study](OVERLAP.en.md) retains the original rejection for duplicate scoped grid IDs. Its optional `--replay-grids` path checks the identities of synchronous homogeneous graph replays and always reports a partial diagnostic. The study also verifies the actual issuing threads, launch inventory and observed children separately. The default importer keeps its original grid uniqueness rule.
+
+## Capture contract
 
 1. Use a separate short profiling run, not a performance baseline. Enable CUDA API, concurrent kernel activity, and **CUDA Graph node-level** collection rather than graph-level envelopes. Verify the installed Nsight options. Run both workers' warmups and drain prior device work before opening the measurement range. Do not add a device-wide synchronization to every measured step. Preserve a matched unprofiled control to estimate profiler overhead; a kernel overlap profile is not itself an end-to-end throughput result.
 2. Instrument a single closed NVTX push/pop range `openskydive.measure` to bound the whole measured window. The coordinator can own this range; it does not lend its role to other threads. On the actual CUDA API-issuing thread, add closed push/pop ranges `openskydive.reader`, `openskydive.qwen`, or `openskydive.other` for known unrelated work. Use the same declared NVTX domain. Begin before submission and end after submission. The device kernel may continue after the host range ends. Untagged launches and launch threads are unknown, not inferable from kernel names or nearest wall-clock markers.

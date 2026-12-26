@@ -8,11 +8,18 @@ import sqlite3
 from pathlib import Path
 
 from .device_overlap_audit import (
-    audit_kernels, integer, intersection, load, measurement_id, merge, require,
-    safe_input_error, sha256, size,
+    audit_kernels,
+    integer,
+    intersection,
+    load,
+    measurement_id,
+    merge,
+    require,
+    safe_input_error,
+    sha256,
+    size,
 )
 from .nvtx_roles import STAGE_LABELS, WINDOW_LABEL
-
 
 FORMAT = "openskydive.nsys-overlap.v1"
 CLOCK = "nsys-export-ns"
@@ -204,7 +211,7 @@ def stage_for(c, by_corr, stage, correlation, node, start, lo, hi):
     return role, None
 
 
-def report(db, m, c):
+def report(db, m, c, *, replay_grids=False):
     present = tables(db)
     strings = text_strings(db, present)
     windows, stage, malformed = nvtx_ranges(db, present, c, strings)
@@ -227,6 +234,20 @@ def report(db, m, c):
         (not ({RUNTIME, DRIVER} & present), "missing_cuda_api_tables"),
     ) if missing]
     by_corr = api_records(db, present, c, strings)
+    require(type(replay_grids) is bool, "invalid replay mode")
+    replay = None
+    extra = ()
+    if replay_grids:
+        from .nsys_replay import SIGNATURE, GridReplays
+
+        # Post-hoc, optional interpretation of hardware graphs. Keep the
+        # default identity check, and never emit a complete value in this mode.
+        require(c["graph_node_level"] is True and
+                c["homogeneous_graph_launch_roles_verified"] is True,
+                "graph replay requires node-level and homogeneous launch evidence")
+        issues.append("post_hoc_replay_grid_identity")
+        extra = SIGNATURE
+        replay = GridReplays(by_corr, strings)
     counts = {"scope_excluded": 0, "scope_unknown": 0, "outside_window": 0,
               "invalid_kernel_timestamps": 0, "graph_children": 0,
               "graph_level_intervals": 0, "kernel_table_missing": int(KERNEL not in present)}
@@ -237,8 +258,8 @@ def report(db, m, c):
     fields = ("start", "end", "globalPid", "deviceId", "contextId", "streamId",
               "correlationId", "graphNodeId")
     if KERNEL in present:
-        for a, b, kp, kd, ctx, stream, corr, node, graph, grid in rows(
-                db, present, KERNEL, fields, ("graphId", "gridId")):
+        for a, b, kp, kd, ctx, stream, corr, node, graph, grid, *signature in rows(
+                db, present, KERNEL, fields, ("graphId", "gridId", *extra)):
             if interval(a, b) and (b <= lo or a >= hi):
                 counts["outside_window"] += 1
                 continue
@@ -253,7 +274,7 @@ def report(db, m, c):
                     "missing/invalid execution context or stream")
             require(node is None or type(node) is int and node >= 0, "bad graph node ID")
             require(graph is None or type(graph) is int and graph >= 0, "bad graph ID")
-            if grid is not None:
+            if grid is not None and replay is None:
                 require(type(grid) is int, "bad grid ID")
                 require((ctx, grid) not in seen_grids, "duplicate scoped grid ID")
                 seen_grids.add((ctx, grid))
@@ -262,6 +283,8 @@ def report(db, m, c):
                 role, why = None, "missing_graph_node"
             else:
                 role, why = stage_for(c, by_corr, stage, corr, node, a, lo, hi)
+            if replay is not None:
+                replay.observe(ctx, stream, corr, graph, node, grid, role, a, b, signature)
             # Resolve actual PID-scoped API correlation before converting to a
             # per-observation ID for the stricter generic census. Graph children
             # can legitimately share one actual launch correlation.
@@ -274,6 +297,8 @@ def report(db, m, c):
             kernels.append({"record_type": "kernel_execution", "pid": pid, "context": str(ctx),
                             "device": dev, "stream": str(stream), "id": str(ordinal),
                             "clock": CLOCK, "correlation": ordinal, "start_ns": a, "end_ns": b})
+    if replay is not None:
+        counts["replay_grid_identity"] = replay.finish()
     if GRAPH in present:
         for a, b, gp, gd in rows(db, present, GRAPH, ("start", "end", "globalPid", "deviceId")):
             if interval(a, b) and (b <= lo or a >= hi):
@@ -313,7 +338,7 @@ def report(db, m, c):
             "host_marker_intersection_ns": host_overlap if not issues and not unknown else None}
 
 
-def audit_sqlite(raw, m):
+def audit_sqlite(raw, m, *, replay_grids=False):
     require(raw.startswith(b"SQLite format 3\x00"), "not a SQLite main database")
     require(len(raw) <= MAX_SQLITE_BYTES, "short trace exceeds snapshot byte limit")
     c = manifest(m, raw)
@@ -325,7 +350,7 @@ def audit_sqlite(raw, m):
         db.deserialize(raw)
         db.execute("PRAGMA trusted_schema=OFF")
         db.execute("PRAGMA query_only=ON")
-        return report(db, m, c)
+        return report(db, m, c, replay_grids=replay_grids)
     finally:
         db.close()
 
@@ -335,17 +360,19 @@ def main(argv=None):
     p.add_argument("database", type=Path)
     p.add_argument("manifest", type=Path, help="Operator-verified capture metadata JSON")
     p.add_argument("--manifest-sha256", required=True, help="Independently pinned manifest digest")
+    p.add_argument("--replay-grids", action="store_true",
+                   help="Post-hoc partial census of synchronous replays with reused grid IDs")
     a = p.parse_args(argv)
     try:
         meta_raw = a.manifest.read_bytes()
         require(sha256(meta_raw) == a.manifest_sha256, "manifest digest mismatch")
         m = load(meta_raw.decode("utf-8-sig"))
         # A WAL can hold committed rows missing from the pinned main file.
-        require(not any(Path(str(a.database) + suffix).exists() for suffix in ("-wal", "-journal")),
+        require(not any(Path(str(a.database) + suffix).exists() for suffix in ("-wal", "-journal", "-shm")),
                 "use a closed, checkpointed SQLite export without sidecars")
         with a.database.open("rb") as f:
             raw = f.read(MAX_SQLITE_BYTES + 1)
-        result = audit_sqlite(raw, m)
+        result = audit_sqlite(raw, m, replay_grids=a.replay_grids)
     except (OSError, ValueError, KeyError, TypeError, ArithmeticError, sqlite3.Error) as exc:
         reason = "SQLite export could not be decoded" if isinstance(exc, sqlite3.Error) else safe_input_error(exc)
         p.exit(2, "trace rejected: " + reason + "\n")

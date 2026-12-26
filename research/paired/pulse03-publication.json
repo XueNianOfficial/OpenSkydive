@@ -1,0 +1,7806 @@
+{
+  "archive_sha256": "94176e5028b1d3eccbc260552c6cdc100ee7df0e657beb22994afb0875fc7fdf",
+  "protocol": "199223f4d81d9bbdc037b47e672a54580780c2e0",
+  "schema": "openskydive.passive-publication-study.v1",
+  "orientation": [
+    "paced",
+    "priority"
+  ],
+  "maximum_gap_ns": 1500000,
+  "formal": {
+    "trials": 24,
+    "captures": 1905,
+    "reader": 240,
+    "cache": 1619,
+    "entry_replacements": 18,
+    "dispositions": {
+      "published": 1859
+    },
+    "initial_reads": 24,
+    "pressured": 0,
+    "outputs": {
+      "搜索 | 相机 | 云盘 | 主页 | 邮件 | 日历 | 下载 | 收藏": 24
+    },
+    "qwen_forwards": 576
+  },
+  "warmup": {
+    "trials": 1,
+    "captures": 87,
+    "reader": 10,
+    "cache": 69,
+    "entry_replacements": 1,
+    "dispositions": {
+      "published": 79
+    },
+    "initial_reads": 1,
+    "pressured": 0,
+    "outputs": {
+      "搜索 | 相机 | 云盘 | 主页 | 邮件 | 日历 | 下载 | 收藏": 1
+    },
+    "qwen_forwards": 24
+  },
+  "per_arm": {
+    "paced-40": {
+      "trials": 6,
+      "captures": 463,
+      "reader": 60,
+      "cache": 375,
+      "entry_replacements": 18,
+      "dispositions": {
+        "published": 435
+      },
+      "initial_reads": 6,
+      "pressured": 0,
+      "outputs": {
+        "搜索 | 相机 | 云盘 | 主页 | 邮件 | 日历 | 下载 | 收藏": 6
+      },
+      "qwen_forwards": 144,
+      "windows": 48,
+      "busy": 48,
+      "captures_to_finish": {
+        "n": 60,
+        "under_30_ms": 36,
+        "p50_p95_ms": [
+          25.947,
+          37.19
+        ]
+      },
+      "reader_host": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          2.685,
+          4.04
+        ]
+      },
+      "reader_cuda": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          1.743,
+          2.73
+        ]
+      },
+      "qwen_first_goal": {
+        "n": 6,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          132.478,
+          142.947
+        ]
+      },
+      "qwen_full": {
+        "n": 6,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          1208.813,
+          1357.471
+        ]
+      },
+      "fresh_finish_to_publish": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          0.027,
+          0.049
+        ]
+      },
+      "source_to_fresh_publish": {
+        "n": 60,
+        "under_30_ms": 36,
+        "p50_p95_ms": [
+          25.974,
+          37.229
+        ]
+      },
+      "entry_to_start": {
+        "n": 60,
+        "under_30_ms": 53,
+        "p50_p95_ms": [
+          13.021,
+          34.107
+        ]
+      },
+      "strict": 25,
+      "visible": 29,
+      "strict_published": {
+        "n": 25,
+        "under_30_ms": 9,
+        "p50_p95_ms": [
+          33.086,
+          38.139
+        ]
+      },
+      "visible_published": {
+        "n": 29,
+        "under_30_ms": 11,
+        "p50_p95_ms": [
+          33.086,
+          38.087
+        ]
+      },
+      "strict_publish_miss": {
+        "late": 14,
+        "not_encoded": 9
+      },
+      "visible_publish_miss": {
+        "late": 14,
+        "not_encoded": 5
+      },
+      "exposure_p50_p95_ms": [
+        40.58,
+        40.807
+      ]
+    },
+    "paced-75": {
+      "trials": 6,
+      "captures": 486,
+      "reader": 60,
+      "cache": 420,
+      "entry_replacements": 0,
+      "dispositions": {
+        "published": 480
+      },
+      "initial_reads": 6,
+      "pressured": 0,
+      "outputs": {
+        "搜索 | 相机 | 云盘 | 主页 | 邮件 | 日历 | 下载 | 收藏": 6
+      },
+      "qwen_forwards": 144,
+      "windows": 48,
+      "busy": 48,
+      "captures_to_finish": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          19.133,
+          23.817
+        ]
+      },
+      "reader_host": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          2.207,
+          3.262
+        ]
+      },
+      "reader_cuda": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          1.336,
+          2.406
+        ]
+      },
+      "qwen_first_goal": {
+        "n": 6,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          140.279,
+          153.223
+        ]
+      },
+      "qwen_full": {
+        "n": 6,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          1271.477,
+          1311.352
+        ]
+      },
+      "fresh_finish_to_publish": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          0.025,
+          0.043
+        ]
+      },
+      "source_to_fresh_publish": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          19.166,
+          23.841
+        ]
+      },
+      "entry_to_start": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          0.374,
+          0.653
+        ]
+      },
+      "strict": 33,
+      "visible": 48,
+      "strict_published": {
+        "n": 33,
+        "under_30_ms": 31,
+        "p50_p95_ms": [
+          22.382,
+          30.395
+        ]
+      },
+      "visible_published": {
+        "n": 48,
+        "under_30_ms": 46,
+        "p50_p95_ms": [
+          20.731,
+          29.287
+        ]
+      },
+      "strict_publish_miss": {
+        "not_encoded": 15
+      },
+      "visible_publish_miss": {},
+      "exposure_p50_p95_ms": [
+        75.484,
+        75.786
+      ]
+    },
+    "priority-40": {
+      "trials": 6,
+      "captures": 473,
+      "reader": 60,
+      "cache": 407,
+      "entry_replacements": 0,
+      "dispositions": {
+        "published": 467
+      },
+      "initial_reads": 6,
+      "pressured": 0,
+      "outputs": {
+        "搜索 | 相机 | 云盘 | 主页 | 邮件 | 日历 | 下载 | 收藏": 6
+      },
+      "qwen_forwards": 144,
+      "windows": 48,
+      "busy": 48,
+      "captures_to_finish": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          19.891,
+          23.828
+        ]
+      },
+      "reader_host": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          2.19,
+          3.46
+        ]
+      },
+      "reader_cuda": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          1.433,
+          2.482
+        ]
+      },
+      "qwen_first_goal": {
+        "n": 6,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          134.787,
+          156.627
+        ]
+      },
+      "qwen_full": {
+        "n": 6,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          1255.575,
+          1363.003
+        ]
+      },
+      "fresh_finish_to_publish": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          0.026,
+          0.053
+        ]
+      },
+      "source_to_fresh_publish": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          19.924,
+          23.85
+        ]
+      },
+      "entry_to_start": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          0.278,
+          1.772
+        ]
+      },
+      "strict": 37,
+      "visible": 48,
+      "strict_published": {
+        "n": 37,
+        "under_30_ms": 30,
+        "p50_p95_ms": [
+          24.587,
+          33.299
+        ]
+      },
+      "visible_published": {
+        "n": 48,
+        "under_30_ms": 41,
+        "p50_p95_ms": [
+          22.106,
+          33.019
+        ]
+      },
+      "strict_publish_miss": {
+        "not_encoded": 11
+      },
+      "visible_publish_miss": {},
+      "exposure_p50_p95_ms": [
+        40.484,
+        40.729
+      ]
+    },
+    "priority-75": {
+      "trials": 6,
+      "captures": 483,
+      "reader": 60,
+      "cache": 417,
+      "entry_replacements": 0,
+      "dispositions": {
+        "published": 477
+      },
+      "initial_reads": 6,
+      "pressured": 0,
+      "outputs": {
+        "搜索 | 相机 | 云盘 | 主页 | 邮件 | 日历 | 下载 | 收藏": 6
+      },
+      "qwen_forwards": 144,
+      "windows": 48,
+      "busy": 48,
+      "captures_to_finish": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          19.935,
+          26.029
+        ]
+      },
+      "reader_host": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          2.288,
+          3.716
+        ]
+      },
+      "reader_cuda": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          1.447,
+          2.528
+        ]
+      },
+      "qwen_first_goal": {
+        "n": 6,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          131.574,
+          140.061
+        ]
+      },
+      "qwen_full": {
+        "n": 6,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          1315.158,
+          1394.39
+        ]
+      },
+      "fresh_finish_to_publish": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          0.025,
+          0.047
+        ]
+      },
+      "source_to_fresh_publish": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          19.959,
+          26.072
+        ]
+      },
+      "entry_to_start": {
+        "n": 60,
+        "under_30_ms": 60,
+        "p50_p95_ms": [
+          0.285,
+          1.64
+        ]
+      },
+      "strict": 32,
+      "visible": 48,
+      "strict_published": {
+        "n": 32,
+        "under_30_ms": 25,
+        "p50_p95_ms": [
+          23.943,
+          33.572
+        ]
+      },
+      "visible_published": {
+        "n": 48,
+        "under_30_ms": 41,
+        "p50_p95_ms": [
+          21.933,
+          31.719
+        ]
+      },
+      "strict_publish_miss": {
+        "not_encoded": 16
+      },
+      "visible_publish_miss": {},
+      "exposure_p50_p95_ms": [
+        75.497,
+        76.095
+      ]
+    }
+  },
+  "pairs": {
+    "40": {
+      "all": {
+        "pairs": 48,
+        "both_busy": 48,
+        "maximum_absolute_gap_ns": 1200100,
+        "strict": {
+          "paced": 25,
+          "priority": 37,
+          "both": 22,
+          "paced_only": 3,
+          "priority_only": 15,
+          "neither": 8,
+          "priority_minus_paced": 12
+        },
+        "strict_published": {
+          "paced": 25,
+          "priority": 37,
+          "both": 22,
+          "paced_only": 3,
+          "priority_only": 15,
+          "neither": 8,
+          "priority_minus_paced": 12
+        },
+        "visible": {
+          "paced": 29,
+          "priority": 48,
+          "both": 29,
+          "paced_only": 0,
+          "priority_only": 19,
+          "neither": 0,
+          "priority_minus_paced": 19
+        },
+        "visible_published": {
+          "paced": 29,
+          "priority": 48,
+          "both": 29,
+          "paced_only": 0,
+          "priority_only": 19,
+          "neither": 0,
+          "priority_minus_paced": 19
+        },
+        "by_seed": {
+          "7650": {
+            "paced": 6,
+            "priority": 13,
+            "both": 5,
+            "paced_only": 1,
+            "priority_only": 8,
+            "neither": 2,
+            "priority_minus_paced": 7
+          },
+          "7654": {
+            "paced": 7,
+            "priority": 12,
+            "both": 7,
+            "paced_only": 0,
+            "priority_only": 5,
+            "neither": 4,
+            "priority_minus_paced": 5
+          },
+          "7658": {
+            "paced": 12,
+            "priority": 12,
+            "both": 10,
+            "paced_only": 2,
+            "priority_only": 2,
+            "neither": 2,
+            "priority_minus_paced": 0
+          }
+        }
+      },
+      "matched": {
+        "pairs": 48,
+        "both_busy": 48,
+        "maximum_absolute_gap_ns": 1200100,
+        "strict": {
+          "paced": 25,
+          "priority": 37,
+          "both": 22,
+          "paced_only": 3,
+          "priority_only": 15,
+          "neither": 8,
+          "priority_minus_paced": 12
+        },
+        "strict_published": {
+          "paced": 25,
+          "priority": 37,
+          "both": 22,
+          "paced_only": 3,
+          "priority_only": 15,
+          "neither": 8,
+          "priority_minus_paced": 12
+        },
+        "visible": {
+          "paced": 29,
+          "priority": 48,
+          "both": 29,
+          "paced_only": 0,
+          "priority_only": 19,
+          "neither": 0,
+          "priority_minus_paced": 19
+        },
+        "visible_published": {
+          "paced": 29,
+          "priority": 48,
+          "both": 29,
+          "paced_only": 0,
+          "priority_only": 19,
+          "neither": 0,
+          "priority_minus_paced": 19
+        },
+        "by_seed": {
+          "7650": {
+            "paced": 6,
+            "priority": 13,
+            "both": 5,
+            "paced_only": 1,
+            "priority_only": 8,
+            "neither": 2,
+            "priority_minus_paced": 7
+          },
+          "7654": {
+            "paced": 7,
+            "priority": 12,
+            "both": 7,
+            "paced_only": 0,
+            "priority_only": 5,
+            "neither": 4,
+            "priority_minus_paced": 5
+          },
+          "7658": {
+            "paced": 12,
+            "priority": 12,
+            "both": 10,
+            "paced_only": 2,
+            "priority_only": 2,
+            "neither": 2,
+            "priority_minus_paced": 0
+          }
+        }
+      },
+      "excluded": {
+        "pairs": 0,
+        "both_busy": 0,
+        "maximum_absolute_gap_ns": null,
+        "strict": {
+          "paced": 0,
+          "priority": 0,
+          "both": 0,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "strict_published": {
+          "paced": 0,
+          "priority": 0,
+          "both": 0,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "visible": {
+          "paced": 0,
+          "priority": 0,
+          "both": 0,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "visible_published": {
+          "paced": 0,
+          "priority": 0,
+          "both": 0,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "by_seed": {}
+      }
+    },
+    "75": {
+      "all": {
+        "pairs": 48,
+        "both_busy": 48,
+        "maximum_absolute_gap_ns": 1863700,
+        "strict": {
+          "paced": 33,
+          "priority": 32,
+          "both": 25,
+          "paced_only": 8,
+          "priority_only": 7,
+          "neither": 8,
+          "priority_minus_paced": -1
+        },
+        "strict_published": {
+          "paced": 33,
+          "priority": 32,
+          "both": 25,
+          "paced_only": 8,
+          "priority_only": 7,
+          "neither": 8,
+          "priority_minus_paced": -1
+        },
+        "visible": {
+          "paced": 48,
+          "priority": 48,
+          "both": 48,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "visible_published": {
+          "paced": 48,
+          "priority": 48,
+          "both": 48,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "by_seed": {
+          "7650": {
+            "paced": 10,
+            "priority": 10,
+            "both": 7,
+            "paced_only": 3,
+            "priority_only": 3,
+            "neither": 3,
+            "priority_minus_paced": 0
+          },
+          "7654": {
+            "paced": 11,
+            "priority": 10,
+            "both": 8,
+            "paced_only": 3,
+            "priority_only": 2,
+            "neither": 3,
+            "priority_minus_paced": -1
+          },
+          "7658": {
+            "paced": 12,
+            "priority": 12,
+            "both": 10,
+            "paced_only": 2,
+            "priority_only": 2,
+            "neither": 2,
+            "priority_minus_paced": 0
+          }
+        }
+      },
+      "matched": {
+        "pairs": 47,
+        "both_busy": 47,
+        "maximum_absolute_gap_ns": 1077000,
+        "strict": {
+          "paced": 32,
+          "priority": 31,
+          "both": 24,
+          "paced_only": 8,
+          "priority_only": 7,
+          "neither": 8,
+          "priority_minus_paced": -1
+        },
+        "strict_published": {
+          "paced": 32,
+          "priority": 31,
+          "both": 24,
+          "paced_only": 8,
+          "priority_only": 7,
+          "neither": 8,
+          "priority_minus_paced": -1
+        },
+        "visible": {
+          "paced": 47,
+          "priority": 47,
+          "both": 47,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "visible_published": {
+          "paced": 47,
+          "priority": 47,
+          "both": 47,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "by_seed": {
+          "7650": {
+            "paced": 10,
+            "priority": 10,
+            "both": 7,
+            "paced_only": 3,
+            "priority_only": 3,
+            "neither": 3,
+            "priority_minus_paced": 0
+          },
+          "7654": {
+            "paced": 10,
+            "priority": 9,
+            "both": 7,
+            "paced_only": 3,
+            "priority_only": 2,
+            "neither": 3,
+            "priority_minus_paced": -1
+          },
+          "7658": {
+            "paced": 12,
+            "priority": 12,
+            "both": 10,
+            "paced_only": 2,
+            "priority_only": 2,
+            "neither": 2,
+            "priority_minus_paced": 0
+          }
+        }
+      },
+      "excluded": {
+        "pairs": 1,
+        "both_busy": 1,
+        "maximum_absolute_gap_ns": 1863700,
+        "strict": {
+          "paced": 1,
+          "priority": 1,
+          "both": 1,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "strict_published": {
+          "paced": 1,
+          "priority": 1,
+          "both": 1,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "visible": {
+          "paced": 1,
+          "priority": 1,
+          "both": 1,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "visible_published": {
+          "paced": 1,
+          "priority": 1,
+          "both": 1,
+          "paced_only": 0,
+          "priority_only": 0,
+          "neither": 0,
+          "priority_minus_paced": 0
+        },
+        "by_seed": {
+          "7654": {
+            "paced": 1,
+            "priority": 1,
+            "both": 1,
+            "paced_only": 0,
+            "priority_only": 0,
+            "neither": 0,
+            "priority_minus_paced": 0
+          }
+        }
+      }
+    }
+  },
+  "two_site_inconclusive": [],
+  "pixels": {
+    "7650": {
+      "e2594135c543cc9b3de987f6789dc7e204e204fb3d5f9cd3fac60410b46aaf27": {
+        "site_l1_sums": [
+          [
+            18004,
+            326943
+          ],
+          [
+            27335,
+            332684
+          ]
+        ],
+        "state": 0
+      },
+      "662f35df14216710418ce1ad9ce45cc15924a81544715c59ef05b1b8e5f1239b": {
+        "site_l1_sums": [
+          [
+            18004,
+            326943
+          ],
+          [
+            27335,
+            332684
+          ]
+        ],
+        "state": 0
+      },
+      "8a195efbec74ad7dbd2c55d82f331f6e0c1ee73dad903543e77e8928b8d121af": {
+        "site_l1_sums": [
+          [
+            333079,
+            28468
+          ],
+          [
+            327002,
+            17413
+          ]
+        ],
+        "state": 1
+      }
+    },
+    "7654": {
+      "78d7681bb729de691828c6773a87aeb84e950f2e21f7cbe806259b4d6fd133ae": {
+        "site_l1_sums": [
+          [
+            22410,
+            356560
+          ],
+          [
+            28666,
+            359444
+          ]
+        ],
+        "state": 0
+      },
+      "443123d7b990a42a2fadd694e1ed917fa5b0a9e324b194ad80f33baf9fc0ce0d": {
+        "site_l1_sums": [
+          [
+            22410,
+            356560
+          ],
+          [
+            28666,
+            359444
+          ]
+        ],
+        "state": 0
+      },
+      "7b6995ccef67754c76da570379d245b17fc669e7d66278848e1982ec48cc967a": {
+        "site_l1_sums": [
+          [
+            359517,
+            27981
+          ],
+          [
+            356421,
+            22395
+          ]
+        ],
+        "state": 1
+      }
+    },
+    "7658": {
+      "eb85cc7d7647e2cbb71d3d0858ef86c10406fc41365f1ad44cbab81eee369c00": {
+        "site_l1_sums": [
+          [
+            18322,
+            259535
+          ],
+          [
+            25351,
+            264112
+          ]
+        ],
+        "state": 0
+      },
+      "6d9f69013648524518693c43fdb258cada001c360bf385b88e938afdbe52b494": {
+        "site_l1_sums": [
+          [
+            18322,
+            259535
+          ],
+          [
+            25351,
+            264112
+          ]
+        ],
+        "state": 0
+      },
+      "0f8dd0a8d85c76064ac9d6073c408c2f593db7a2c9f8192e728ba3085bb99b8e": {
+        "site_l1_sums": [
+          [
+            264500,
+            25281
+          ],
+          [
+            259442,
+            17109
+          ]
+        ],
+        "state": 1
+      }
+    }
+  },
+  "windows": [
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        40334800,
+        40551100
+      ],
+      "gap_ns": 216300,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        40231500,
+        40292700
+      ],
+      "gap_ns": 61200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        40630100,
+        40468200
+      ],
+      "gap_ns": -161900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        40456600,
+        40515200
+      ],
+      "gap_ns": 58600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        40288900,
+        40476600
+      ],
+      "gap_ns": 187700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        40680200,
+        40442600
+      ],
+      "gap_ns": -237600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        40507100,
+        40385500
+      ],
+      "gap_ns": -121600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p01-paced",
+        "p02-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        40589800,
+        40334600
+      ],
+      "gap_ns": -255200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        40729800,
+        40241700
+      ],
+      "gap_ns": -488100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        40686200,
+        40526500
+      ],
+      "gap_ns": -159700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        40385100,
+        40350900
+      ],
+      "gap_ns": -34200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        40594800,
+        40509800
+      ],
+      "gap_ns": -85000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ],
+      "strict_published": [
+        true,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        40313100,
+        40732800
+      ],
+      "gap_ns": 419700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        40683900,
+        40666900
+      ],
+      "gap_ns": -17000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        40467900,
+        40208500
+      ],
+      "gap_ns": -259400,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p04-paced",
+        "p03-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        40650500,
+        40561900
+      ],
+      "gap_ns": -88600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        75842400,
+        75655600
+      ],
+      "gap_ns": -186800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        75507200,
+        75474400
+      ],
+      "gap_ns": -32800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ],
+      "strict_published": [
+        true,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        75312300,
+        75735500
+      ],
+      "gap_ns": 423200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        75475100,
+        75368800
+      ],
+      "gap_ns": -106300,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        75424700,
+        75801200
+      ],
+      "gap_ns": 376500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        75279500,
+        75227900
+      ],
+      "gap_ns": -51600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        75309700,
+        75276500
+      ],
+      "gap_ns": -33200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p05-paced",
+        "p06-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        75526400,
+        75420700
+      ],
+      "gap_ns": -105700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ],
+      "strict_published": [
+        true,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        75340300,
+        76079000
+      ],
+      "gap_ns": 738700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        75827700,
+        75567800
+      ],
+      "gap_ns": -259900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        75421600,
+        75874500
+      ],
+      "gap_ns": 452900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        75809600,
+        75664400
+      ],
+      "gap_ns": -145200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        75646300,
+        75806300
+      ],
+      "gap_ns": 160000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        75272700,
+        75693700
+      ],
+      "gap_ns": 421000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ],
+      "strict_published": [
+        true,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        75597900,
+        75596600
+      ],
+      "gap_ns": -1300,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7650,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p08-paced",
+        "p07-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        75423300,
+        75627100
+      ],
+      "gap_ns": 203800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        40329100,
+        40273200
+      ],
+      "gap_ns": -55900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        40256400,
+        40878100
+      ],
+      "gap_ns": 621700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        40831300,
+        40194300
+      ],
+      "gap_ns": -637000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        41770000,
+        40569900
+      ],
+      "gap_ns": -1200100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        40671800,
+        40305000
+      ],
+      "gap_ns": -366800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        40659400,
+        40303700
+      ],
+      "gap_ns": -355700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        40707900,
+        40453800
+      ],
+      "gap_ns": -254100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p09-paced",
+        "p10-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        40330500,
+        40657100
+      ],
+      "gap_ns": 326600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        40590700,
+        40723100
+      ],
+      "gap_ns": 132400,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        40197100,
+        40406300
+      ],
+      "gap_ns": 209200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        40503700,
+        40453200
+      ],
+      "gap_ns": -50500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        40665500,
+        40656400
+      ],
+      "gap_ns": -9100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        40637100,
+        40583600
+      ],
+      "gap_ns": -53500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        40760900,
+        40271700
+      ],
+      "gap_ns": -489200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        40332800,
+        40371500
+      ],
+      "gap_ns": 38700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "late",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p12-paced",
+        "p11-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        40489300,
+        40638100
+      ],
+      "gap_ns": 148800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        75612500,
+        75852300
+      ],
+      "gap_ns": 239800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ],
+      "strict_published": [
+        true,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        75375300,
+        75391000
+      ],
+      "gap_ns": 15700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        75211100,
+        77074800
+      ],
+      "gap_ns": 1863700,
+      "included": false,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        75646600,
+        75683100
+      ],
+      "gap_ns": 36500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        75614000,
+        76691000
+      ],
+      "gap_ns": 1077000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        75393600,
+        75219900
+      ],
+      "gap_ns": -173700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        75448500,
+        75313900
+      ],
+      "gap_ns": -134600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p13-paced",
+        "p14-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        75367700,
+        75321100
+      ],
+      "gap_ns": -46600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        75361800,
+        75596600
+      ],
+      "gap_ns": 234800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        75516300,
+        75424800
+      ],
+      "gap_ns": -91500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        75498100,
+        75639100
+      ],
+      "gap_ns": 141000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ],
+      "strict_published": [
+        true,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        75585100,
+        75196500
+      ],
+      "gap_ns": -388600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        75667200,
+        75319200
+      ],
+      "gap_ns": -348000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        75313700,
+        75341100
+      ],
+      "gap_ns": 27400,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        75515700,
+        75287600
+      ],
+      "gap_ns": -228100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7654,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p16-paced",
+        "p15-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        75438600,
+        75975500
+      ],
+      "gap_ns": 536900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ],
+      "strict_published": [
+        true,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        40708500,
+        40368700
+      ],
+      "gap_ns": -339800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ],
+      "strict_published": [
+        true,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        40453800,
+        40696500
+      ],
+      "gap_ns": 242700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        40577100,
+        40707500
+      ],
+      "gap_ns": 130400,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        40197700,
+        40485000
+      ],
+      "gap_ns": 287300,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ],
+      "strict_published": [
+        true,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        40270800,
+        40648500
+      ],
+      "gap_ns": 377700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        40589500,
+        40696000
+      ],
+      "gap_ns": 106500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        40456100,
+        40654300
+      ],
+      "gap_ns": 198200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "paced",
+      "runs": [
+        "p17-paced",
+        "p18-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        40216800,
+        40559600
+      ],
+      "gap_ns": 342800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        40583100,
+        40319400
+      ],
+      "gap_ns": -263700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        40223300,
+        41222800
+      ],
+      "gap_ns": 999500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        40700500,
+        40518600
+      ],
+      "gap_ns": -181900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        40410800,
+        40482200
+      ],
+      "gap_ns": 71400,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        40973500,
+        40486100
+      ],
+      "gap_ns": -487400,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        40719100,
+        40353800
+      ],
+      "gap_ns": -365300,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        40328500,
+        40362400
+      ],
+      "gap_ns": 33900,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 40,
+      "first": "priority",
+      "runs": [
+        "p20-paced",
+        "p19-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        40707100,
+        40422400
+      ],
+      "gap_ns": -284700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "late",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        false,
+        true
+      ],
+      "visible_published": [
+        false,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        75355700,
+        75209500
+      ],
+      "gap_ns": -146200,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        75651800,
+        75215000
+      ],
+      "gap_ns": -436800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        75456000,
+        75418300
+      ],
+      "gap_ns": -37700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        75218900,
+        75401600
+      ],
+      "gap_ns": 182700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        75737200,
+        76103000
+      ],
+      "gap_ns": 365800,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        75729500,
+        75661800
+      ],
+      "gap_ns": -67700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        75598900,
+        75455600
+      ],
+      "gap_ns": -143300,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ],
+      "strict_published": [
+        true,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "paced",
+      "runs": [
+        "p21-paced",
+        "p22-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        75407800,
+        75745500
+      ],
+      "gap_ns": 337700,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 0,
+      "exposure_ns": [
+        75418000,
+        75697000
+      ],
+      "gap_ns": 279000,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 1,
+      "exposure_ns": [
+        75742700,
+        75412400
+      ],
+      "gap_ns": -330300,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 2,
+      "exposure_ns": [
+        75653700,
+        75508200
+      ],
+      "gap_ns": -145500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 3,
+      "exposure_ns": [
+        75680800,
+        75370200
+      ],
+      "gap_ns": -310600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        false
+      ],
+      "miss": [
+        null,
+        "not_encoded"
+      ],
+      "strict_published": [
+        true,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 4,
+      "exposure_ns": [
+        75322900,
+        75485000
+      ],
+      "gap_ns": 162100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        false
+      ],
+      "miss": [
+        "not_encoded",
+        "not_encoded"
+      ],
+      "strict_published": [
+        false,
+        false
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 5,
+      "exposure_ns": [
+        75492700,
+        75296100
+      ],
+      "gap_ns": -196600,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 6,
+      "exposure_ns": [
+        75527500,
+        75428400
+      ],
+      "gap_ns": -99100,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        true,
+        true
+      ],
+      "miss": [
+        null,
+        null
+      ],
+      "strict_published": [
+        true,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 7658,
+      "nominal_ms": 75,
+      "first": "priority",
+      "runs": [
+        "p24-paced",
+        "p23-priority"
+      ],
+      "index": 7,
+      "exposure_ns": [
+        75407200,
+        75598700
+      ],
+      "gap_ns": 191500,
+      "included": true,
+      "both_busy": true,
+      "strict": [
+        false,
+        true
+      ],
+      "miss": [
+        "not_encoded",
+        null
+      ],
+      "strict_published": [
+        false,
+        true
+      ],
+      "visible": [
+        true,
+        true
+      ],
+      "visible_published": [
+        true,
+        true
+      ]
+    }
+  ],
+  "events": [
+    {
+      "run": "p01-paced",
+      "index": 0,
+      "duration": 40.335,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 23,
+      "visible_published": 23,
+      "exposure_ns": 40334800,
+      "strict_publish_ns": 22215500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 22215500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p01-paced",
+      "index": 1,
+      "duration": 40.231,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40231500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p01-paced",
+      "index": 2,
+      "duration": 40.63,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40630100,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p01-paced",
+      "index": 3,
+      "duration": 40.457,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40456600,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p01-paced",
+      "index": 4,
+      "duration": 40.289,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40288900,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "not_encoded"
+    },
+    {
+      "run": "p01-paced",
+      "index": 5,
+      "duration": 40.68,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40680200,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "not_encoded"
+    },
+    {
+      "run": "p01-paced",
+      "index": 6,
+      "duration": 40.507,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40507100,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "not_encoded"
+    },
+    {
+      "run": "p01-paced",
+      "index": 7,
+      "duration": 40.59,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40589800,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "not_encoded"
+    },
+    {
+      "run": "p02-priority",
+      "index": 0,
+      "duration": 40.551,
+      "strict": 21,
+      "visible": 21,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 21,
+      "visible_published": 21,
+      "exposure_ns": 40551100,
+      "strict_publish_ns": 33142000,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 33142000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p02-priority",
+      "index": 1,
+      "duration": 40.293,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 23,
+      "visible_published": 23,
+      "exposure_ns": 40292700,
+      "strict_publish_ns": 17221100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 17221100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p02-priority",
+      "index": 2,
+      "duration": 40.468,
+      "strict": 26,
+      "visible": 26,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 26,
+      "visible_published": 26,
+      "exposure_ns": 40468200,
+      "strict_publish_ns": 21485200,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 21485200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p02-priority",
+      "index": 3,
+      "duration": 40.515,
+      "strict": 29,
+      "visible": 29,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 29,
+      "visible_published": 29,
+      "exposure_ns": 40515200,
+      "strict_publish_ns": 24856500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 24856500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p02-priority",
+      "index": 4,
+      "duration": 40.477,
+      "strict": null,
+      "visible": 31,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 31,
+      "exposure_ns": 40476600,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 16287600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p02-priority",
+      "index": 5,
+      "duration": 40.443,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 34,
+      "visible_published": 34,
+      "exposure_ns": 40442600,
+      "strict_publish_ns": 20423500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 20423500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p02-priority",
+      "index": 6,
+      "duration": 40.385,
+      "strict": 37,
+      "visible": 37,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 37,
+      "visible_published": 37,
+      "exposure_ns": 40385500,
+      "strict_publish_ns": 21129100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 21129100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p02-priority",
+      "index": 7,
+      "duration": 40.335,
+      "strict": 40,
+      "visible": 40,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 40,
+      "visible_published": 40,
+      "exposure_ns": 40334600,
+      "strict_publish_ns": 29027900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 29027900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p03-priority",
+      "index": 0,
+      "duration": 40.242,
+      "strict": 21,
+      "visible": 21,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 21,
+      "visible_published": 21,
+      "exposure_ns": 40241700,
+      "strict_publish_ns": 22096800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 22096800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p03-priority",
+      "index": 1,
+      "duration": 40.526,
+      "strict": 24,
+      "visible": 24,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 24,
+      "visible_published": 24,
+      "exposure_ns": 40526500,
+      "strict_publish_ns": 23590300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 23590300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p03-priority",
+      "index": 2,
+      "duration": 40.351,
+      "strict": 27,
+      "visible": 27,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 27,
+      "visible_published": 27,
+      "exposure_ns": 40350900,
+      "strict_publish_ns": 31877200,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 31877200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p03-priority",
+      "index": 3,
+      "duration": 40.51,
+      "strict": null,
+      "visible": 29,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 29,
+      "exposure_ns": 40509800,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 16535000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p03-priority",
+      "index": 4,
+      "duration": 40.733,
+      "strict": 32,
+      "visible": 32,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 32,
+      "visible_published": 32,
+      "exposure_ns": 40732800,
+      "strict_publish_ns": 28451900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 28451900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p03-priority",
+      "index": 5,
+      "duration": 40.667,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 34,
+      "visible_published": 34,
+      "exposure_ns": 40666900,
+      "strict_publish_ns": 21647400,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 21647400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p03-priority",
+      "index": 6,
+      "duration": 40.208,
+      "strict": null,
+      "visible": 36,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 36,
+      "exposure_ns": 40208500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 15298600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p03-priority",
+      "index": 7,
+      "duration": 40.562,
+      "strict": 39,
+      "visible": 39,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 39,
+      "visible_published": 39,
+      "exposure_ns": 40561900,
+      "strict_publish_ns": 19910000,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 19910000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p04-paced",
+      "index": 0,
+      "duration": 40.73,
+      "strict": 21,
+      "visible": 21,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 21,
+      "visible_published": 21,
+      "exposure_ns": 40729800,
+      "strict_publish_ns": 33255700,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 33255700,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p04-paced",
+      "index": 1,
+      "duration": 40.686,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 23,
+      "visible_published": 23,
+      "exposure_ns": 40686200,
+      "strict_publish_ns": 38191500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 38191500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p04-paced",
+      "index": 2,
+      "duration": 40.385,
+      "strict": 26,
+      "visible": 26,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 26,
+      "visible_published": 26,
+      "exposure_ns": 40385100,
+      "strict_publish_ns": 32057100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 32057100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p04-paced",
+      "index": 3,
+      "duration": 40.595,
+      "strict": 29,
+      "visible": 29,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 29,
+      "visible_published": 29,
+      "exposure_ns": 40594800,
+      "strict_publish_ns": 34901400,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 34901400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p04-paced",
+      "index": 4,
+      "duration": 40.313,
+      "strict": 32,
+      "visible": 32,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 32,
+      "visible_published": 32,
+      "exposure_ns": 40313100,
+      "strict_publish_ns": 35593000,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 35593000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p04-paced",
+      "index": 5,
+      "duration": 40.684,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40683900,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p04-paced",
+      "index": 6,
+      "duration": 40.468,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40467900,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p04-paced",
+      "index": 7,
+      "duration": 40.65,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40650500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p05-paced",
+      "index": 0,
+      "duration": 75.842,
+      "strict": 24,
+      "visible": 24,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 24,
+      "visible_published": 24,
+      "exposure_ns": 75842400,
+      "strict_publish_ns": 16936400,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 16936400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 1,
+      "duration": 75.507,
+      "strict": 30,
+      "visible": 30,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 30,
+      "visible_published": 30,
+      "exposure_ns": 75507200,
+      "strict_publish_ns": 29471700,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 29471700,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 2,
+      "duration": 75.312,
+      "strict": 35,
+      "visible": 35,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 35,
+      "visible_published": 35,
+      "exposure_ns": 75312300,
+      "strict_publish_ns": 24363800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 24363800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 3,
+      "duration": 75.475,
+      "strict": null,
+      "visible": 39,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 39,
+      "exposure_ns": 75475100,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 13461800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 4,
+      "duration": 75.425,
+      "strict": null,
+      "visible": 44,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 44,
+      "exposure_ns": 75424700,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 15087000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 5,
+      "duration": 75.279,
+      "strict": null,
+      "visible": 49,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 49,
+      "exposure_ns": 75279500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 17090200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 6,
+      "duration": 75.31,
+      "strict": null,
+      "visible": 54,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 54,
+      "exposure_ns": 75309700,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 23932800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 7,
+      "duration": 75.526,
+      "strict": 58,
+      "visible": 58,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 58,
+      "visible_published": 58,
+      "exposure_ns": 75526400,
+      "strict_publish_ns": 17920700,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 17920700,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 0,
+      "duration": 75.656,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 23,
+      "visible_published": 23,
+      "exposure_ns": 75655600,
+      "strict_publish_ns": 14786800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 14786800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 1,
+      "duration": 75.474,
+      "strict": null,
+      "visible": 28,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 28,
+      "exposure_ns": 75474400,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 15385300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 2,
+      "duration": 75.735,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 34,
+      "visible_published": 34,
+      "exposure_ns": 75735500,
+      "strict_publish_ns": 31033100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 31033100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 3,
+      "duration": 75.369,
+      "strict": 38,
+      "visible": 38,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 38,
+      "visible_published": 38,
+      "exposure_ns": 75368800,
+      "strict_publish_ns": 27023400,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 27023400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 4,
+      "duration": 75.801,
+      "strict": 42,
+      "visible": 42,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 42,
+      "visible_published": 42,
+      "exposure_ns": 75801200,
+      "strict_publish_ns": 26459100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 26459100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 5,
+      "duration": 75.228,
+      "strict": null,
+      "visible": 46,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 46,
+      "exposure_ns": 75227900,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 20530500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 6,
+      "duration": 75.276,
+      "strict": null,
+      "visible": 50,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 50,
+      "exposure_ns": 75276500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 16994300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 7,
+      "duration": 75.421,
+      "strict": null,
+      "visible": 55,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 55,
+      "exposure_ns": 75420700,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 13852800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p07-priority",
+      "index": 0,
+      "duration": 76.079,
+      "strict": 21,
+      "visible": 21,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 21,
+      "visible_published": 21,
+      "exposure_ns": 76079000,
+      "strict_publish_ns": 24033000,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 24033000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p07-priority",
+      "index": 1,
+      "duration": 75.568,
+      "strict": 26,
+      "visible": 26,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 26,
+      "visible_published": 26,
+      "exposure_ns": 75567800,
+      "strict_publish_ns": 24660400,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 24660400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p07-priority",
+      "index": 2,
+      "duration": 75.875,
+      "strict": 30,
+      "visible": 30,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 30,
+      "visible_published": 30,
+      "exposure_ns": 75874500,
+      "strict_publish_ns": 18891100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 18891100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p07-priority",
+      "index": 3,
+      "duration": 75.664,
+      "strict": 35,
+      "visible": 35,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 35,
+      "visible_published": 35,
+      "exposure_ns": 75664400,
+      "strict_publish_ns": 27066000,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 27066000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p07-priority",
+      "index": 4,
+      "duration": 75.806,
+      "strict": null,
+      "visible": 39,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 39,
+      "exposure_ns": 75806300,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 22803900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p07-priority",
+      "index": 5,
+      "duration": 75.694,
+      "strict": null,
+      "visible": 43,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 43,
+      "exposure_ns": 75693700,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 18014000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p07-priority",
+      "index": 6,
+      "duration": 75.597,
+      "strict": 48,
+      "visible": 48,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 48,
+      "visible_published": 48,
+      "exposure_ns": 75596600,
+      "strict_publish_ns": 28609100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 28609100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p07-priority",
+      "index": 7,
+      "duration": 75.627,
+      "strict": 52,
+      "visible": 52,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 52,
+      "visible_published": 52,
+      "exposure_ns": 75627100,
+      "strict_publish_ns": 14569100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 14569100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 0,
+      "duration": 75.34,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 23,
+      "visible_published": 23,
+      "exposure_ns": 75340300,
+      "strict_publish_ns": 20501200,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 20501200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 1,
+      "duration": 75.828,
+      "strict": 28,
+      "visible": 28,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 28,
+      "visible_published": 28,
+      "exposure_ns": 75827700,
+      "strict_publish_ns": 21876100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 21876100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 2,
+      "duration": 75.422,
+      "strict": 33,
+      "visible": 33,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 33,
+      "visible_published": 33,
+      "exposure_ns": 75421600,
+      "strict_publish_ns": 19003800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 19003800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 3,
+      "duration": 75.81,
+      "strict": 38,
+      "visible": 38,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 38,
+      "visible_published": 38,
+      "exposure_ns": 75809600,
+      "strict_publish_ns": 16427300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 16427300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 4,
+      "duration": 75.646,
+      "strict": null,
+      "visible": 43,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 43,
+      "exposure_ns": 75646300,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 15060900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 5,
+      "duration": 75.273,
+      "strict": 49,
+      "visible": 49,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 49,
+      "visible_published": 49,
+      "exposure_ns": 75272700,
+      "strict_publish_ns": 24802900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 24802900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 6,
+      "duration": 75.598,
+      "strict": 53,
+      "visible": 53,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 53,
+      "visible_published": 53,
+      "exposure_ns": 75597900,
+      "strict_publish_ns": 24865100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 24865100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 7,
+      "duration": 75.423,
+      "strict": null,
+      "visible": 57,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 57,
+      "exposure_ns": 75423300,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 23520200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p09-paced",
+      "index": 0,
+      "duration": 40.329,
+      "strict": null,
+      "visible": 23,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 23,
+      "exposure_ns": 40329100,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 16866400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p09-paced",
+      "index": 1,
+      "duration": 40.256,
+      "strict": 27,
+      "visible": 27,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 27,
+      "visible_published": 27,
+      "exposure_ns": 40256400,
+      "strict_publish_ns": 28595200,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 28595200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p09-paced",
+      "index": 2,
+      "duration": 40.831,
+      "strict": 29,
+      "visible": 29,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 29,
+      "visible_published": 29,
+      "exposure_ns": 40831300,
+      "strict_publish_ns": 33085600,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 33085600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p09-paced",
+      "index": 3,
+      "duration": 41.77,
+      "strict": 32,
+      "visible": 32,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 32,
+      "visible_published": 32,
+      "exposure_ns": 41770000,
+      "strict_publish_ns": 39302900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 39302900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p09-paced",
+      "index": 4,
+      "duration": 40.672,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40671800,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p09-paced",
+      "index": 5,
+      "duration": 40.659,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40659400,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p09-paced",
+      "index": 6,
+      "duration": 40.708,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40707900,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p09-paced",
+      "index": 7,
+      "duration": 40.331,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40330500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p10-priority",
+      "index": 0,
+      "duration": 40.273,
+      "strict": 22,
+      "visible": 22,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 22,
+      "visible_published": 22,
+      "exposure_ns": 40273200,
+      "strict_publish_ns": 27725000,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 27725000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p10-priority",
+      "index": 1,
+      "duration": 40.878,
+      "strict": 24,
+      "visible": 24,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 24,
+      "visible_published": 24,
+      "exposure_ns": 40878100,
+      "strict_publish_ns": 23783200,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 23783200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p10-priority",
+      "index": 2,
+      "duration": 40.194,
+      "strict": 27,
+      "visible": 27,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 27,
+      "visible_published": 27,
+      "exposure_ns": 40194300,
+      "strict_publish_ns": 24586900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 24586900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p10-priority",
+      "index": 3,
+      "duration": 40.57,
+      "strict": 30,
+      "visible": 30,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 30,
+      "visible_published": 30,
+      "exposure_ns": 40569900,
+      "strict_publish_ns": 32221500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 32221500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p10-priority",
+      "index": 4,
+      "duration": 40.305,
+      "strict": null,
+      "visible": 32,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 32,
+      "exposure_ns": 40305000,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 20266500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p10-priority",
+      "index": 5,
+      "duration": 40.304,
+      "strict": 35,
+      "visible": 35,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 35,
+      "visible_published": 35,
+      "exposure_ns": 40303700,
+      "strict_publish_ns": 33925000,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 33925000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p10-priority",
+      "index": 6,
+      "duration": 40.454,
+      "strict": 37,
+      "visible": 37,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 37,
+      "visible_published": 37,
+      "exposure_ns": 40453800,
+      "strict_publish_ns": 19472900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 19472900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p10-priority",
+      "index": 7,
+      "duration": 40.657,
+      "strict": 40,
+      "visible": 40,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 40,
+      "visible_published": 40,
+      "exposure_ns": 40657100,
+      "strict_publish_ns": 29438800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 29438800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p11-priority",
+      "index": 0,
+      "duration": 40.723,
+      "strict": 22,
+      "visible": 22,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 22,
+      "visible_published": 22,
+      "exposure_ns": 40723100,
+      "strict_publish_ns": 24850800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 24850800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p11-priority",
+      "index": 1,
+      "duration": 40.406,
+      "strict": 25,
+      "visible": 25,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 25,
+      "visible_published": 25,
+      "exposure_ns": 40406300,
+      "strict_publish_ns": 35014500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 35014500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p11-priority",
+      "index": 2,
+      "duration": 40.453,
+      "strict": null,
+      "visible": 27,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 27,
+      "exposure_ns": 40453200,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 17131800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p11-priority",
+      "index": 3,
+      "duration": 40.656,
+      "strict": 30,
+      "visible": 30,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 30,
+      "visible_published": 30,
+      "exposure_ns": 40656400,
+      "strict_publish_ns": 22159300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 22159300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p11-priority",
+      "index": 4,
+      "duration": 40.584,
+      "strict": 33,
+      "visible": 33,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 33,
+      "visible_published": 33,
+      "exposure_ns": 40583600,
+      "strict_publish_ns": 25033100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 25033100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p11-priority",
+      "index": 5,
+      "duration": 40.272,
+      "strict": 36,
+      "visible": 36,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 36,
+      "visible_published": 36,
+      "exposure_ns": 40271700,
+      "strict_publish_ns": 31722200,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 31722200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p11-priority",
+      "index": 6,
+      "duration": 40.371,
+      "strict": null,
+      "visible": 38,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 38,
+      "exposure_ns": 40371500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 19019800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p11-priority",
+      "index": 7,
+      "duration": 40.638,
+      "strict": null,
+      "visible": 41,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 41,
+      "exposure_ns": 40638100,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 22114400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p12-paced",
+      "index": 0,
+      "duration": 40.591,
+      "strict": 21,
+      "visible": 21,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 21,
+      "visible_published": 21,
+      "exposure_ns": 40590700,
+      "strict_publish_ns": 20653600,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 20653600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p12-paced",
+      "index": 1,
+      "duration": 40.197,
+      "strict": 24,
+      "visible": 24,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 24,
+      "visible_published": 24,
+      "exposure_ns": 40197100,
+      "strict_publish_ns": 33111100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 33111100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p12-paced",
+      "index": 2,
+      "duration": 40.504,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40503700,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p12-paced",
+      "index": 3,
+      "duration": 40.666,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40665500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p12-paced",
+      "index": 4,
+      "duration": 40.637,
+      "strict": 32,
+      "visible": 32,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 32,
+      "visible_published": 32,
+      "exposure_ns": 40637100,
+      "strict_publish_ns": 35690600,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 35690600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p12-paced",
+      "index": 5,
+      "duration": 40.761,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 34,
+      "visible_published": 34,
+      "exposure_ns": 40760900,
+      "strict_publish_ns": 34691900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 34691900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p12-paced",
+      "index": 6,
+      "duration": 40.333,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40332800,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p12-paced",
+      "index": 7,
+      "duration": 40.489,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40489300,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "not_encoded"
+    },
+    {
+      "run": "p13-paced",
+      "index": 0,
+      "duration": 75.613,
+      "strict": 22,
+      "visible": 22,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 22,
+      "visible_published": 22,
+      "exposure_ns": 75612500,
+      "strict_publish_ns": 22382200,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 22382200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 1,
+      "duration": 75.375,
+      "strict": null,
+      "visible": 26,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 26,
+      "exposure_ns": 75375300,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 20056100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 2,
+      "duration": 75.211,
+      "strict": 31,
+      "visible": 31,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 31,
+      "visible_published": 31,
+      "exposure_ns": 75211100,
+      "strict_publish_ns": 17998500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 17998500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 3,
+      "duration": 75.647,
+      "strict": null,
+      "visible": 36,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 36,
+      "exposure_ns": 75646600,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 18819300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 4,
+      "duration": 75.614,
+      "strict": 41,
+      "visible": 41,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 41,
+      "visible_published": 41,
+      "exposure_ns": 75614000,
+      "strict_publish_ns": 34449900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 34449900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 5,
+      "duration": 75.394,
+      "strict": 45,
+      "visible": 45,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 45,
+      "visible_published": 45,
+      "exposure_ns": 75393600,
+      "strict_publish_ns": 18785900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 18785900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 6,
+      "duration": 75.449,
+      "strict": null,
+      "visible": 49,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 49,
+      "exposure_ns": 75448500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 25107300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 7,
+      "duration": 75.368,
+      "strict": null,
+      "visible": 53,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 53,
+      "exposure_ns": 75367700,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 21029200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p14-priority",
+      "index": 0,
+      "duration": 75.852,
+      "strict": null,
+      "visible": 24,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 24,
+      "exposure_ns": 75852300,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 23131000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p14-priority",
+      "index": 1,
+      "duration": 75.391,
+      "strict": null,
+      "visible": 29,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 29,
+      "exposure_ns": 75391000,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 17778200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p14-priority",
+      "index": 2,
+      "duration": 77.075,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 34,
+      "visible_published": 34,
+      "exposure_ns": 77074800,
+      "strict_publish_ns": 23852500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 23852500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p14-priority",
+      "index": 3,
+      "duration": 75.683,
+      "strict": null,
+      "visible": 38,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 38,
+      "exposure_ns": 75683100,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 20320500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p14-priority",
+      "index": 4,
+      "duration": 76.691,
+      "strict": 44,
+      "visible": 44,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 44,
+      "visible_published": 44,
+      "exposure_ns": 76691000,
+      "strict_publish_ns": 23668000,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 23668000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p14-priority",
+      "index": 5,
+      "duration": 75.22,
+      "strict": 49,
+      "visible": 49,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 49,
+      "visible_published": 49,
+      "exposure_ns": 75219900,
+      "strict_publish_ns": 30805100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 30805100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p14-priority",
+      "index": 6,
+      "duration": 75.314,
+      "strict": 53,
+      "visible": 53,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 53,
+      "visible_published": 53,
+      "exposure_ns": 75313900,
+      "strict_publish_ns": 28636000,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 28636000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p14-priority",
+      "index": 7,
+      "duration": 75.321,
+      "strict": null,
+      "visible": 57,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 57,
+      "exposure_ns": 75321100,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 14341800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 0,
+      "duration": 75.597,
+      "strict": 21,
+      "visible": 21,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 21,
+      "visible_published": 21,
+      "exposure_ns": 75596600,
+      "strict_publish_ns": 38499100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 38499100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 1,
+      "duration": 75.425,
+      "strict": 25,
+      "visible": 25,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 25,
+      "visible_published": 25,
+      "exposure_ns": 75424800,
+      "strict_publish_ns": 23066000,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 23066000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 2,
+      "duration": 75.639,
+      "strict": null,
+      "visible": 30,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 30,
+      "exposure_ns": 75639100,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 13110600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 3,
+      "duration": 75.197,
+      "strict": 36,
+      "visible": 36,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 36,
+      "visible_published": 36,
+      "exposure_ns": 75196500,
+      "strict_publish_ns": 21258300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 21258300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 4,
+      "duration": 75.319,
+      "strict": 41,
+      "visible": 41,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 41,
+      "visible_published": 41,
+      "exposure_ns": 75319200,
+      "strict_publish_ns": 30962600,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 30962600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 5,
+      "duration": 75.341,
+      "strict": 45,
+      "visible": 45,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 45,
+      "visible_published": 45,
+      "exposure_ns": 75341100,
+      "strict_publish_ns": 25008800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 25008800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 6,
+      "duration": 75.288,
+      "strict": 50,
+      "visible": 50,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 50,
+      "visible_published": 50,
+      "exposure_ns": 75287600,
+      "strict_publish_ns": 32082300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 32082300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 7,
+      "duration": 75.976,
+      "strict": null,
+      "visible": 53,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 53,
+      "exposure_ns": 75975500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 14477500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 0,
+      "duration": 75.362,
+      "strict": null,
+      "visible": 23,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 23,
+      "exposure_ns": 75361800,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 15380400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 1,
+      "duration": 75.516,
+      "strict": 28,
+      "visible": 28,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 28,
+      "visible_published": 28,
+      "exposure_ns": 75516300,
+      "strict_publish_ns": 25372400,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 25372400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 2,
+      "duration": 75.498,
+      "strict": 33,
+      "visible": 33,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 33,
+      "visible_published": 33,
+      "exposure_ns": 75498100,
+      "strict_publish_ns": 24941400,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 24941400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 3,
+      "duration": 75.585,
+      "strict": 38,
+      "visible": 38,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 38,
+      "visible_published": 38,
+      "exposure_ns": 75585100,
+      "strict_publish_ns": 28945300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 28945300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 4,
+      "duration": 75.667,
+      "strict": 43,
+      "visible": 43,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 43,
+      "visible_published": 43,
+      "exposure_ns": 75667200,
+      "strict_publish_ns": 16210800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 16210800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 5,
+      "duration": 75.314,
+      "strict": 48,
+      "visible": 48,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 48,
+      "visible_published": 48,
+      "exposure_ns": 75313700,
+      "strict_publish_ns": 21786300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 21786300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 6,
+      "duration": 75.516,
+      "strict": 53,
+      "visible": 53,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 53,
+      "visible_published": 53,
+      "exposure_ns": 75515700,
+      "strict_publish_ns": 16223300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 16223300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 7,
+      "duration": 75.439,
+      "strict": 58,
+      "visible": 58,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 58,
+      "visible_published": 58,
+      "exposure_ns": 75438600,
+      "strict_publish_ns": 16002900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 16002900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p17-paced",
+      "index": 0,
+      "duration": 40.709,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 23,
+      "visible_published": 23,
+      "exposure_ns": 40708500,
+      "strict_publish_ns": 17584600,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 17584600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p17-paced",
+      "index": 1,
+      "duration": 40.454,
+      "strict": 26,
+      "visible": 26,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 26,
+      "visible_published": 26,
+      "exposure_ns": 40453800,
+      "strict_publish_ns": 28619700,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 28619700,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p17-paced",
+      "index": 2,
+      "duration": 40.577,
+      "strict": 28,
+      "visible": 28,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 28,
+      "visible_published": 28,
+      "exposure_ns": 40577100,
+      "strict_publish_ns": 31455900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 31455900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p17-paced",
+      "index": 3,
+      "duration": 40.198,
+      "strict": 31,
+      "visible": 31,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 31,
+      "visible_published": 31,
+      "exposure_ns": 40197700,
+      "strict_publish_ns": 34089000,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 34089000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p17-paced",
+      "index": 4,
+      "duration": 40.271,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 34,
+      "visible_published": 34,
+      "exposure_ns": 40270800,
+      "strict_publish_ns": 32021900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 32021900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p17-paced",
+      "index": 5,
+      "duration": 40.59,
+      "strict": 37,
+      "visible": 37,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 37,
+      "visible_published": 37,
+      "exposure_ns": 40589500,
+      "strict_publish_ns": 23997400,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 23997400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p17-paced",
+      "index": 6,
+      "duration": 40.456,
+      "strict": null,
+      "visible": 40,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 40,
+      "exposure_ns": 40456100,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 28474200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p17-paced",
+      "index": 7,
+      "duration": 40.217,
+      "strict": 43,
+      "visible": 43,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 43,
+      "visible_published": 43,
+      "exposure_ns": 40216800,
+      "strict_publish_ns": 23203700,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 23203700,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 0,
+      "duration": 40.369,
+      "strict": null,
+      "visible": 23,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 23,
+      "exposure_ns": 40368700,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 16606100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 1,
+      "duration": 40.697,
+      "strict": 26,
+      "visible": 26,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 26,
+      "visible_published": 26,
+      "exposure_ns": 40696500,
+      "strict_publish_ns": 21442500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 21442500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 2,
+      "duration": 40.707,
+      "strict": 29,
+      "visible": 29,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 29,
+      "visible_published": 29,
+      "exposure_ns": 40707500,
+      "strict_publish_ns": 29991300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 29991300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 3,
+      "duration": 40.485,
+      "strict": null,
+      "visible": 31,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 31,
+      "exposure_ns": 40485000,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 15621200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 4,
+      "duration": 40.649,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 34,
+      "visible_published": 34,
+      "exposure_ns": 40648500,
+      "strict_publish_ns": 20685900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 20685900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 5,
+      "duration": 40.696,
+      "strict": 37,
+      "visible": 37,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 37,
+      "visible_published": 37,
+      "exposure_ns": 40696000,
+      "strict_publish_ns": 32789400,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 32789400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 6,
+      "duration": 40.654,
+      "strict": 39,
+      "visible": 39,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 39,
+      "visible_published": 39,
+      "exposure_ns": 40654300,
+      "strict_publish_ns": 16923500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 16923500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 7,
+      "duration": 40.56,
+      "strict": 42,
+      "visible": 42,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 42,
+      "visible_published": 42,
+      "exposure_ns": 40559600,
+      "strict_publish_ns": 29347300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 29347300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 0,
+      "duration": 40.319,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 23,
+      "visible_published": 23,
+      "exposure_ns": 40319400,
+      "strict_publish_ns": 18387700,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 18387700,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 1,
+      "duration": 41.223,
+      "strict": 26,
+      "visible": 26,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 26,
+      "visible_published": 26,
+      "exposure_ns": 41222800,
+      "strict_publish_ns": 25392600,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 25392600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 2,
+      "duration": 40.519,
+      "strict": null,
+      "visible": 28,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 28,
+      "exposure_ns": 40518600,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 17230500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 3,
+      "duration": 40.482,
+      "strict": 31,
+      "visible": 31,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 31,
+      "visible_published": 31,
+      "exposure_ns": 40482200,
+      "strict_publish_ns": 15238100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 15238100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 4,
+      "duration": 40.486,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 34,
+      "visible_published": 34,
+      "exposure_ns": 40486100,
+      "strict_publish_ns": 17272400,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 17272400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 5,
+      "duration": 40.354,
+      "strict": 37,
+      "visible": 37,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 37,
+      "visible_published": 37,
+      "exposure_ns": 40353800,
+      "strict_publish_ns": 23167500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 23167500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 6,
+      "duration": 40.362,
+      "strict": null,
+      "visible": 39,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 39,
+      "exposure_ns": 40362400,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 18570100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 7,
+      "duration": 40.422,
+      "strict": 42,
+      "visible": 42,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 42,
+      "visible_published": 42,
+      "exposure_ns": 40422400,
+      "strict_publish_ns": 28550900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 28550900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 0,
+      "duration": 40.583,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 23,
+      "visible_published": 23,
+      "exposure_ns": 40583100,
+      "strict_publish_ns": 15658800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 15658800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 1,
+      "duration": 40.223,
+      "strict": 27,
+      "visible": 27,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 27,
+      "visible_published": 27,
+      "exposure_ns": 40223300,
+      "strict_publish_ns": 35935200,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 35935200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 2,
+      "duration": 40.7,
+      "strict": null,
+      "visible": 29,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 29,
+      "exposure_ns": 40700500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 33722400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 3,
+      "duration": 40.411,
+      "strict": 32,
+      "visible": 32,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 32,
+      "visible_published": 32,
+      "exposure_ns": 40410800,
+      "strict_publish_ns": 29996300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 29996300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 4,
+      "duration": 40.973,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 34,
+      "visible_published": 34,
+      "exposure_ns": 40973500,
+      "strict_publish_ns": 34094700,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 34094700,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 5,
+      "duration": 40.719,
+      "strict": 37,
+      "visible": 37,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 37,
+      "visible_published": 37,
+      "exposure_ns": 40719100,
+      "strict_publish_ns": 37931100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 37931100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 6,
+      "duration": 40.328,
+      "strict": null,
+      "visible": 39,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 39,
+      "exposure_ns": 40328500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 33355900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 7,
+      "duration": 40.707,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late",
+      "strict_published": null,
+      "visible_published": null,
+      "exposure_ns": 40707100,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "late",
+      "visible_publish_ns": null,
+      "visible_publish_miss": "late"
+    },
+    {
+      "run": "p21-paced",
+      "index": 0,
+      "duration": 75.356,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 23,
+      "visible_published": 23,
+      "exposure_ns": 75355700,
+      "strict_publish_ns": 31779300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 31779300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p21-paced",
+      "index": 1,
+      "duration": 75.652,
+      "strict": 28,
+      "visible": 28,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 28,
+      "visible_published": 28,
+      "exposure_ns": 75651800,
+      "strict_publish_ns": 26382900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 26382900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p21-paced",
+      "index": 2,
+      "duration": 75.456,
+      "strict": 33,
+      "visible": 33,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 33,
+      "visible_published": 33,
+      "exposure_ns": 75456000,
+      "strict_publish_ns": 23018300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 23018300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p21-paced",
+      "index": 3,
+      "duration": 75.219,
+      "strict": 38,
+      "visible": 38,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 38,
+      "visible_published": 38,
+      "exposure_ns": 75218900,
+      "strict_publish_ns": 15796100,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 15796100,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p21-paced",
+      "index": 4,
+      "duration": 75.737,
+      "strict": 43,
+      "visible": 43,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 43,
+      "visible_published": 43,
+      "exposure_ns": 75737200,
+      "strict_publish_ns": 25862600,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 25862600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p21-paced",
+      "index": 5,
+      "duration": 75.729,
+      "strict": null,
+      "visible": 48,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 48,
+      "exposure_ns": 75729500,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 20960000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p21-paced",
+      "index": 6,
+      "duration": 75.599,
+      "strict": 53,
+      "visible": 53,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 53,
+      "visible_published": 53,
+      "exposure_ns": 75598900,
+      "strict_publish_ns": 25646900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 25646900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p21-paced",
+      "index": 7,
+      "duration": 75.408,
+      "strict": 58,
+      "visible": 58,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 58,
+      "visible_published": 58,
+      "exposure_ns": 75407800,
+      "strict_publish_ns": 28638800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 28638800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 0,
+      "duration": 75.209,
+      "strict": 22,
+      "visible": 22,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 22,
+      "visible_published": 22,
+      "exposure_ns": 75209500,
+      "strict_publish_ns": 15726600,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 15726600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 1,
+      "duration": 75.215,
+      "strict": 27,
+      "visible": 27,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 27,
+      "visible_published": 27,
+      "exposure_ns": 75215000,
+      "strict_publish_ns": 18671700,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 18671700,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 2,
+      "duration": 75.418,
+      "strict": 33,
+      "visible": 33,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 33,
+      "visible_published": 33,
+      "exposure_ns": 75418300,
+      "strict_publish_ns": 31045500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 31045500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 3,
+      "duration": 75.402,
+      "strict": 37,
+      "visible": 37,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 37,
+      "visible_published": 37,
+      "exposure_ns": 75401600,
+      "strict_publish_ns": 21572300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 21572300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 4,
+      "duration": 76.103,
+      "strict": 42,
+      "visible": 42,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 42,
+      "visible_published": 42,
+      "exposure_ns": 76103000,
+      "strict_publish_ns": 22357300,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 22357300,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 5,
+      "duration": 75.662,
+      "strict": 47,
+      "visible": 47,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 47,
+      "visible_published": 47,
+      "exposure_ns": 75661800,
+      "strict_publish_ns": 16571400,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 16571400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 6,
+      "duration": 75.456,
+      "strict": null,
+      "visible": 52,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 52,
+      "exposure_ns": 75455600,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 25225200,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 7,
+      "duration": 75.745,
+      "strict": 57,
+      "visible": 57,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 57,
+      "visible_published": 57,
+      "exposure_ns": 75745500,
+      "strict_publish_ns": 20376800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 20376800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 0,
+      "duration": 75.697,
+      "strict": 24,
+      "visible": 24,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 24,
+      "visible_published": 24,
+      "exposure_ns": 75697000,
+      "strict_publish_ns": 21006600,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 21006600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 1,
+      "duration": 75.412,
+      "strict": null,
+      "visible": 29,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 29,
+      "exposure_ns": 75412400,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 16200400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 2,
+      "duration": 75.508,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 34,
+      "visible_published": 34,
+      "exposure_ns": 75508200,
+      "strict_publish_ns": 22293800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 22293800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 3,
+      "duration": 75.37,
+      "strict": null,
+      "visible": 39,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 39,
+      "exposure_ns": 75370200,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 12795900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 4,
+      "duration": 75.485,
+      "strict": null,
+      "visible": 43,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 43,
+      "exposure_ns": 75485000,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 15813000,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 5,
+      "duration": 75.296,
+      "strict": 48,
+      "visible": 48,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 48,
+      "visible_published": 48,
+      "exposure_ns": 75296100,
+      "strict_publish_ns": 29861800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 29861800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 6,
+      "duration": 75.428,
+      "strict": 53,
+      "visible": 53,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 53,
+      "visible_published": 53,
+      "exposure_ns": 75428400,
+      "strict_publish_ns": 35392400,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 35392400,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 7,
+      "duration": 75.599,
+      "strict": 57,
+      "visible": 57,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 57,
+      "visible_published": 57,
+      "exposure_ns": 75598700,
+      "strict_publish_ns": 17636800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 17636800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p24-paced",
+      "index": 0,
+      "duration": 75.418,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 23,
+      "visible_published": 23,
+      "exposure_ns": 75418000,
+      "strict_publish_ns": 15796600,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 15796600,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p24-paced",
+      "index": 1,
+      "duration": 75.743,
+      "strict": null,
+      "visible": 28,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 28,
+      "exposure_ns": 75742700,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 17133800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p24-paced",
+      "index": 2,
+      "duration": 75.654,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 34,
+      "visible_published": 34,
+      "exposure_ns": 75653700,
+      "strict_publish_ns": 27151500,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 27151500,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p24-paced",
+      "index": 3,
+      "duration": 75.681,
+      "strict": 39,
+      "visible": 39,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 39,
+      "visible_published": 39,
+      "exposure_ns": 75680800,
+      "strict_publish_ns": 19337700,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 19337700,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p24-paced",
+      "index": 4,
+      "duration": 75.323,
+      "strict": null,
+      "visible": 44,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 44,
+      "exposure_ns": 75322900,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 15565800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p24-paced",
+      "index": 5,
+      "duration": 75.493,
+      "strict": 49,
+      "visible": 49,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 49,
+      "visible_published": 49,
+      "exposure_ns": 75492700,
+      "strict_publish_ns": 16975800,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 16975800,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p24-paced",
+      "index": 6,
+      "duration": 75.527,
+      "strict": 55,
+      "visible": 55,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null,
+      "strict_published": 55,
+      "visible_published": 55,
+      "exposure_ns": 75527500,
+      "strict_publish_ns": 26308900,
+      "strict_publish_miss": null,
+      "visible_publish_ns": 26308900,
+      "visible_publish_miss": null
+    },
+    {
+      "run": "p24-paced",
+      "index": 7,
+      "duration": 75.407,
+      "strict": null,
+      "visible": 59,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded",
+      "strict_published": null,
+      "visible_published": 59,
+      "exposure_ns": 75407200,
+      "strict_publish_ns": null,
+      "strict_publish_miss": "not_encoded",
+      "visible_publish_ns": 15749200,
+      "visible_publish_miss": null
+    }
+  ]
+}

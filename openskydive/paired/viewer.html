@@ -34,6 +34,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 #plan{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 14px;color:var(--blue);font-family:Consolas,"Microsoft YaHei",monospace}
 .values{border-bottom:1px solid #e7ecf1;padding:5px 0;gap:4px}.values span{color:var(--muted)}
 #log{overflow:auto;max-height:222px;margin:12px 0 0}
+#pair{border-top:1px solid var(--edge);margin-top:12px;padding-top:10px}
+#pair[hidden]{display:none}#pair button{font-size:13px;padding:5px 9px}
+.pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.pair-grid div{padding:9px 10px;border-radius:7px;background:#eef4fa}
+.pair-grid div.pass{background:#e4f4ee;color:#005e53}.pair-grid div.miss{background:#fff0dc;color:#943707}
+.pair-grid strong,.pair-grid small{display:block}.pair-grid b{font-size:17px}
+.pair-grid strong{font-size:13px}.pair-grid small{font-size:12px;color:inherit}
 .step{display:flex;width:100%;justify-content:space-between;border:0;margin:2px 0;text-align:left;font-size:13px}
 .step.active{background:#e5efff;color:var(--blue);font-weight:bold}.step.warn{color:var(--orange)}.step small{white-space:nowrap}
 summary{cursor:pointer;padding:10px 0;color:var(--blue)}
@@ -64,6 +71,11 @@ footer{font-size:12px;color:var(--muted);padding-top:15px}#counts{font-weight:60
 <div class="caption"><span id="frame"></span><span id="clock"></span></div>
 <div id="lanes"></div>
 <small>主机时间线，红线标出当前位置。播放按帧推进，设备事件耗时见原始记录。</small>
+<div id="pair" hidden>
+  <div class="flex"><h2 id="pair-title"></h2><button id="swap">切换到配对轨迹</button></div>
+  <div id="sides" class="pair-grid"></div>
+  <small id="difference"></small>
+</div>
 </section>
 <aside>
 <div class="flex"><h2>动作与证据</h2><small id="order"></small></div>
@@ -76,12 +88,13 @@ footer{font-size:12px;color:var(--muted);padding-top:15px}#counts{font-weight:60
 <details><summary>查看完整解码轨迹与 GPU 样本</summary><pre id="decode"></pre></details>
 </aside>
 </div>
-<footer>仅自有隔离浏览器 · 真模型推理 · 所有时间单位为毫秒。图标变动实验不派发输入。整卡样本列：时间、利用率、已用与空闲显存（MiB）、温度、功率。</footer>
+<footer>仅自有隔离浏览器 · 真模型推理 · 时间默认单位为毫秒。图标变动实验不派发输入。整卡样本列：时间、利用率、已用与空闲显存（MiB）、温度、功率。</footer>
 </main>
 <script>
 "use strict";
 const {id,suite,rows}=/*TRIALS*/;
 const pulse=suite==="passive-pulse", $=id=>document.getElementById(id), txt=(id,text)=>$(id).textContent=text;
+const published=pulse&&rows.every(x=>x.publication_audit===true);
 const fmt=x=>x==null?"—":x.toFixed(2)+" ms";
 const names=[..."ABCDEFGHIJKL"].reduce((m,k,i)=>(m[k]=["搜索","主页","收藏","邮件","日历","相机","播放","下载","云盘","锁定","喜欢","回收站"][i],m),{});
 const labels={serial:"串行",parallel:"并行",paced:"常规限频",priority:"优先视觉",open:"打开",page:"翻页",save:"保存",
@@ -92,15 +105,15 @@ ready:"校验通过",invalid:"拒绝",abstain:"弃答",cancelled:"已取消",sto
 accept:"通过",retry:"重试",wait:"等待",normal:"常规编码",cache:"复用",watchdog:"超时刷新",target_roi:"目标区域",
 no_capture:"无合格截图",not_encoded:"合格帧未编码",late:"预测迟到",wrong_prediction:"定位错误",
 wrong:"转到错误窗口",delay:"延迟",silent:"静默忽略",refuse:"拒绝",corrupt:"截断末字",">":"翻页"};
-let r,events,shots,reads,device,idx,timer,span;
+let r,events,shots,reads,device,idx,timer,span,dispositions;
 const choose=(el,t,v)=>el.add(new Option(t,v));
-const failed=x=>pulse?x.windows.some(w=>w.miss):!x.success;
+const failed=x=>published?x.review.some(e=>e.strict_published==null):pulse?x.windows.some(w=>w.miss):!x.success;
 const group=x=>pulse?`${x.seed}-${x.duration_ms}-${Math.floor((parseInt(x.run.slice(1),10)-1)/2)}`:`${x.round}-${x.case}`;
-const desc=x=>pulse?`${x.duration_ms} ms · 布局 ${x.seed}`:`第 ${x.round} 轮 · 任务 ${x.case} · ${x.requests[0].text.slice(0,18)}`;
+const desc=x=>pulse?`${x.run} · ${x.duration_ms} ms · 布局 ${x.seed}`:`第 ${x.round} 轮 · 任务 ${x.case} · ${x.requests[0].text.slice(0,18)}`;
 const arrows=s=>[...s].map(k=>names[k]||k).join(" → ")||"无";
 txt("title",pulse?"图标变化与漏检":suite==="protocol"?"计划发布与操作验证":"任务与操作验证");
 txt("counts",`${id} · ${rows.length} 条轨迹 · ${pulse?rows.flatMap(x=>x.windows).length+" 次变化":rows.filter(x=>x.success).length+" 条完成"}`);
-txt("scope",pulse?"真实解码期间的被动观察":"冻结 Qwen3.5-4B 与 GPU Reader");
+txt("scope",published?"实际视觉发布 · 仅解码前读取一次 · 无动作":pulse?"真实解码期间的被动观察":"冻结 Qwen3.5-4B 与 GPU Reader");
 if(pulse)$("filter").options.length=2;
 if(rows.some(x=>x.partial_releases))choose($("filter"),"生成结束后部分发布","partial");
 for(const [i,ok] of [true,rows.some(failed),rows.some(x=>x.success&&!x.strict),rows.some(x=>x.revision)].entries())
@@ -123,6 +136,7 @@ function lane(label,bands,color){
 }
 function load(){
   stop();r=rows[+$("trial").value];shots=new Map(r.captures.map(c=>[c.seq,c]));reads=new Map(r.readings.map(o=>[o.seq,o]));
+  dispositions=new Map((r.publications||[]).map(p=>[p.seq,p]));
   device=new Map(r.readings.filter(o=>o.reason!=="cache").map((o,i)=>[o.seq,r.timings.reader[i]]));
   $("arm").replaceChildren();
   rows.forEach((x,i)=>{if(group(x)===group(r))choose($("arm"),labels[x.mode]||x.mode,i)});$("arm").value=$("trial").value;
@@ -132,19 +146,24 @@ function load(){
   $("gate").hidden=!r.partial_releases;
   txt("gate",(r.partial_releases||[]).map(t=>`v${t.version} · 生成 ${t.plan}，发布 ${t.released||"无"}，消费 ${r.demands.filter(d=>d[1]===t.version&&d[2]).map(d=>d[2]).join("")||"无"}。${t.evidence==="gate_unobserved"?"旧记录缺少取消检查时间，无法确定未发出尾项的原因。":"已记录最终取消检查。"}`).join("　"));
   const count=r.windows?.filter(w=>w.matched!=null).length;
-  txt("status",pulse?`严格检出 ${count}/${r.windows.length}`:!r.success?"未完成":r.strict?"严格完成":"纠正后完成");
+  txt("status",published?`严格完成 ${count}/${r.windows.length}　严格发布 ${r.review.filter(e=>e.strict_published!=null).length}/${r.windows.length}`:pulse?`严格检出 ${count}/${r.windows.length}`:!r.success?"未完成":r.strict?"严格完成":"纠正后完成");
   $("status").className=failed(r)?"bad":!pulse&&!r.strict?"warn":"";
   txt("context",pulse?`名义 ${r.duration_ms} ms · ${r.timer==="wall"?"工作线程":"事件循环"}计时 · 布局 ${r.seed} · 目标区域 ${r.producer.target_roi} 次 · 超时刷新 ${r.producer.watchdog} 次`:
     `布局 ${r.seed}　预期 ${arrows(r.task.visits)}　实际 ${arrows(r.opened)}　${r.faults.map(x=>x.map(k=>labels[k]||k).join("：")).join(" / ")}　${r.requests.map(q=>q.error).filter(Boolean).join(" / ")}`);
   events=[];
   if($("granularity").value==="all"){
-    for(const f of r.captures)events.push({seq:f.seq,at:f.end,label:`帧 ${f.seq} · ${labels[reads.get(f.seq)?.reason]||"未编码"}`})
+    for(const f of r.captures){
+      const terminal=dispositions.get(f.seq)?.status==="terminal_unpublished";
+      events.push({seq:f.seq,at:f.end,label:`帧 ${f.seq} · ${labels[reads.get(f.seq)?.reason]||"未编码"}${terminal?" · 关闭前在途，未发布":""}`,warn:terminal});
+    }
   }else if(pulse){
     r.windows.forEach((w,i)=>{
-      const e=r.review[i],seq=w.matched??e.visible??w.encoded[0]??w.captured[0]??null;
+      const e=r.review[i],seq=e.strict_published??w.matched??e.visible_published??e.visible??w.encoded[0]??w.captured[0]??null;
       const o=reads.get(seq),cell=o?.cells?.[0];
-      events.push({seq,at:w.matched?o.end:w.until,label:`变化 ${i+1} · ${w.miss?labels[w.miss]:"正确定位"}${e.crossing_only?"（仅跨界可见）":""}`,
-        warn:!!w.miss,point:cell!=null?[32*(cell%30)+16,32*Math.floor(cell/30)+16]:null,window:w,review:e})
+      const success=published?e.strict_published!=null:w.matched!=null;
+      const verdict=w.miss?labels[w.miss]:published?(success?"按时发布":"完成未按时发布"):"正确定位";
+      events.push({seq,at:success?(published?dispositions.get(seq).published_at:o.end):w.until,label:`变化 ${i+1} · ${verdict}${e.crossing_only?"（仅跨界可见）":""}`,
+        warn:!success,point:cell!=null?[32*(cell%30)+16,32*Math.floor(cell/30)+16]:null,window:w,review:e})
     })
   }else{
     r.actions.forEach((a,i)=>{
@@ -160,12 +179,18 @@ function load(){
     const b=document.createElement("button");b.className="step"+(e.warn?" warn":"");b.textContent=e.label;
     const stamp=document.createElement("small");stamp.textContent=fmt(e.at);b.append(stamp);b.onclick=()=>{stop();show(i)};$("log").append(b)
   });
-  span=Math.max(1,r.observed_ms||r.e2e_ms,...events.map(e=>e.at));
+  span=Math.max(1,r.observed_ms||r.e2e_ms,...events.map(e=>e.at),...r.captures.map(c=>c.end),...(r.publications||[]).map(p=>p.published_at??p.terminal_at));
   $("lanes").replaceChildren();
   lane("语言解码",r.decoding.map(o=>[o.start,o.end]),"#3568ce");
   lane("截图",r.captures.map(f=>[f.start,f.end]),"#9db2c9");
   lane("视觉编码",r.readings.filter(o=>o.reason!=="cache").map(o=>[o.start,o.end,o.reason==="target_roi"?"#d78115":null]),"#008475");
-  if(pulse)lane("变化窗口",r.windows.map(w=>[w.ack,w.until,w.miss?"#d46b4a":"#008475"]));
+  if(pulse){
+    lane("变化窗口",r.windows.map(w=>[w.ack,w.until,w.miss?"#d46b4a":"#008475"]));
+    if(published){
+      lane("严格发布",r.windows.map((w,i)=>[w.ack,w.until,r.review[i].strict_published==null?"#d46b4a":"#008475"]));
+      lane("发布 / 未发",r.publications.map(p=>[p.published_at??p.terminal_at,p.published_at??p.terminal_at,p.published_at==null?"#cc4f38":"#7152a9"]));
+    }
+  }
   else{
     lane("动作派发",r.actions.map(a=>[a.issue,a.sent]),"#8464c8");
     lane("回执验证",[...r.effects,...r.receipts].map(e=>[e.start,e.end]),"#ad5312");
@@ -174,19 +199,43 @@ function load(){
   txt("decode",JSON.stringify({requests:r.requests,bindings:r.bindings,decoding:r.decoding,partial_releases:r.partial_releases,demands:r.demands,prefills:r.timings.prefills,ids:r.timings.ids,qwen:r.timings.qwen,board:r.timings.board},null,2));
   $("scrub").max=events.length-1;show(0)
 }
+const nanos=ms=>Math.round(ms*1e6);
+function compareWindow(i){
+  const arms=rows.filter(x=>group(x)===group(r)).sort((a,b)=>a.mode.localeCompare(b.mode));
+  if(arms.length!==2)return;
+  $("pair").hidden=false;
+  txt("pair-title",`变化 ${i+1} · 严格发布`);
+  $("sides").replaceChildren();
+  const spans=arms.map(x=>{
+    const w=x.windows[i],q=x.review[i].strict_published;
+    const at=x.publications.find(p=>p.seq===q)?.published_at;
+    const ns=at==null?null:nanos(at)-nanos(w.ack);
+    const panel=document.createElement("div");
+    panel.className=ns==null?"miss":ns<30000000?"pass":"";
+    const title=document.createElement("strong"),value=document.createElement("b"),note=document.createElement("small");
+    title.textContent=`${labels[x.mode]}${x===r?" · 当前":""}`;
+    value.textContent=ns==null?(labels[w.miss]||"未按时发布"):(ns/1e6).toFixed(3)+" ms";
+    note.textContent=`${x.run} · ${ns==null?(x.review[i].visible_published!=null?"仅跨界发布":"未命中"):ns<30000000?"低于 30 ms":"达到或超过 30 ms"}`;
+    panel.append(title,value,note);$("sides").append(panel);
+    return nanos(w.until)-nanos(w.ack)
+  });
+  const delta=Math.abs(spans[0]-spans[1]);
+  txt("difference",`曝光差 ${(delta/1e6).toFixed(4)} ms · ${delta<=1500000?"保留在 ≤1.5 ms 敏感性分析中":"仅纳入全体统计"}。时延从换图确认起算。紫色代表视觉发布，红色短线代表末次未发布。`);
+}
 function show(n){
   idx=Math.min(events.length-1,Math.max(0,n));const e=events[idx],f=shots.get(e.seq),o=reads.get(e.seq),source=reads.get(o?.source);
+  $("pair").hidden=true;if(published&&e.window)compareWindow(idx);
   const src=e.rgb||f?.rgb;
   $("empty").hidden=!!src;$("image").hidden=!src;$("image").style.visibility=src?"visible":"hidden";
   if(src)$("image").src="images/"+src+".png";
   $("mark").hidden=!e.point;if(e.point){$("mark").style.left=e.point[0]/9.6+"%";$("mark").style.top=e.point[1]/5.76+"%"}
   txt("frame",e.final?"结束后独立截图":!f?"无截图":`帧 ${e.seq} · ${labels[o?.reason]||"未编码"} · 编码来源 ${o?.source??"—"} · 代次 ${o?.generation??"—"}`);
-  txt("clock",`${fmt(e.at)} / ${fmt(r.observed_ms||r.e2e_ms)}`);
+  txt("clock",`${fmt(e.at)} / ${fmt(span)}`);
   txt("position",`${idx+1} / ${events.length}`);$("prev").disabled=!idx;$("next").disabled=idx===events.length-1;
   $("scrub").value=idx;txt("event",e.label);
   txt("plan",r.decoding.map(d=>`v${d.version}　${d.raw||d.prefixes.at(-1)?.[1]||"无输出"}${d.cancelled?"（解码中断）":""}\n实际发布 ${d.published.map(p=>p[1]).join(" → ")||"无"}`).join("\n")||"未开始解码");
   txt("binding",(r.bindings||[]).map(b=>`v${b.version} · ${labels[b.status]||b.status} · ${fmt(b.at)}`).join("　"));
-  const fields=pulse?[["实际窗口",fmt(e.review?.duration)],["仅跨界截图可见",e.review?.crossing_only?"是":"否"]]:
+  const fields=pulse?(e.review?[["实际窗口",fmt(e.review.duration)],["仅跨界截图可见",e.review.crossing_only?"是":"否"]]:[]):
     [["首动作",fmt(r.first_action_ms)],["端到端",fmt(r.e2e_ms)]];
   if(suite==="protocol"||suite.startsWith("speed-")){
     const v=e.action?.version||r.requests.at(-1).version,q=r.decoding.find(x=>x.version===v);
@@ -196,6 +245,23 @@ function show(n){
   if(r.revision)fields.push([r.revision_to_new_action_ms!=null?"改口至新动作":"改口至结束",fmt(r.revision_to_new_action_ms??r.revision_to_end_ms)]);
   if(f)fields.push(["采集",fmt(f.end-f.start)]);
   if(e.window)fields.push(["严格窗口",`${fmt(e.window.ack)} 至 ${fmt(e.window.until)}`],["当时解码中",e.window.busy?"是":"否"]);
+  const pub=dispositions.get(e.seq);
+  if(published){
+    if(e.window){
+      const elapsed=k=>k==null?"未命中":fmt(dispositions.get(k).published_at-e.window.ack);
+      fields.push(["严格发布耗时",elapsed(e.review.strict_published)],["允许跨界的发布耗时",elapsed(e.review.visible_published)]);
+      if(f)fields.push(["所示截图开始相对确认",fmt(f.start-e.window.ack)]);
+      fields.push(["严格合格帧",e.window.captured.join("、")||"无"],["其中重新编码",e.window.encoded.join("、")||"无"]);
+      if(e.window.miss==="not_encoded"){
+        const refs=e.window.captured.map(k=>reads.get(k)?.source??null);
+        fields.push(["合格帧的缓存来源",refs.map(x=>x??"未返回").join("、")]);
+      }
+    }
+    if(o)fields.push(["编码入口 → 返回帧",`${o.entry_seq} → ${o.seq}`],["预测完成",fmt(o.end)]);
+    if(pub?.published_at!=null)fields.push(["信号后记录",fmt(pub.published_at)],["完成至发布",((pub.published_at-o.end)*1000).toFixed(1)+" μs"]);
+    if(pub?.terminal_at!=null)fields.push(["末次未发布",`${pub.terminal_reason} · ${fmt(pub.terminal_at)}`]);
+    fields.push(["观测截止",fmt(r.observed_ms)],["消费记录",`${r.reads.length} 次（解码前）`]);
+  }
   if(source)fields.push(["编码源至预测",fmt(source.end-source.source_start)],["Reader CUDA",fmt(device.get(o.source)?.cuda_ms)]);
   if(e.action&&source)fields.push(["动作时编码源帧龄",fmt(e.action.issue-reads.get(e.action.seq).source_start)]);
   if(e.action)fields.push(["动作派发",fmt(e.action.sent-e.action.issue)]);
@@ -206,12 +272,13 @@ function show(n){
   const box=$("log"),active=box.children[idx],top=active.getBoundingClientRect().top-box.getBoundingClientRect().top;
   if(top<0||top+active.offsetHeight>box.clientHeight)box.scrollTop+=top-12;
   document.querySelectorAll(".pin").forEach(pin=>pin.style.left=Math.min(99.8,100*e.at/span)+"%");
-  txt("raw",JSON.stringify({event:e,capture:f,observation:o,encoded:source!==o?source:undefined,reader:device.get(o?.source),reads:r.reads.filter(x=>x.seq===e.seq),blocked:r.rejects.filter(x=>x.seq===e.seq),effects:r.effects.filter(x=>x.start>=o?.end&&x.end<=e.check?.at+.001),receipts:r.receipts.filter(x=>x.start>=o?.end&&x.end<=e.check?.at+.001),received:r.received},null,2));
+  txt("raw",JSON.stringify({event:e,capture:f,observation:o,publication:pub,encoded:source!==o?source:undefined,sourcePublication:source!==o?dispositions.get(o?.source):undefined,reader:device.get(o?.source),reads:r.reads.filter(x=>x.seq===e.seq),blocked:r.rejects.filter(x=>x.seq===e.seq),effects:r.effects.filter(x=>x.start>=o?.end&&x.end<=e.check?.at+.001),receipts:r.receipts.filter(x=>x.start>=o?.end&&x.end<=e.check?.at+.001),received:r.received},null,2));
   if(idx===events.length-1)stop()
 }
 $("trial").onchange=$("granularity").onchange=load;
 $("filter").onchange=()=>filter();
-$("arm").onchange=()=>{$("filter").value="all";filter($("arm").value)};
+$("arm").onchange=()=>{const keep=published&&events[idx]?.window?idx:0;$("filter").value="all";filter($("arm").value);if(keep)show(keep)};
+$("swap").onclick=()=>{$("arm").selectedIndex=1-$("arm").selectedIndex;$("arm").onchange()};
 $("prev").onclick=()=>{stop();show(idx-1)};$("next").onclick=()=>{stop();show(idx+1)};
 $("scrub").oninput=()=>{stop();show(+$("scrub").value)};
 $("play").onclick=()=>{if(timer)return stop();if(idx===events.length-1)show(0);txt("play","暂停");timer=setInterval(()=>show(idx+1),$("granularity").value==="all"?160:700)};

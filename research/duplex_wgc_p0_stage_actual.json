@@ -1,0 +1,171 @@
+{
+  "scope": "One actual bounded exact-owned WGC P0 four-scene diagnostic, 2026-12-26 08:22 local. No input, model/GPU training or broad capture.",
+  "artifact": "artifacts/duplex/native_singlewindow_wgc_stage_p0_diagnostic_20261226_v1",
+  "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+  "plan_sha256": "000cc83b0ecd1fafbeec07e190c25c46ffb74630c8dd78a59a3433fb7c19001c",
+  "run_id": "693afe05883f4f10b7c3ea1aaefcf769",
+  "session_id": "fcb8128336f945c99936a5069de96ded",
+  "manifest_sha256": "3218618826032aae725e0cb05ee713dca82cd6e6248a282dd362d9834d7ff532",
+  "planned_manifest_sha256": "f7beb6f635091f54516352c64e48902c7b2a103b79725e41024a4811f99a8c06",
+  "stage_trace_manifest_sha256": "ecdbb7a65d5d95532c2d05a142a9e7540ce0ff3284b0157d85e8d57e45aa0187",
+  "native_stage_trace_sha256": "5968a38a2848b530ae7e1d528cadc526e078d474ea023239d147e4a09eebbe45",
+  "exit_code": 0,
+  "outer_timeout": false,
+  "complete": true,
+  "train_named_scenes": 2,
+  "val_named_scenes": 2,
+  "accepted_count": 4,
+  "frame_files": 4,
+  "durable_ack_files": 4,
+  "stage_records": 100,
+  "durable_stage_records": 100,
+  "stage_trace_complete": true,
+  "stage_trace_drained": true,
+  "stage_overflow": false,
+  "stage_error": "",
+  "terminal_generations": [
+    {
+      "generation": 1,
+      "stage": "emit_frame",
+      "sequence": 25
+    },
+    {
+      "generation": 2,
+      "stage": "emit_frame",
+      "sequence": 50
+    },
+    {
+      "generation": 3,
+      "stage": "emit_frame",
+      "sequence": 75
+    },
+    {
+      "generation": 4,
+      "stage": "emit_frame",
+      "sequence": 100
+    }
+  ],
+  "future_discard_events": 0,
+  "failure_stage_events": 0,
+  "same_scene_prior_strict_f43_rgb_hash_matches": 4,
+  "per_generation": [
+    {
+      "generation": 1,
+      "spec_id": "wgc-balanced-train-82000",
+      "rgb_sha256": "5468e327cab966072b55dfd4f37c58199a00f51df7ca7f32edaf9ed120c2ff6a",
+      "stage_spans_ms": {
+        "item": 26.1836,
+        "device": 144.2636,
+        "pool_session": 10.6879,
+        "start_capture": 0.5676,
+        "frame_wait": 18.7551,
+        "surface": 0.088,
+        "staging": 0.1001,
+        "copy_map": 0.7183,
+        "rgb_copy": 0.7334,
+        "frame_close": 0.2544,
+        "session_close": 26.2932,
+        "emit_frame": 0.8044
+      },
+      "ready_to_emit_end_ms": 231.1874,
+      "ready_to_ack_ms": 264.39280000022336,
+      "capture_end_minus_frame_ms": 10.2005,
+      "max_stage_receipt_lag_ms": 0.1118
+    },
+    {
+      "generation": 2,
+      "spec_id": "wgc-balanced-train-82001",
+      "rgb_sha256": "52b8692be6ac25f1f4864454afac319f0b4bd06a6d5065342b61b54138f74bd6",
+      "stage_spans_ms": {
+        "item": 19.4104,
+        "device": 92.5793,
+        "pool_session": 8.3051,
+        "start_capture": 0.5837,
+        "frame_wait": 17.2518,
+        "surface": 0.1909,
+        "staging": 0.1396,
+        "copy_map": 0.8495,
+        "rgb_copy": 0.8681,
+        "frame_close": 0.3338,
+        "session_close": 26.6134,
+        "emit_frame": 0.747
+      },
+      "ready_to_emit_end_ms": 169.423,
+      "ready_to_ack_ms": 201.97519999965152,
+      "capture_end_minus_frame_ms": 13.0845,
+      "max_stage_receipt_lag_ms": 0.1042
+    },
+    {
+      "generation": 3,
+      "spec_id": "wgc-balanced-val-128000",
+      "rgb_sha256": "5c90747d197f5ae50c554686b09ce72f91f106a93ba3b672a5f98e17af75e6ee",
+      "stage_spans_ms": {
+        "item": 19.2648,
+        "device": 92.9237,
+        "pool_session": 8.492,
+        "start_capture": 0.5602,
+        "frame_wait": 16.4477,
+        "surface": 0.0784,
+        "staging": 0.1423,
+        "copy_map": 0.6038,
+        "rgb_copy": 0.7942,
+        "frame_close": 0.4504,
+        "session_close": 38.0354,
+        "emit_frame": 0.733
+      },
+      "ready_to_emit_end_ms": 180.2389,
+      "ready_to_ack_ms": 202.52510000000257,
+      "capture_end_minus_frame_ms": 9.2102,
+      "max_stage_receipt_lag_ms": 0.1158
+    },
+    {
+      "generation": 4,
+      "spec_id": "wgc-balanced-val-128001",
+      "rgb_sha256": "4ab07975ea9990717a2c9688c4a10d9ab502ac61b40fb18ce816af8365ef1d90",
+      "stage_spans_ms": {
+        "item": 20.1093,
+        "device": 91.3785,
+        "pool_session": 8.8192,
+        "start_capture": 0.6528,
+        "frame_wait": 16.7445,
+        "surface": 0.1215,
+        "staging": 0.1482,
+        "copy_map": 0.6522,
+        "rgb_copy": 0.836,
+        "frame_close": 0.3654,
+        "session_close": 15.8929,
+        "emit_frame": 0.9421
+      },
+      "ready_to_emit_end_ms": 158.8533,
+      "ready_to_ack_ms": 186.7299999998977,
+      "capture_end_minus_frame_ms": 7.8298,
+      "max_stage_receipt_lag_ms": 0.1053
+    }
+  ],
+  "gui_span_ms": 1522.8692999999112,
+  "preflight": {
+    "boot_local": "2026-12-26 07:31:23",
+    "sample_local": "2026-12-26 08:21:54",
+    "all_eight_source_pins_and_three_helpers_verified": true,
+    "input_idle_ms": 2166469,
+    "last_idle_ms": 2184703,
+    "held_input": false,
+    "matching_workers_or_game": 0,
+    "gpu_temperature_C": 53.11,
+    "gpu_utilization_percent": 2,
+    "gpu_memory_used_MiB": 1261,
+    "relevant_warning_count": 0
+  },
+  "postflight": {
+    "boot_local": "2026-12-26 07:31:23",
+    "sample_local": "2026-12-26 08:22:34",
+    "gpu_temperature_C": 53.96,
+    "gpu_utilization_percent": 10,
+    "gpu_memory_used_MiB": 1263,
+    "relevant_warning_count": 0,
+    "residual_owned_helper_or_worker": 0
+  },
+  "training_admissible": false,
+  "causal_pairs": 0,
+  "conclusion": "Four complete terminal traces establish instrumentation viability, with no traced future discard in these four; same four pixels as prior strict diagnostic. Normal device creation dominates measured stages but this does NOT identify the prior generation-8 timeout stage/cause. Exact full replay is proposed only, root approval separate."
+}

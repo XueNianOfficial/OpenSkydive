@@ -1,0 +1,371 @@
+{
+  "scope": "Prospective stage-instrumented diagnostic only; exact whole historical failed strict 10/6 manifest, unchanged selector/runtime and P0 helper. No authorization for native execution in this file. No training, no new claims.",
+  "purpose": "Attempt to reproduce the previous generation-8 helper transaction timeout and retain its last proven native stage. A successful run establishes only non-reproduction under P0; a truncated/lost trace leaves the location unknown.",
+  "historical_source": {
+    "research_plan_path": "research/duplex_wgc_strict_balanced_pilot_plan.json",
+    "research_plan_sha256": "0f5d4507b8d94baee28969e84ae861655c161de7e63cb5beec380e6633a066b4",
+    "runtime_planned_manifest_path": "artifacts/duplex/native_singlewindow_wgc_strict_balanced10_6_20261226_v2/planned_manifest.json",
+    "runtime_planned_manifest_sha256": "583e3e076379e35e7e943ef41e069b53038893fd7bfd7cea2056749853a3e437",
+    "runtime_final_manifest_path": "artifacts/duplex/native_singlewindow_wgc_strict_balanced10_6_20261226_v2/manifest.json",
+    "runtime_final_manifest_sha256": "67192457eaadfd416c951d664e7185a5e055b88e35157ff25c9171bf12e98650",
+    "previous_accepted_prefix": 7,
+    "previous_timeout_generation": 8,
+    "previous_timeout_scene": "wgc-balanced-train-83007",
+    "source_scene_indices_1based": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  },
+  "previous_p0_short": {
+    "manifest_sha256": "3218618826032aae725e0cb05ee713dca82cd6e6248a282dd362d9834d7ff532",
+    "stage_trace_manifest_sha256": "ecdbb7a65d5d95532c2d05a142a9e7540ce0ff3284b0157d85e8d57e45aa0187",
+    "accepted_count": 4,
+    "durable_stage_records": 100,
+    "complete": true
+  },
+  "selected_specs": [
+    {
+      "scene_id": "wgc-balanced-train-83000",
+      "split": "train",
+      "seed": 83000,
+      "layout_family": "left_wide",
+      "font_family": "Segoe UI",
+      "app": "none",
+      "state": "unfocused",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 85,
+      "toggles": [
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83001",
+      "split": "train",
+      "seed": 83001,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "notepad",
+      "state": "saved",
+      "page": 1,
+      "theme": 2,
+      "slider_value": 48,
+      "toggles": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83002",
+      "split": "train",
+      "seed": 83002,
+      "layout_family": "left_narrow",
+      "font_family": "Segoe UI",
+      "app": "notes",
+      "state": "ready",
+      "page": 0,
+      "theme": 2,
+      "slider_value": 40,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83003",
+      "split": "train",
+      "seed": 83003,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "calc",
+      "state": "busy",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 50,
+      "toggles": [
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83004",
+      "split": "train",
+      "seed": 83004,
+      "layout_family": "left_narrow",
+      "font_family": "Tahoma",
+      "app": "settings",
+      "state": "ready",
+      "page": 0,
+      "theme": 2,
+      "slider_value": 77,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83005",
+      "split": "train",
+      "seed": 83005,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "files",
+      "state": "modal",
+      "page": 1,
+      "theme": 2,
+      "slider_value": 43,
+      "toggles": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83006",
+      "split": "train",
+      "seed": 83006,
+      "layout_family": "left_wide",
+      "font_family": "Segoe UI",
+      "app": "calendar",
+      "state": "saved",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 65,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83007",
+      "split": "train",
+      "seed": 83007,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "mail",
+      "state": "unfocused",
+      "page": 1,
+      "theme": 2,
+      "slider_value": 36,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83008",
+      "split": "train",
+      "seed": 83008,
+      "layout_family": "left_wide",
+      "font_family": "Segoe UI",
+      "app": "terminal",
+      "state": "busy",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 35,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-train-83009",
+      "split": "train",
+      "seed": 83009,
+      "layout_family": "left_wide",
+      "font_family": "Tahoma",
+      "app": "calc",
+      "state": "ready",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 26,
+      "toggles": [
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129000",
+      "split": "val",
+      "seed": 129000,
+      "layout_family": "right_wide",
+      "font_family": "Arial",
+      "app": "notepad",
+      "state": "ready",
+      "page": 1,
+      "theme": 0,
+      "slider_value": 44,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129001",
+      "split": "val",
+      "seed": 129001,
+      "layout_family": "right_narrow",
+      "font_family": "Calibri",
+      "app": "notes",
+      "state": "busy",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 68,
+      "toggles": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129002",
+      "split": "val",
+      "seed": 129002,
+      "layout_family": "right_narrow",
+      "font_family": "Arial",
+      "app": "calc",
+      "state": "ready",
+      "page": 1,
+      "theme": 0,
+      "slider_value": 67,
+      "toggles": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129003",
+      "split": "val",
+      "seed": 129003,
+      "layout_family": "right_wide",
+      "font_family": "Calibri",
+      "app": "settings",
+      "state": "busy",
+      "page": 0,
+      "theme": 0,
+      "slider_value": 30,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129004",
+      "split": "val",
+      "seed": 129004,
+      "layout_family": "right_wide",
+      "font_family": "Arial",
+      "app": "mail",
+      "state": "modal",
+      "page": 1,
+      "theme": 1,
+      "slider_value": 64,
+      "toggles": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "scene_id": "wgc-balanced-val-129005",
+      "split": "val",
+      "seed": 129005,
+      "layout_family": "right_narrow",
+      "font_family": "Arial",
+      "app": "none",
+      "state": "unfocused",
+      "page": 0,
+      "theme": 1,
+      "slider_value": 28,
+      "toggles": [
+        false,
+        true,
+        true
+      ]
+    }
+  ],
+  "scene_list_sha256": "7e7f4f5e8cac2535df7e4f20abcb94e67f11b8e307a1df67351a4c8e8a472ec6",
+  "selector": {
+    "balanced_pilot": true,
+    "train_count": 10,
+    "val_count": 6,
+    "train_seed_base": 83000,
+    "val_seed_base": 129000,
+    "qpc_diagnostic": false,
+    "stage_p0": true
+  },
+  "stage_helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+  "helper_pins": {
+    "old": {
+      "path": "artifacts/duplex/wgc_owned_bridge/openskydive_wgc_owned.exe",
+      "sha256": "b65b0de36fa539ff96d362d5314732a57ebb51d96c8e57ab9bad3ac82bcddf96"
+    },
+    "strict": {
+      "path": "artifacts/duplex/wgc_owned_bridge_strict_qpc_v1/openskydive_wgc_owned.exe",
+      "sha256": "f43c420741f2a8dc031e64455e295635540989e1cc6d0b9b03b5968e74e5fcd7"
+    },
+    "stage_p0": {
+      "path": "artifacts/duplex/wgc_owned_bridge_stage_qpc_p0/openskydive_wgc_owned.exe",
+      "sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029"
+    }
+  },
+  "trace_variant": "wgc_stage_p0_v1",
+  "max_seconds": 14,
+  "parent_ready_timeout_seconds": 3,
+  "response_reserve_100ns": 500000,
+  "strict_parent_qpc_unchanged": true,
+  "caps": {
+    "max_native_frames": 16,
+    "max_trace_records": 1024,
+    "max_generation_records": 128,
+    "normal_records_per_generation": 25,
+    "normal_total_records": 400
+  },
+  "source_sha256": {
+    "tools/native_wgc_helper/wgc_owned_helper.cpp": "e28c4642de4a78c6f7de1d2c4cd4c0ffdc1362290d4218d5f897de5445e15d77",
+    "tools/native_wgc_helper/stage_trace_policy.h": "986b237f52cd061980efc937d4e426b034678a990caff5197ad1664d574936fe",
+    "tools/native_wgc_helper/stage_trace_policy_test.cpp": "3d7793be582c46a79029dab3711c74325e2e017701ba56fdf323729563e2e478",
+    "tools/native_wgc_helper/build.ps1": "f5ecd6840f2c499e2fdcb820908c7b9428a373b9d1b1f745be3f352f03973bc4",
+    "openskydive/duplex/wgc_owned_provider.py": "8b0d885499ac9c145b086ed3976a488bc26e24b1793471237c04a25d3ec5fc5b",
+    "openskydive/duplex/wgc_owned_stage_provider.py": "0148f5d926ac269c1be8c0eded83872f84dede1b9e56fb88d7d8a0672d408072",
+    "openskydive/duplex/passive_scene_wgc.py": "b4b41d9a9f309487b370e05b44f161bcc330f0ff1be2a1278baf43e03b97278c",
+    "openskydive/duplex/passive_scene_wgc_tk.py": "9f19f0627f15d44de6dd1d744c48d2d994d5b06b80728437da4668c25d2df15a",
+    "openskydive/duplex/__init__.py": "c1553fa2869daa3388c45776b9caa48a09879041f24389a4a9f2df2904fa7f5f",
+    "openskydive/duplex/passive_scene_wgc_manifest.py": "1e4f1d78fb41ea991a88c985471a1897688ab426d77cc6eac3f9d5397db2b1b7",
+    "openskydive/duplex/passive_scene_runner.py": "af942f4adb724e8ee3e1ebcc990794896c76fd49231558acd1e867e3359a6e61",
+    "openskydive/duplex/passive_scene_tk.py": "6e889a64d2283f0c4f384f1e6a842c6e62307cc9086a6b88400cf6a3cb135d54",
+    "openskydive/duplex/passive_scene_capture.py": "bb2f1e2a8d06df14d73a98d1b39039d8b6bbd42adc24bfa318701dd1be9992fc",
+    "openskydive/duplex/native_guard.py": "aa1859165b46653e758bf1d50cf4f9f27f45121ed055f94b0e635fc4b8bab1f1",
+    "tools/native_wgc_helper/strict_qpc_policy.h": "87664aea42bd397ad26566f85aac186d9414359def2caeb0de5a7c2578b69a55",
+    "tools/native_wgc_helper/strict_qpc_policy_test.cpp": "2d9ed51ade95addb2b176ad16762f390f6f1447ea63a7699ae9e4e56aee048ca"
+  },
+  "training_admissible": false,
+  "executed": false
+}

@@ -9,7 +9,7 @@ from pathlib import Path
 from duplex_wgc_whole4_extension_design_check import ROOT, load, inspect_parent_snapshot, digest, canonical, BASE, FAILED, REPLACEMENT, REGISTRY, SOURCE, HELPER
 from duplex_wgc_whole4_extension_overlay_proto import (
     DRAFT_PIN, EXT, MOCK_SCOPE, SHAPED_RECEIPT, PARITY_CATEGORIES, mock_extension_registry,
-    assignment, audit_mock_overlay, current_real_snapshot_gate, exact_u64_decimal,
+    assignment, audit_mock_overlay, current_real_snapshot_gate, exact_u64_decimal, planned_oracle, supervisor_success_shape,
 )
 from duplex_shard_plan import expected_oracle, _as_spec
 
@@ -74,9 +74,9 @@ def fixture(parent,draft):
                      "rgb_sha256":h(tag+":rgb"),"file_sha256":h(tag+":file"),"ack_journal_sha256":h(tag+":ack"),"scene_digest":h(tag+":scene"),
                      "frame_ref":f"frames/generation-{n:05d}.npz","ack_journal_ref":f"ack_journal/generation-{n:05d}.json"}
                 rows.append(row);accepted.append({k:row[k] for k in ("generation","spec","frame_ref","ack_journal_ref","rgb_sha256","file_sha256","ack_journal_sha256","scene_digest")}|{"shard_assignment":asg,"training_admissible":False,
-                    "oracle":{"targets":[{"name":t} for t in targets]},"wgc":{"session_id":row["session_id"],"run_id":sh["run_id"],"helper_sha256":HELPER,"owner":{"pid":row["owner_process"][0],"creation_filetime":row["owner_process"][1]}}})
+                    "oracle":planned_oracle(spec),"wgc":{"session_id":row["session_id"],"run_id":sh["run_id"],"helper_sha256":HELPER,"owner":{"pid":row["owner_process"][0],"creation_filetime":row["owner_process"][1]}}})
             manifest=canonical({"mock_fixture":True,"complete":True,"accepted_count":4,"ack_journal_count":4,"training_admissible":False,"shard_assignment":asg,"accepted_frames":accepted})
-            sup=canonical({"mock_fixture":True,"run":sid,"complete":True})
+            sup=canonical(supervisor_success_shape(sid,sh["fold"],True))
         if sid!=FAILED:
             reports[sid]={"scope":SHAPED_RECEIPT,"registry_id":lineage,"run_id":sh["run_id"],"candidate_run_valid":True,"mock_safety_pass":True,"training_admitted":False,
                           "training_eligible_records":0,"causal_transition_pairs":0,"receipt_pairs":0,"verified_acknowledged_records":4,"unique_RGB_records":4,"orphan_frames":0,
@@ -96,6 +96,39 @@ def rehash_mock_manifest(a,sid, row_index, changes):
     r["manifest_raw"]=canonical(m)
     next(v for v in a["attempts"] if v["shard_id"]==sid)["manifest_sha256"]=digest(r["manifest_raw"])
 
+
+def edit_manifest(a,sid,edit):
+    r=a["reports"][sid]; m=json.loads(r["manifest_raw"]); edit(m); r["manifest_raw"]=canonical(m)
+    next(v for v in a["attempts"] if v["shard_id"]==sid)["manifest_sha256"]=digest(r["manifest_raw"])
+
+def edit_supervisor(a,sid,raw):
+    a["reports"][sid]["supervisor_raw"]=raw
+    next(v for v in a["attempts"] if v["shard_id"]==sid)["supervisor_sha256"]=digest(raw)
+
+def self_consistent_bad_oracle(a,sid,duplicate=False):
+    def update(m):
+        rec=m["accepted_frames"][0];ts=rec["oracle"]["targets"]
+        if duplicate:ts.append(deepcopy(ts[0]))
+        else:
+            assert "app_files" not in {t["name"] for t in ts}
+            ts.append({"name":"app_files","xyxy":[10.0,10.0,20.0,20.0]})
+    edit_manifest(a,sid,update)
+    if not duplicate:
+        r=a["reports"][sid]["verified_rows"][0]
+        r["visible_targets"]=[*r["visible_targets"],"app_files"];r["valid_boxes"]=[*r["valid_boxes"],"app_files"]
+
+def numeric_false_assignment(a,sid):
+    a["reports"][sid]["shard_assignment"]["diagnostic_only"]=0
+    def update(m):
+        m["shard_assignment"]["diagnostic_only"]=0
+        for rec in m["accepted_frames"]:rec["shard_assignment"]["diagnostic_only"]=0
+    edit_manifest(a,sid,update)
+
+def impossible_owner_pid(a,sid):
+    for r in a["reports"][sid]["verified_rows"]:r["owner_process"][0]=2**32
+    def update(m):
+        for rec in m["accepted_frames"]:rec["wgc"]["owner"]["pid"]=2**32
+    edit_manifest(a,sid,update)
 
 def self_repin_invalid_plan(a):
     a["plans_raw"][REPLACEMENT]=b"{}"
@@ -127,6 +160,21 @@ def run(parent):
     future=REPLACEMENT; another=BASE+"-val-02"
     cases={
         "missing_attempt":lambda a:a["attempts"].pop(),
+        "later_receipt_owner_floats":lambda a:a["reports"][future]["verified_rows"][1].update(owner_process=[float(v) for v in a["reports"][future]["verified_rows"][1]["owner_process"]]),
+        "manifest_generation_boolean":lambda a:edit_manifest(a,future,lambda m:m["accepted_frames"][0].update(generation=True)),
+        "manifest_counts_float":lambda a:edit_manifest(a,future,lambda m:m.update(accepted_count=4.0,ack_journal_count=4.0)),
+        "receipt_counts_float_bool":lambda a:a["reports"][future].update(verified_acknowledged_records=4.0,unique_RGB_records=4.0,training_eligible_records=False,orphan_frames=False),
+        "self_consistent_unplanned_oracle_target":lambda a:self_consistent_bad_oracle(a,future),
+        "rehashed_future_supervisor_failed_before_arm":lambda a:edit_supervisor(a,future,b"child FAILED BEFORE ARM"),
+        "self_consistent_spec_seed_float":lambda a:rehash_mock_manifest(a,future,0,{"spec":{**a["reports"][future]["verified_rows"][0]["spec"],"seed":float(a["reports"][future]["verified_rows"][0]["spec"]["seed"])}}),
+        "self_consistent_assignment_diagnostic_numeric_false":lambda a:numeric_false_assignment(a,future),
+        "duplicate_raw_oracle_target":lambda a:self_consistent_bad_oracle(a,future,duplicate=True),
+        "self_consistent_impossible_pid":lambda a:impossible_owner_pid(a,future),
+        "mock_supervisor_float_count":lambda a:edit_supervisor(a,future,canonical({**supervisor_success_shape(future,"train",True),"accepted_count":4.0})),
+        "unknown_mock_record_fields":lambda a:edit_manifest(a,future,lambda m:m["accepted_frames"][0].update(unknown_extra=0)),
+        "unknown_report_fields":lambda a:a["reports"][future].update(unknown_extra=0),
+        "raw_oracle_page_bool":lambda a:edit_manifest(a,future,lambda m:m["accepted_frames"][0]["oracle"].update(page=False)),
+        "later_raw_owner_float":lambda a:edit_manifest(a,future,lambda m:m["accepted_frames"][1]["wgc"]["owner"].update(pid=float(m["accepted_frames"][1]["wgc"]["owner"]["pid"]))),
         "missing_report":lambda a:a["reports"].pop(future),
         "extra_report":lambda a:a["reports"].update({FAILED:a["reports"][future]}),
         "extra_log_inventory":lambda a:a["placed_inventory"].append(f"{EXT}/hidden.supervisor.log"),

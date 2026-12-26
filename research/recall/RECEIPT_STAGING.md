@@ -134,3 +134,54 @@ dependency, closure and timing-order cases. Keep the bounded arm opt-in until
 the online caller has explicit dependency ordering and measured acceptance
 windows; neither the timing witness nor the exact test-role model validates
 the trained recurrent state.
+
+## Relay cancellation during content comparison (compatible base fec25de)
+
+The compatibility branch starts at reviewed main `fec25de` and selectively
+reapplies the two earlier staging studies. It does not enable bounded staging
+or integrate the memory consumer into Relay. The public base's
+`Pipeline.operate` checks cancellation before and after obtaining a visual
+observation, but a learned save then awaits `receipt.changed` in a CPU worker.
+A request can be corrected or stopped during that comparison. The original
+single input-writer barrier already prevents the next old dispatch; the gap
+concerns the logical status of the completed terminal check.
+
+An actual `Pipeline.submit -> run -> operate` regression uses only fake
+language replies, sequenced in-memory observations, a fake dispatch callback
+and a controlled blocking comparison. No physical input, model weights,
+desktop or GPU. It crosses replacement navigation and hard stop with
+comparison outcomes 0.0 (physical accept) and 0.9 (physical retry), with the
+replacement submitted only when the comparison thread is live.
+
+- Before changing the current base: all four preempt cases recorded a check
+  after invalidation without marking the action/check interrupted (four
+  regression failures); both queued-control cases passed.
+- After: all six pass. Both physical verdicts and mismatch/timestamps are
+  preserved, the action and check are marked interrupted before publication
+  to the diagnostic journal, and processing returns rather than treating the
+  verdict as live. There are no additional old dispatches. In queued mode
+  `preempt=False`, submitting a later request leaves the old request alive:
+  clean content completes, corrupt content retries and then completes.
+- A seventh test mutates only the optional interrupted markers on a previously
+  published valid archive row (this fixture was not actually interrupted).
+  The original physical fields still pass `paired.audit.verify_trial`;
+  `VerifiedMemory.validate` rejects the flagged action and also a flagged
+  check even if its action-level flag was lost. This establishes schema
+  compatibility and fail-closed receipt eligibility, not a replay of actual
+  canceled hardware or enforcement of cancellation by the physical auditor.
+
+Keeping recorded verdict and logical interruption distinct preserves the
+paired auditor's one-to-one effect, receipt and check accounting. It is not
+legitimate to treat a lone diagnostic accept as an eligible memory write.
+Live consumption must still recheck request ownership and freshness at the
+actual publication time; do not use the offline check timestamp to claim
+online latency or success. Genuine corrections still invalidate immediately,
+and queued mode would require a separately defined version policy before
+memory integration. The seven new regressions plus the 67 prior recall
+regressions, Relay, paired audit/bridge/protocol, and recall alias/planner/
+protocol regressions passed 226/226 on a local CPU (CUDA disabled).
+
+The new case alone:
+~~~
+python -m pytest -q tests/test_relay_receipt_boundary.py
+~~~

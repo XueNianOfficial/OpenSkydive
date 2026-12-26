@@ -189,6 +189,7 @@ def validate(journal, ticket, now_ms):
     floor = sent["at"]
     generation = counter(sent["generation"])
     for i, check in enumerate(checks):
+        require(not check.get("interrupted"), "interrupted")
         at = number(check["at"])
         require(floor <= at <= now_ms, "check_time")
         last = i == len(checks) - 1

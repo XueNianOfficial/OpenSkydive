@@ -243,10 +243,18 @@ class Pipeline:
                 }
                 if mismatch is not None:
                     check["mismatch"] = mismatch
+                # Content comparison may have awaited a worker while submit()
+                # invalidated this request. Keep physical evidence and its
+                # timestamps for audit, but it is not a live terminal outcome.
+                interrupted = req.cancel.is_set() or bool(req.error)
+                if interrupted:
+                    act["interrupted"] = check["interrupted"] = True
                 act["checks"].append(check)
                 if self.save:
                     self.images.append(after.frame.rgb)
                     check["frame"] = len(self.images) - 1
+                if interrupted:
+                    return
                 if verdict != "wait":
                     break
                 if now() - act["sent"] > 1.2:

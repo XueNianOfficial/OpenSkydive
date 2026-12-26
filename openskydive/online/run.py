@@ -324,7 +324,18 @@ async def run(
     folder = new_run(name)
     torch.set_num_threads(1)
     models = cpu_models()
-    placement = Placement() if cpu_placement else None
+    placement = None
+    if cpu_placement:
+        try:
+            placement = Placement()
+        except Exception as exc:
+            # No manifest exists yet. Leave a minimal local stage marker; the
+            # supervising process independently retains stderr and exit status.
+            write(
+                folder / "placement.error.json",
+                {"stage": "reader_placement_init", "exception": type(exc).__name__},
+            )
+            raise
     paths = [
         p
         for module in (

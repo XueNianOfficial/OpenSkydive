@@ -8,7 +8,7 @@ import torch
 
 from ..paired.evidence import require
 from ..recall import COMMANDS, Session
-from ..recall.verified import ONLINE_PUBLICATION, validate
+from ..recall.verified import ONLINE_PUBLICATION, Rejected, Ticket, validate
 from .actor import ObservedMemory, drain
 from .reproduce import compare
 
@@ -175,6 +175,12 @@ async def challenge(models, tx, state, evidence, arm, change):
         "edit": edit,
         "result": result,
         "state_changed": changed,
+        "hidden_changed": not torch.equal(
+            consumer.session.state[0], reference.state[0]
+        ),
+        "matrix_changed": not torch.equal(
+            consumer.session.state[1], reference.state[1]
+        ),
         "session_replaced": replaced,
         "tick_before": reference.tick,
         "tick_after": consumer.session.tick,
@@ -205,6 +211,119 @@ async def perturb(batches, models):
                 )
     require(not torch.cuda.is_initialized(), "unexpected CUDA initialization")
     return cases
+
+
+def verify_cases(batches, cases):
+    """Join every public control to its admitted ticket and verify the evidence edit.
+
+    A weights-free run can recheck the evidence, outcomes and logged logits.
+    Inspecting the actual hidden tensors requires replay with the checkpoints.
+    """
+    expected = []
+    for name, rows in batches.items():
+        for row in rows:
+            admitted = {
+                tx["ordinal"]: tx
+                for tx in row["transactions"]
+                if tx["delivery"] and tx["delivery"]["result"] == "committed"
+            }
+            tick = 0
+            for cmd in row["commands"]:
+                if cmd["purpose"] == "receipt":
+                    if not cmd["committed"]:
+                        continue
+                    expected.append((name, row, admitted.pop(cmd["ordinal"]), tick))
+                tick += 1
+            require(not admitted and tick == row["ticks"], "missing original commit")
+    require(len(cases) == len(expected) and cases, "incomplete perturbation study")
+    for (name, row, tx, tick), case in zip(expected, cases, strict=True):
+        require(
+            {k: case[k] for k in ("batch", "run", "ordinal", "condition")}
+            == {
+                "batch": name,
+                "run": row["run"],
+                "ordinal": tx["ordinal"],
+                "condition": tx["condition"],
+            },
+            "wrong admitted receipt",
+        )
+        ticket = Ticket(row["run"], tx["version"], tx["ordinal"], tx["goal"])
+        d = tx["delivery"]
+        seq = row["actions"][tx["ordinal"]]["checks"][-1]["seq"]
+        live = prefix(row, tx)
+        i = next(i for i, o in enumerate(live["readings"]) if o["seq"] == seq)
+        deadline = next(r["end"] for r in live["reads"] if r["seq"] == seq)
+        plan = [(arm, change) for arm in ARMS for change in CHANGES]
+        for (arm, change), trial in zip(plan, case["trials"], strict=True):
+            require(
+                (trial["arm"], trial["change"]) == (arm, change), "wrong intervention"
+            )
+            schema = ARMS[arm]
+            before = {**live}
+            if schema:
+                before.update(
+                    format=schema, publication=True, publication_lifecycle=True
+                )
+            scores = validate(before, ticket, d["start"], publication_schema=schema)
+            after = {**before, "readings": list(before["readings"])}
+            observation = after["readings"][i] = dict(before["readings"][i])
+            edit = alter(observation, deadline, change)
+            require(
+                trial["edit"] == edit
+                and (edit is None or type(trial["edit"][1]) is type(edit[1])),
+                "incorrect publication edit",
+            )
+            try:
+                current = validate(
+                    after,
+                    ticket,
+                    d["end"] if change == "after_candidate" else d["start"],
+                    publication_schema=schema,
+                )
+            except Rejected as exc:
+                require(
+                    change != "after_candidate",
+                    "post-candidate edit is independently invalid",
+                )
+                status = str(exc)
+                computed = False
+            else:
+                require(current.equal(scores), "altered scores")
+                status = (
+                    "changed_publication"
+                    if schema and change == "after_candidate"
+                    else "committed"
+                )
+                computed = True
+            committed = status == "committed"
+            require(
+                trial["result"] == status
+                and trial["duplicate"] == "obsolete"
+                and type(trial["tick_before"]) is int
+                and type(trial["tick_after"]) is int
+                and trial["tick_before"] == tick
+                and trial["tick_after"] == tick + int(committed)
+                and trial["session_replaced"] is committed
+                and trial["state_changed"] is committed
+                and type(trial["matrix_changed"]) is bool
+                and type(trial["hidden_changed"]) is bool
+                and (
+                    committed
+                    or not (trial["matrix_changed"] or trial["hidden_changed"])
+                ),
+                "inconsistent memory update",
+            )
+            for key in ("gate_logits", "candidate_logits"):
+                if computed:
+                    require(
+                        type(trial[key]) is list and len(trial[key]) == len(d[key]),
+                        "wrong control logits",
+                    )
+                    compare(trial[key], d[key], key)
+                else:
+                    require(
+                        trial[key] is None, "rejected evidence invoked the candidate"
+                    )
 
 
 def counts(cases):

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenSkydive · 记忆实验回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#172e42;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1450px;margin:auto;padding:3vw}header,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:18px}
+h1{margin:0;font-size:25px}small{letter-spacing:.12em;color:#396274;font-weight:700}button,select{font:inherit;border:1px solid #c2d0de;background:white;border-radius:7px;padding:6px 12px;color:inherit;cursor:pointer}
+#play{background:#195c63;color:white}section{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(375px,1fr);gap:22px}
+article{background:white;border:1px solid #dce4eb;border-radius:14px;padding:18px;min-width:0}
+img{display:block;width:100%;border-radius:7px;aspect-ratio:5/3}input{width:100%;accent-color:#197267;margin:20px 0}strong{color:#11665e}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #e2eaf1;font-variant-numeric:tabular-nums}
+.bad{color:#b34825;font-weight:bold}tr[data-k]{cursor:pointer}tr.sel{background:#eaf5f4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fa;border-radius:8px;padding:10px;font-size:13px}p{color:#586d80}#ev{font-size:19px;margin:0 0 6px}#ticks button{font-size:13px;padding:3px 7px}#ticks{margin-top:15px;gap:5px}
+@media(max-width:950px){section{grid-template-columns:1fr}main{padding:12px}article{padding:12px}}
+</style>
+<main><header><div><small>OPENSKYDIVE　/　RECALL</small><h1>跨窗口记忆与计划修正</h1></div><select id="trial" aria-label="选择任务"></select></header>
+<section><article><img id="shot" alt="隔离浏览器观测画面">
+<input type="range" min="0" id="scrub" aria-label="选择帧">
+<div class="row"><button id="prev">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><b id="pos"></b></div>
+<div id="ticks" class="row"></div><p id="lat"></p></article>
+<article><h1 id="ev"></h1><div id="truth"></div><table><thead><tr><th>策略</th><th>本帧提议</th><th>耗时 ms</th><th>末帧点击</th></tr></thead><tbody id="body"></tbody></table>
+<strong id="title"></strong><pre id="raw"></pre><p id="legend"></p><div id="clicks"></div></article></section>
+<p>画面来自隔离 Edge。每帧比较下一步提议，只有末帧会在各自重置的页面上实际派发。红色表示与本帧标准答案不一致。播放为固定帧速，不代表实际耗时。</p></main>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id), names=data.names, labels={frame:"单帧",gru:"GRU",transformer:"循环 Transformer",hybrid:"混合",hybrid_readonly:"混合 · 空帧只读"};
+let i=0,j=0,k="hybrid_readonly",timer;
+data.trials.forEach((t,n)=>$("trial").add(new Option("任务 "+(n+1)+"　"+({updated:"更新绑定",visual_twin:"更换早期画面",instruction_twin:"修改早期指令"})[t.arm],n)));
+function draw(){
+const t=data.trials[i], f=t.frames[j];$("shot").src=i+"/"+j+".jpg";$("scrub").value=j;
+$("pos").textContent=(j+1)+" / "+t.frames.length;$("ev").textContent=f.message||"无新指令";
+$("truth").textContent="预期提议 · "+names[f.expected];$("lat").textContent="截图 "+f.capture_ms+" ms　视觉编码 "+f.reader_ms+" ms";
+$("body").replaceChildren();for(const [key,v] of Object.entries(f.decisions)){
+let tr=$("body").insertRow();tr.dataset.k=key;tr.onclick=()=>{k=key;draw()};tr.className=k===key?"sel":"";
+for(const c of [labels[key],names[v.proposal],v.ms,t.results[key].success?"成功":"未完成"])tr.insertCell().textContent=c;
+if(v.proposal!==f.expected)tr.cells[1].className="bad"}
+$("title").textContent=labels[k]+" · 原始 logits";$("raw").textContent=f.decisions[k].logits.join("  ");
+$("legend").textContent="按列顺序 · "+names.join(" / ");$("clicks").textContent="末帧事件 · "+(t.results[k].events.map(e=>e.event===">"?"翻页":names[e.event.charCodeAt(0)-65]||e.event).join(" → ")||"未派发");
+}
+function jump(n){clearInterval(timer);timer=null;$("play").textContent="播放";j=Math.max(0,Math.min(n,Number($("scrub").max)));draw()}
+function load(){i=Number($("trial").value);const fs=data.trials[i].frames;$("scrub").max=fs.length-1;$("ticks").replaceChildren();fs.forEach((f,n)=>{if(f.message){let b=document.createElement("button");b.textContent=(n+1)+" "+f.message;b.onclick=()=>jump(n);$("ticks").append(b)}});jump(0)}
+$("trial").onchange=load;$("prev").onclick=()=>jump(j-1);$("next").onclick=()=>jump(j+1);$("scrub").oninput=e=>jump(+e.target.value);
+$("play").onclick=()=>{if(timer)return jump(j);if(j===$("scrub").max*1)jump(0);$("play").textContent="暂停";timer=setInterval(()=>{if(j>=$("scrub").max*1)return jump(j);j++;draw()},340)};load()
+</script></html>

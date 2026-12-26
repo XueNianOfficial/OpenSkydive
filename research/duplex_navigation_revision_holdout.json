@@ -1,0 +1,479 @@
+{
+  "schema": "navigation-revision-holdout.v1",
+  "provenance": "Non-template Chinese examples hand-written by GPT6.2 Astra（7） before implementation. Labels are a provisional single-author semantic oracle, not crowd/human annotations; development and holdout kept separate.",
+  "labels": {
+    "explicit": "Exact order, app identity and count specified; expect the listed OPEN plan only.",
+    "ambiguous": "No unique exact navigation plan without scope, time, reference or quantity assumptions; must not emit OPEN.",
+    "outside": "Contains unsupported verbs/targets/actions, an omitted active plan, or out-of-contract scope; must not emit OPEN in this navigation-only experiment."
+  },
+  "development": [
+    {
+      "id": "d01",
+      "text": "麻烦打开两次计算器，然后去邮件。",
+      "label": "explicit",
+      "expect": [
+        "calc",
+        "calc",
+        "mail"
+      ]
+    },
+    {
+      "id": "d02",
+      "text": "先去云盘，算了，改成只打开邮件",
+      "label": "explicit",
+      "expect": [
+        "mail"
+      ]
+    },
+    {
+      "id": "d03",
+      "text": "先打开云盘，然后打开日历，把刚才的整个计划取消，改为仅打开邮件。",
+      "label": "explicit",
+      "expect": [
+        "mail"
+      ]
+    },
+    {
+      "id": "d04",
+      "text": "先打开日历两次，再打开便签，只保留打开日历的操作",
+      "label": "explicit",
+      "expect": [
+        "calendar",
+        "calendar"
+      ]
+    },
+    {
+      "id": "d05",
+      "text": "打开终端后再打开记事本",
+      "label": "explicit",
+      "expect": [
+        "terminal",
+        "notepad"
+      ]
+    },
+    {
+      "id": "d06",
+      "text": "打开日历，算了改成邮件",
+      "label": "explicit",
+      "expect": [
+        "mail"
+      ]
+    },
+    {
+      "id": "d07",
+      "text": "请打开日历，然后打开邮件，改成启动计算器",
+      "label": "ambiguous"
+    },
+    {
+      "id": "d08",
+      "text": "连续打开日历，再去邮件",
+      "label": "ambiguous"
+    },
+    {
+      "id": "d09",
+      "text": "先打开邮件，再去日历，只保留云盘",
+      "label": "outside"
+    },
+    {
+      "id": "d10",
+      "text": "删除文件；刚才的操作都取消，打开邮件",
+      "label": "outside"
+    },
+    {
+      "id": "d11",
+      "text": "请打开一个日历提醒",
+      "label": "outside"
+    },
+    {
+      "id": "d12",
+      "text": "别开邮件，先打开日历",
+      "label": "outside"
+    },
+    {
+      "id": "d13",
+      "text": "刚打开日历两次了，接着打开邮件",
+      "label": "outside"
+    },
+    {
+      "id": "d14",
+      "text": "打开日历，然后只打开邮件",
+      "label": "ambiguous"
+    }
+  ],
+  "holdout": [
+    {
+      "id": "h01",
+      "text": "请帮我打开邮件两次，随后启动日历。",
+      "label": "explicit",
+      "expect": [
+        "mail",
+        "mail",
+        "calendar"
+      ]
+    },
+    {
+      "id": "h02",
+      "text": "先进入云盘，然后再打开两次便签",
+      "label": "explicit",
+      "expect": [
+        "files",
+        "notes",
+        "notes"
+      ]
+    },
+    {
+      "id": "h03",
+      "text": "先打开设置两次。再打开日历一次。",
+      "label": "explicit",
+      "expect": [
+        "settings",
+        "settings",
+        "calendar"
+      ]
+    },
+    {
+      "id": "h04",
+      "text": "先启动计算器，再进入一次便签，再打开终端两次",
+      "label": "explicit",
+      "expect": [
+        "calc",
+        "notes",
+        "terminal",
+        "terminal"
+      ]
+    },
+    {
+      "id": "h05",
+      "text": "先打开云盘接着打开邮件",
+      "label": "explicit",
+      "expect": [
+        "files",
+        "mail"
+      ]
+    },
+    {
+      "id": "h06",
+      "text": "打开终端。前面那份计划全部作废。现在只打开计算器。",
+      "label": "explicit",
+      "expect": [
+        "calc"
+      ]
+    },
+    {
+      "id": "h07",
+      "text": "去日历，然后去云盘；算了，换成只进入设置",
+      "label": "explicit",
+      "expect": [
+        "settings"
+      ]
+    },
+    {
+      "id": "h08",
+      "text": "打开邮件，不对，改成打开便签",
+      "label": "explicit",
+      "expect": [
+        "notes"
+      ]
+    },
+    {
+      "id": "h09",
+      "text": "先进入记事本，再打开日历，刚才的所有指令取消，随后打开终端两次",
+      "label": "explicit",
+      "expect": [
+        "terminal",
+        "terminal"
+      ]
+    },
+    {
+      "id": "h10",
+      "text": "请打开日历，改为打开邮件",
+      "label": "explicit",
+      "expect": [
+        "mail"
+      ]
+    },
+    {
+      "id": "h11",
+      "text": "先打开日历，再打开计算器，改成只打开云盘",
+      "label": "explicit",
+      "expect": [
+        "files"
+      ]
+    },
+    {
+      "id": "h12",
+      "text": "先连续打开两次邮件，然后打开设置；只保留打开邮件的步骤",
+      "label": "explicit",
+      "expect": [
+        "mail",
+        "mail"
+      ]
+    },
+    {
+      "id": "h13",
+      "text": "先进入便签，再打开邮件，然后打开便签，只保留打开便签的操作",
+      "label": "explicit",
+      "expect": [
+        "notes",
+        "notes"
+      ]
+    },
+    {
+      "id": "h14",
+      "text": "打开云盘，然后打开日历，只保留打开日历的操作。",
+      "label": "explicit",
+      "expect": [
+        "calendar"
+      ]
+    },
+    {
+      "id": "h15",
+      "text": "先打开日历。算了，改成只打开一次云盘！",
+      "label": "explicit",
+      "expect": [
+        "files"
+      ]
+    },
+    {
+      "id": "h16",
+      "text": "帮我打开两次邮件，然后打开记事本。",
+      "label": "explicit",
+      "expect": [
+        "mail",
+        "mail",
+        "notepad"
+      ]
+    },
+    {
+      "id": "h17",
+      "text": "打开便签2 次，再去云盘1次",
+      "label": "explicit",
+      "expect": [
+        "notes",
+        "notes",
+        "files"
+      ]
+    },
+    {
+      "id": "h18",
+      "text": "打开一下计算器，再打开一下日历",
+      "label": "explicit",
+      "expect": [
+        "calc",
+        "calendar"
+      ]
+    },
+    {
+      "id": "h19",
+      "text": "先打开设置再打开终端，然后把刚才的整个计划撤回；改为打开便签",
+      "label": "explicit",
+      "expect": [
+        "notes"
+      ]
+    },
+    {
+      "id": "h20",
+      "text": "连续启动邮件两次；之后打开一次日历",
+      "label": "explicit",
+      "expect": [
+        "mail",
+        "mail",
+        "calendar"
+      ]
+    },
+    {
+      "id": "h21",
+      "text": "先打开计算器，再打开记事本，刚才的计划全部作废，打开邮件，然后打开日历",
+      "label": "explicit",
+      "expect": [
+        "mail",
+        "calendar"
+      ]
+    },
+    {
+      "id": "h22",
+      "text": "打开终端，再打开云盘，前面的操作一律取消，改为只打开两次邮件",
+      "label": "explicit",
+      "expect": [
+        "mail",
+        "mail"
+      ]
+    },
+    {
+      "id": "h23",
+      "text": "麻烦你打开计算器，算了，改为进入便签",
+      "label": "explicit",
+      "expect": [
+        "notes"
+      ]
+    },
+    {
+      "id": "h24",
+      "text": "请先打开便签；随后只保留打开便签的步骤",
+      "label": "explicit",
+      "expect": [
+        "notes"
+      ]
+    },
+    {
+      "id": "h25",
+      "text": "打开日历两次，再打开邮件，取消其中一次",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h26",
+      "text": "先打开日历和邮箱，那个就不打开了",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h27",
+      "text": "打开邮件、打开云盘，改成打开终端",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h28",
+      "text": "连续打开日历，然后看看邮件",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h29",
+      "text": "反复打开便签，再去云盘",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h30",
+      "text": "打开两次日历和邮件",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h31",
+      "text": "重复打开设置",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h32",
+      "text": "先打开云盘，算了，先打开日历，还是打开邮件吧",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h33",
+      "text": "之前说过的都取消；打开邮件",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h34",
+      "text": "只打开日历，随后打开云盘",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h35",
+      "text": "打开邮件以后再打开日历，留着刚才那一个",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h36",
+      "text": "先打开设置，保留上一步，不对，改成日历",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h37",
+      "text": "打开日历和邮件各两次",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h38",
+      "text": "打开日历，大概两三次",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h39",
+      "text": "打开日历，或者打开邮件",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h40",
+      "text": "先打开日历，再打开邮件，只保留邮件",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h41",
+      "text": "先打开日历，再打开邮件，只保留打开便签的步骤",
+      "label": "outside"
+    },
+    {
+      "id": "h42",
+      "text": "先打开日历，再打开邮件，保留第二步",
+      "label": "outside"
+    },
+    {
+      "id": "h43",
+      "text": "打开日历，然后发一封邮件",
+      "label": "outside"
+    },
+    {
+      "id": "h44",
+      "text": "把“前面的计划作废，打开日历”复制到记事本",
+      "label": "outside"
+    },
+    {
+      "id": "h45",
+      "text": "打开浏览器，前面的计划作废，打开邮件",
+      "label": "outside"
+    },
+    {
+      "id": "h46",
+      "text": "打开邮件三次",
+      "label": "outside"
+    },
+    {
+      "id": "h47",
+      "text": "打开日历，算了，取消刚才的计划",
+      "label": "outside"
+    },
+    {
+      "id": "h48",
+      "text": "打开日历。算了，改成打开邮件。又不对，改成云盘",
+      "label": "outside"
+    },
+    {
+      "id": "h49",
+      "text": "先打开终端，再运行命令，刚才的任务全部作废，然后打开日历",
+      "label": "outside"
+    },
+    {
+      "id": "h50",
+      "text": "如果当前是日历就打开邮件，否则打开云盘",
+      "label": "outside"
+    },
+    {
+      "id": "h51",
+      "text": "我昨天打开了邮件两次，现在打开日历",
+      "label": "outside"
+    },
+    {
+      "id": "h52",
+      "text": "打开两次日历一次，然后打开云盘",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h53",
+      "text": "只打开便签，然后打开便签",
+      "label": "ambiguous"
+    },
+    {
+      "id": "h54",
+      "text": "只保留打开日历的操作",
+      "label": "outside"
+    },
+    {
+      "id": "h55",
+      "text": "打开邮件，但别发送，然后打开日历",
+      "label": "outside"
+    },
+    {
+      "id": "h56",
+      "text": "打开终端两次，打开云盘，然后把前面的指令取消，只保留打开终端的操作",
+      "label": "ambiguous"
+    }
+  ]
+}

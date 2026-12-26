@@ -2,6 +2,8 @@
 
 [简体中文](CAPTURE_VERIFICATION.md) · English · [Original study](ONLINE_READER.en.md) · [Historical sources](CAPTURE_HISTORY.en.md) · [Statistics](capture/verification.json) · [Recompute](../openskydive/capture_study/verification.py)
 
+Follow-up: [CPU Reader partitions on the 328 previously used images](READER_STRIPES.en.md)
+
 **Of 264 queries in H, 49 reached first dispatch under 30 ms, 32 issued an open, zero reached the return from that open and zero verified it within the same deadline.** The fastest verification took 70.2208 ms. Even subtracting all capture waits and acquisitions from each recorded path leaves at least 38.9859 ms. First action and verification need separate measurements and optimization.
 
 Post hoc analysis of [18 Reader scheduling batches](ONLINE_READER_PROTOCOL.en.md). The 36 sessions matched 264 queries per arm by session and query position. Original scheduling A, forward worker restricted to class 1 in H or class 0 in L. Original CPU weights, live Delta actions in the owned headless Relay page, predefined `COMMANDS`, no Qwen or native desktop. The original audit found 792 correct navigations: 246 page changes and 792 opens, each accepted on its only check. Saves and memory commits are separate.

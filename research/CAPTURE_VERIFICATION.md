@@ -2,6 +2,8 @@
 
 简体中文 · [English](CAPTURE_VERIFICATION.en.md) · [原实验](ONLINE_READER.md) · [历史来源](CAPTURE_HISTORY.md) · [逐组统计](capture/verification.json) · [复算](../openskydive/capture_study/verification.py)
 
+后续：[用已消费的 328 张原图测量 CPU Reader 分块](READER_STRIPES.md)
+
 **H 在 264 次查询中有 49 次首派发低于 30 ms，32 次发出了打开指令，0 次等到打开返回，0 次验证接受。** 最快一次在 70.2208 ms 验证接受。按原轨迹逐条扣除全部截图等待和采集，剩余时间最短仍为 38.9859 ms。首动作和验证应继续分开优化、分开报告。
 
 这是对 [18 批 Reader 调度](ONLINE_READER_PROTOCOL.md)的事后分析。36 个会话，A 原调度、H 前向工作线程限类别 1、L 限类别 0，各 264 次查询，同一会话与查询位置配对。原 CPU 权重、Delta 实际操作、自有无头 Relay、预定义 `COMMANDS`，无 Qwen 或原生桌面。沿用原审计：792 次导航均正确，共 246 次翻页、792 次打开，每个动作只有一次检查且均接受。保存及记忆写入不属于导航验证。

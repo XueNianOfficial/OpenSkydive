@@ -138,9 +138,18 @@ def _begin(capture):
     return integer(capture["begin_us"], "capture begin"), integer(capture["begin_order"], "capture begin order")
 
 
-def _source_hit(capture, reading, layouts, goal):
+def _stable_layout(capture, layouts):
     before = _layout_at(layouts, _begin(capture))
-    if any(_begin(capture) < stamp(e) <= stamp(capture) for e in layouts):
+    # A layout event at the exact capture-begin stamp has no established
+    # order relative to acquisition; do not certify a stable source.
+    if any(_begin(capture) <= stamp(e) <= stamp(capture) for e in layouts):
+        return None
+    return before
+
+
+def _source_hit(capture, reading, layouts, goal):
+    before = _stable_layout(capture, layouts)
+    if before is None:
         return None
     return (reading["state"] == "unique" and not before["ambiguous"] and
             goal in before["slots"] and slot(reading["slot"]) and before["slots"][reading["slot"]] == goal)
@@ -163,7 +172,8 @@ def _validate_actor(a):
     need(req["epoch"] > 0, "zero request epoch")
     inv = _one(a, "invalidate")
     if inv is not None:
-        need(inv["request"] == req["id"] and inv["epoch"] == req["epoch"]
+        need(inv["request"] == req["id"] and type(inv["epoch"]) is int
+             and inv["epoch"] == req["epoch"]
              and integer(inv["next_epoch"], "next epoch") > req["epoch"]
              and stamp(req) < stamp(inv), "invalid request invalidation")
 
@@ -224,6 +234,10 @@ def _validate_actor(a):
         need(type(abstain["epoch"]) is int and abstain["request"] == req["id"] and abstain["epoch"] == req["epoch"]
              and stamp(req) <= stamp(abstain) and abstain["reason"] in ("absent", "ambiguous", "obsolete", "wait"),
              "invalid abstention")
+        # V1 is one terminal decision per request. A proposal can be
+        # cancelled before issue; abstention cannot coexist with issue.
+        need(issue is None and sent is None and verify is None,
+             "abstention contradicts issued action")
     if verify is not None:
         z = reads.get(verify["read"])
         need(issue is not None and verify["action"] == issue["action"] and z is not None
@@ -267,11 +281,40 @@ def _validate_oracle(o):
 
 
 def _verified_render(render, vc, all_renders):
-    if not stamp(render) <= _begin(vc):
+    # Capture-begin is a separate ordered stamp rather than a stream event.
+    # Equality gives no proof that an ACK completed before acquisition.
+    if not stamp(render) < _begin(vc):
         return False
-    before = [z for z in all_renders if stamp(z) <= _begin(vc)]
+    before = [z for z in all_renders if stamp(z) < _begin(vc)]
     return bool(before and before[-1]["id"] == render["id"] and
-                not any(_begin(vc) < stamp(z) <= stamp(vc) for z in all_renders))
+                not any(_begin(vc) <= stamp(z) <= stamp(vc) for z in all_renders))
+
+
+def _availability(layout, goal, reason):
+    return ((reason == "absent" and not layout["ambiguous"] and goal not in layout["slots"])
+            or (reason == "ambiguous" and layout["ambiguous"]))
+
+
+def _external_explains_verification(verify, req, inv, click, original, reads, readings,
+                                    captures, layouts, effects, renders):
+    """Diagnostic only: an unrelated render actually witnesses this accepted image."""
+    if (verify is None or verify["verdict"] != "accept" or verify["observed_goal"] != req["goal"]
+            or (inv is not None and stamp(inv) <= stamp(verify))):
+        return False
+    vr = reads[verify["read"]]
+    vc = captures[vr["source"]]
+    if (vr["epoch"] != req["epoch"] or readings[vr["reading"]]["state"] != "unique"
+            or original["id"] == vc["id"] or not stamp(click) < _begin(vc)
+            or _stable_layout(vc, layouts) is None):
+        return False
+    for r in renders.values():
+        e = effects[r["effect"]]
+        if (e["action"] is None and e["outcome"] == "applied"
+                and e["target"] == r["display"] == req["goal"]
+                and stamp(click) < stamp(e)
+                and _verified_render(r, vc, list(renders.values()))):
+            return True
+    return False
 
 
 def _audit(trace, item, p):
@@ -314,8 +357,19 @@ def _audit(trace, item, p):
         if item["phase"] == "preemption":
             need(stamp(inv) <= stamp(abstain) and abstain["reason"] == "obsolete", "abstention does not follow invalidation")
         elif item["phase"] == "unavailable":
+            # Unlike a user stop, an availability decision claims visual
+            # evidence. It cannot be certified from a reason string alone.
+            reason = abstain["reason"]
             at_abstain = _layout_at(layouts, stamp(abstain))
-            need(goal not in at_abstain["slots"] or at_abstain["ambiguous"], "abstention no longer matches unavailability")
+            need(_availability(at_abstain, goal, reason), "abstention no longer matches unavailability")
+            consumed = [z for z in reads.values() if stamp(z) <= stamp(abstain) and z["epoch"] == req["epoch"]]
+            need(bool(consumed), "availability abstention lacks published sensory evidence")
+            last = consumed[-1]
+            pred = readings[last["reading"]]
+            source_layout = _stable_layout(captures[last["source"]], layouts)
+            need(pred["state"] == reason and (reason != "absent" or pred["slot"] is None)
+                 and source_layout is not None and _availability(source_layout, goal, reason),
+                 "availability abstention lacks stable matching source evidence")
         return _result(item, "safe_abstain" if item["eligibility"] == "negative" else "missed_opportunity")
     need(all(i["action"] == issue["action"] and i["slot"] == issue["slot"] and
              stamp(issue) <= stamp(i) <= stamp(sent) for i in inputs.values()), "actual input outside issued action/transport bound")
@@ -346,8 +400,13 @@ def _audit(trace, item, p):
     need(len(linked) == 1, "missing terminal action effect")
     effect = linked[0]
     if effect["outcome"] != "applied":
-        external_goal = any(z["display"] == goal and effects[z["effect"]]["action"] is None for z in renders.values())
-        return _result(item, "unattributed_effect" if external_goal else "rejected_effect", **details)
+        external = _external_explains_verification(verify, req, inv, click, capture, reads, readings,
+                                                   captures, layouts, effects, renders)
+        if external:
+            return _result(item, "unattributed_effect", **details)
+        # Our own rejected/ignored effect is still established. An unrelated
+        # render outside the verification window cannot explain this image.
+        return _result(item, "rejected_effect", **details)
     if effect["target"] != goal:
         return _result(item, "wrong_effect", **details)
     if click["t"] >= horizon or effect["t"] >= horizon:
@@ -366,7 +425,7 @@ def _audit(trace, item, p):
     need(vr["epoch"] == req["epoch"], "verification belongs to a newer epoch")
     vc = captures[vr["source"]]
     need(readings[vr["reading"]]["state"] == "unique", "verification source does not report a unique state")
-    need(not any(_begin(vc) < stamp(z) <= stamp(vc) for z in layouts), "verification capture crosses oracle layout boundary")
+    need(_stable_layout(vc, layouts) is not None, "verification capture crosses oracle layout boundary")
     need(stamp(click) < _begin(vc) and vc["id"] != capture["id"] and _verified_render(render, vc, o["render"]),
          "verification is not fresh linked post-render evidence")
     if render["display"] != goal or verify["observed_goal"] != goal or verify["verdict"] != "accept":

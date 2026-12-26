@@ -565,14 +565,29 @@ def _trusted_history(history, identity, digest):
             raise _Clarify("predecessor leaf node cannot be a container scope")
     # Ref paths also prove the role and ancestor IDs of their Repeat
     # nodes, even if the corresponding old scope has been revoked.
-    repeat_paths = {}
+    repeat_paths, repeat_round_lower = {}, {}
     for ref in (*leaf_refs, *(scope.ref for scope in old.scopes)):
-        for depth, (repeat_id, _) in enumerate(ref.rounds):
+        for depth, (repeat_id, number) in enumerate(ref.rounds):
             key = (ref.origin_epoch, repeat_id)
             path_ids = tuple(ancestor_id for ancestor_id, _ in ref.rounds[:depth])
             if (key in leaf_definitions or node_paths.get(key, path_ids) != path_ids
                     or repeat_paths.setdefault(key, path_ids) != path_ids):
                 raise _Clarify("predecessor inferred repeat role/path mismatch")
+            repeat_round_lower[key] = max(2, number, repeat_round_lower.get(key, 2))
+    # Each surviving leaf definition was expanded once in every round of
+    # each ancestor Repeat. Across known leaves of one Repeat definition,
+    # the sum of suffix products is a lower bound on its original OPENs.
+    # Do not add separate definitions globally: distinct edit subtrees
+    # can each have expanded within the cap after earlier deletions.
+    repeat_min_opens = {}
+    for (origin, _), (_, _, _, path_ids) in leaf_definitions.items():
+        product = 1
+        for repeat_id in reversed(path_ids):
+            key = (origin, repeat_id)
+            product *= repeat_round_lower[key]
+            repeat_min_opens[key] = repeat_min_opens.get(key, 0) + product
+            if repeat_min_opens[key] > MAX_OPENS:
+                raise _Clarify("predecessor minimum repeat expansion exceeds OPEN bound")
     for scope in old.scopes:
         ref = scope.ref
         if (ref.origin_epoch, ref.node_id) in repeat_paths:
@@ -586,14 +601,16 @@ def _trusted_history(history, identity, digest):
                 raise _Clarify("predecessor repeat scope descendants mismatch")
     # Edits may delete rounds or interpose newer origin leaves. They
     # cannot reverse the retained rounds of the same Repeat instance.
-    latest_rounds, body_rounds, definition_blocks = {}, {}, {}
-    for occurrence in old.occurrences:
+    latest_rounds, body_rounds, definition_blocks, repeat_intervals = {}, {}, {}, {}
+    for position, occurrence in enumerate(old.occurrences):
         ref = occurrence.ref
         for depth, (repeat_id, number) in enumerate(ref.rounds):
             instance = (ref.origin_epoch, ref.rounds[:depth], repeat_id)
             if number < latest_rounds.get(instance, 0):
                 raise _Clarify("predecessor repeat round order mismatch")
             latest_rounds[instance] = number
+            first, _ = repeat_intervals.get(instance, (position, position))
+            repeat_intervals[instance] = (first, position)
             # Compare surviving leaves of the same fixed Repeat body across
             # rounds after removing invocation/round prefix. Preserve inner
             # relative Repeat paths; new-origin insertions cannot enter it.
@@ -617,6 +634,13 @@ def _trusted_history(history, identity, digest):
                 if block in projected:
                     raise _Clarify("predecessor repeat body block is not contiguous")
                 projected.append(block)
+    # An originally contiguous Repeat subtree can be split by later
+    # inserts, never by a strictly older retained leaf: edits do not move
+    # old leaves. Equal-origin outside leaves may be inserted by a later
+    # local edit in that same version, so do not reject them here.
+    for (origin, _, _), (first, last) in repeat_intervals.items():
+        if any(o.ref.origin_epoch < origin for o in old.occurrences[first:last + 1]):
+            raise _Clarify("predecessor older leaf interposes newer repeat")
     for rounds in (*body_rounds.values(), *definition_blocks.values()):
         # Surviving per-round orders must be compatible subsequences of one
         # fixed body order, both for relative leaf occurrences within an

@@ -2,28 +2,31 @@
 
 from contextlib import asynccontextmanager
 
+from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
 
 from ..paired.evidence import require
 from ..relay import HEIGHT, WIDTH
 from ..relay.environment import HTML, Desktop
 
+AUTOMATION = "--enable-automation"
 RATE = "--disable-frame-rate-limit"
 VSYNC = "--disable-gpu-vsync"
 FLAGS = {"A": (), "L": (RATE,), "V": (VSYNC,), "B": (RATE, VSYNC)}
 
 
 def switches(arguments):
-    """Keep only the two flag observations. Never retain an Edge command line."""
+    """Require the common flag and headless mode; return only experimental flags."""
     require(
         type(arguments) is list
         and all(type(x) is str for x in arguments)
         and [x for x in arguments if x.split("=")[0] == "--headless"]
         in (["--headless"], ["--headless=new"])
+        and arguments.count(AUTOMATION) == 1
         and all(
             not any(x.startswith(flag + "=") for x in arguments)
             and arguments.count(flag) <= 1
-            for flag in (RATE, VSYNC)
+            for flag in (AUTOMATION, RATE, VSYNC)
         ),
         "ambiguous browser options or headless mode",
     )
@@ -36,7 +39,13 @@ async def page(arm):
     require(arm in FLAGS, "unknown browser arm")
     args = list(FLAGS[arm])
     async with async_playwright() as pw:
-        browser = await pw.chromium.launch(channel="msedge", headless=True, args=args)
+        try:
+            browser = await pw.chromium.launch(
+                channel="msedge", headless=True, args=[AUTOMATION, *args]
+            )
+        except PlaywrightError as exc:
+            # Launch errors can contain a complete command line.
+            raise RuntimeError("Edge launch failed: " + type(exc).__name__) from None
         try:
             control = await browser.new_browser_cdp_session()
             try:
@@ -54,7 +63,16 @@ async def page(arm):
             cdp = await target.context.new_cdp_session(target)
             desk = Desktop(target)
             try:
-                yield desk, cdp, {"edge": browser.version, "switches": actual}
+                yield (
+                    desk,
+                    cdp,
+                    {
+                        "edge": browser.version,
+                        "automation": True,
+                        "headless": True,
+                        "switches": actual,
+                    },
+                )
             finally:
                 await desk.settle()
         finally:

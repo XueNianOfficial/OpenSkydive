@@ -11,9 +11,9 @@ import cv2
 import numpy as np
 import pytest
 
-from openskydive.capture_study import breakdown, probe
+from openskydive.capture_study import breakdown, page, probe
 from openskydive.capture_study.instrument import CLOCKS, TimedGrab
-from openskydive.capture_study.page import FLAGS, RATE, VSYNC, switches
+from openskydive.capture_study.page import AUTOMATION, FLAGS, RATE, VSYNC, switches
 from openskydive.paired.evidence import load
 from openskydive.paired.exposure import stamp_ns
 from openskydive.paired.record import BrowserLatest, Journal
@@ -147,7 +147,13 @@ def test_design_balances_browser_order_and_counterbalances_static_controls():
 @pytest.mark.parametrize("headless", ["--headless", "--headless=new"])
 def test_options_emit_only_the_two_named_switches(headless):
     for flags in FLAGS.values():
-        args = ["private", "--user-data-dir=secret", headless, *reversed(flags)]
+        args = [
+            "private",
+            "--user-data-dir=secret",
+            headless,
+            AUTOMATION,
+            *reversed(flags),
+        ]
         assert switches(args) == list(flags)
 
 
@@ -155,16 +161,60 @@ def test_options_emit_only_the_two_named_switches(headless):
     "args",
     [
         [],
-        [RATE],
-        ["--headless=false"],
-        ["--headless", VSYNC, VSYNC],
-        ["--headless", RATE + "=false"],
-        ["--headless", 1],
+        [AUTOMATION, RATE],
+        ["--headless"],
+        ["--headless", AUTOMATION, AUTOMATION],
+        ["--headless", AUTOMATION, AUTOMATION + "=false"],
+        ["--headless=false", AUTOMATION],
+        ["--headless", AUTOMATION, VSYNC, VSYNC],
+        ["--headless", AUTOMATION, RATE + "=false"],
+        ["--headless", AUTOMATION, 1],
     ],
 )
 def test_reject_unclear_options(args):
     with pytest.raises(ValueError):
         switches(args)
+
+
+def test_automation_check_precedes_page_creation_and_keeps_no_command_line(monkeypatch):
+    from unittest.mock import AsyncMock, MagicMock
+
+    async def check(arm, actual, valid):
+        launch = AsyncMock()
+        browser = launch.return_value
+        browser.version = "test"
+        control = browser.new_browser_cdp_session.return_value
+        control.send.return_value = {"arguments": ["secret", "--headless", *actual]}
+        pw = MagicMock()
+        pw.__aenter__.return_value = SimpleNamespace(
+            chromium=SimpleNamespace(launch=launch)
+        )
+        monkeypatch.setattr(page, "async_playwright", lambda: pw)
+        if valid:
+            async with page.page(arm) as (_, _, info):
+                assert info == {
+                    "edge": "test",
+                    "automation": True,
+                    "headless": True,
+                    "switches": list(FLAGS[arm]),
+                }
+                control.detach.assert_awaited_once()
+        else:
+            with pytest.raises(ValueError):
+                async with page.page(arm):
+                    pytest.fail("unverified browser")
+            browser.new_page.assert_not_called()
+        launch.assert_awaited_once_with(
+            channel="msedge", headless=True, args=[AUTOMATION, *FLAGS[arm]]
+        )
+        control.send.assert_awaited_once_with("Browser.getBrowserCommandLine")
+        control.detach.assert_awaited_once()
+        browser.close.assert_awaited_once()
+
+    for arm, extra in FLAGS.items():
+        asyncio.run(check(arm, [AUTOMATION, *extra], True))
+        asyncio.run(check(arm, extra, False))
+    asyncio.run(check("B", [AUTOMATION, RATE], False))
 
 
 def test_exact_stage_split_and_untimed_controls():

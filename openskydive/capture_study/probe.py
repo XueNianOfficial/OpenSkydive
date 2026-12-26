@@ -1,4 +1,4 @@
-"""snap01: finite, no-model development measurements on our headless page only."""
+"""snap02: finite, no-model development measurements on our headless page only."""
 
 import argparse
 import asyncio
@@ -24,11 +24,18 @@ from ..transient.consumption_plan import imported, inventory
 from ..transient.consumption_run import settings, stimulate
 from .breakdown import durations
 from .instrument import OPTIONS, TimedGrab
-from .page import page
+from .page import AUTOMATION, FLAGS, page
 
-NAME = "snap01"
-BASE = "2409cd88290537c1ba2627893971e497ffa3dc5a"
-FROZEN = "63981d38348d2b4895208485601b9b2e36b36814e6cb6dde42f80300df47c41c"
+NAME = "snap02"
+BASE = "f45a8925eac281c993f1d0f9dae61a5607167b9e"
+FROZEN = "40358bffa4cea5b644dabaaf47cefda98589aeecdaceef701de12aa0c66903ec"
+PLAN = {
+    "research/CAPTURE_PROBE_PLAN.md": "e32b6ed4ab4b9843df8232d0d60136310297ebc606ac4bdb46da4f2f905ce09b",
+    "research/CAPTURE_PROBE_PLAN.en.md": "4045e0c584f0bec20d6eca882ff8aa8bdfcae959faeee21b10a9985a57d6265b",
+    "research/CAPTURE_PROBE_RETRY.md": "439c4bcd801e50e1f6fd7c7e3701eb1b86695c0d08a92fc141754ea366207227",
+    "research/CAPTURE_PROBE_RETRY.en.md": "9c3b0e73ab1393f255ca3d064c21f8ef298d46d0edad9298a157cad7fb42c6c4",
+    "research/capture/snap01.failure.json": "b35dc734ac8602ecf2114acad1b98010d088a6d179dd127770b934f814c76798",
+}
 ORDER = "ALVBBVLA"
 BOUND = 256
 
@@ -72,23 +79,24 @@ def cpu_only():
 def preflight():
     cpu_only()
     revision, files = head(), inventory()
-    new = {
-        f"openskydive/capture_study/{m}.py"
-        for m in ("instrument", "page", "probe", "breakdown")
-    }
+    new = {f"openskydive/capture_study/{m}.py" for m in ("page", "probe")}
     base = {k: v for k, v in files.items() if k not in new}
     require(
         new <= files.keys()
         and fingerprint(base) == FROZEN
+        and git_digests(revision, PLAN) == git_digests(BASE, PLAN) == PLAN
         and git_digests(BASE, base) == base
         and git_digests(revision, files) == files
         and set(imported()) <= files.keys(),
-        "unexpected sources for snap01",
+        "unexpected sources for snap02",
     )
     return {
         "name": NAME,
         "scope": "development_headless_relay_no_models_no_inputs",
         "revision": revision,
+        "plan": PLAN,
+        "common": AUTOMATION,
+        "requested": {k: list(v) for k, v in FLAGS.items()},
         "sources": fingerprint(files),
         "python": platform.python_version(),
         "playwright": version("playwright"),
@@ -228,6 +236,7 @@ async def run():
     started = now()
     initial = datetime.now(UTC).isoformat()
     board = Board()
+    active_ms = None
     try:
         with board:
             admitted = await admit(board, started)
@@ -235,7 +244,10 @@ async def run():
                 folder / "admitted.json",
                 {"time": datetime.now(UTC).isoformat(), "at": admitted},
             )
+            active = now()
             await collect(folder, board, checks)
+            active_ms = round((now() - active) * 1000, 6)
+            require(active_ms <= 55000, "active time exceeded")
         require(config == preflight(), "runtime changed")
     finally:
         write(
@@ -244,6 +256,7 @@ async def run():
                 "start": initial,
                 "end": datetime.now(UTC).isoformat(),
                 "checks": checks,
+                "active_ms": active_ms,
                 "samples": [
                     [round(t - started, 9), *values] for t, *values in board.samples
                 ],

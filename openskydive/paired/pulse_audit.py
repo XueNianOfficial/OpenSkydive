@@ -123,10 +123,23 @@ def verify_pulse_design(manifest):
     require(
         type(enabled) is bool
         and all(type(item.get("publication_audit", False)) is bool for item in order)
-        and order == pulse_order(order[0].get("timer"), publication_audit=enabled),
+        and order == pulse_order(
+            order[0].get("timer"), publication_audit=enabled,
+            publication_schema=order[0].get("publication_schema")
+        ),
         "incomplete, mixed or reordered pulse suite",
     )
     return order
+
+
+def verify_publication_design_row(row, item):
+    for key in ("publication_audit", "publication_schema"):
+        require(
+            (key in row) == (key in item)
+            and type(row.get(key)) is type(item.get(key))
+            and row.get(key) == item.get(key),
+            "publication evidence differs from manifest",
+        )
 
 
 def read_pulses(folder):
@@ -141,6 +154,7 @@ def read_pulses(folder):
         require(re.fullmatch(r"p\d+-(paced|priority)", item["run"]), "bad run id")
         row = load(folder / (item["run"] + ".json"))
         require(all(row[k] == v for k, v in item.items()), "wrong pulse record")
+        verify_publication_design_row(row, item)
         centers, _, tile, templates = materials(row["seed"])
         require([list(c) for c in centers] == row["expected_centers"], "wrong stimulus")
         states = {}

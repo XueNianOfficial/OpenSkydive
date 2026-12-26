@@ -3,6 +3,10 @@
 import math
 from decimal import Decimal
 
+PUBLICATION_SCHEMA = "openskydive.paired-publication.v2"
+_TERMINAL_REASONS = {"closing", "stale_generation", "producer_stopped",
+                     "producer_cancelled", "producer_fault"}
+
 
 def _check(ok, message):
     if not ok:
@@ -16,17 +20,24 @@ def _time(value):
 
 
 def verify_publications(row):
-    """Bind exactly one explicit publication per reading when prospectively enabled.
+    """Bind one disposition per completed reading when prospectively enabled.
 
-    The producer uses the same Journal clock for publication, capture and reads.
-    This verifies their consistency, not independent clock calibration or pixels.
-    Legacy archives without the opt-in flag remain unchanged.
+    Legacy flag-only archives retain their original published-only shape. The
+    v2 schema additionally permits the last completed reading to be explicitly
+    unpublished at producer termination. Neither an unpublished result nor an
+    incomplete/ambiguous audit is evidence of actual visibility or readiness.
     """
     enabled = row.get("publication_audit", False)
     _check(type(enabled) is bool, "invalid publication opt-in")
     if not enabled:
-        _check("publications" not in row, "unannounced publication evidence")
+        _check(not any(k in row for k in ("publications", "publication_schema", "publication_audit_error")),
+               "unannounced publication evidence")
         return None
+    _check("publication_audit_error" not in row, "publication instrumentation outcome unknown")
+    version = row.get("publication_schema")
+    _check(("publication_schema" not in row) or version == PUBLICATION_SCHEMA,
+           "unknown publication schema")
+    v2 = version == PUBLICATION_SCHEMA
     pubs = row.get("publications")
     readings = row["readings"]
     captures = row["captures"]
@@ -45,9 +56,29 @@ def verify_publications(row):
     previous_generation = 0
     closing_seen = False
     for i, (pub, reading) in enumerate(zip(pubs, readings, strict=True)):
-        _check(type(pub) is dict and set(pub) == {
-            "seq", "source", "generation", "fresh_generation", "closing", "published_at"
-        }, "invalid publication fields")
+        _check(type(pub) is dict, "invalid publication fields")
+        status = pub.get("status") if v2 else "published"
+        fields = {"seq", "source", "generation", "fresh_generation", "closing"}
+        if v2:
+            fields.add("status")
+        if status == "published":
+            fields.add("published_at")
+        elif v2 and status == "terminal_unpublished":
+            fields.update(("terminal_at", "terminal_reason"))
+        else:
+            raise ValueError("invalid publication disposition")
+        _check(set(pub) == fields, "invalid publication fields")
+        terminal = status == "terminal_unpublished"
+        if terminal:
+            reason = pub["terminal_reason"]
+            _check(i + 1 == len(readings) and type(reason) is str and reason in _TERMINAL_REASONS,
+                   "unpublished result is not a terminal reading")
+            _check((reason != "closing" or pub["closing"] is True)
+                   and (reason != "stale_generation" or
+                        (pub["closing"] is False and pub["generation"] != pub["fresh_generation"]))
+                   and (reason != "producer_stopped" or
+                        (pub["closing"] is False and pub["generation"] == pub["fresh_generation"])),
+                   "unpublished terminal reason conflicts with disposition")
         seq, source = pub["seq"], pub["source"]
         generation, current = pub["generation"], pub["fresh_generation"]
         _check(type(seq) is int and type(source) is int and 0 < source <= seq
@@ -66,13 +97,15 @@ def verify_publications(row):
                and _time(by_capture[source]["start"]) == _time(reading["source_start"]),
                "publication rebinds original source")
         if reading["reason"] == "cache":
-            _check(source < seq, "cached publication masquerades as fresh")
+            _check(source < seq and source in result and
+                   result[source].get("status", "published") == "published",
+                   "cache source was not published")
         else:
             _check(source == seq, "fresh publication source mismatch")
-        at = _time(pub["published_at"])
+        at = _time(pub["terminal_at"] if terminal else pub["published_at"])
         _check(previous_at <= at and _time(by_capture[source]["end"]) <= _time(reading["end"]) <= at,
-               "publication precedes completion or prior publication")
-        if i + 1 < len(readings):
+               "publication/disposition precedes completion or prior publication")
+        if not terminal and i + 1 < len(readings):
             _check(at <= _time(readings[i+1]["entry"]), "publication follows next encode entry")
         result[seq] = pub
         previous_at, previous_seq = at, seq
@@ -83,7 +116,8 @@ def verify_publications(row):
         _check(type(consumed["seq"]) is type(consumed["source"]) is type(consumed["generation"]) is int,
                "non-integral consumer identity")
         pub = result.get(consumed["seq"])
-        _check(pub is not None and not pub["closing"]
+        _check(pub is not None and pub.get("status", "published") == "published"
+               and not pub["closing"]
                and pub["generation"] == pub["fresh_generation"] == consumed["generation"]
                and pub["source"] == consumed["source"]
                and pub["published_at"] <= _time(consumed["end"]),
@@ -101,6 +135,8 @@ def published_before(readings, publications, right):
     edge = Decimal(str(_time(right)))
     for reading in readings:
         pub = publications[reading["seq"]]
+        if pub.get("status", "published") != "published":
+            continue
         stamp = Decimal(str(_time(pub["published_at"])))
         if (not pub["closing"] and pub["generation"] == pub["fresh_generation"]
                 and stamp + Decimal("0.000001") < edge):

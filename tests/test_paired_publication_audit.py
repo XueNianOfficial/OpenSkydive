@@ -7,10 +7,11 @@ import numpy as np
 import pytest
 import torch
 
+from openskydive.duplex.streams import DuplexEyes
 from openskydive.paired.bridge import PublicationScheduledEyes, ScheduledEyes, components
-from openskydive.paired.publication_audit import published_before, verify_publications
+from openskydive.paired.publication_audit import PUBLICATION_SCHEMA, published_before, verify_publications
 from openskydive.paired.pulse import COMMAND, pulse_order
-from openskydive.paired.pulse_audit import per_arm, recheck, verify_pulse_design
+from openskydive.paired.pulse_audit import (per_arm, recheck, verify_publication_design_row, verify_pulse_design)
 from openskydive.paired.record import BrowserLatest, Journal, Prediction
 
 
@@ -20,10 +21,13 @@ class FakeVision:
 
 
 def journal_row(journal):
-    return {"publication_audit": True, "publications": journal.publications,
-            "readings": journal.readings, "reads": journal.reads,
-            "captures": [{"seq": f.seq, "start": journal.at(f.start), "end": journal.at(f.end)}
-                         for f in journal.frames]}
+    row = {"publication_audit": True, "publication_schema": journal.publication_schema,
+           "publications": journal.publications, "readings": journal.readings, "reads": journal.reads,
+           "captures": [{"seq": f.seq, "start": journal.at(f.start), "end": journal.at(f.end)}
+                        for f in journal.frames]}
+    if hasattr(journal, "publication_audit_error"):
+        row["publication_audit_error"] = journal.publication_audit_error
+    return row
 
 
 @pytest.mark.parametrize("mode", ["paced", "priority"])
@@ -43,12 +47,14 @@ def test_actual_opt_in_producer_after_signal_and_cache_source(mode):
                 obs = await eyes.get(0)
                 first = journal.publications[0]
                 assert eyes.signal.is_set() and eyes.latest is obs
+                assert first["status"] == "published"
                 assert first["seq"] == first["source"] == obs.frame.seq == 1
                 assert journal.readings[0]["end"] <= first["published_at"] <= journal.reads[0]["end"]
                 frames.put_nowait(image.copy())
                 while len(journal.publications) < 2:
                     await asyncio.sleep(0)
                 assert journal.readings[1]["reason"] == "cache"
+                assert journal.publications[1]["status"] == "published"
                 assert journal.publications[1]["seq"] == 2 and journal.publications[1]["source"] == 1
                 assert verify_publications(journal_row(journal)) is not None
             # Closing wakeups cannot introduce fabricated observation records.
@@ -58,7 +64,7 @@ def test_actual_opt_in_producer_after_signal_and_cache_source(mode):
     asyncio.run(asyncio.wait_for(exercise(), 5))
 
 
-def test_inflight_encoder_drains_and_closing_publication_not_consumable():
+def exercise_inflight_close(expect_terminal):
     entered, release = threading.Event(), threading.Event()
 
     class BlockingVision(FakeVision):
@@ -93,8 +99,17 @@ def test_inflight_encoder_drains_and_closing_publication_not_consumable():
                 release.set()
                 await closing
                 assert len(journal.publications) == 2 and journal.publications[1]["closing"]
+                tail = journal.publications[1]
                 pubs = verify_publications(journal_row(journal))
-                assert published_before([journal.readings[1]], pubs, pubs[2]["published_at"]+1) is None
+                if expect_terminal:
+                    assert eyes.latest.frame.seq == 1
+                    assert tail["status"] == "terminal_unpublished" and tail["terminal_reason"] == "closing"
+                    assert "published_at" not in tail and tail["terminal_at"] >= journal.readings[1]["end"]
+                    edge = tail["terminal_at"] + 1
+                else:
+                    assert tail["status"] == "published" and eyes.latest.frame.seq == 2
+                    edge = tail["published_at"] + 1
+                assert published_before([journal.readings[1]], pubs, edge) is None
             finally:
                 release.set()
                 if not eyes.closing:
@@ -102,6 +117,32 @@ def test_inflight_encoder_drains_and_closing_publication_not_consumable():
                 frames.put_nowait(image.copy())
 
     asyncio.run(asyncio.wait_for(exercise(), 5))
+
+
+def test_inflight_encoder_drains_and_closing_publication_not_consumable():
+    # Current base really assigns the drained observation despite closing.
+    # The audit must represent that historical behavior, but never count it.
+    exercise_inflight_close(False)
+
+
+def test_parent_drop_on_close_is_terminal_not_a_publication(monkeypatch):
+    # Minimal deterministic parent-policy seam reproduces a closing discard
+    # *after* actual Completed Reader and Instrumented.encode return.
+    async def drop_policy(eyes):
+        try:
+            for _ in range(2):
+                frame = await eyes.feed.get(seq=eyes.seq)
+                eyes.seq = frame.seq
+                obs = await eyes.encode(frame)
+                if eyes.closing:
+                    return
+                eyes.latest = obs
+                eyes.signal.set()
+        finally:
+            eyes.signal.set()
+
+    monkeypatch.setattr(DuplexEyes, "produce", drop_policy)
+    exercise_inflight_close(True)
 
 
 def test_actual_encoder_fault_wakeup_never_fabricates_publication():
@@ -214,10 +255,17 @@ def test_design_prospectively_opt_in_and_old_order_identical():
     new = pulse_order("wall", publication_audit=True)
     assert len(old) == len(new) == 24
     assert all("publication_audit" not in x for x in old)
-    assert all(x["publication_audit"] is True for x in new)
-    assert [{k:v for k,v in x.items() if k != "publication_audit"} for x in new] == old
+    assert all(x["publication_audit"] is True and x["publication_schema"] == PUBLICATION_SCHEMA
+               for x in new)
+    assert [{k:v for k,v in x.items() if k not in ("publication_audit", "publication_schema")}
+            for x in new] == old
+    v1 = pulse_order("wall", publication_audit=True, publication_schema=None)
+    assert all(x["publication_audit"] is True and "publication_schema" not in x for x in v1)
     assert verify_pulse_design({"suite": "passive-pulse", "order": old}) == old
+    assert verify_pulse_design({"suite": "passive-pulse", "order": v1}) == v1
     assert verify_pulse_design({"suite": "passive-pulse", "order": new}) == new
+    with pytest.raises(ValueError, match="manifest"):
+        verify_publication_design_row(new[0], v1[0])
     new[1]["publication_audit"] = 1
     with pytest.raises(ValueError):
         verify_pulse_design({"suite": "passive-pulse", "order": new})
@@ -288,3 +336,155 @@ def test_optional_aggregate_is_additive_and_no_mixed_evidence():
     details[0].pop("strict_published")
     with pytest.raises(ValueError, match="mixed"):
         per_arm(rows, details)
+
+
+def terminal_fixture():
+    row = minimal()
+    row["publication_schema"] = PUBLICATION_SCHEMA
+    for pub in row["publications"]:
+        pub["status"] = "published"
+    tail = row["publications"][-1]
+    tail["terminal_at"] = tail.pop("published_at")
+    tail.update(status="terminal_unpublished", terminal_reason="closing", closing=True)
+    return row
+
+
+def test_v2_terminal_unpublished_not_a_ready_hit_and_v1_preserved():
+    row = terminal_fixture()
+    verified = verify_publications(row)
+    assert verified[2]["source"] == 1 and "published_at" not in verified[2]
+    assert published_before([row["readings"][1]], verified, 20) is None
+    assert published_before([row["readings"][0]], verified, 20) == 1
+    assert verify_publications(minimal())[2]["published_at"] == 9
+
+
+@pytest.mark.parametrize("mutation", [
+    lambda d:d.pop("publication_schema"),
+    lambda d:d.update(publication_schema=None),
+    lambda d:d.update(publication_schema="made-up"),
+    lambda d:d["publications"][-1].update(published_at=9),
+    lambda d:d["publications"][-1].pop("terminal_at"),
+    lambda d:d["publications"][-1].update(terminal_at=7.9),
+    lambda d:d["publications"][-1].update(closing=False),
+    lambda d:d["publications"][-1].update(terminal_reason="stale_generation"),
+    lambda d:d["publications"][-1].update(terminal_reason="producer_stopped"),
+    lambda d:d["publications"][-1].update(terminal_reason="inferred"),
+    lambda d:d["publications"][-1].update(source=2),
+    lambda d:d["publications"][-1].update(generation=1),
+    lambda d:d["reads"].append({"seq":2,"source":1,"generation":0,"end":10}),
+    lambda d:d["publications"][0].update(status="terminal_unpublished",terminal_at=5,terminal_reason="producer_fault"),
+    lambda d:d.update(publication_audit_error="signal outcome unknown"),
+])
+def test_unpublished_tamper_and_consumer_rejected(mutation):
+    row = terminal_fixture()
+    mutation(row)
+    with pytest.raises(ValueError):
+        verify_publications(row)
+
+
+def test_unpublished_tail_cannot_become_cache_source():
+    row = terminal_fixture()
+    earlier = row["publications"][0]
+    earlier.pop("published_at")
+    earlier.update(status="terminal_unpublished",terminal_at=5,terminal_reason="producer_fault")
+    with pytest.raises(ValueError, match="terminal reading"):
+        verify_publications(row)
+
+
+@pytest.mark.parametrize("reason", ["producer_fault","producer_cancelled","stale_generation","published_stale"])
+def test_disposition_after_completed_encode_on_fault_cancel_or_new_generation(monkeypatch, reason):
+    # A deterministic post-encode seam checks the wrapper's responsibility;
+    # it does not change production policy or simulate unfinished Reader work.
+    async def controlled(eyes):
+        try:
+            for i in range(2):
+                frame = await eyes.feed.get(seq=eyes.seq)
+                eyes.seq = frame.seq
+                obs = await eyes.encode(frame)
+                if i:
+                    if reason == "producer_fault":
+                        raise RuntimeError("post-encode fault")
+                    if reason == "producer_cancelled":
+                        raise asyncio.CancelledError
+                    eyes.request_fresh()
+                    if reason == "stale_generation":
+                        return
+                eyes.latest = obs
+                eyes.signal.set()
+        finally:
+            eyes.signal.set()
+
+    async def exercise():
+        frames = asyncio.Queue()
+        journal = Journal()
+        image = np.zeros((32,32,3),np.uint8)
+        async with BrowserLatest(frames.get,journal) as source:
+            _, eyes = components("paced", source, FakeVision(), journal, publication_audit=True)
+            await eyes.__aenter__()
+            frames.put_nowait(image)
+            await eyes.get(0)
+            frames.put_nowait(np.full_like(image,255))
+            await asyncio.wait([eyes.worker])
+            assert len(journal.readings) == len(journal.publications) == 2
+            last = journal.publications[-1]
+            pubs = verify_publications(journal_row(journal))
+            if reason == "published_stale":
+                assert last["status"] == "published" and eyes.latest.frame.seq == 2
+                assert last["generation"] < last["fresh_generation"]
+                assert published_before([journal.readings[1]],pubs,last["published_at"]+1) is None
+            else:
+                assert eyes.latest.frame.seq == 1 and last["status"] == "terminal_unpublished"
+                assert last["terminal_reason"] == reason and "published_at" not in last
+                assert published_before([journal.readings[1]],pubs,last["terminal_at"]+1) is None
+            if reason == "producer_fault":
+                with pytest.raises(RuntimeError, match="post-encode fault"):
+                    await eyes.__aexit__(None,None,None)
+            elif reason == "producer_cancelled":
+                with pytest.raises(asyncio.CancelledError):
+                    await eyes.__aexit__(None,None,None)
+            else:
+                await eyes.__aexit__(None,None,None)
+            frames.put_nowait(image.copy())
+
+    monkeypatch.setattr(DuplexEyes,"produce",controlled)
+    asyncio.run(asyncio.wait_for(exercise(),5))
+
+
+def test_recording_failure_after_actual_signal_is_unknown_not_unpublished(monkeypatch):
+    def fail_identity(*_):
+        raise RuntimeError("recording failed after actual signal")
+
+    async def exercise():
+        frames = asyncio.Queue()
+        journal = Journal()
+        image = np.zeros((32,32,3),np.uint8)
+        async with BrowserLatest(frames.get,journal) as source:
+            _,eyes = components("paced",source,FakeVision(),journal,publication_audit=True)
+            with pytest.raises(RuntimeError, match="recording failed"):
+                async with eyes:
+                    frames.put_nowait(image)
+                    await asyncio.wait([eyes.worker])
+                    assert eyes.latest.frame.seq == 1
+                    assert len(journal.readings)==1 and not journal.publications
+                    with pytest.raises(ValueError, match="outcome unknown"):
+                        verify_publications(journal_row(journal))
+            frames.put_nowait(image.copy())
+
+    monkeypatch.setattr(PublicationScheduledEyes,"_identity",fail_identity)
+    asyncio.run(asyncio.wait_for(exercise(),5))
+
+
+def test_terminal_unpublished_legacy_match_does_not_add_publication_hit():
+    row,states=pulse_row()
+    legacy = recheck(row,states)
+    row["publication_schema"]=PUBLICATION_SCHEMA
+    for pub in row["publications"]:
+        pub["status"]="published"
+    tail=row["publications"][-1]
+    tail.pop("published_at")
+    tail.update(status="terminal_unpublished",terminal_reason="closing",
+                terminal_at=row["readings"][-1]["end"]+0.5,closing=True)
+    events=recheck(row,states)
+    assert [e["strict"] for e in events]==[e["strict"] for e in legacy]
+    assert events[-1]["strict"]==8 and events[-1]["strict_published"] is None
+    assert events[-1]["visible_published"] is None

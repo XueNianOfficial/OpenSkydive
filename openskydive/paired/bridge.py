@@ -9,6 +9,7 @@ from ..relay import APPS
 from ..relay.runtime import MODES, Pipeline
 from ..relay.streams import Eyes, plan
 from .protocol import PROTOCOLS, SHARED, TRANSPORT, bind_and_publish
+from .publication_audit import PUBLICATION_SCHEMA
 from .record import Passive, RecordedQwen, RecordedVision
 
 ARMS = ("serial", "parallel", "paced", "priority")
@@ -142,20 +143,33 @@ class _PublicationSignal(asyncio.Event):
         self.owner = owner
 
     def set(self):
-        super().set()
+        try:
+            super().set()
+        except BaseException:
+            if self.owner._pending_publication is not None:
+                self.owner._publication_error("signal outcome unknown")
+            raise
         self.owner.stamp_publication()
 
 
 class PublicationScheduledEyes(ScheduledEyes):
-    """Opt-in pulse observation only; the scheduler and score are inherited unchanged."""
+    """Opt-in pulse observation; no decisions about which result to publish."""
 
     def __init__(self, *args, **kwargs):
         self._pending_publication = None
+        self._completed_unresolved = None
         super().__init__(*args, **kwargs)
         if hasattr(self.journal, "publications"):
             raise ValueError("publication journal cannot be reused")
+        self.journal.publication_schema = PUBLICATION_SCHEMA
         self.journal.publications = []
         self.signal = _PublicationSignal(self)
+
+    def _publication_error(self, message):
+        # A failed instrument is not evidence that the scheduler did or did
+        # not signal a result. Preserve the original exception and fail audit.
+        self.journal.publication_audit_error = message
+        self._pending_publication = None
 
     @property
     def latest(self):
@@ -164,32 +178,101 @@ class PublicationScheduledEyes(ScheduledEyes):
     @latest.setter
     def latest(self, obs):
         if self._pending_publication is not None:
+            self._publication_error("previous latest assignment lacks signal")
             raise RuntimeError("previous publication lacks signal")
+        if obs is not None and obs is not self._completed_unresolved:
+            self._publication_error("latest assignment lacks completed observation")
+            raise RuntimeError("latest assignment lacks completed observation")
         self._published_latest = obs
         self._pending_publication = obs
+
+    async def encode(self, *args, **kwargs):
+        if self._completed_unresolved is not None:
+            self._publication_error("multiple unresolved completed readings")
+            raise RuntimeError("previous completed reading lacks disposition")
+        obs = await super().encode(*args, **kwargs)
+        # Instrumented.encode has already appended the actual completed reading.
+        self._completed_unresolved = obs
+        return obs
+
+    def _identity(self, obs):
+        reading = self.journal.readings[-1]
+        if (reading["seq"], reading["source"], reading["generation"]) != (
+            obs.frame.seq, obs.source_seq, obs.generation
+        ) or len(self.journal.readings) != len(self.journal.publications) + 1:
+            raise RuntimeError("disposition does not match exactly one completed reading")
+        return {
+            "seq": obs.frame.seq,
+            "source": obs.source_seq,
+            "generation": obs.generation,
+            "fresh_generation": self._fresh_generation,
+            "closing": self.closing,
+        }
 
     def stamp_publication(self):
         obs = self._pending_publication
         if obs is None:
             # Shutdown and fault wakeups are not observation publications.
             return
-        published_at = self.journal.at()
-        reading = self.journal.readings[-1]
-        if (reading["seq"], reading["source"], reading["generation"]) != (
-            obs.frame.seq, obs.source_seq, obs.generation
-        ):
-            raise RuntimeError("publication does not match recorded reading")
-        self.journal.publications.append(
-            {
-                "seq": obs.frame.seq,
-                "source": obs.source_seq,
-                "generation": obs.generation,
-                "fresh_generation": self._fresh_generation,
-                "closing": self.closing,
-                "published_at": published_at,
-            }
-        )
+        # The actual event was set. If recording fails, do not pretend this
+        # was an unpublished result on the later producer-finally wakeup.
         self._pending_publication = None
+        try:
+            published_at = self.journal.at()
+            self.journal.publications.append(
+                {**self._identity(obs), "status": "published", "published_at": published_at}
+            )
+        except BaseException:
+            self._publication_error("publication signal observed; recording incomplete")
+            raise
+        self._completed_unresolved = None
+
+    def _record_terminal_unpublished(self, reason):
+        if hasattr(self.journal, "publication_audit_error"):
+            return
+        obs = self._completed_unresolved
+        if obs is None:
+            if len(self.journal.readings) != len(self.journal.publications):
+                raise RuntimeError("completed reading evidence missing disposition")
+            return
+        if self._pending_publication is not None:
+            raise RuntimeError("latest assignment without proven signal outcome")
+        if self.latest is obs:
+            raise RuntimeError("unresolved observation already assigned")
+        if reason == "producer_stopped":
+            if self.closing:
+                reason = "closing"
+            elif obs.generation != self._fresh_generation:
+                reason = "stale_generation"
+        receipt = self._identity(obs)
+        if any(read["seq"] == receipt["seq"] for read in self.journal.reads):
+            raise RuntimeError("unpublished observation already consumed")
+        self.journal.publications.append(
+            {**receipt, "status": "terminal_unpublished", "terminal_reason": reason,
+             "terminal_at": self.journal.at()}
+        )
+        self._completed_unresolved = None
+
+    async def produce(self):
+        reason = "producer_stopped"
+        try:
+            await super().produce()
+        except asyncio.CancelledError:
+            reason = "producer_cancelled"
+            raise
+        except BaseException:
+            reason = "producer_fault"
+            raise
+        finally:
+            # Only the completed, never assigned/signalled final observation
+            # may be marked terminal. Never assign latest or signal from here.
+            try:
+                self._record_terminal_unpublished(reason)
+            except BaseException:
+                self._publication_error("terminal disposition evidence incomplete")
+                if reason == "producer_stopped":
+                    raise
+                # Preserve the original cancellation or producer fault.
 
 
 def components(name, source, vision, journal, *, publication_audit=False):

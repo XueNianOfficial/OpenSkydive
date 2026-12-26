@@ -24,6 +24,7 @@ from ..studio.capture import browser_feed
 from .bridge import MeasuredPipeline, components
 from .evidence import write
 from .hardware import Board
+from .publication_audit import PUBLICATION_SCHEMA
 from .record import BrowserLatest, Journal
 from .run import Models, prepare
 
@@ -119,6 +120,8 @@ def measure(journal, windows, centers, tile, templates):
 
 async def observe(item, models, board, desk, cdp, folder):
     seed, arm = item["seed"], item["mode"]
+    if item.get("publication_audit", False) and item.get("publication_schema") != PUBLICATION_SCHEMA:
+        raise ValueError("new publication recordings require the prospectively declared v2 schema")
     centers, urls, tile, templates = materials(seed)
     await desk.reset(seed)
     j = Journal()
@@ -199,11 +202,11 @@ def summary(rows):
     }
 
 
-def pulse_order(timer, *, publication_audit=False):
+def pulse_order(timer, *, publication_audit=False, publication_schema=PUBLICATION_SCHEMA):
     """Keep the two timer conditions separate, including the initial legacy run."""
     if timer not in ("asyncio", "wall", None):
         raise ValueError("unknown timer")
-    if type(publication_audit) is not bool:
+    if type(publication_audit) is not bool or publication_schema not in (None, PUBLICATION_SCHEMA):
         raise ValueError("invalid publication audit")
     order = []
     for seed in SEEDS:
@@ -217,6 +220,8 @@ def pulse_order(timer, *, publication_audit=False):
                             "duration_ms": duration,
                             **({"timer": timer} if timer is not None else {}),
                             **({"publication_audit": True} if publication_audit else {}),
+                            **({"publication_schema": publication_schema}
+                               if publication_audit and publication_schema is not None else {}),
                             "mode": arm,
                         }
                     )

@@ -11,7 +11,9 @@ import json
 from . import ROOT
 from .audit import read_suite, report, require, verify_design, verify_trial
 from .evidence import digest, load, run_path, write
-from .pulse_audit import archived_pulses, read_pulses, verify_pulse_design
+from .pulse_audit import (
+    archived_pulses, read_pulses, verify_publication_design_row, verify_pulse_design,
+)
 
 ARCHIVE = ROOT / "research" / "paired"
 
@@ -66,7 +68,9 @@ def archived(name):
     for row, item in zip(rows, doc["order"], strict=True):
         require(all(row[k] == v for k, v in item.items()), "mixed trial identities")
     if doc["suite"] == "passive-pulse":
-        verify_pulse_design(doc)
+        order = verify_pulse_design(doc)
+        for row, item in zip(rows, order, strict=True):
+            verify_publication_design_row(row, item)
         require(archived_pulses(rows) == result, "pulse results changed")
     else:
         verify_design(doc)

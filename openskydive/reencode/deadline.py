@@ -124,7 +124,7 @@ def origins(row, sites, trace, reference):
             counts["repeat_hit_under_30"] += int(sum(d["steps_ns"].values()) < LIMIT)
             first = d["first_aligned_ns"]
             counts["repeat_after_aligned_under_30"] += int(
-                first is not None and first < LIMIT
+                d["strict_after_aligned"] and first is not None and first < LIMIT
             )
         errors = d["wrong"]
         counts["multiple_errors"] += int(len(errors) > 1)

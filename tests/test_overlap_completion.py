@@ -19,6 +19,8 @@ from openskydive.overlap.proof import (
 from openskydive.overlap.supervise import SESSION, supervise
 from openskydive.paired import ROOT
 from openskydive.paired.evidence import digest, write
+from openskydive.paired.run import sources
+from openskydive.transient.review import PULSE_SOURCES
 
 CARD = "GPU-00000000-1111-2222-3333-444444444444"
 
@@ -26,6 +28,31 @@ CARD = "GPU-00000000-1111-2222-3333-444444444444"
 def test_reviewed_supervision_code():
     for key, pin in SUPERVISED.items():
         assert digest(ROOT / "openskydive" / "overlap" / key) == pin
+
+
+def test_real_merged_source_inventory(public):
+    inventory = sources()
+    assert len(inventory) == 102
+    assert disclosure.fingerprint(inventory) == disclosure.REVIEWED_SOURCES
+    assert (
+        disclosure.fingerprint(
+            {
+                k: v
+                for k, v in inventory.items()
+                if not k.startswith("openskydive/duplex/listwise_navigation_")
+            }
+        )
+        == PULSE_SOURCES
+    )
+    data = deepcopy(public)
+    for i, r in enumerate(data["runs"]):
+        r["id"] = f"window{90 + i}"
+        r["startup"]["collector"] = SUPERVISED
+        r["manifest"]["sources"] = inventory
+    report(data)
+    inventory["openskydive/duplex/listwise_navigation_protocol.py"] = "0" * 64
+    with pytest.raises(ValueError, match="unreviewed"):
+        report(data)
 
 
 def test_device_selection_is_not_an_ordinal_guess(monkeypatch):
@@ -110,6 +137,7 @@ def logged(tmp_path, traced=True):
     write(logs / "child-exit.json", {"session": "a" * 32, "status": 0})
     run = {
         "id": "window42",
+        "rows": [{"qwen_cuda": [{}] * 4}],
         "startup": {
             "mode": "native",
             "nsys_version": launch["version"],
@@ -117,23 +145,118 @@ def logged(tmp_path, traced=True):
         },
     }
     if traced:
-        write(logs / "nvtx.json", [])
         (logs / "report.nsys-rep").write_bytes(
             b"NVIDIA Tegra Profiler Report " + b"X" * 80
         )
         db = sqlite3.connect(":memory:")
         db.executescript("""
             CREATE TABLE TARGET_INFO_CUDA_DEVICE(cudaId,pid,uuid);
-            CREATE TABLE CUPTI_ACTIVITY_KIND_KERNEL(start,end,globalPid,deviceId);
+            CREATE TABLE CUPTI_ACTIVITY_KIND_KERNEL(start,end,globalPid,deviceId,contextId,streamId);
             CREATE TABLE CUPTI_ACTIVITY_KIND_RUNTIME(correlationId);
-            CREATE TABLE NVTX_EVENTS(start);
-            CREATE TABLE StringIds(id);
-            INSERT INTO CUPTI_ACTIVITY_KIND_KERNEL VALUES(2,7,(313 << 24),0);
+            CREATE TABLE NVTX_EVENTS(start,end,globalTid,eventType,domainId,text,textId);
+            CREATE TABLE StringIds(id,value);
+            INSERT INTO CUPTI_ACTIVITY_KIND_KERNEL VALUES(12,17,(1 << 56) | (313 << 24),0,1,7);
         """)
+        closed = [(10, 500, 1, "openskydive.measure"), (11, 160, 2, "openskydive.qwen")]
+        closed.extend(
+            (12 + i * 10, 20 + i * 10, 3, "openskydive.reader") for i in range(16)
+        )
+        records = []
+        for a, b, tid, label in closed:
+            db.execute(
+                "INSERT INTO NVTX_EVENTS VALUES(?,?,?,59,0,?,NULL)",
+                (a, b, (1 << 56) | (313 << 24) | tid, label),
+            )
+            records.extend([(a, [tid, label, -1]), (b, [tid, None, -1])])
+        write(logs / "nvtx.json", [r for _, r in sorted(records)])
         db.execute("INSERT INTO TARGET_INFO_CUDA_DEVICE VALUES(0,313,?)", (CARD[4:],))
+        db.commit()
         (logs / "report.sqlite").write_bytes(db.serialize())
         db.close()
     return root, logs, run
+
+
+@pytest.mark.parametrize(
+    "backend",
+    [None, [], {}, False, "", [[1, "openskydive.measure", -1]], [[1]], ["abc"]],
+)
+def test_no_marker_bypass_even_before_sealing(tmp_path, backend):
+    folder, logs, run = logged(tmp_path)
+    (logs / "nvtx.json").write_text(json.dumps(backend))
+    with pytest.raises(ValueError):
+        verify_completion(folder, logs, run, sealing=True)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "globalPid=(313 << 24)",
+        "globalPid=globalPid+1",
+        "deviceId=1",
+        "start=4,end=10",
+        "start=500,end=503",
+        "start=12,end=12",
+        "end=NULL",
+        "start=-1",
+    ],
+)
+def test_only_complete_pid_and_in_window_kernel_accepted(tmp_path, change):
+    folder, logs, run = logged(tmp_path)
+    path = logs / "report.sqlite"
+    db = sqlite3.connect(":memory:")
+    original = path.read_bytes()
+    db.deserialize(original)
+    db.execute("UPDATE CUPTI_ACTIVITY_KIND_KERNEL SET " + change)
+    # For a deserialized database serialize() can expose the original backing
+    # bytes until the transaction actually commits.
+    db.commit()
+    path.write_bytes(db.serialize())
+    db.close()
+    assert path.read_bytes() != original
+    with pytest.raises(ValueError, match="in-window"):
+        verify_completion(folder, logs, run, sealing=True)
+
+
+def test_missing_stack_check_blocks_seal(tmp_path, monkeypatch):
+    from openskydive.overlap import device
+
+    folder, logs, run = logged(tmp_path)
+    monkeypatch.setattr(device, "inspect", lambda *a, **k: ({}, {}))
+    with pytest.raises(ValueError, match="stack check"):
+        verify_completion(folder, logs, run, sealing=True)
+
+
+@pytest.mark.parametrize("mutation", ["board", "changed", "mixed"])
+def test_controls_must_bind_the_same_device(tmp_path, monkeypatch, mutation):
+    monkeypatch.setattr(archive, "run_path", lambda name: tmp_path / name)
+    trials = [{"id": f"window{60 + i}"} for i in range(4)]
+    for trial in trials:
+        path = tmp_path / ("trace-raw-" + trial["id"])
+        path.mkdir()
+        write(path / "process.json", {"uuid": CARD})
+        write(
+            path / "completion.json",
+            {
+                "evidence": disclosure.fingerprint(trial),
+                "private": {"process.json": digest(path / "process.json")},
+            },
+        )
+    archive.same_board(trials)
+    proc = path / "process.json"
+    proc.write_text(json.dumps({"uuid": CARD[:-1] + "0"}))
+    if mutation == "board":
+        (path / "completion.json").write_text(
+            json.dumps(
+                {
+                    "evidence": disclosure.fingerprint(trial),
+                    "private": {"process.json": digest(proc)},
+                }
+            )
+        )
+    if mutation == "mixed":
+        trials[0]["id"] = "window01"
+    with pytest.raises(ValueError):
+        archive.same_board(trials)
 
 
 @pytest.mark.parametrize("traced", [True, False])

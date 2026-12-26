@@ -54,6 +54,8 @@
 
 公开主机档案按字段和冻结的模型、环境、源码清单核对，拒绝未知字段及重复键；导出时必须以本地分词器核对真实文本。运行标识、进程号、UUID 与原始报告仅保留在本地。`python -B -m pytest -q tests/test_overlap_completion.py` 使用模拟进程和最小 SQLite 验证失败路径。文件检查不能证明追踪无丢失。通用计数 `graph_launches_with_attributed_children` 仅含可归因子核所对应的发射；没有子核记录的 API 调用无法从这个计数还原。
 
+合入 `944fa7d` 后，新入口固定 102 项真实源码清单（原 99 项及 3 个 listwise 模块），历史档与 `pulse03` 分别按其采集时的清单核验。新追踪在封存前要求非空的原始 NVTX 返回值和完整的三线程闭合核对；至少一个有效核函数必须以测量标记的完整序列化进程号、同一设备和正时长与测量窗相交。仅低位进程号相同、端点相接或仅有窗外核均不够。新四进程组导出前在本机比较四份完成回执绑定的物理 UUID。历史对照没有该证据，原判分保持不变。
+
 ## 复核与回放
 
 [四组原始输出](overlap/overlap01.json.gz) · [主机统计](overlap/overlap01.json) · [失败进程与预热](overlap/overlap01-incomplete.json.gz) · [设备汇总](overlap/overlap01-device.json) · [逐调用与去除图外核的对照](overlap/overlap01-invocations.json)

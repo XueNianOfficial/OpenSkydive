@@ -19,7 +19,7 @@ from ..paired.record import verify_rgb
 from ..relay import CLASSES, HEIGHT, STRIDE, WIDTH
 from . import DOCS, NSYS_OPTIONS, PHASES, PROTOCOL, SCOPE, SEEDS, SUITE, order
 from .disclosure import fields, fingerprint, public_fields, strict_json
-from .proof import HISTORY, private, snapshot, verify_completion
+from .proof import HISTORY, private, uuid_text, verify_completion
 from .run import check_inputs, prompt
 
 FORMAT = "openskydive.overlap-host.v1"
@@ -38,9 +38,9 @@ WITH_NATIVE_RETURNS = {
 }
 SUPERVISED = {
     "__init__.py": COLLECTOR["__init__.py"],
-    "disclosure.py": "82187f2b05cac9bcba555210eb1594044888ec0a8dfc3c0a5863fdb0a2ab9a55",
+    "disclosure.py": "ae39a512adf3b668d2642231dd9c0ba2277625d6b61f805dd09c71ae11a29060",
     "launch.py": "f56c45b4bcf4d9440c483402148bb05ab1aa24b9ecc40a8255a908bc7c2a76ec",
-    "proof.py": "8c61df8fc508fe0783061df0b02ac69f6eacc85b757d36796fee1e199ffa5d5c",
+    "proof.py": "a6fa196bbb0d9d1155b8d962c157f28d076034bcdb8f5259f0c2e48ce3220470",
     "run.py": "7e750980ae8a2b3c7999cb026409097cc7f2072045600d2f17a3bbf1db37588e",
     "supervise.py": "b8296677dfb3db11b5968601fd3a8714bc7b21fc29020081e44c1a11e1926651",
 }
@@ -356,16 +356,6 @@ def _collect(name, *, sealing):
     receipt = verify_completion(path, logs, run, sealing=sealing)
     for key in s["rgb"]:
         verify_rgb(path / "images" / (key + ".png"), key)
-    if s["trace_requested"]:
-        from .device import inspect
-
-        inspect(
-            snapshot(logs / "report.sqlite"),
-            private(logs / "process.json"),
-            backend=private(logs / "nvtx.json"),
-            mode=s["mode"],
-            steps=len(run["rows"][-1]["qwen_cuda"]),
-        )
     if sealing:
         write(logs / "completion.json", receipt)
     return run
@@ -380,9 +370,29 @@ def gather(name):
     return _collect(name, sealing=False)
 
 
+def same_board(runs):
+    """Compare privately, only after gathering a completely supervised set."""
+    if all(r["id"] in HISTORY for r in runs):
+        return
+    devices = set()
+    for r in runs:
+        require(r["id"] not in HISTORY, "inconsistent study generation")
+        logs = run_path("trace-raw-" + r["id"])
+        seal = private(logs / "completion.json")
+        raw = (logs / "process.json").read_bytes()
+        require(
+            fingerprint(r) == seal["evidence"]
+            and sha256(raw).hexdigest() == seal["private"]["process.json"],
+            "device evidence changed after gathering",
+        )
+        devices.add(uuid_text(strict_json(raw)["uuid"]))
+    require(len(devices) == 1, "workloads ran on different physical devices")
+
+
 def export(name, names, tok=None):
     run_path(name)
     data = {"format": FORMAT, "runs": [gather(i) for i in names]}
+    same_board(data["runs"])
     summary = report(data, tok if tok is not None else tokenizer())
     RESULTS.mkdir(exist_ok=True)
     result = RESULTS / (name + ".json")

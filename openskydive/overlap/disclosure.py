@@ -17,7 +17,9 @@ STATIC = {
     "shards": "23d4159456184a1c5d717caf39e299e20795799273c5d5b8cfb9cb77c248a4a0",
 }
 HISTORICAL_SOURCES = "8ea4990d85919f5033be5d9572caf2235a1e0aec426712913f2fe61b0889513b"
-REVIEWED_SOURCES = "5edaf53b466a3c485436e56dcf3bbbd2c0c46da529737d618be90f135838493f"
+# The supervised workload includes the three reviewed listwise sources from
+# main@944fa7d. The 99-file pulse03 inventory remains pinned in transient.review.
+REVIEWED_SOURCES = "d5b8d2ab0d631f27d177c9b1868a0175d7efd4ec1887e6bdcd3ae669892ee62d"
 VERSION = "NVIDIA Nsight Systems version 2026.5.2.323-265239015215v0"
 
 

@@ -108,11 +108,13 @@ def snapshot(path):
     return raw
 
 
-def exports(logs, proc, traced):
+def exports(logs, proc, run):
     """Check closed files and target identity. This cannot attest event coverage."""
+    from .device import inspect
+
     report = logs / "report.nsys-rep"
     db_path = logs / "report.sqlite"
-    if not traced:
+    if not run["startup"]["trace_requested"]:
         require(
             not any(p.exists() for p in (report, db_path, logs / "nvtx.json")),
             "unexpected profiler output in control",
@@ -153,6 +155,7 @@ def exports(logs, proc, traced):
             )
             require(
                 len(devices) == 1
+                and all(type(x) is int for x in devices[0][:2])
                 and devices[0][:2] == (0, proc["pid"])
                 and (
                     "uuid" not in proc
@@ -160,20 +163,23 @@ def exports(logs, proc, traced):
                 ),
                 "profiler device or process mismatch",
             )
-            require(
-                any(
-                    bridge.interval(a, b)
-                    and ((pid >> 24) & bridge.THREAD_BITS) == proc["pid"]
-                    and dev == 0
-                    for a, b, pid, dev in bridge.rows(
-                        db,
-                        tables,
-                        bridge.KERNEL,
-                        ("start", "end", "globalPid", "deviceId"),
-                    )
-                ),
-                "missing target kernels",
-            )
+        records = private(logs / "nvtx.json")
+        require(type(records) is list and records, "missing native marker returns")
+        _, inventory = inspect(
+            raw,
+            proc,
+            backend=records,
+            mode=run["startup"]["mode"],
+            steps=len(run["rows"][-1]["qwen_cuda"]),
+        )
+        stack = inventory.get("stack_check")
+        require(
+            type(stack) is dict
+            and stack.get("thread_order_matched") is True
+            and stack.get("threads") == 3
+            and stack.get("closed_ranges") == len(records) // 2,
+            "missing NVTX stack check",
+        )
     except sqlite3.Error as exc:
         raise ValueError("unreadable profiler export") from exc
     return {report.name: digest(report), db_path.name: bridge.sha256(raw)}
@@ -198,7 +204,7 @@ def verify_completion(folder, logs, run, *, sealing=False):
         require(
             not sealing
             and fingerprint(run) == HISTORY[run["id"]]
-            and exports(logs, proc, traced) == HISTORICAL_EXPORTS.get(run["id"], {}),
+            and exports(logs, proc, run) == HISTORICAL_EXPORTS.get(run["id"], {}),
             "unrecognized historical attempt",
         )
         return None
@@ -221,7 +227,7 @@ def verify_completion(folder, logs, run, *, sealing=False):
     )
     seal = {
         "evidence": fingerprint(run),
-        "files": exports(logs, proc, traced),
+        "files": exports(logs, proc, run),
         "private": {
             key: digest(logs / key)
             for key in [

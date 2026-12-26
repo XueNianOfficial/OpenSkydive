@@ -17,7 +17,18 @@ from .proof import snapshot
 
 def check_markers(records, exported, mode, steps):
     """Compare actual per-thread closed ranges with the recorded raw backend calls."""
-    require(records and type(steps) is int and steps > 0, "missing NVTX backend calls")
+    require(
+        type(records) is list
+        and records
+        and all(
+            type(r) is list and len(r) == 3 and (r[1] is None or type(r[1]) is str)
+            for r in records
+        )
+        and mode in ("native", "graph")
+        and type(steps) is int
+        and steps > 0,
+        "missing or invalid NVTX backend calls",
+    )
     pending, labels = {}, {}
     unreported = records[0][2] == -1
     for tid, label, depth in records:
@@ -92,8 +103,14 @@ def closed_ranges(db, present, strings, coordinates):
     return markers
 
 
-def inspect(raw, proc, *, backend=None, mode=None, steps=None):
+_UNSPECIFIED = object()
+
+
+def inspect(raw, proc, *, backend=_UNSPECIFIED, mode=None, steps=None):
     """Return private capture coordinates and non-identifying scope counts."""
+    # Plain inspection is only an inventory. Any attempt to verify a collection
+    # must check nonempty native records against the actual measurement window.
+    verify = backend is not _UNSPECIFIED or mode is not None or steps is not None
     with closing(sqlite3.connect(":memory:")) as db:
         db.deserialize(raw)
         db.execute("PRAGMA trusted_schema=OFF")
@@ -113,7 +130,10 @@ def inspect(raw, proc, *, backend=None, mode=None, steps=None):
         require(len(labels) == 1, "expected one coordinator window")
         pid, domain = labels[0]
         require(
-            (pid >> 24) & bridge.THREAD_BITS == proc["pid"] and proc["device"] == 0,
+            type(domain) is int
+            and domain >= 0
+            and (pid >> 24) & bridge.THREAD_BITS == proc["pid"]
+            and proc["device"] == 0,
             "window does not belong to launched worker process",
         )
         coordinates = {
@@ -124,9 +144,24 @@ def inspect(raw, proc, *, backend=None, mode=None, steps=None):
         scopes = Counter()
         context_streams = set()
         evidence = {}
-        if backend is not None:
-            evidence["stack_check"] = check_markers(
-                backend, closed_ranges(db, present, strings, coordinates), mode, steps
+        if verify:
+            closed = closed_ranges(db, present, strings, coordinates)
+            evidence["stack_check"] = check_markers(backend, closed, mode, steps)
+            ((lo, hi),) = [(a, b) for a, b, _, label in closed if label == WINDOW_LABEL]
+            require(
+                any(
+                    bridge.interval(a, b)
+                    and a < hi
+                    and lo < b
+                    and bridge.scope_of(key, dev, coordinates) == "included"
+                    for a, b, key, dev in bridge.rows(
+                        db,
+                        present,
+                        bridge.KERNEL,
+                        ("start", "end", "globalPid", "deviceId"),
+                    )
+                ),
+                "missing in-window target kernels",
             )
         if bridge.KERNEL in present:
             for key, dev, ctx, stream in bridge.rows(

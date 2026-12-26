@@ -28,14 +28,27 @@ from . import reconfirm_scale as scale
 PIN = "67e2ba372be5d4d97cf1d901e2b79e9f1dd89ee704f661b88c90df6797f00a91"
 
 
-def sample(rgb, cell):
-    """One 96² patch and its sparse full-height band, without a screen span."""
-    if rgb.shape != (HEIGHT, WIDTH, 3) or rgb.dtype != np.uint8:
-        raise ValueError("expected full RGB bytes")
+def center(cell):
     if type(cell) is not int or not 0 <= cell < bank.CELL_COUNT:
         raise ValueError("invalid pre-roll cell")
     row, col = divmod(cell, bank.COLS)
-    x, y = col * STRIDE + STRIDE // 2, row * STRIDE + STRIDE // 2
+    return col * STRIDE + STRIDE // 2, row * STRIDE + STRIDE // 2
+
+
+def sample(rgb, cell):
+    return sample_at(rgb, *center(cell))
+
+
+def sample_at(rgb, x, y):
+    """One 96² patch and its sparse full-height band at an integer pixel."""
+    if rgb.shape != (HEIGHT, WIDTH, 3) or rgb.dtype != np.uint8:
+        raise ValueError("expected full RGB bytes")
+    if (
+        type(x) is not int
+        or type(y) is not int
+        or not (0 <= x < WIDTH and 0 <= y < HEIGHT)
+    ):
+        raise ValueError("invalid pixel")
     left, right = x - bank.HALF, x + bank.HALF
     top, bottom = y - bank.HALF, y + bank.HALF
     crop = rgb[max(0, top) : bottom, max(0, left) : right]
@@ -58,13 +71,17 @@ def sample(rgb, cell):
 
 
 def read_bit(rgb, cell, reference, head):
-    patch, span = sample(rgb, cell)
+    return head(head_input(sample(rgb, cell), reference)).item() >= 0
+
+
+def head_input(measurement, reference):
+    patch, span = measurement
     anchor, before = reference
     # reconfirm.features indexes [screen, band]. Only the latter is used.
     x = reconfirm.features(
         anchor, am.contrast(patch), before, np.array([0, span], np.float32), "band"
     )
-    return head(torch.from_numpy(x)).item() >= 0
+    return torch.from_numpy(x)
 
 
 def shifted(cell):
@@ -166,7 +183,7 @@ def _measure(record, models, reference, before, fingerprint):
     return {"schema": 1, "parent": PIN, "rgb": fingerprint, "runs": report}
 
 
-def run():
+def prepare():
     torch.set_num_threads(1)
     cv2.setNumThreads(1)
     raw = (ev.DATA / "reconfirm.json.gz").read_bytes()
@@ -185,7 +202,11 @@ def run():
     models = _fit(data, archive["runs"], reference, before)
     record = json.loads(af.ORIGINAL.read_bytes())
     fingerprint = json.loads(paths[-1].read_bytes())["banks"]["local"]["rgb_sha256"]
-    return _measure(record, models, reference, before, fingerprint)
+    return record, models, reference, before, fingerprint
+
+
+def run():
+    return _measure(*prepare())
 
 
 def verify(saved):

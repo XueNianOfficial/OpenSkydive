@@ -39,6 +39,8 @@ Timings are for aligned calls. The last two columns count shifted errors. The th
 
 The timer starts with resident RGB and stops at a Boolean prediction. It excludes capture, transport, initial detection, queues, cross-thread delivery, GRU inference and actions. Concurrent host load makes the timings exploratory. The next step is to test reacquisition after motion and draw-to-delivery latency on an isolated scene.
 
+The [motion study](FLOW_PROBE_MOTION.en.md) separates displacement, target identity and availability errors.
+
 ## Verification
 
 ```sh

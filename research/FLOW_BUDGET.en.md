@@ -1,6 +1,6 @@
 # Flow · Can the policy keep up with incoming frames?
 
-[简体中文](FLOW_BUDGET.md) · [Previous deadline study](FLOW_DEADLINES.en.md) · [Worker queue](../openskydive/flow/budget_queue.py) · [Proposal checks](../openskydive/flow/budget_actions.py) · [Replay](../openskydive/flow/budget.py) · [Archived results](flow/budget.json.gz)
+[简体中文](FLOW_BUDGET.md) · [Previous deadline study](FLOW_DEADLINES.en.md) · [Worker queue](../openskydive/flow/budget_queue.py) · [Proposal checks](../openskydive/flow/budget_actions.py) · [Replay](../openskydive/flow/budget.py) · [Archived results](flow/budget.json.gz) · [Command-time precomputation](FLOW_PRECOMPUTE.en.md)
 
 **With 16 ms per recurrent update, replacing pending visual jobs raised correct simulated dispatches from 362 to 941 of 1,371 opportunities.** Giving commands priority cut their queue wait further but yielded 940 correct dispatches. None of the three queues met a 30 ms deadline in this condition.
 

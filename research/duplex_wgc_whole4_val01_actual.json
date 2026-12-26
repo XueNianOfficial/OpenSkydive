@@ -1,0 +1,253 @@
+{
+  "scope": "Single separately authorized first actual schema3 P2 whole-run passive validation shard, Val01 2026-12-26 09:16 local. Exact owned test window, no physical/global input, monitor capture, actions or model training.",
+  "artifact": "artifacts/duplex/native_singlewindow_wgc_p2_whole_run_shards_v1/wgc-whole4-candidate-v1/wgc-whole4-candidate-v1-val-01",
+  "run_id": "wgc-whole4-candidate-v1-val-01-run",
+  "session_id": "046ff0ee79a9491baec0d3e33aa5cae4",
+  "shard_assignment": {
+    "schema": "duplex_wgc_p2_whole_run_fold_assignment_v2",
+    "registry_id": "wgc-whole4-candidate-v1",
+    "registry_sha256": "f0b66211ec85ae88c4d1b4cdbe5c2d22ed84505ee5ae8e888a6c69795777ed59",
+    "shard_id": "wgc-whole4-candidate-v1-val-01",
+    "run_id": "wgc-whole4-candidate-v1-val-01-run",
+    "whole_run_fold": "val",
+    "purpose": "passive_localization_candidate_noncausal",
+    "diagnostic_only": false,
+    "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+    "source_bundle_sha256": "d47949ef859e0ef6fd5755bccf756e8fe15c489d91427dd6b6049009715e03e7",
+    "planned_scenes_sha256": "36957e486588f4b48c21e2e2703b33b15a30c540cc450e8ddbd1c00f75203a5e"
+  },
+  "source_plan_sha256": "75c5566ba3a12f92e6efd644278a10c385de351b023ad31ea497dd66da5d6d6e",
+  "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+  "file_hashes": {
+    "manifest.json": "feecb261db48e56b0e82132af4e4ad32ed281700aab3d227c7e6ff8914d83f51",
+    "planned_manifest.json": "51ed0c47205611e818c9e7509cd302bd8fa20863a00dd38ad946e647ad0c8ab2",
+    "stage_trace_manifest.json": "068dd9e3a6eda441e8c04d06ad6599439a35410e78c21eea0825c45ca5dc2b5f",
+    "native_stage_trace.jsonl": "047fb37407441518f574a9a9a96b80aa5cddf12314d599b25633b0a798f9b4af",
+    "provider_trace.jsonl": "364105d48d58997bd368bb3955bc5e8b245d09e63fdd84e3a44a5192e17dd5bd",
+    "gui_trace.jsonl": "5419d4593b433ab19df772af1d77852356c6d5d2d42f8fb1743e7ff38da60fc1",
+    "header_pulse_trace.jsonl": "bc6a9b256f9f500658457760431d82a4dcabf9f3982f01d594fbcb4a6dc50728"
+  },
+  "exit_code": 0,
+  "outer_timeout": false,
+  "complete": true,
+  "accepted_count": 4,
+  "train_frames": 0,
+  "val_frames": 4,
+  "frame_files": 4,
+  "durable_ack_files": 4,
+  "stage_records": 111,
+  "stage_durable_count": 111,
+  "terminal_generations": [
+    {
+      "generation": 1,
+      "stage": "emit_frame",
+      "sequence": 25
+    },
+    {
+      "generation": 2,
+      "stage": "emit_frame",
+      "sequence": 50
+    },
+    {
+      "generation": 3,
+      "stage": "emit_frame",
+      "sequence": 86
+    },
+    {
+      "generation": 4,
+      "stage": "emit_frame",
+      "sequence": 111
+    }
+  ],
+  "pulse_request_count": 1,
+  "positive_correlated_header_count": 1,
+  "per_generation": [
+    {
+      "generation": 1,
+      "scene_id": "wgc-whole4-candidate-v1-val-s760100",
+      "rgb_sha256": "a83538c756befee255f459f656d7ab4011b4d323efa6b62a5376129577372281",
+      "target_count": 5,
+      "target_classes": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip"
+      ],
+      "same_exact_rgb_as_reviewed_manifest": false,
+      "same_exact_rgb_as_train01": false,
+      "pulse_observation": {
+        "frame_qpc_100ns": 62740513643,
+        "post_discard_pulse_correlated": false,
+        "pulse_id": 0,
+        "requested_qpc_100ns": null,
+        "trigger_sequence": null
+      },
+      "ready_to_ack_ms": 250.05550000059884,
+      "strict_end_minus_frame_ms": 13.4838
+    },
+    {
+      "generation": 2,
+      "scene_id": "wgc-whole4-candidate-v1-val-s760101",
+      "rgb_sha256": "cb92190f1522f9d48ecea72ece5ed88c8ca6c14ee9be533b76a0b75d1bd2bafc",
+      "target_count": 7,
+      "target_classes": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip",
+        "modal_dismiss",
+        "modal_confirm"
+      ],
+      "same_exact_rgb_as_reviewed_manifest": false,
+      "same_exact_rgb_as_train01": false,
+      "pulse_observation": {
+        "frame_qpc_100ns": 62744088812,
+        "post_discard_pulse_correlated": false,
+        "pulse_id": 0,
+        "requested_qpc_100ns": null,
+        "trigger_sequence": null
+      },
+      "ready_to_ack_ms": 186.38840000039636,
+      "strict_end_minus_frame_ms": 11.9832
+    },
+    {
+      "generation": 3,
+      "scene_id": "wgc-whole4-candidate-v1-val-s760102",
+      "rgb_sha256": "77657f9576d276f69d8998776efd7dba52ed02f6ddcba654b077fae4073fa075",
+      "target_count": 8,
+      "target_classes": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip",
+        "notes_input",
+        "notes_save",
+        "notes_clear"
+      ],
+      "same_exact_rgb_as_reviewed_manifest": false,
+      "same_exact_rgb_as_train01": false,
+      "pulse_observation": {
+        "frame_qpc_100ns": 62747845976,
+        "post_discard_pulse_correlated": true,
+        "pulse_id": 1,
+        "requested_qpc_100ns": 62747615624,
+        "trigger_sequence": 72
+      },
+      "ready_to_ack_ms": 218.70080000007874,
+      "strict_end_minus_frame_ms": 8.978
+    },
+    {
+      "generation": 4,
+      "scene_id": "wgc-whole4-candidate-v1-val-s760103",
+      "rgb_sha256": "104872d149276cc7b98155a59a202af5c6393fefa7b2b7f7789eb6efffc19de1",
+      "target_count": 5,
+      "target_classes": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip"
+      ],
+      "same_exact_rgb_as_reviewed_manifest": false,
+      "same_exact_rgb_as_train01": false,
+      "pulse_observation": {
+        "frame_qpc_100ns": 62751239800,
+        "post_discard_pulse_correlated": false,
+        "pulse_id": 0,
+        "requested_qpc_100ns": null,
+        "trigger_sequence": null
+      },
+      "ready_to_ack_ms": 183.6937999996735,
+      "strict_end_minus_frame_ms": 10.5443
+    }
+  ],
+  "unique_rgb": 4,
+  "exact_match_prior_singlewindow_manifests": 0,
+  "exact_match_train01": 0,
+  "target_classes": 14,
+  "target_boxes": 25,
+  "target_names": [
+    "app_calc",
+    "app_calendar",
+    "app_files",
+    "app_mail",
+    "app_notepad",
+    "app_notes",
+    "app_settings",
+    "app_terminal",
+    "modal_confirm",
+    "modal_dismiss",
+    "notes_clear",
+    "notes_input",
+    "notes_save",
+    "page_flip"
+  ],
+  "median_ack_ms": 202.54460000023755,
+  "gui_span_ms": 1459.9660000003496,
+  "positive_gen3": {
+    "future_discard": {
+      "arg0": 62747482374,
+      "arg1": 62747475189,
+      "deadline_qpc_100ns": 62776207677,
+      "generation": 3,
+      "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+      "parent_received_at": 6274.7475444,
+      "phase": "X",
+      "qpc_100ns": 62747475297,
+      "ready_qpc_100ns": 62746207677,
+      "run_id": "wgc-whole4-candidate-v1-val-01-run",
+      "schema_version": 1,
+      "sequence": 72,
+      "session_id": "046ff0ee79a9491baec0d3e33aa5cae4",
+      "stage": "future_discard",
+      "trace_variant": "wgc_stage_p0_v1",
+      "work_deadline_qpc_100ns": 62775707677
+    },
+    "pulse_id": 1,
+    "requested_qpc_100ns": 62747615624,
+    "future_frame_minus_end_ms": 0.7185,
+    "discard_to_request_ms": 14.0327,
+    "request_to_new_strict_frame_ms": 23.0352,
+    "new_frame_after_rejected_ms": 36.3602,
+    "strict_end_minus_frame_ms": 8.978
+  },
+  "pair": {
+    "completed_runs": 2,
+    "train_records": 4,
+    "val_records": 4,
+    "unique_rgb": 8,
+    "union_target_classes": 33,
+    "unchanged_train01_manifest_sha256": "830b71699cddebf9c2239319f0fb20ef6dc0d3fe5d8bb20bf695d4488cb6ddcb",
+    "unattempted_runs": 10,
+    "global_training_index_records": 0
+  },
+  "preflight": {
+    "sample_local": "2026-12-26 09:15:33",
+    "boot_local": "2026-12-26 07:31:23",
+    "idle_ms": 5385469,
+    "final_idle_ms": 5408031,
+    "same_input_tick": 864906,
+    "held_input": false,
+    "gpu_C": 43.77,
+    "gpu_util_percent": 8,
+    "gpu_mem_MiB": 1263,
+    "warnings": 0,
+    "matching_game_or_worker": 0
+  },
+  "postflight": {
+    "sample_local": "2026-12-26 09:16:32",
+    "boot_local": "2026-12-26 07:31:23",
+    "gpu_C": 43.83,
+    "gpu_util_percent": 8,
+    "gpu_mem_MiB": 1263,
+    "warnings": 0,
+    "residual_workers": 0
+  },
+  "training_admissible": false,
+  "candidate_index_records": 0,
+  "causal_action_pairs": 0,
+  "conclusion": "Successful one whole-run passive validation-fold shard, four new distinct crops and positive pulse temporal corroboration. The two complete shards are separate train/val runs but do not satisfy the exact 12-run corpus floor. No training, causal verification or further native work."
+}

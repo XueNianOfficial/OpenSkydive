@@ -15,6 +15,7 @@ from openskydive.overlap import DOCS, NSYS_OPTIONS, PHASES, SEEDS, TEXT, order
 from openskydive.overlap.launch import command
 from openskydive.overlap.run import (
     MeasuredGraph,
+    NsightMarkers,
     TaggedReplay,
     Workers,
     concurrent,
@@ -63,6 +64,28 @@ def fake_stack(events):
         return len(stack.ranges)
 
     return RoleMarkers(push, pop)
+
+
+@pytest.mark.parametrize("value", [0, -1, -2, None, False])
+def test_nsight_unreported_depth_requires_explicit_injected_sentinel(value):
+    backend = NsightMarkers(
+        SimpleNamespace(range_push=lambda _: value, range_pop=lambda: value)
+    )
+    markers = RoleMarkers(backend.push, backend.pop)
+    if type(value) is not int or value < -1:
+        with pytest.raises(RuntimeError, match="unexpected NVTX"), markers.measure():
+            pass
+        assert not markers.balanced_window
+        return
+    with markers.measure():
+        pass
+    assert markers.balanced_window
+    assert backend.records == [
+        [get_ident(), "openskydive.measure", value],
+        [get_ident(), None, value],
+    ]
+    with pytest.raises(RuntimeError, match="inconsistent"):
+        backend.record("another", 0 if value == -1 else -1)
 
 
 def test_real_forward_proxy_tags_only_graph_submission():

@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import traceback
 from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import nullcontext
 from threading import Barrier, BrokenBarrierError, get_ident
@@ -57,6 +58,33 @@ def check_inputs(manifest):
         ),
         "unexpected Reader, Qwen or tokenizer",
     )
+
+
+class NsightMarkers:
+    """The Windows injector returns -1 even for nested, exported push/pop ranges.
+
+    Preserve raw return values privately. A -1 provides no depth evidence; the
+    import step must check all closed ranges on the actual threads in SQLite.
+    Never accept the uninstrumented -2, errors or a change of return convention.
+    """
+
+    def __init__(self, nvtx):
+        self.nvtx = nvtx
+        self.records = []
+
+    def record(self, label, value):
+        self.records.append([get_ident(), label, value])
+        if type(value) is not int or value < -1:
+            raise RuntimeError("unexpected NVTX backend return")
+        if (value == -1) != (self.records[0][2] == -1):
+            raise RuntimeError("inconsistent NVTX depth reporting")
+        return None if value == -1 else value
+
+    def push(self, label):
+        return self.record(label, self.nvtx.range_push(label))
+
+    def pop(self):
+        return self.record(None, self.nvtx.range_pop())
 
 
 class TaggedReplay:
@@ -259,11 +287,8 @@ def collect(name, mode, traced):
     require((launch["version"] is not None) == traced, "launcher mismatch")
     frames = [render(sample(seed))[0] for seed in SEEDS]
     keys = [save_rgb(folder, frame) for frame in frames]
-    marks = (
-        RoleMarkers(torch.cuda.nvtx.range_push, torch.cuda.nvtx.range_pop)
-        if traced
-        else RoleMarkers()
-    )
+    backend = NsightMarkers(torch.cuda.nvtx) if traced else None
+    marks = RoleMarkers(backend.push, backend.pop) if traced else RoleMarkers()
     with Board() as board:
         t0 = now()
         workers = Workers(mode, marks)
@@ -341,6 +366,8 @@ def collect(name, mode, traced):
                     )
         finally:
             workers.close()
+            if backend is not None:
+                write(logs / "nvtx.json", backend.records)
 
 
 if __name__ == "__main__":
@@ -349,4 +376,12 @@ if __name__ == "__main__":
     p.add_argument("mode", choices=MODES)
     p.add_argument("--traced-process", action="store_true")
     args = p.parse_args()
-    collect(args.id, args.mode, args.traced_process)
+    try:
+        collect(args.id, args.mode, args.traced_process)
+    except Exception:
+        if args.traced_process:
+            with (run_path("trace-raw-" + args.id) / "error.log").open(
+                "x", encoding="utf8"
+            ) as log:
+                traceback.print_exc(file=log)
+        raise

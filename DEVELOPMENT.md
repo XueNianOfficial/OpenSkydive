@@ -8,6 +8,8 @@
 
 | 阶段 | 模块路径 | 报告与回放入口 | 说明 |
 |---|---|---|---|
+| Flow · 调度 | [循环策略](./openskydive/flow/multirate.py) · [区间时钟](./openskydive/flow/gap_clock.py) | [中断与恢复](./research/FLOW_MULTIRATE.md) · [掉帧复核](./research/FLOW_GAP_CLOCK.md) | 用合成事件分开测试慢记忆更新与额外采样。逐帧动作、失败和成本均可复核 |
+| 15 · 独立验收 | [离线审计](./openskydive/duplex/device_overlap_audit.py) | [窗口归因](./research/NSYS_OVERLAP.md) · [关闭竞态](./research/shutdown_races.md) · [中文导航负结果](./research/duplex_navigation_blind64_report.md) | GPU 核函数重叠仍待实测。中文导航候选在已使用的盲测中未接纳任何明确请求（0/27） |
 | Flow · 研究 | [视频与计时](./openskydive/flow/) | [采集对照](./research/FLOW.md) · [时间戳](./research/FLOW_CLOCK.md) · [记忆与时钟](./research/FLOW_TIME.md) | 隔离页面的变化识别、排队和时间感知。实验入口独立于默认操作策略 |
 | 15 · 解码实验 | [可选 CUDA Graph](./openskydive/fastdecode/) | [纯语言与浏览器对照](./research/FASTDECODE.md) | 两批各 640 次正式闭环。固定前缀流式首动作中位数 32.666 / 26.245 ms，7 次改口前多访问，默认入口不变 |
 | 15 · Duplex | [调度器](./openskydive/duplex/) · [隔离评测](./openskydive/paired/) | [主线复现](./research/DUPLEX.md) · [配对实验](./research/PAIRED.md) | 真模型闭环 448 条固定、192 条新题、256 条语言对照；瞬变探针单独计分。V3 有漏做重复项和弃答，保留默认入口 |

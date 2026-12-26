@@ -428,3 +428,111 @@ def test_inline_partial_lifecycle_outcome_rejected():
         assert e.gate.started == 0
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("during_candidate", [False, True])
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ("latest", "publication_lifecycle"),
+        ("discarded", "publication_lifecycle"),
+        ("both", "publication_lifecycle"),
+        ("generation", "publication_state"),
+    ],
+)
+def test_inline_final_disposition_cannot_contradict_consumed_publication(
+    during_candidate, change, expected
+):
+    async def run():
+        e = episode(ONLINE_PUBLICATION, True)
+        ticket = e.add()
+        j = e.journal
+        attach(j, ONLINE_PUBLICATION)
+        lifecycle = dict(
+            closing_at=j["reads"][-1]["end"] + 0.05,
+            drained_at=e.now, generation=1, latest=2, unpublished=[],
+        )
+        if change in ("latest", "both"):
+            lifecycle["latest"] = 1
+        if change in ("discarded", "both"):
+            lifecycle["unpublished"] = [j["reads"][-1]["seq"]]
+        if change == "generation":
+            lifecycle["generation"] = 0
+        if not during_candidate:
+            j["producer_end"] = lifecycle
+            e.gate.release.set()
+            result = await e.memory.consume(ticket, j)
+        else:
+            task = asyncio.create_task(e.memory.consume(ticket, j))
+            try:
+                await until(lambda: e.gate.started == 1)
+                j["producer_end"] = lifecycle
+            finally:
+                e.gate.release.set()
+            result = await task
+        assert result == expected
+        assert e.memory.session.tick == 0
+        assert e.gate.started == int(during_candidate)
+        await e.memory.close_staging()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("discarded", [False, True])
+def test_inline_final_summary_allows_prior_published_read(discarded):
+    async def run():
+        e = episode(ONLINE_PUBLICATION, True)
+        e.gate.release.set()
+        ticket = e.add()
+        j = e.journal
+        original = j["readings"][-1]
+        j["readings"].append(dict(original, seq=3, source=3, source_start=9.1,
+                                  start=9.2, end=9.4))
+        j["captures"].append(dict(seq=3, start=9.1, end=9.2))
+        attach(j, ONLINE_PUBLICATION)
+        if discarded:
+            # Real lifecycle format: the final completed, never published
+            # reading has no signal fields and appears only in unpublished.
+            terminal = j["readings"][-1]
+            for key in ("published_at", "signal_generation", "signal_closing"):
+                del terminal[key]
+        j["producer_end"] = dict(
+            closing_at=9.3 if discarded else 9.5,
+            drained_at=10, generation=1,
+            latest=2 if discarded else 3,
+            unpublished=[3] if discarded else [],
+        )
+        assert await e.memory.consume(ticket, j) == "committed"
+        assert e.memory.session.tick == 1
+        await e.memory.close_staging()
+
+    asyncio.run(run())
+
+
+def test_inline_final_disposition_cannot_relabel_cache_source_unpublished():
+    async def run():
+        e = episode(ONLINE_PUBLICATION, False)
+        e.gate.release.set()
+        ticket = e.add()
+        add_cached_read(e)
+        attach(e.journal, ONLINE_PUBLICATION)
+        e.journal["producer_end"] = dict(
+            closing_at=9.6, drained_at=10, generation=1, latest=3, unpublished=[2],
+        )
+        assert await e.memory.consume(ticket, e.journal) == "publication_lifecycle"
+        assert e.memory.session.tick == 0 and e.gate.started == 0
+
+    asyncio.run(run())
+
+
+def test_paired_v2_rejects_conflicting_online_format_declaration():
+    async def run():
+        e = episode(PAIRED_PUBLICATION, True)
+        e.gate.release.set()
+        ticket = e.add()
+        attach(e.journal, PAIRED_PUBLICATION)
+        e.journal["format"] = ONLINE_PUBLICATION
+        assert await e.memory.consume(ticket, e.journal) == "publication_schema"
+        assert e.memory.session.tick == 0 and e.gate.started == 0
+
+    asyncio.run(run())

@@ -542,6 +542,34 @@ def _trusted_history(history, identity, digest):
         if (origins.setdefault(epoch, digest_at_origin) != digest_at_origin
                 or (epoch == oi.epoch and digest_at_origin != oi.source_sha256)):
             raise _Clarify("predecessor source provenance mismatch")
+    # A node definition is shared across its repeat occurrences. Round
+    # numbers can differ or be absent after edits; ancestor repeat IDs,
+    # leaf definition and leaf-vs-container role cannot change.
+    node_paths, leaf_definitions = {}, {}
+    leaf_refs = {occurrence.ref for occurrence in old.occurrences}
+    for occurrence in old.occurrences:
+        ref = occurrence.ref
+        key = (ref.origin_epoch, ref.node_id)
+        path_ids = tuple(repeat_id for repeat_id, _ in ref.rounds)
+        definition = (occurrence.app, occurrence.span, occurrence.origin_source_sha256, path_ids)
+        if leaf_definitions.setdefault(key, definition) != definition:
+            raise _Clarify("predecessor repeated leaf definition mismatch")
+        node_paths[key] = path_ids
+    for scope in old.scopes:
+        ref = scope.ref
+        key = (ref.origin_epoch, ref.node_id)
+        path_ids = tuple(repeat_id for repeat_id, _ in ref.rounds)
+        if node_paths.setdefault(key, path_ids) != path_ids:
+            raise _Clarify("predecessor node ancestor repeat identity mismatch")
+        if key in leaf_definitions and (ref not in leaf_refs or scope.members != (ref,)):
+            raise _Clarify("predecessor leaf node cannot be a container scope")
+    # True tree scopes are disjoint or nested/equal. Valid retained scopes
+    # never grow to include a different newly inserted subtree.
+    memberships = [frozenset(scope.members) for scope in old.scopes]
+    for i, left in enumerate(memberships):
+        if any(left & right and not (left <= right or right <= left) for right in memberships[i + 1:]):
+            raise _Clarify("predecessor scope membership is not laminar")
+
     # The plan's edits are only from its own version. Inherited constraints
     # may reference older scopes or be global, so only current-origin scope
     # references reliably imply the current source for a constraint.

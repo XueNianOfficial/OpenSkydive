@@ -1,0 +1,290 @@
+"""CPU-only publication receipt tests; never invoke browser, model loader, or device."""
+import asyncio
+import copy
+import threading
+
+import numpy as np
+import pytest
+import torch
+
+from openskydive.paired.bridge import PublicationScheduledEyes, ScheduledEyes, components
+from openskydive.paired.publication_audit import published_before, verify_publications
+from openskydive.paired.pulse import COMMAND, pulse_order
+from openskydive.paired.pulse_audit import per_arm, recheck, verify_pulse_design
+from openskydive.paired.record import BrowserLatest, Journal, Prediction
+
+
+class FakeVision:
+    def see(self, _):
+        return Prediction(torch.zeros(29), torch.zeros(29, dtype=torch.long))
+
+
+def journal_row(journal):
+    return {"publication_audit": True, "publications": journal.publications,
+            "readings": journal.readings, "reads": journal.reads,
+            "captures": [{"seq": f.seq, "start": journal.at(f.start), "end": journal.at(f.end)}
+                         for f in journal.frames]}
+
+
+@pytest.mark.parametrize("mode", ["paced", "priority"])
+def test_actual_opt_in_producer_after_signal_and_cache_source(mode):
+    async def exercise():
+        frames = asyncio.Queue()
+        journal = Journal()
+        image = np.zeros((32, 32, 3), np.uint8)
+        async with BrowserLatest(frames.get, journal) as source:
+            _, default = components(mode, source, FakeVision(), journal)
+            assert type(default) is ScheduledEyes
+            assert not hasattr(journal, "publications")
+            _, eyes = components(mode, source, FakeVision(), journal, publication_audit=True)
+            assert type(eyes) is PublicationScheduledEyes
+            async with eyes:
+                frames.put_nowait(image)
+                obs = await eyes.get(0)
+                first = journal.publications[0]
+                assert eyes.signal.is_set() and eyes.latest is obs
+                assert first["seq"] == first["source"] == obs.frame.seq == 1
+                assert journal.readings[0]["end"] <= first["published_at"] <= journal.reads[0]["end"]
+                frames.put_nowait(image.copy())
+                while len(journal.publications) < 2:
+                    await asyncio.sleep(0)
+                assert journal.readings[1]["reason"] == "cache"
+                assert journal.publications[1]["seq"] == 2 and journal.publications[1]["source"] == 1
+                assert verify_publications(journal_row(journal)) is not None
+            # Closing wakeups cannot introduce fabricated observation records.
+            assert len(journal.publications) == 2
+            frames.put_nowait(image.copy())
+
+    asyncio.run(asyncio.wait_for(exercise(), 5))
+
+
+def test_inflight_encoder_drains_and_closing_publication_not_consumable():
+    entered, release = threading.Event(), threading.Event()
+
+    class BlockingVision(FakeVision):
+        calls = 0
+
+        def see(self, rgb):
+            self.calls += 1
+            if self.calls == 2:
+                entered.set()
+                if not release.wait(2):
+                    raise RuntimeError("test release timeout")
+            return super().see(rgb)
+
+    async def exercise():
+        frames = asyncio.Queue()
+        journal = Journal()
+        image = np.zeros((32, 32, 3), np.uint8)
+        async with BrowserLatest(frames.get, journal) as source:
+            _, eyes = components("paced", source, BlockingVision(), journal, publication_audit=True)
+            await eyes.__aenter__()
+            try:
+                frames.put_nowait(image)
+                await eyes.get(0)
+                frames.put_nowait(np.full_like(image, 255))
+                assert await asyncio.to_thread(entered.wait, 1)
+                closing = asyncio.create_task(eyes.__aexit__(None, None, None))
+                while not eyes.closing:
+                    await asyncio.sleep(0)
+                assert not closing.done() and len(journal.publications) == 1
+                with pytest.raises(EOFError):
+                    await eyes.get(0)
+                release.set()
+                await closing
+                assert len(journal.publications) == 2 and journal.publications[1]["closing"]
+                pubs = verify_publications(journal_row(journal))
+                assert published_before([journal.readings[1]], pubs, pubs[2]["published_at"]+1) is None
+            finally:
+                release.set()
+                if not eyes.closing:
+                    await eyes.__aexit__(None, None, None)
+                frames.put_nowait(image.copy())
+
+    asyncio.run(asyncio.wait_for(exercise(), 5))
+
+
+def test_actual_encoder_fault_wakeup_never_fabricates_publication():
+    class FaultVision(FakeVision):
+        calls = 0
+
+        def see(self, rgb):
+            self.calls += 1
+            if self.calls == 2:
+                raise RuntimeError("deliberate encoding failure")
+            return super().see(rgb)
+
+    async def exercise():
+        frames = asyncio.Queue()
+        journal = Journal()
+        image = np.zeros((32, 32, 3), np.uint8)
+        async with BrowserLatest(frames.get, journal) as source:
+            _, eyes = components("paced", source, FaultVision(), journal, publication_audit=True)
+            with pytest.raises(RuntimeError, match="deliberate encoding failure"):
+                async with eyes:
+                    frames.put_nowait(image)
+                    await eyes.get(0)
+                    frames.put_nowait(np.full_like(image, 255))
+                    await asyncio.wait([eyes.worker])
+                    assert len(journal.publications) == len(journal.readings) == 1
+                    with pytest.raises(RuntimeError, match="deliberate encoding failure"):
+                        await eyes.get(0)
+            frames.put_nowait(image.copy())
+            assert len(journal.publications) == 1
+
+    asyncio.run(asyncio.wait_for(exercise(), 5))
+
+
+def minimal():
+    return {
+        "publication_audit": True,
+        "captures": [{"seq": 1, "start": 1, "end": 2}, {"seq": 2, "start": 6, "end": 7}],
+        "readings": [
+            {"seq": 1, "source": 1, "source_start": 1, "reason": "normal",
+             "generation": 0, "entry": 3, "end": 4},
+            {"seq": 2, "source": 1, "source_start": 1, "reason": "cache",
+             "generation": 0, "entry": 7, "end": 8},
+        ],
+        "publications": [
+            {"seq": 1, "source": 1, "generation": 0, "fresh_generation": 0,
+             "published_at": 5, "closing": False},
+            {"seq": 2, "source": 1, "generation": 0, "fresh_generation": 0,
+             "published_at": 9, "closing": False},
+        ],
+        "reads": [{"seq": 1, "source": 1, "generation": 0, "end": 5.1}],
+    }
+
+
+def test_exact_right_edge_margin_and_legacy_unknown():
+    row = minimal()
+    p = verify_publications(row)
+    for right in (4.9, 5, 5.0000005, 5.000001):
+        assert published_before(row["readings"], p, right) is None
+    assert published_before(row["readings"], p, 5.000002) == 1
+    assert verify_publications({}) is None
+    with pytest.raises(ValueError):
+        verify_publications({"publications": []})
+
+
+@pytest.mark.parametrize("mutation", [
+    lambda d:d.pop("publications"),
+    lambda d:d["publications"].pop(),
+    lambda d:d["publications"][0].update(seq=True),
+    lambda d:d["publications"][0].update(published_at=float("nan")),
+    lambda d:d["publications"][0].update(published_at=3.9),
+    lambda d:d["publications"][0].update(published_at=7.2),
+    lambda d:d["publications"][1].update(source=2),
+    lambda d:d["publications"][1].update(generation=1),
+    lambda d:d["publications"][0].update(closing=True),
+    lambda d:d["publications"][0].update(fresh_generation=1),
+    lambda d:d["reads"][0].update(end=4.9),
+    lambda d:d["reads"][0].update(source=2),
+    lambda d:d["captures"].append(d["captures"][0]),
+    lambda d:d["readings"].append(d["readings"][0]),
+    lambda d:d["readings"][1].update(source_start=6),
+    lambda d:d["captures"][0].update(seq=True),
+    lambda d:d["readings"][0].update(source=True),
+    lambda d:d["readings"][0].update(generation=False),
+    lambda d:d["reads"][0].update(seq=True),
+    lambda d:d["captures"][0].update(end=4.1),
+    lambda d:d["readings"][0].update(source_start=True),
+])
+def test_malformed_publication_evidence_rejected(mutation):
+    d = minimal()
+    mutation(d)
+    with pytest.raises(ValueError):
+        verify_publications(d)
+
+
+def test_publication_generation_and_closing_are_sticky():
+    d = minimal()
+    d["reads"] = []
+    d["publications"][0]["fresh_generation"] = 1
+    with pytest.raises(ValueError, match="regressed"):
+        verify_publications(d)
+    d = minimal()
+    d["reads"] = []
+    d["publications"][0]["closing"] = True
+    with pytest.raises(ValueError, match="regressed"):
+        verify_publications(d)
+
+
+def test_design_prospectively_opt_in_and_old_order_identical():
+    old = pulse_order("wall")
+    new = pulse_order("wall", publication_audit=True)
+    assert len(old) == len(new) == 24
+    assert all("publication_audit" not in x for x in old)
+    assert all(x["publication_audit"] is True for x in new)
+    assert [{k:v for k,v in x.items() if k != "publication_audit"} for x in new] == old
+    assert verify_pulse_design({"suite": "passive-pulse", "order": old}) == old
+    assert verify_pulse_design({"suite": "passive-pulse", "order": new}) == new
+    new[1]["publication_audit"] = 1
+    with pytest.raises(ValueError):
+        verify_pulse_design({"suite": "passive-pulse", "order": new})
+
+
+def pulse_row():
+    """Synthetic complete 8-window row through the real offline recheck entry."""
+    row = {"run":"p01-paced", "goal":"A", "language_error":None, "command":COMMAND,
+           "mode":"paced", "duration_ms":40, "expected_centers":[[16,16],[48,16]],
+           "decoding":[{"start":0, "end":900, "published":[[0,"A"]]}],
+           "captures":[], "readings":[], "rejects":[], "reads":[],
+           "timings":{"reader":[]}, "producer":{"target_roi":0,"watchdog":0},
+           "windows":[], "publication_audit":True, "publications":[]}
+    states = {}
+    for i in range(8):
+        seq, b, state = i+1, i*100, 1-i%2
+        rgb = str(state)
+        states[rgb] = state  # synthetic independent label
+        row["captures"].append({"seq":seq,"start":b+12,"end":b+13,"rgb":rgb})
+        row["readings"].append({"seq":seq,"source":seq,"source_start":b+12,"reason":"normal",
+                                "generation":0,"entry":b+14,"start":b+14,"end":b+20,
+                                "scores":[.9]+[0]*28,"cells":[state]+[0]*28})
+        row["timings"]["reader"].append({"start":b+14,"submitted":b+19,"cuda_ms":1})
+        row["windows"].append({"state":state,"begin":b,"ack":b+10,"until":b+100,
+                               "busy":True,"captured":[seq],"encoded":[seq],"matched":seq,
+                               "latency_ms":10,"miss":None})
+        # Deliberate synthetic equality at one right edge tests diagnostics only.
+        row["publications"].append({"seq":seq,"source":seq,"generation":0,
+                                    "fresh_generation":0,"closing":False,
+                                    "published_at":b+(100 if i==0 else 21)})
+    return row, states
+
+
+def test_original_pulse_score_preserved_and_publication_diagnostic_separate():
+    row, states = pulse_row()
+    old = copy.deepcopy(row)
+    old.pop("publication_audit")
+    old.pop("publications")
+    legacy = recheck(old, states)
+    audited = recheck(row, states)
+    assert all(x["strict"] is not None for x in legacy)
+    assert [{k:v for k,v in x.items() if k not in ("strict_published","visible_published")}
+            for x in audited] == legacy
+    assert audited[0]["strict_published"] is None
+    assert all(x["strict_published"] is not None for x in audited[1:])
+
+
+def test_optional_aggregate_is_additive_and_no_mixed_evidence():
+    rows, legacy_rows, details, legacy_details = [], [], [], []
+    for i, mode_duration in enumerate((("paced",40),("paced",75),("priority",40),("priority",75))):
+        row, states = pulse_row()
+        row.update(run=f"synthetic-{i}",mode=mode_duration[0],duration_ms=mode_duration[1])
+        old = copy.deepcopy(row)
+        old.pop("publication_audit")
+        old.pop("publications")
+        rows.append(row)
+        legacy_rows.append(old)
+        details.extend(recheck(row, states))
+        legacy_details.extend(recheck(old, states))
+    old = per_arm(legacy_rows, legacy_details)
+    new = per_arm(rows, details)
+    assert set(old) == set(new)
+    for arm, entry in new.items():
+        assert entry["detected"] == 8 and entry["strict_published"] == 7
+        assert {k:v for k,v in entry.items() if k not in
+                ("strict_published","visible_published")} == old[arm]
+    # An optional record cannot silently fall back to a legacy aggregate row.
+    details[0].pop("strict_published")
+    with pytest.raises(ValueError, match="mixed"):
+        per_arm(rows, details)

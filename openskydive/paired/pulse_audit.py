@@ -12,6 +12,7 @@ from ..relay.evaluate import percentiles
 from .audit import require, verify_observations
 from .evidence import load, run_path, write
 from .pulse import COMMAND, materials, pulse_order, summary
+from .publication_audit import published_before, verify_publications
 from .record import verify_rgb
 
 
@@ -31,6 +32,7 @@ def recheck(row, states):
     """Return a second, descriptive endpoint. Never use it to authorize an action."""
     records = []
     verify_observations(row)
+    publications = verify_publications(row)
     require(row["goal"] == "A" and not row["language_error"], "wrong Qwen target")
     decode = row["decoding"][0]
     require(
@@ -96,26 +98,32 @@ def recheck(row, states):
             w["latency_ms"] == (round(valid[0]["end"] - left, 3) if valid else None),
             "incorrect change latency",
         )
-        records.append(
-            {
-                "run": row["run"],
-                "index": i,
-                "duration": round(right - left, 3),
-                "strict": w["matched"],
-                "visible": good[0]["seq"] if good else None,
-                "crossing_only": bool(good and not valid),
-                "busy": w["busy"],
-                "strict_miss": w["miss"],
-            }
-        )
+        event = {
+            "run": row["run"],
+            "index": i,
+            "duration": round(right - left, 3),
+            "strict": w["matched"],
+            "visible": good[0]["seq"] if good else None,
+            "crossing_only": bool(good and not valid),
+            "busy": w["busy"],
+            "strict_miss": w["miss"],
+        }
+        if publications is not None:
+            event["strict_published"] = published_before(valid, publications, right)
+            event["visible_published"] = published_before(good, publications, right)
+        records.append(event)
     return records
 
 
 def verify_pulse_design(manifest):
     require(manifest["suite"] == "passive-pulse", "expected a passive pulse recording")
     order = manifest["order"]
+    require(type(order) is list and order, "empty pulse design")
+    enabled = order[0].get("publication_audit", False)
     require(
-        order and order == pulse_order(order[0].get("timer")),
+        type(enabled) is bool
+        and all(type(item.get("publication_audit", False)) is bool for item in order)
+        and order == pulse_order(order[0].get("timer"), publication_audit=enabled),
         "incomplete, mixed or reordered pulse suite",
     )
     return order
@@ -177,6 +185,13 @@ def per_arm(rows, details):
                 Counter(e["strict_miss"] for e in entries if not e["visible"])
             ),
         }
+        if any("strict_published" in e for e in entries):
+            require(
+                all("strict_published" in e and "visible_published" in e for e in entries),
+                "mixed publication evidence",
+            )
+            data[label]["strict_published"] = sum(e["strict_published"] is not None for e in entries)
+            data[label]["visible_published"] = sum(e["visible_published"] is not None for e in entries)
     return data
 
 

@@ -1,0 +1,22 @@
+# Optional transient publication receipt (CPU-verified producer hook)
+
+The passive pulse producer currently records `readings.end` after the Reader worker returns and upstream health check (`gpu_end` is a **host perf_counter timestamp**, not a CUDA event). It then records the prediction, assigns `latest`, and calls `signal.set()` synchronously on the same event loop. The actual window mutation samples that event loop's same Journal clock. Existing `end` is useful for completed-path event ordering but is not an independently measured publication or consumer deadline.
+
+To permit a future controlled run, `python -m openskydive.paired.pulse <new-id> --timer wall --publication-audit` opts in prospectively using the same design/order and unchanged original strict score. **This command has not been run on a real browser or GPU for this change.** It would require normal isolated-run authorization and GPU scheduling. Without the flag, the original class, manifest, journal fields and score remain unchanged; no new logging runs. Neither `DuplexEyes` nor Relay's default scheduler or action path is edited.
+
+## Evidence
+
+The optional `PublicationScheduledEyes` subtype wraps only the existing latest assignment and signal, then clocks `published_at` immediately after signal.set returns on the actual producer's event loop. It logs exactly one receipt per reading `{seq, source, generation, fresh_generation, closing, published_at}`; wakeups without a newly assigned observation do not fabricate receipts. In-flight encoders still drain under existing scheduler logic. A closing or superseded-generation publication can be retained as evidence but is not eligible for the new publication-before-window diagnostic or a fresh consumer receipt. The original source remains authoritative for cache hits; publication time does not re-age pixels. `reads.end` is separately retained as the actual consumption boundary. Host publication is not model-start, action emission, physical screen latency, or independent model/label evidence.
+
+The original `readings.end` strict and crossing counts and latency fields are still rebuilt unchanged. A prospectively enabled archive also reports `strict_published` and `visible_published` as distinct diagnostics in its window records and per-arm summary. Each uses the already eligible observation from the corresponding legacy strict/visible set and requires an unchanged source/generation, not closing, and published_at + 0.000001 ms < right (combined six-decimal ms stamp rounding allowance). Equal/near-boundary cases are not credited in this diagnostic. These counts cannot exceed their original respective hit sets; no cache hit becomes a new encode or gets a new source timestamp.
+
+The verifier enforces all-or-none manifest flag, exact one-to-one reading/publication coverage, original capture and generation linkage, chronological encode-entry/finish/publish/consumption, strict ID types and latched closing/generation progress. A partial or malformed enabled record is rejected, not silently scored as legacy. Existing legacy files lacking publication fields retain their original format and scores. The diagnostic inherits local pixel-label evidence from the existing scorer; the public archive reconstruction still relies on recorded image-hash labels, not a new independent PNG comparison. This is not itself independent observer cadence, external producer attestation, preregistered actual-exposure comparison, or device measurement; the anonymous exchange audit retains those additional prerequisites.
+
+## CPU checks
+
+```console
+python -B -m pytest -q tests/test_paired_publication_audit.py tests/test_duplex_transient_window_audit.py tests/test_duplex_transient_pulse_adapter.py tests/test_duplex_paired_benchmark.py tests/test_paired_audit.py tests/test_paired_protocol.py tests/test_paired_bridge.py
+python -B -m openskydive.paired.archive --verify pulse01 pulse02
+```
+
+The new unit tests exercise the actual passive producer coroutines using only CPU dummy Reader tensors and in-memory frames, including cache source reuse, failed encoding, in-flight closing, boundary equality, tamper rejection and unchanged legacy/optional aggregate fields on synthetic annotated rows. The archive check is **only a consistency replay of the existing public archive** without opening any PNG, not new independent visual validation. No model weights, original captures, private files, or real GPU/browser sessions are introduced.

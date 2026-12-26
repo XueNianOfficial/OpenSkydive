@@ -134,7 +134,69 @@ class ScheduledEyes(Instrumented, DuplexEyes):
     priority_targets = frozenset(APPS)
 
 
-def components(name, source, vision, journal):
+class _PublicationSignal(asyncio.Event):
+    """Stamp only after the real producer has assigned latest and set its signal."""
+
+    def __init__(self, owner):
+        super().__init__()
+        self.owner = owner
+
+    def set(self):
+        super().set()
+        self.owner.stamp_publication()
+
+
+class PublicationScheduledEyes(ScheduledEyes):
+    """Opt-in pulse observation only; the scheduler and score are inherited unchanged."""
+
+    def __init__(self, *args, **kwargs):
+        self._pending_publication = None
+        super().__init__(*args, **kwargs)
+        if hasattr(self.journal, "publications"):
+            raise ValueError("publication journal cannot be reused")
+        self.journal.publications = []
+        self.signal = _PublicationSignal(self)
+
+    @property
+    def latest(self):
+        return self._published_latest
+
+    @latest.setter
+    def latest(self, obs):
+        if self._pending_publication is not None:
+            raise RuntimeError("previous publication lacks signal")
+        self._published_latest = obs
+        self._pending_publication = obs
+
+    def stamp_publication(self):
+        obs = self._pending_publication
+        if obs is None:
+            # Shutdown and fault wakeups are not observation publications.
+            return
+        published_at = self.journal.at()
+        reading = self.journal.readings[-1]
+        if (reading["seq"], reading["source"], reading["generation"]) != (
+            obs.frame.seq, obs.source_seq, obs.generation
+        ):
+            raise RuntimeError("publication does not match recorded reading")
+        self.journal.publications.append(
+            {
+                "seq": obs.frame.seq,
+                "source": obs.source_seq,
+                "generation": obs.generation,
+                "fresh_generation": self._fresh_generation,
+                "closing": self.closing,
+                "published_at": published_at,
+            }
+        )
+        self._pending_publication = None
+
+
+def components(name, source, vision, journal, *, publication_audit=False):
+    if type(publication_audit) is not bool or (
+        publication_audit and name not in ("paced", "priority")
+    ):
+        raise ValueError("publication audit is only for the passive pulse arms")
     wrapped = RecordedVision(vision, journal)
     if name in ("serial", "parallel"):
         mode = MODES[name]
@@ -144,7 +206,8 @@ def components(name, source, vision, journal):
     schedule = Mode(
         priority_vision=name == "priority", use_fast_planner=False, lookahead=False
     )
-    eyes = ScheduledEyes(Passive(source), wrapped, schedule, journal=journal)
+    cls = PublicationScheduledEyes if publication_audit else ScheduledEyes
+    eyes = cls(Passive(source), wrapped, schedule, journal=journal)
     eyes.protocol = name if name in PROTOCOLS else None
     eyes.wall_timer = name in PROTOCOLS or name in LIVE_ARMS
     buffered = name in ("buffered", *TRANSPORT) or name.endswith("_buffer")

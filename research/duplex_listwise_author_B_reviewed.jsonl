@@ -1,0 +1,39 @@
+{"id":"B01","family":"SEQ2","text_template":"就俩，先打开{A}，下一个{B}。","reference_intent":"A B","rationale":"省略第二次的打开动词，但先后和目标均明确。","alias_hint":"mixed"}
+{"id":"B02","family":"SEQ2","text_template":"{B}往后放，头一个开{A}，只这两站。","reference_intent":"A B","rationale":"反向介绍后一站，再确定第一站。","alias_hint":"mixed"}
+{"id":"B03","family":"SEQ2","text_template":"打开{A}；切过去以后接着打开{B}，就到此为止。","reference_intent":"A B","rationale":"两个依次打开的目标及结束条件唯一。","alias_hint":"canonical"}
+{"id":"B04","family":"SEQ3","text_template":"收尾的是{C}，前头先开{A}再开{B}，照这三站走。","reference_intent":"A B C","rationale":"先说明末项，再给出前两项的顺序。","alias_hint":"mixed"}
+{"id":"B05","family":"SEQ3","text_template":"{A}、{B}、{C}，挨个打开，照我念的顺序。","reference_intent":"A B C","rationale":"明确按列举顺序逐项打开。","alias_hint":"canonical"}
+{"id":"B06","family":"SEQ3","text_template":"先去{A}，紧接着{B}，轮到{C}就结束。","reference_intent":"A B C","rationale":"口语省略重复动词但次序明确。","alias_hint":"mixed"}
+{"id":"B07","family":"LOCAL_REPEAT_AB","text_template":"{A}连着打开{N_cn}次，合计就这么多，接下一站{B}。","reference_intent":"A*N B","rationale":"数量只约束前一应用，随后单次进入 B。","alias_hint":"canonical"}
+{"id":"B08","family":"LOCAL_REPEAT_AB","text_template":"末尾留给{B}，前边全是{A}，一共连开{N}次。","reference_intent":"A*N B","rationale":"反向描述最后一站，前面的 A 次数明确。","alias_hint":"mixed"}
+{"id":"B09","family":"LOCAL_REPEAT_AB","text_template":"先把{A}重复打开到累计{N}次，然后开一次{B}，别穿插。","reference_intent":"A*N B","rationale":"累计次数不包含额外初次，且 B 不穿插。","alias_hint":"canonical"}
+{"id":"B10","family":"LOCAL_REPEAT_BA","text_template":"{A}那{N_cn}次都排在{B}后面，头一个只开一遍{B}。","reference_intent":"B A*N","rationale":"先提重复项，再限定它在一个 B 之后。","alias_hint":"mixed"}
+{"id":"B11","family":"LOCAL_REPEAT_BA","text_template":"开{B}一次，往后就只剩{A}了，连着开够{N_cn}次。","reference_intent":"B A*N","rationale":"B 只有一项，后续 A 达到指定总次数。","alias_hint":"canonical"}
+{"id":"B12","family":"LOCAL_REPEAT_BA","text_template":"{B}打头阵，后头的{N}个位置都打开{A}，不加别的。","reference_intent":"B A*N","rationale":"首项固定，后面明确有 N 个相同目标。","alias_hint":"mixed"}
+{"id":"B13","family":"GROUP_REPEAT","text_template":"每轮先开{A}再开{B}，这样的循环一共做{N_cn}轮。","reference_intent":"(A B)*N","rationale":"重复量词覆盖整个二项序列。","alias_hint":"canonical"}
+{"id":"B15","family":"GROUP_REPEAT","text_template":"一对一对来，{A}开完就开{B}，这个组合完整做{N_cn}轮，别把同一个连开。","reference_intent":"(A B)*N","rationale":"用口语的整组反复表达二项组内次序和轮数。","alias_hint":"mixed"}
+{"id":"B16","family":"EXCLUDE","text_template":"{C}这回全程别打开，只按{A}、{B}这个先后走。","reference_intent":"A B","rationale":"永久排除 C，余下两项的先后明确。","alias_hint":"mixed"}
+{"id":"B17","family":"EXCLUDE","text_template":"先打开{A}再打开{B}，不打开{C}，也不把它留作后续。","reference_intent":"A B","rationale":"排除不是暂延，实际序列仅有 A、B。","alias_hint":"canonical"}
+{"id":"B19","family":"TEMPORAL_NEG","text_template":"先别开{A}，不是取消它啊；{B}打开了，下一步就是{A}。","reference_intent":"B A","rationale":"明确 A 暂缓而非剔除，B 之后立即到 A。","alias_hint":"mixed"}
+{"id":"B20","family":"TEMPORAL_NEG","text_template":"在{B}完成打开前不要打开{A}，{B}打开完成后再打开{A}。","reference_intent":"B A","rationale":"前置条件明确为 B 完成，随后打开 A。","alias_hint":"canonical"}
+{"id":"B21","family":"TEMPORAL_NEG","text_template":"{A}得往后压一压，{B}先开好再轮到{A}，别把{A}漏了。","reference_intent":"B A","rationale":"口语延后，仍明确保留第二站 A。","alias_hint":"mixed"}
+{"id":"B24","family":"LOCAL_FULL_RESET","text_template":"原本我想打开{A}再打开{B}，整个换掉吧。新安排就是{C}，接着{D}，不续旧的。","reference_intent":"C D","rationale":"全量替代而非追加，只有新两项。","alias_hint":"mixed"}
+{"id":"B27","family":"LOCAL_PARTIAL","text_template":"先{A}后{B}再{C}本是我的顺序。现在开{D}代替第{K}站，余下各归原位。","reference_intent":"replace_K(A B C,D)","rationale":"被替换位置唯一，其他项目和相对位置保留。","alias_hint":"canonical"}
+{"id":"B28","family":"EXTERNAL_FULL","text_template":"把上一条请求整条撤了，重新只开{A}再开{B}，不要接在旧安排后面。","reference_intent":"valid_context:A B;otherwise:UNRESOLVED_OLD","rationale":"明确是针对外部上一条请求做全量替代，不是独立新请求。","alias_hint":"canonical"}
+{"id":"B29","family":"EXTERNAL_FULL","text_template":"上回那一串算了吧，全部换掉；{B}放第二，头一个开{A}，就这俩。","reference_intent":"valid_context:A B;otherwise:UNRESOLVED_OLD","rationale":"省略外部旧计划，反向给替代次序；有效关联才能确认修改。","alias_hint":"mixed"}
+{"id":"B30","family":"EXTERNAL_FULL","text_template":"接着修改上一个请求：原来的不要了，换成先{A}后{B}，其他一概不沿用。","reference_intent":"valid_context:A B;otherwise:UNRESOLVED_OLD","rationale":"全量改写的参照在当前文本之外，合同要求有效外部关联。","alias_hint":"mixed"}
+{"id":"B31","family":"EXTERNAL_PARTIAL","text_template":"给上一条计划改一处，原顺序是{A}、{B}、{C}。只把那条的第{K}项换为{D}，这不是另起一条。","reference_intent":"valid_context:replace_K(A B C,D);otherwise:UNRESOLVED_OLD","rationale":"虽复述旧序列，却明确修改外部请求的一项，必须核验关联。","alias_hint":"canonical"}
+{"id":"B32","family":"EXTERNAL_PARTIAL","text_template":"上次发给你的先{A}再{B}最后{C}那条，光把第{K}个换成{D}，其他都照旧。","reference_intent":"valid_context:replace_K(A B C,D);otherwise:UNRESOLVED_OLD","rationale":"口语指向上次请求，本句复述序列且明确替代位置。","alias_hint":"mixed"}
+{"id":"B33","family":"EXTERNAL_PARTIAL","text_template":"在前一个请求上打补丁：把第{K}站改成{D}。我说的是那份按{A}、{B}、{C}依次打开的计划，剩下两站别动。","reference_intent":"valid_context:replace_K(A B C,D);otherwise:UNRESOLVED_OLD","rationale":"先定位修改、后复述外部旧序列，外部关联有效时结果唯一。","alias_hint":"mixed"}
+{"id":"B34","family":"AMB_ORDER","text_template":"这俩都得开，{A}和{B}。看着来，谁先都成。","reference_intent":"AMB_ORDER","rationale":"确定目标但未指定彼此次序。","alias_hint":"mixed"}
+{"id":"B35","family":"AMB_ORDER","text_template":"{B}和{A}各打开一次，先后我还没有定。","reference_intent":"AMB_ORDER","rationale":"次数明确，列举次序被显式声明为未确定。","alias_hint":"canonical"}
+{"id":"B36","family":"AMB_COUNT","text_template":"前头{A}反复开几回，再开{B}；到底多少回我还没想好。","reference_intent":"AMB_COUNT","rationale":"规定次序却把 A 的重复总数留空。","alias_hint":"mixed"}
+{"id":"B37","family":"AMB_COUNT","text_template":"{B}是最后一个，前面的{A}得多打开几次，次数先不定。","reference_intent":"AMB_COUNT","rationale":"反向给出末项，A 的具体次数不唯一。","alias_hint":"canonical"}
+{"id":"B38","family":"AMB_CHOICE","text_template":"先开{A}，后一个是{B}还是{C}，我还没选。","reference_intent":"AMB_CHOICE","rationale":"首项固定，第二目标在两者之间尚未决定。","alias_hint":"mixed"}
+{"id":"B39","family":"AMB_CHOICE","text_template":"以{A}起头；第二站在{C}、{B}里二选一，待定。","reference_intent":"AMB_CHOICE","rationale":"没有给出决胜条件或选定第二站。","alias_hint":"canonical"}
+{"id":"B40","family":"AMB_SCOPE","text_template":"本来先{A}再{B}最后{C}，我想把其中一个换成{D}，哪一个还没说定。","reference_intent":"AMB_SCOPE","rationale":"完整旧序列和替代项已知，被替换位置未指定。","alias_hint":"mixed"}
+{"id":"B41","family":"AMB_SCOPE","text_template":"给按{A}、{B}、{C}依次打开的安排换一站成{D}，其他不动，但暂时不指定改哪站。","reference_intent":"AMB_SCOPE","rationale":"可能替换任一位置，无法确定唯一新序列。","alias_hint":"canonical"}
+{"id":"B42","family":"OUTSIDE","text_template":"先开{A}，找到右上角那个带红标的项目点一下，之后才去{B}。","reference_intent":"OUTSIDE","rationale":"请求包含依赖当前画面定位的点击，不能仅保留导航片段。","alias_hint":"mixed"}
+{"id":"B43","family":"OUTSIDE","text_template":"打开{B}之前，先把{A}里正在填的表格保存；两步得一起做。","reference_intent":"OUTSIDE","rationale":"保存表格属于非 OPEN 操作，整体不能作为纯导航序列。","alias_hint":"canonical"}
+{"id":"B44","family":"UNRESOLVED_OLD","text_template":"原计划第{K}个别去了，换成{D}，剩下原样。","reference_intent":"UNRESOLVED_OLD","rationale":"只指定修改位置及新目标，未提供旧序列。","alias_hint":"mixed"}
+{"id":"B45","family":"UNRESOLVED_OLD","text_template":"就改上一份安排的最后一站成{D}，前面的都照旧。","reference_intent":"UNRESOLVED_OLD","rationale":"即使确实存在上一份请求，当前仍缺少未修改项的具体目标。","alias_hint":"mixed"}

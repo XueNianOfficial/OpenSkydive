@@ -1,5 +1,7 @@
 # Flow · Can a resumed task trust a delayed frame?
 
+[Next experiment · Arrival-driven decisions and dispatch deadlines](FLOW_DEADLINES.en.md)
+
 [Previous experiment](FLOW_RECONFIRM.en.md) · [Delivery traces](../openskydive/flow/delivery_trace.py) · [Filters](../openskydive/flow/delivery_model.py) · [Replay and scoring](../openskydive/flow/delivery.py) · [Archived predictions](flow/delivery.json.gz)
 
 **Discarding evidence drawn before the latest resume was the strongest simple rule when objects persisted.** With four Reader threads and a fixed resume occlusion, this reduced false proposals from 352 to 181 with the same 383 missed actions. Neither recurrent filter improved on this rule in either persistent world. When objects changed rapidly, always waiting matched or beat every filter under the chosen penalty. No filter completed a whole episode without an error.

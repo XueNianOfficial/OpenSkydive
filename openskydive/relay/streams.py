@@ -82,6 +82,7 @@ class Eyes:
         self.worker = None
         self.seq = 0
         self.closing = False
+        self._pending_capture = None
 
     async def __aenter__(self):
         if self.continuous:
@@ -94,9 +95,32 @@ class Eyes:
         if self.worker is not None:
             self.closing = True
             self.signal.set()
-            # Drain inference before another episode reuses the model.
+            # A quiet source need not publish another frame just to stop Eyes.
+            # Cancel only the pending capture coroutine, never the Reader.
+            if self._pending_capture is not None:
+                self._pending_capture.cancel()
+            cancelled = None
             try:
-                await self.worker
+                # asyncio.to_thread cancellation does not stop native inference.
+                # Even cancellation of the owner during teardown must drain it
+                # before a later episode can reuse the model.
+                while not self.worker.done():
+                    try:
+                        await asyncio.shield(self.worker)
+                    except asyncio.CancelledError as exc:
+                        if self.worker.cancelled():
+                            break
+                        cancelled = exc
+                    except Exception:
+                        break  # Retrieve the worker's original error below.
+                try:
+                    self.worker.result()
+                except BaseException as exc:
+                    if cancelled is not None:
+                        raise cancelled from exc
+                    raise
+                if cancelled is not None:
+                    raise cancelled
             finally:
                 if self._source_health is not None:
                     self._source_health.unwatch_terminal(self.signal)
@@ -111,7 +135,19 @@ class Eyes:
     async def produce(self):
         try:
             while not self.closing:
-                frame = await self.feed.get(seq=self.seq)
+                self._pending_capture = asyncio.ensure_future(
+                    self.feed.get(seq=self.seq)
+                )
+                try:
+                    frame = await self._pending_capture
+                except asyncio.CancelledError:
+                    if self.closing and not asyncio.current_task().cancelling():
+                        return
+                    raise
+                finally:
+                    self._pending_capture = None
+                if self.closing:
+                    return
                 self.seq = frame.seq
                 obs = await self.encode(frame)
                 # A live Reader is not evidence that its capture source is live.

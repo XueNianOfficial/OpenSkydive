@@ -2,7 +2,7 @@
 
 [简体中文](CAPTURE_HISTORY.md) · English · [Group statistics](capture/history.json) · [Clock decomposition](../openskydive/capture_study/history.py)
 
-**Only 10 of 960 recorded changes had a matching screenshot that started after the first proposal completed and returned within 30 ms of change acknowledgment. Zero strict localizations using such a source met 30 ms.** Allowing captures already in progress at proposal time, the original scoring found 312 timely strict localizations. This motivates reducing acquisition time while preserving source and action-verification requirements.
+**Only 10 of 960 recorded changes had a matching screenshot that started after the first proposal completed and returned within 30 ms of change acknowledgment. Zero strict localizations using such a source met 30 ms.** Original scoring found 312 timely strict localizations. At first proposal completion, 289 sources were still in flight; 23 had returned and the first proposal itself was a strict hit. This motivates reducing acquisition time while preserving source and action-verification requirements.
 
 This is a **post hoc analysis** of real model records. It uses only the C role of [pulse05](PULSE_CONSUMPTION.en.md) and [pulse06](PULSE_REENCODE.en.md): 24 and 96 formal requests, eight windows each. The real CUDA Reader localized the same goal on a private headless Edge page during Qwen3.5-4B generation. No inputs were dispatched. Actual dispatches in [CPU memory condition H](ONLINE_READER.en.md) are reported separately. The analysis reran no model and changed no score or timestamp.
 
@@ -28,6 +28,18 @@ Each row covers 48 windows for 05 and 96 for 06. Suffixes give nominal exposure 
 |06|S-75|21|10.414|0.030|18.052|28.434|55|80/9|96/5|19|
 
 Recapture was possible in 718 windows and strict localization from those sources in 229. This counts opportunities across all recorded reads, allowing intervening events. The `pulse06` one-more diagnostic checks only the immediate successor. No online component received a window clock and no forward was inserted. `ack` is a host observation of page image decoding. Physical presentation and the browser's internal sampling time are unknown.
+
+## Which source supplied the first strict localization?
+
+The [source breakdown](capture/attribution.json) looks up the original `source` of the first strict localization at `t`, completion of the first non-`missing` proposal in that window. Count `start = t` separately, then distinguish `end ≤ t`, `start < t < end` and `start > t`. Each cell gives all cases / those under 30 ms. The 145 windows without a strict localization, including three without a proposal, remain in the denominator.
+
+|Run|Windows|First strict|Returned|In flight|Start tie|Later start|
+|---|---:|---:|---:|---:|---:|---:|
+|05|192|140/68|1/0|137/68|0/0|2/0|
+|06|768|675/244|30/23|580/221|0/0|65/0|
+|Total|960|815/312|31/23|717/289|0/0|67/0|
+
+In all 31 returned cases the first proposal itself was a strict hit. The **first** strict localization used a later start in 67 windows. The 229 windows above allow any qualifying strict localization, including those with an earlier hit using an in-flight source.
 
 ## First retained location
 
@@ -60,7 +72,8 @@ Measuring first dispatch from the new capture start gives 199/264 under 30 ms. T
 
 ```powershell
 python -X utf8 -B -m openskydive.capture_study.history --verify research/capture/history.json
-python -X utf8 -B -m pytest -q tests/test_capture_history.py
+python -X utf8 -B -m openskydive.capture_study.attribution --verify
+python -X utf8 -B -m pytest -q tests/test_capture_history.py tests/test_capture_attribution.py
 ```
 
 The replay accepts fixed original archive and report digests. The original studies document process identity, model, pixel and publication checks. A separate decimal calculation on the private JSON matched all 12 groups and 264 queries. Statistics SHA-256 `b15e851b575ee10819f0d6cfb848d6d08a86429f7e51248228948a32cf294eb0`. See local replays at `artifacts/paired/<batch>/index.html`. No new live trial or default change.

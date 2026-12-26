@@ -1,0 +1,28 @@
+{
+  "name": "snap01",
+  "revision": "071db26561c4864b85662c0e0fb3f0b0c9decd97",
+  "scope": "development_headless_relay_no_models_no_inputs",
+  "status": "entry_failure",
+  "scored": false,
+  "outer_status": 1,
+  "start_utc": "2026-12-26T14:27:03.082932+00:00",
+  "end_utc": "2026-12-26T14:29:34.042040+00:00",
+  "admitted_utc": "2026-12-26T14:29:32.477448+00:00",
+  "samples": 724,
+  "admitted_at": 719,
+  "valid_tail_samples": 149,
+  "valid_tail_seconds": 30.0518094,
+  "valid_tail_max_gpu_percent": 14,
+  "valid_tail_min_free_mib": 27485,
+  "segments": 0,
+  "windows": 0,
+  "captures": 0,
+  "error": "CDPSession.send: Protocol error (Browser.getBrowserCommandLine): Command line not returned because --enable-automation not set.",
+  "files": {
+    "admitted.json": "8d0b904d4bd4c6599801f69841e2248c34acac4ef3ee6511782f38bba49a630e",
+    "manifest.json": "5db9c25e92d9a0254436f5e8fdb89b1a9fde6a6cb36fe3eb21e9746f61008f46",
+    "telemetry.json": "5f2ad7ccd321a554cc6c5b54dee91d91935294f920c9f3986b00b64cf1a63d9e"
+  },
+  "outer_sha256": "a62c6edf4c0a550762c43b29bff6d69e9714109f3af820c032ab0f5080e127b9",
+  "log_sha256": "9fa2a83a2c725aef4a1b081759538002a328d394bf778db47d33bd951f756978"
+}

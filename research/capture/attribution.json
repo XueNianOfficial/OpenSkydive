@@ -1,0 +1,352 @@
+{
+  "post_hoc": true,
+  "combined": {
+    "windows": 960,
+    "no_proposal": 3,
+    "no_strict": 145,
+    "first_strict": {
+      "n": 815,
+      "first_itself": 31,
+      "returned_and_first": 31,
+      "returned": 31,
+      "in_flight": 717,
+      "same_start": 0,
+      "later": 67
+    },
+    "under_30_ms": {
+      "n": 312,
+      "first_itself": 23,
+      "returned_and_first": 23,
+      "returned": 23,
+      "in_flight": 289,
+      "same_start": 0,
+      "later": 0
+    }
+  },
+  "studies": {
+    "pulse05": {
+      "windows": 192,
+      "no_proposal": 1,
+      "no_strict": 52,
+      "first_strict": {
+        "n": 140,
+        "first_itself": 1,
+        "returned_and_first": 1,
+        "returned": 1,
+        "in_flight": 137,
+        "same_start": 0,
+        "later": 2
+      },
+      "under_30_ms": {
+        "n": 68,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 68,
+        "same_start": 0,
+        "later": 0
+      }
+    },
+    "pulse06": {
+      "windows": 768,
+      "no_proposal": 2,
+      "no_strict": 93,
+      "first_strict": {
+        "n": 675,
+        "first_itself": 30,
+        "returned_and_first": 30,
+        "returned": 30,
+        "in_flight": 580,
+        "same_start": 0,
+        "later": 65
+      },
+      "under_30_ms": {
+        "n": 244,
+        "first_itself": 23,
+        "returned_and_first": 23,
+        "returned": 23,
+        "in_flight": 221,
+        "same_start": 0,
+        "later": 0
+      }
+    }
+  },
+  "groups": {
+    "pulse05-paced-40": {
+      "windows": 48,
+      "no_proposal": 1,
+      "no_strict": 25,
+      "first_strict": {
+        "n": 23,
+        "first_itself": 1,
+        "returned_and_first": 1,
+        "returned": 1,
+        "in_flight": 20,
+        "same_start": 0,
+        "later": 2
+      },
+      "under_30_ms": {
+        "n": 3,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 3,
+        "same_start": 0,
+        "later": 0
+      }
+    },
+    "pulse05-paced-75": {
+      "windows": 48,
+      "no_proposal": 0,
+      "no_strict": 11,
+      "first_strict": {
+        "n": 37,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 37,
+        "same_start": 0,
+        "later": 0
+      },
+      "under_30_ms": {
+        "n": 18,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 18,
+        "same_start": 0,
+        "later": 0
+      }
+    },
+    "pulse05-priority-40": {
+      "windows": 48,
+      "no_proposal": 0,
+      "no_strict": 7,
+      "first_strict": {
+        "n": 41,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 41,
+        "same_start": 0,
+        "later": 0
+      },
+      "under_30_ms": {
+        "n": 26,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 26,
+        "same_start": 0,
+        "later": 0
+      }
+    },
+    "pulse05-priority-75": {
+      "windows": 48,
+      "no_proposal": 0,
+      "no_strict": 9,
+      "first_strict": {
+        "n": 39,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 39,
+        "same_start": 0,
+        "later": 0
+      },
+      "under_30_ms": {
+        "n": 21,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 21,
+        "same_start": 0,
+        "later": 0
+      }
+    },
+    "pulse06-A-40": {
+      "windows": 96,
+      "no_proposal": 0,
+      "no_strict": 7,
+      "first_strict": {
+        "n": 89,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 89,
+        "same_start": 0,
+        "later": 0
+      },
+      "under_30_ms": {
+        "n": 42,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 42,
+        "same_start": 0,
+        "later": 0
+      }
+    },
+    "pulse06-A-75": {
+      "windows": 96,
+      "no_proposal": 0,
+      "no_strict": 17,
+      "first_strict": {
+        "n": 79,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 79,
+        "same_start": 0,
+        "later": 0
+      },
+      "under_30_ms": {
+        "n": 40,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 40,
+        "same_start": 0,
+        "later": 0
+      }
+    },
+    "pulse06-F-40": {
+      "windows": 96,
+      "no_proposal": 0,
+      "no_strict": 7,
+      "first_strict": {
+        "n": 89,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 84,
+        "same_start": 0,
+        "later": 5
+      },
+      "under_30_ms": {
+        "n": 6,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 6,
+        "same_start": 0,
+        "later": 0
+      }
+    },
+    "pulse06-F-75": {
+      "windows": 96,
+      "no_proposal": 0,
+      "no_strict": 0,
+      "first_strict": {
+        "n": 96,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 96,
+        "same_start": 0,
+        "later": 0
+      },
+      "under_30_ms": {
+        "n": 36,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 36,
+        "same_start": 0,
+        "later": 0
+      }
+    },
+    "pulse06-R-40": {
+      "windows": 96,
+      "no_proposal": 0,
+      "no_strict": 0,
+      "first_strict": {
+        "n": 96,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 67,
+        "same_start": 0,
+        "later": 29
+      },
+      "under_30_ms": {
+        "n": 48,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 48,
+        "same_start": 0,
+        "later": 0
+      }
+    },
+    "pulse06-R-75": {
+      "windows": 96,
+      "no_proposal": 0,
+      "no_strict": 0,
+      "first_strict": {
+        "n": 96,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 96,
+        "same_start": 0,
+        "later": 0
+      },
+      "under_30_ms": {
+        "n": 37,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 37,
+        "same_start": 0,
+        "later": 0
+      }
+    },
+    "pulse06-S-40": {
+      "windows": 96,
+      "no_proposal": 2,
+      "no_strict": 46,
+      "first_strict": {
+        "n": 50,
+        "first_itself": 30,
+        "returned_and_first": 30,
+        "returned": 30,
+        "in_flight": 7,
+        "same_start": 0,
+        "later": 13
+      },
+      "under_30_ms": {
+        "n": 26,
+        "first_itself": 23,
+        "returned_and_first": 23,
+        "returned": 23,
+        "in_flight": 3,
+        "same_start": 0,
+        "later": 0
+      }
+    },
+    "pulse06-S-75": {
+      "windows": 96,
+      "no_proposal": 0,
+      "no_strict": 16,
+      "first_strict": {
+        "n": 80,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 62,
+        "same_start": 0,
+        "later": 18
+      },
+      "under_30_ms": {
+        "n": 9,
+        "first_itself": 0,
+        "returned_and_first": 0,
+        "returned": 0,
+        "in_flight": 9,
+        "same_start": 0,
+        "later": 0
+      }
+    }
+  }
+}

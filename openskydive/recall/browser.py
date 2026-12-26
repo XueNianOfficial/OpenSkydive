@@ -25,16 +25,21 @@ def elapsed(start):
     return round(1000 * (perf_counter() - start), 4)
 
 
-async def execute(desk, grab, reader, proposal):
+async def execute(desk, grab, reader, proposal, *, initial_view=None):
     """No expected goal or simulator hit map is available to this adapter."""
     if proposal == WAIT:
         return []
     steps = []
-    for _ in range(2):
+    for step in range(2):
         start = perf_counter()
-        scores, cells = observe(reader, await grab())
+        # Only valid for a synchronous decision on an unchanged scene.
+        # A page turn always requires a newly captured observation.
+        if step == 0 and initial_view is not None:
+            view = initial_view
+        else:
+            view = View(*observe(reader, await grab()))
         try:
-            op, xy = View(scores, cells).locate(APPS[proposal])
+            op, xy = view.locate(APPS[proposal])
         except LookupError:
             steps.append({"op": "unresolved"})
             break

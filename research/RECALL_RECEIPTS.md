@@ -30,7 +30,14 @@
 
 ## 独立配对复核
 
-使用[协作 Issue #2](https://github.com/XueNianOfficial/OpenSkydive/issues/2)中的 fixed01 四轮数据。每轮为 28 题 × 4 种调度模式。[汇总](./recall/paired-receipts.json)含 448 条轨迹、384 次保存、251 次 WAIT。272 次完整保存写入，48 次拒绝、48 次截断、16 次忽略都被拦截。384 次重复投递均被拒绝。模拟器 received 只用于结束后对照。离线时钟固定在最后一次检查时刻，这组复核不测真实消费延迟，分母也不与上面的 60 条任务合并。
+我们复核了[协作 Issue #2](https://github.com/XueNianOfficial/OpenSkydive/issues/2) 对应提交 `0854840` 的两份归档。固定组有 28 题，留出组有 12 题，每题在 4 种调度模式下各运行 4 轮，不计预热。两组的完整保存均写入记忆，所有异常保存和重复投递均被拦截。
+
+| 归档与汇总 | 轨迹 | 保存尝试 | 写入记忆 | 拦截异常保存（拒绝 / 截断 / 忽略） | `WAIT` 检查 | 拦截重复投递 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [fixed01](./recall/paired-fixed-receipts.json) | 448 | 384 | 272 | 112（48 / 48 / 16） | 251 | 384 / 384 |
+| [heldout01](./recall/paired-heldout-receipts.json) | 192 | 112 | 80 | 32（16 / 16 / 0） | 133 | 112 / 112 |
+
+写入与拦截按保存尝试计数，包含重试。每次尝试另做一次重复投递测试。留出组没有被忽略的保存，无法检验这一类异常。[原目录复核](./recall/paired-receipts.json)与固定组使用相同轨迹，不能重复计数。两组结果与上面的 60 条浏览器任务分开报告。模拟器的 `received` 仅用于事后核对。离线时钟固定在最后一次检查时刻，这些结果无法衡量在线消费延迟或整项任务的成功率。
 
 ## 复现
 
@@ -38,13 +45,20 @@
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py -m pytest -q tests/test_verified_recall.py tests/test_recall.py
+& $py -m pytest -q tests/test_verified_recall.py tests/test_recall.py tests/test_recall_archive.py
 & $py -m openskydive.recall.receipt_probe --legacy-eight
 & $py -m openskydive.recall.receipt_replay --legacy-eight
 & $py -m openskydive.recall.receipt_probe
 & $py -m openskydive.recall.receipt_replay
 ```
 
-打开 `artifacts/recall/receipts/index.html` 查看 562 帧本地回放。旧模式只保存特征与回执。重新运行会覆盖本地同名文件。若持有完整的配对日志，可执行 `python -m openskydive.recall.receipt_probe --paired <日志目录> --rounds 1 2 3 4`。研究分支仅提供外部日志的汇总，未上传截图、权重和其他工作树的原始日志。
+打开 `artifacts/recall/receipts/index.html` 查看 562 帧本地回放。旧模式只保存特征与回执。重新运行会覆盖本地同名文件。若持有固定组的完整日志目录，可执行 `python -m openskydive.recall.receipt_probe --paired <日志目录> --rounds 1 2 3 4`。
 
-**适用范围**　固定双书签、单次更新、受控布局和人工设定的角色语义。未验证连续多次跨请求写入的长期稳定性、原草稿本身已错误的情况或任意真实桌面。下一步可让同一会话连续处理多轮不同窗口的回执，复核新提交能否覆盖旧记忆，并保留失效和重复回执的并发测试。
+本分支仅提供配对复核汇总，未附原始归档、截图或权重。将 `research/relay-paired-observations` 分支提交 `0854840` 中 `research/paired/` 下的两份 `.jsonl.gz` 文件复制到本地 `artifacts/recall/`。以下命令直接流式读取 gzip 压缩的 `openskydive.paired.v1` 日志，校验清单顺序和回执证据。结果写入同一目录下的 `paired-fixed-receipts.json` 与 `paired-heldout-receipts.json`。可将其中的 `archive_sha256` 与表中汇总逐一比对。
+
+```powershell
+& $py -m openskydive.recall.paired_archive --archive artifacts/recall/fixed01.jsonl.gz
+& $py -m openskydive.recall.paired_archive --archive artifacts/recall/heldout01.jsonl.gz
+```
+
+**适用范围**　这里的记忆实验使用两个角色预设的书签、单次更新和受控布局。原草稿已出错的情形和任意真实桌面仍未验证。后续[连续写入实验](./RECALL_DENSE.md)考察同一会话中多次更新时，新提交能否覆盖旧记忆。

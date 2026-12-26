@@ -32,7 +32,14 @@ The first and last columns show [actual browser outcomes](./recall/receipt-probe
 
 ## Independent paired audit
 
-We replayed four rounds of `fixed01` from [coordination issue #2](https://github.com/XueNianOfficial/OpenSkydive/issues/2), each covering 28 tasks under four schedulers. The [summary](./recall/paired-receipts.json) covers 448 trajectories, 384 save attempts and 251 `WAIT` checks. All 272 intact saves updated memory. The verifier blocked 48 refusals, 48 truncations, 16 ignored attempts and all 384 duplicate deliveries. The simulator’s `received` records were used only for scoring afterward. The offline clock stayed at the final check time, so the audit cannot measure live consumption latency. Its counts are separate from the 60 browser trials.
+We audited both archives from commit `0854840` associated with [coordination issue #2](https://github.com/XueNianOfficial/OpenSkydive/issues/2). Each of the 28 fixed tasks and 12 held-out tasks ran for four rounds under each of four schedulers. We excluded warm-ups. Every intact save updated memory, and the verifier blocked every failed save and duplicate delivery.
+
+| Archive and summary | Trajectories | Save attempts | Memory writes | Failed saves blocked (refused / truncated / ignored) | `WAIT` checks | Duplicates blocked |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [fixed01](./recall/paired-fixed-receipts.json) | 448 | 384 | 272 | 112 (48 / 48 / 16) | 251 | 384 / 384 |
+| [heldout01](./recall/paired-heldout-receipts.json) | 192 | 112 | 80 | 32 (16 / 16 / 0) | 133 | 112 / 112 |
+
+Write and rejection counts use save attempts, including retries, as the denominator. We also tested one duplicate delivery per attempt. The held-out suite had no ignored saves, so it provides no evidence for that failure mode. The [original directory audit](./recall/paired-receipts.json) covers the same fixed trajectories and adds no new trials. Both suites are reported separately from the 60 browser trials above. We used the simulator’s `received` records only for retrospective checks. The offline clock stayed at the final check time. These counts cannot measure live consumption latency or overall task success.
 
 ## Reproduce
 
@@ -40,13 +47,20 @@ Follow the [Recall training steps](./RECALL.en.md) to generate `hybrid.pt` and `
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py -m pytest -q tests/test_verified_recall.py tests/test_recall.py
+& $py -m pytest -q tests/test_verified_recall.py tests/test_recall.py tests/test_recall_archive.py
 & $py -m openskydive.recall.receipt_probe --legacy-eight
 & $py -m openskydive.recall.receipt_replay --legacy-eight
 & $py -m openskydive.recall.receipt_probe
 & $py -m openskydive.recall.receipt_replay
 ```
 
-Open `artifacts/recall/receipts/index.html` for the 562-frame local replay. Legacy mode saves only features and receipts. Reruns overwrite files with the same names. For complete paired journals, run `python -m openskydive.recall.receipt_probe --paired <journal directory> --rounds 1 2 3 4`. The research branch includes only aggregate results from those external journals. Screenshots, weights and raw logs from other worktrees remain local.
+Open `artifacts/recall/receipts/index.html` for the 562-frame local replay. Legacy mode saves only features and receipts. Reruns overwrite files with the same names. For a complete directory of fixed-suite journals, run `python -m openskydive.recall.receipt_probe --paired <journal directory> --rounds 1 2 3 4`.
 
-**Scope.** This test covers two fixed bookmark roles, one update per episode and controlled layouts. Stability across successive requests, errors already present in the draft and arbitrary native desktops remain untested. The next experiment should exercise repeated saves across windows in one session, checking that new commits replace older memories while retaining concurrent invalidation and duplicate-delivery tests.
+This branch includes only the paired audit summaries. It omits raw archives, screenshots and weights. Copy the two `.jsonl.gz` files from `research/paired/` at commit `0854840` on `research/relay-paired-observations` into your local `artifacts/recall/` directory. The following commands stream the gzip-compressed `openskydive.paired.v1` journals and check manifest order and receipt evidence. They write `paired-fixed-receipts.json` and `paired-heldout-receipts.json` to the same directory. Compare each `archive_sha256` with the corresponding summary linked in the table.
+
+```powershell
+& $py -m openskydive.recall.paired_archive --archive artifacts/recall/fixed01.jsonl.gz
+& $py -m openskydive.recall.paired_archive --archive artifacts/recall/heldout01.jsonl.gz
+```
+
+**Scope.** This memory experiment covers two predefined bookmark roles, one update per episode and controlled layouts. Errors already present in the draft and arbitrary native desktops remain untested. The [follow-up experiment](./RECALL_DENSE.en.md) examines whether new commits replace older memories over repeated updates in one session.

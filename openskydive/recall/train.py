@@ -70,10 +70,10 @@ def batch(rng, features, n=32, length=20):
     return x, torch.from_numpy(targets(windows, events))
 
 
-def fit(kind, features, steps, seed):
+def fit(kind, features, steps, seed, *, factory=Policy):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
-    net = Policy(kind)
+    net = factory(kind)
     opt = torch.optim.AdamW(net.parameters(), lr=0.003)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps, eta_min=0.0003)
     trace = []

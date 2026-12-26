@@ -1,6 +1,6 @@
 # Recall · When should a screen observation change memory?
 
-[Follow-up · Verified memory writes](./RECALL_RECEIPTS.en.md) · [简体中文](./RECALL.md) · [Code](../openskydive/recall/) · [Tests](../tests/test_recall.py)
+[Repeated writes and plan changes](./RECALL_DENSE.en.md) · [Verified memory writes](./RECALL_RECEIPTS.en.md) · [简体中文](./RECALL.md) · [Code](../openskydive/recall/) · [Tests](../tests/test_recall.py)
 
 The strongest intervention in this two-bookmark benchmark was controlling when to commit recurrent state. Inference still runs on every frame. Discarding tentative state on frames without a new command improves retention, but misses changes conveyed only by the screen. A separate learned visual write gate addresses one such case.
 
@@ -59,4 +59,4 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -m openskydive.recall.replay
 ```
 
-Outputs under `artifacts/recall/` are overwritten on reruns. Open `live/index.html` locally. Weights and screenshots stay local. Before integration, validate writes against request versions and action receipts, test dense event histories and retain the existing single-writer dispatch checks.
+Outputs under `artifacts/recall/` are overwritten on reruns. Open `live/index.html` locally. Weights and screenshots stay local. Follow-up studies cover [versioned receipts](./RECALL_RECEIPTS.en.md) and [fixed-size memory under repeated writes](./RECALL_DENSE.en.md).

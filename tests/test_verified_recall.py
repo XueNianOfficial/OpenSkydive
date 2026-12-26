@@ -243,7 +243,7 @@ def test_repeated_wait_cannot_reuse_one_prediction(original):
 def test_wait_by_elapsed_time(legacy, until, expected):
     class FakeTrace:
         def __init__(self):
-            self.row = {"actions": [], "receipts": []}
+            self.row = {"actions": [], "receipts": [], "requests": [{"version": 3}]}
             self.tick = 0
             self.legacy = legacy
 
@@ -265,10 +265,24 @@ def test_wait_by_elapsed_time(legacy, until, expected):
         judge=lambda *args: ("accept" if trace.tick > until else "wait", None),
         receipt=SimpleNamespace(changed=lambda *args: 0.0),
     )
+
+    def revise(seq, scores):
+        trace.row["requests"].append({"version": 4, "seq": seq})
+
     asyncio.run(
-        save(SimpleNamespace(dispatch=dispatch), trace, models, "A", 0, "sample")
+        save(
+            SimpleNamespace(dispatch=dispatch),
+            trace,
+            models,
+            "A",
+            0,
+            "sample",
+            on_first_wait=revise,
+        )
     )
     a = trace.row["actions"][0]
+    assert a["version"] == 3
+    assert trace.row["requests"][1:] == [{"version": 4, "seq": a["checks"][0]["seq"]}]
     assert a["checks"][-1]["verdict"] == expected
     assert bool(a.get("timed_out")) == (until == 100)
     if legacy:

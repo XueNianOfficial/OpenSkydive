@@ -131,12 +131,24 @@ class Trace:
     def mark(self, action, phase):
         action[phase] = self.now()
         self.row["boundaries"].append(
-            {"version": 1, "phase": phase, "at": action[phase], "generation": 0}
+            {
+                "version": action["version"],
+                "phase": phase,
+                "at": action[phase],
+                "generation": 0,
+            }
         )
 
 
-async def save(desk, trace, models, goal, seq, value):
-    action = {"seq": seq, "version": 1, "goal": goal, "kind": "save", "checks": []}
+async def save(desk, trace, models, goal, seq, value, *, on_first_wait=None):
+    version = trace.row["requests"][-1]["version"]
+    action = {
+        "seq": seq,
+        "version": version,
+        "goal": goal,
+        "kind": "save",
+        "checks": [],
+    }
     trace.row["actions"].append(action)
     trace.mark(action, "issue")
 
@@ -185,6 +197,9 @@ async def save(desk, trace, models, goal, seq, value):
             break
         if verdict != "wait":
             break
+        if on_first_wait is not None:
+            on_first_wait(seq, current.scores)
+            on_first_wait = None
         previous = seq
     return current.scores if action["checks"] else None
 
@@ -305,14 +320,7 @@ async def probe(folder, count, legacy):
     }
 
 
-async def audit(folder, rounds=None):
-    """Read only paired journals. Never copy prompts, screenshots or local paths to the summary."""
-    net, gate = load_policy()
-    counts = Counter()
-    decisions = Counter()
-    groups = {}
-    seen = set()
-    waits = duplicates = 0
+def _folder_rows(folder, rounds):
     for path in sorted(folder.glob("r*-c*-*.json")):
         if rounds is not None and path.name.split("-")[0] not in {
             f"r{x:02d}" for x in rounds
@@ -320,7 +328,22 @@ async def audit(folder, rounds=None):
             continue
         if path.name.endswith(".error.json"):
             raise ValueError("incomplete paired run")
-        row = json.loads(path.read_text(encoding="utf8"))
+        yield json.loads(path.read_text(encoding="utf8"))
+
+
+async def audit(folder, rounds=None):
+    return await audit_rows(_folder_rows(folder, rounds), rounds)
+
+
+async def audit_rows(rows, rounds=None):
+    """Consume journals one at a time. Only aggregate counts leave the auditor."""
+    net, gate = load_policy()
+    counts = Counter()
+    decisions = Counter()
+    groups = {}
+    seen = set()
+    waits = duplicates = 0
+    for row in rows:
         key = (row["round"], row["case"], row["mode"])
         if key in seen:
             raise ValueError("duplicate paired run")

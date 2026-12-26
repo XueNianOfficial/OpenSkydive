@@ -1,0 +1,101 @@
+{
+  "percentiles": [
+    50,
+    95
+  ],
+  "fresh": {
+    "sessions": 12,
+    "queries": 240,
+    "correct": 240,
+    "revisions": 24,
+    "revision_ms": [
+      0.3175,
+      0.552
+    ],
+    "timing_ms": {
+      "ms": [
+        0.3916,
+        0.6713
+      ],
+      "observe_policy_ms": [
+        26.6962,
+        33.5361
+      ],
+      "observe_click_ms": [
+        73.7094,
+        129.8541
+      ]
+    },
+    "within_30_ms": {
+      "ms": 240,
+      "observe_policy_ms": 215,
+      "observe_click_ms": 0
+    },
+    "by_click_count": {
+      "1": {
+        "n": 139,
+        "ms": [
+          67.21,
+          78.37
+        ]
+      },
+      "2": {
+        "n": 101,
+        "ms": [
+          110.5832,
+          143.025
+        ]
+      }
+    }
+  },
+  "reuse": {
+    "sessions": 12,
+    "queries": 240,
+    "correct": 240,
+    "revisions": 24,
+    "revision_ms": [
+      0.3113,
+      0.4813
+    ],
+    "timing_ms": {
+      "ms": [
+        0.3936,
+        0.557
+      ],
+      "observe_policy_ms": [
+        26.2251,
+        30.5108
+      ],
+      "observe_click_ms": [
+        46.964,
+        93.6456
+      ]
+    },
+    "within_30_ms": {
+      "ms": 240,
+      "observe_policy_ms": 221,
+      "observe_click_ms": 0
+    },
+    "by_click_count": {
+      "1": {
+        "n": 139,
+        "ms": [
+          42.9736,
+          48.8041
+        ]
+      },
+      "2": {
+        "n": 101,
+        "ms": [
+          86.0654,
+          96.7036
+        ]
+      }
+    }
+  },
+  "paired_ms_saved": [
+    24.1264,
+    50.5634
+  ],
+  "reuse_faster": 240
+}

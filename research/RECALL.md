@@ -1,6 +1,6 @@
 # Recall · 暂停期间，什么信息值得写入记忆
 
-[后续实验 · 操作回执与记忆写入](./RECALL_RECEIPTS.md) · 简体中文 · [English](./RECALL.en.md) · [实验代码](../openskydive/recall/) · [测试](../tests/test_recall.py)
+[连续改写与改口](./RECALL_DENSE.md) · [操作回执与记忆写入](./RECALL_RECEIPTS.md) · 简体中文 · [English](./RECALL.en.md) · [实验代码](../openskydive/recall/) · [测试](../tests/test_recall.py)
 
 **结论**　在这组双窗口任务上，先控制记忆的写入时机，再决定是否增加模型复杂度。暂停期间每帧都改写隐状态会损害长程回忆。只在新指令到达时写入，三种时序模型都明显改善。画面本身也可能改变计划，第二组实验用学习到的视觉信号触发额外写入。
 
@@ -65,4 +65,4 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -m openskydive.recall.replay
 ```
 
-输出写入 `artifacts/recall/`，重跑会覆盖同名结果。打开 `live/index.html` 查看回放。权重和截图保留在本地。下一步建议在独立适配层复用 `Session.advance`，把操作回执和版本校验加入写入条件，比较高密度有效事件与空闲帧。保持 Relay 单写入者、抢占及动作前最后一次有效性检查。
+输出写入 `artifacts/recall/`，重跑会覆盖同名结果。打开 `live/index.html` 查看回放。权重和截图保留在本地。后续实验已在独立适配层加入[回执与版本校验](./RECALL_RECEIPTS.md)，并在[高密度写入与连续操作](./RECALL_DENSE.md)中测试固定容量的关联记忆。

@@ -13,7 +13,9 @@ from openskydive.recall.receipt_semantics_probe import (
 
 def run(coro):
     async def main():
-        asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(max_workers=4))
+        asyncio.get_running_loop().set_default_executor(
+            ThreadPoolExecutor(max_workers=4)
+        )
         return await coro
 
     return asyncio.run(main())
@@ -23,21 +25,31 @@ def run(coro):
 def test_valid_intermediate_save_can_be_lost_when_next_save_fails(same_request):
     eager = run(overlap_case(False, "rejected_save", same_request=same_request))
     bounded = run(overlap_case(True, "rejected_save", same_request=same_request))
-    assert (eager["version"], bounded["version"]) == ((1, 1) if same_request else (3, 3))
+    assert (eager["version"], bounded["version"]) == (
+        (1, 1) if same_request else (3, 3)
+    )
     for r in (eager, bounded):
         assert r["first"] == "obsolete"
         assert r["followup"] == "content"
         assert r["backup"] == WAIT - 1 and r["remaining"] == 0
     assert (eager["second"], eager["work"]) == ("committed", 1)
     assert (bounded["second"], bounded["work"]) == ("obsolete", WAIT - 2)
-    assert eager["receipt_counts"] == dict(
-        offered=3, physical_completed=2, published=1, calculated_unpublished=1,
-        obsolete_skipped=0, rejected_without_compute=1,
-    )
-    assert bounded["receipt_counts"] == dict(
-        offered=3, physical_completed=1, published=0, calculated_unpublished=1,
-        obsolete_skipped=1, rejected_without_compute=1,
-    )
+    assert eager["receipt_counts"] == {
+        "offered": 3,
+        "physical_completed": 2,
+        "published": 1,
+        "calculated_unpublished": 1,
+        "obsolete_skipped": 0,
+        "rejected_without_compute": 1,
+    }
+    assert bounded["receipt_counts"] == {
+        "offered": 3,
+        "physical_completed": 1,
+        "published": 0,
+        "calculated_unpublished": 1,
+        "obsolete_skipped": 1,
+        "rejected_without_compute": 1,
+    }
 
 
 def test_read_before_receipt_publication_is_preemptive_not_read_after_write():

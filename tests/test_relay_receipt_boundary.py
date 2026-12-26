@@ -12,7 +12,6 @@ from openskydive.paired.audit import verify_trial
 from openskydive.recall.verified import Rejected, Ticket, validate
 from openskydive.relay.runtime import MODES, Pipeline
 
-
 MAIL = "\u90ae\u4ef6"
 CALENDAR = "\u65e5\u5386"
 OPEN = "\u6253\u5f00"
@@ -90,7 +89,9 @@ async def pending_comparison(mode, mismatch, replacement):
 
 @pytest.mark.parametrize("mismatch", [0.0, 0.9])
 @pytest.mark.parametrize("replacement", [STOP, OPEN + CALENDAR])
-def test_receipt_compare_cannot_publish_a_live_terminal_after_preempt(mismatch, replacement):
+def test_receipt_compare_cannot_publish_a_live_terminal_after_preempt(
+    mismatch, replacement
+):
     pipe, old, new, save, frames, sent = asyncio.run(
         asyncio.wait_for(pending_comparison("parallel", mismatch, replacement), 12)
     )

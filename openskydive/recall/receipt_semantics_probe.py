@@ -49,7 +49,7 @@ class FirstBlockedGate:
         self.live = self.peak = 0
 
     def __call__(self, scores):
-        goal = int(scores[len(BUTTONS):len(BUTTONS) + WAIT].argmax())
+        goal = int(scores[len(BUTTONS) : len(BUTTONS) + WAIT].argmax())
         with self.lock:
             self.started[goal] = perf_counter()
             first = len(self.started) == 1
@@ -79,7 +79,7 @@ class TimedMemory(VerifiedMemory):
         self.span_lock = threading.Lock()
 
     def _candidate(self, session, scores):
-        goal = int(scores[len(BUTTONS):len(BUTTONS) + WAIT].argmax())
+        goal = int(scores[len(BUTTONS) : len(BUTTONS) + WAIT].argmax())
         started = perf_counter()
         try:
             return super()._candidate(session, scores)
@@ -104,8 +104,9 @@ def prime(bounded):
 
 
 def read_roles(memory):
-    return [int(memory.command(observation(), COMMANDS[event]).argmax())
-            for event in (3, 4)]
+    return [
+        int(memory.command(observation(), COMMANDS[event]).argmax()) for event in (3, 4)
+    ]
 
 
 async def pair(e, same_request):
@@ -164,22 +165,35 @@ async def overlap_case(bounded, followup, *, same_request=False):
     if followup == "rejected_save":
         decisions[2] = extra
     computed = e.memory.physical_spans
-    counts = dict(
-        offered=len(decisions),
-        physical_completed=len(computed),
-        published=sum(value == "committed" for value in decisions.values()),
-        calculated_unpublished=sum(goal in computed and value != "committed"
-                                   for goal, value in decisions.items()),
-        obsolete_skipped=sum(goal not in computed and value == "obsolete"
-                             for goal, value in decisions.items()),
-        rejected_without_compute=sum(goal not in computed and value not in {"committed", "obsolete"}
-                                     for goal, value in decisions.items()),
-    )
+    counts = {
+        "offered": len(decisions),
+        "physical_completed": len(computed),
+        "published": sum(value == "committed" for value in decisions.values()),
+        "calculated_unpublished": sum(
+            goal in computed and value != "committed"
+            for goal, value in decisions.items()
+        ),
+        "obsolete_skipped": sum(
+            goal not in computed and value == "obsolete"
+            for goal, value in decisions.items()
+        ),
+        "rejected_without_compute": sum(
+            goal not in computed and value not in {"committed", "obsolete"}
+            for goal, value in decisions.items()
+        ),
+    }
     return {
-        "first": first_result, "second": second_result, "followup": extra,
-        "work": work, "backup": backup, "work_writes": list(e.memory.session.state[3]),
-        "physical": len(e.gate.started), "peak": e.gate.peak, "remaining": e.gate.live,
-        "version": e.memory.version, "receipt_counts": counts,
+        "first": first_result,
+        "second": second_result,
+        "followup": extra,
+        "work": work,
+        "backup": backup,
+        "work_writes": list(e.memory.session.state[3]),
+        "physical": len(e.gate.started),
+        "peak": e.gate.peak,
+        "remaining": e.gate.live,
+        "version": e.memory.version,
+        "receipt_counts": counts,
     }
 
 
@@ -191,8 +205,12 @@ async def settled_saves(bounded):
     for i in range(3):
         decisions.append(await e.memory.consume(e.add(same_request=i != 0), e.journal))
     await e.memory.close_staging()
-    return dict(decisions=decisions, roles=read_roles(e.memory),
-                work_writes=list(e.memory.session.state[3]), remaining=e.gate.live)
+    return {
+        "decisions": decisions,
+        "roles": read_roles(e.memory),
+        "work_writes": list(e.memory.session.state[3]),
+        "remaining": e.gate.live,
+    }
 
 
 async def timing_trial(bounded, hold_ms):
@@ -224,7 +242,9 @@ async def main():
     cases = {}
     for mode, bounded in (("eager", False), ("bounded", True)):
         cases[mode] = {
-            "same_request_rejected_next": await overlap_case(bounded, "rejected_save", same_request=True),
+            "same_request_rejected_next": await overlap_case(
+                bounded, "rejected_save", same_request=True
+            ),
             "new_request_rejected_next": await overlap_case(bounded, "rejected_save"),
             "read": await overlap_case(bounded, "read"),
             "explicit_write": await overlap_case(bounded, "explicit_write"),
@@ -236,12 +256,23 @@ async def main():
     for hold in (10, 50, 100):
         for mode, bounded in (("eager", False), ("bounded", True)):
             rows = [await timing_trial(bounded, hold) for _ in range(3)]
-            timing.append(dict(mode=mode, configured_extra_hold_ms=hold, n=len(rows),
-                median_ms={k: round(statistics.median(r[k] for r in rows), 3)
-                           for k in rows[0] if k.endswith("_ms")},
-                starts_after_release=sum(r["started_after_release"] for r in rows),
-                trials=rows))
-    print(json.dumps(dict(cases=cases, timing=timing), indent=2))
+            timing.append(
+                {
+                    "mode": mode,
+                    "configured_extra_hold_ms": hold,
+                    "n": len(rows),
+                    "median_ms": {
+                        k: round(statistics.median(r[k] for r in rows), 3)
+                        for k in rows[0]
+                        if k.endswith("_ms")
+                    },
+                    "starts_after_release": sum(
+                        r["started_after_release"] for r in rows
+                    ),
+                    "trials": rows,
+                }
+            )
+    print(json.dumps({"cases": cases, "timing": timing}, indent=2))
 
 
 if __name__ == "__main__":

@@ -52,8 +52,29 @@ class CandidateLane:
         return await asyncio.shield(active)
 
     async def close(self):
+        """Drain the active job before propagating cancellation or worker failure.
+
+        If both occur, preserve the first close cancellation and chain the job's
+        failure as its cause. A later close need not replay a completed failure.
+        """
         self.closed = True
         self.invalidate()
-        if self.active is not None:
-            # Await the physical job (also after caller cancellation); never start a new one.
-            await asyncio.wait((self.active,))
+        active = self.active  # _finished can clear the slot while close is waiting.
+        if active is None:
+            return
+        cancelled = None
+        while not active.done():
+            try:
+                # Cancelling asyncio.wait leaves the actual to_thread task alive.
+                await asyncio.wait((active,))
+            except asyncio.CancelledError as exc:
+                if cancelled is None:
+                    cancelled = exc
+        try:
+            active.result()
+        except BaseException as exc:
+            if cancelled is not None:
+                raise cancelled from exc
+            raise
+        if cancelled is not None:
+            raise cancelled

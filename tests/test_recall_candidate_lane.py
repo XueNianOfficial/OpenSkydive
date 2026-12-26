@@ -115,6 +115,50 @@ def test_close_waits_for_physical_end_does_not_write():
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("cancel_close,broken", [(True, False), (True, True), (False, True)])
+def test_close_drains_abandoned_job_before_cancellation_or_failure(cancel_close, broken):
+    failure = RuntimeError("staging failed during close")
+
+    class Gate(SlowGate):
+        def __call__(self, scores):
+            result = super().__call__(scores)
+            if broken:
+                raise failure
+            return result
+
+    async def run():
+        e = Episode(True, Gate())
+        caller = asyncio.create_task(e.memory.consume(e.add(), e.journal))
+        try:
+            await until(lambda: e.gate.live == 1)
+            caller.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await caller
+            close = asyncio.create_task(e.memory.close_staging())
+            await until(lambda: e.memory._lane.closed)
+            if cancel_close:
+                for reason in ("first cancellation", "second cancellation"):
+                    assert close.cancel(reason)
+                    await asyncio.sleep(0)
+                    assert not close.done() and e.memory._lane.busy
+            assert e.gate.live == 1
+            assert await e.memory.consume(e.add(), e.journal) == "obsolete"
+        finally:
+            e.gate.release.set()
+        if cancel_close:
+            with pytest.raises(asyncio.CancelledError, match="first cancellation") as err:
+                await close
+            assert err.value.__cause__ is (failure if broken else None)
+        else:
+            with pytest.raises(RuntimeError) as err:
+                await close
+            assert err.value is failure
+        assert (e.gate.live, e.gate.started, e.memory.session.tick) == (0, 1, 0)
+        await e.memory.close_staging()
+
+    asyncio.run(run())
+
+
 def test_explicit_command_cancels_waiter_without_needing_thread():
     async def run():
         e, first, second, _ = await running_two()

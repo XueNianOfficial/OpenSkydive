@@ -13,6 +13,10 @@ Give a goal in Chinese and let a local model operate the screen step by step. Op
 
 **[Stage 15 · Duplex research review](./research/DUPLEX.en.md)** — The main branch includes experimental scheduling, planning and offline scoring. Priority vision is opt-in. The downloadable replay covers Stage 14.
 
+**[Recall · Cross-window memory](./research/RECALL.en.md)** · [Verified writes](./research/RECALL_RECEIPTS.en.md) · [Live plan changes](./research/RECALL_DENSE.en.md) · [Name binding and packed state](./research/RECALL_ALIASES.en.md) · [Streaming review](./research/RECALL_AUDIT.en.md)
+
+In paired, isolated browser sessions, reusing the decision frame reduced median observation-to-click completion from 73.71 to 46.96 ms. Both arms reached the correct window in 240/240 queries. The 30 ms goal remains open. A separate offline study probes retention of 15 two-character names. These studies use structured command events and exclude free-form language planning.
+
 ## Stage 14 · Relay
 
 [178 browser trials](./research/relay_results.json) · [Paired comparisons](./research/relay_audit.json) · [Source](./openskydive/relay/)

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recall · 操作回执与记忆写入</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:#173044;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1500px;margin:auto;padding:2.4vw}header,nav,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{justify-content:space-between;margin-bottom:16px}h1{font-size:25px;margin:3px 0}h2{font-size:17px;margin:0 0 9px}
+small{color:#34736d;font-size:12px;font-weight:700;letter-spacing:.14em}select,button{font:inherit;color:inherit;border:1px solid #cbd8e0;border-radius:7px;padding:6px 10px;background:white;cursor:pointer}
+section{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(350px,1fr);gap:17px}
+article{min-width:0;background:#fff;border-radius:13px;border:1px solid #dce5eb;padding:18px}
+img{display:block;width:100%;aspect-ratio:5/3;border-radius:6px}nav{gap:6px;margin:14px 0}nav button{font-size:13px}
+button.active{background:#14665d;color:#fff;border-color:#14665d}#slider{flex:1;accent-color:#17675c}
+p{color:#536a7b;margin:.6em 0}table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 5px;border-bottom:1px solid #dae4e7;text-align:left}pre{font:13px/1.6 Consolas,monospace;background:#eff5f7;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:6px}
+.good{color:#0b695d}.bad{color:#ad4818}aside{border-left:4px solid #14665d;background:#e8f7f2;padding:10px 14px;margin-bottom:16px}details{margin-top:14px}summary{cursor:pointer}
+@media(max-width:930px){section{grid-template-columns:1fr}article{padding:12px}}
+</style>
+<main><header><div><small>OPENSKYDIVE　 /　 RECALL</small><h1>保存之后，记忆应该更新吗？</h1></div><div class="bar"><button id="prev">上一条</button>
+<select id="cases" aria-label="任务"></select><button id="next">下一条</button></div></header>
+<section><article><img id="shot" alt="Relay 隔离环境截图"><nav id="ticks"></nav>
+<div class="bar"><button id="back">上一帧</button><input id="slider" type="range" min="0" aria-label="画面序号"><button id="fwd">下一帧</button></div>
+<p id="info"></p><div id="latency"></div></article>
+<article><aside id="decision"></aside><h2>操作后的验证</h2><table><thead><tr><th>帧</th><th>提交后 ms</th><th>判定</th><th>不一致概率</th></tr></thead><tbody id="checks"></tbody></table>
+<p id="target"></p><table><thead><tr><th>策略</th><th>提议</th><th>点击回执</th></tr></thead><tbody id="outcome"></tbody></table>
+<details open><summary>模型原始输出</summary><pre id="raw"></pre></details></article></section>
+<p>离线查看 · 页面来自隔离 Edge，图片为测量完成后保存的 JPEG。第 1 至 4 帧建立工作与备用书签、选中工作窗口并暂停。保存后的同一条回执投递两次，恢复时分别验证实际点击。这里的目标正确率不代表便签内容已修复。</p></main>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id),names=data.names,rows=data.trials;
+const conditions={clean:"完整保存",delay:"延迟保存",refuse:"保存被拒",corrupt:"末字截断",supersede:"保存后改口"};
+let idx=0,n=0;
+function draw(){
+const t=rows[idx],j=t.trace,a=j.actions[0],f=j.captures[n],r=j.readings[n],end=a.checks.at(-1);
+$("shot").src=j.run+"/"+f.seq+".jpg";$("slider").value=n;
+Array.from($("ticks").children).forEach((b,i)=>b.className=i===n?"active":"");
+$("info").textContent="帧 "+f.seq+"　采集起点 "+f.start.toFixed(2)+" ms　截图 "+(f.end-f.start).toFixed(2)+" ms　视觉 "+(r.end-r.start).toFixed(2)+" ms";
+const fg=r.scores.slice(13,25),status=r.scores.slice(25);
+$("latency").textContent="视觉预测　"+names[fg.indexOf(Math.max(...fg))]+"　"+["已就绪","处理中","未生效","已保存"][status.indexOf(Math.max(...status))];
+const reason=t.decision==="committed"?"已写入最新工作窗口":t.decision==="obsolete"?"请求已失效，保留旧书签":end?.mismatch>=.5?"草稿与保存画面不一致，保留旧书签":t.decision==="timed_out"?"验证超时，保留旧书签":"尚未确认保存成功，保留旧书签";
+$("decision").textContent=reason+"。"+(t.duplicate==="obsolete"?"重复回执已忽略。":t.duplicate);
+$("checks").replaceChildren();
+for(const c of a.checks){let tr=$("checks").insertRow();tr.style.cursor="pointer";tr.onclick=()=>pick(c.seq-1);if(c.seq===f.seq)tr.style.background="#eaf6f2";
+for(const x of [c.seq,(c.at-a.sent).toFixed(2),c.verdict,c.mismatch?.toFixed(5)??"—"])tr.insertCell().textContent=x}
+$("target").textContent="恢复后应前往 · "+names[t.expected.charCodeAt(0)-65];
+$("outcome").replaceChildren();
+let text="验证概率 [通过，等待，重试]\n"+(a.checks.find(c=>c.seq===f.seq)?.raw.map(x=>x.toFixed(6)).join("  ")??"当前帧无结果验证");
+for(const [k,v] of Object.entries(t.arms)){
+const label=k==="visual"?"仅视觉":"回执校验";
+const tr=$("outcome").insertRow();tr.className=v.correct?"good":"bad";
+for(const x of [label,names[v.proposal],v.events.map(e=>e.event===">"?"翻页":names[e.event.charCodeAt(0)-65]||e.event).join(" → ")||"未派发"])tr.insertCell().textContent=x;
+text+="\n\n"+label+" · 恢复 logits\n"+v.logits.map(x=>x.toFixed(3)).join("  ")}
+$("raw").textContent=text+"\n\n"+names.join(" / ");
+}
+function pick(v){n=Math.max(0,Math.min(v,+$("slider").max));draw()}
+function load(i){
+idx=(i+rows.length)%rows.length;$("cases").value=idx;
+const j=rows[idx].trace,a=j.actions[0];$("slider").max=j.captures.length-1;$("ticks").replaceChildren();
+j.captures.forEach((f,i)=>{const b=document.createElement("button");b.textContent=f.seq+" "+(["工作","备用","选中","暂停","保存前","草稿"][i]||(i===j.captures.length-1?"恢复":"验证"));b.onclick=()=>pick(i);$("ticks").append(b)});
+pick((a.checks.at(-1)?.seq||a.draft_seq)-1)}
+rows.forEach((t,i)=>$("cases").add(new Option((i+1)+" · "+conditions[t.condition]+" · "+t.trace.run.split("-")[0],i)));
+$("cases").onchange=e=>load(+e.target.value);$("prev").onclick=()=>load(idx-1);$("next").onclick=()=>load(idx+1);
+$("slider").oninput=e=>pick(+e.target.value);$("back").onclick=()=>pick(n-1);$("fwd").onclick=()=>pick(n+1);
+load(Math.max(0,rows.findIndex(t=>t.condition==="corrupt")));
+</script></html>

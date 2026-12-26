@@ -1,0 +1,1344 @@
+{
+  "train": {
+    "width": 32,
+    "steps": 600,
+    "models": {
+      "7161": {
+        "concat": {
+          "history": [
+            [
+              100,
+              0.065401
+            ],
+            [
+              200,
+              0.576331
+            ],
+            [
+              300,
+              0.698214
+            ],
+            [
+              400,
+              0.060157
+            ],
+            [
+              500,
+              0.664268
+            ],
+            [
+              600,
+              0.619636
+            ]
+          ],
+          "weights": "37f3ede0b4b214dda2701f11f30c0f584d7de330642af8b1ad62dff290cbb4b8",
+          "params": 2050,
+          "threshold": 0.536687970161438,
+          "state_fp32_bytes": 3072
+        },
+        "additive": {
+          "history": [
+            [
+              100,
+              0.255216
+            ],
+            [
+              200,
+              0.312186
+            ],
+            [
+              300,
+              0.262739
+            ],
+            [
+              400,
+              0.285691
+            ],
+            [
+              500,
+              0.329572
+            ],
+            [
+              600,
+              0.34943
+            ]
+          ],
+          "weights": "e094e0f0637d57c26cb348286b9a390f33445f7bb9efbe4e0145d17e0c020984",
+          "params": 2050,
+          "threshold": 0.5762085914611816,
+          "state_fp32_bytes": 49152
+        },
+        "product": {
+          "history": [
+            [
+              100,
+              0.000695
+            ],
+            [
+              200,
+              0.000484
+            ],
+            [
+              300,
+              0.000261
+            ],
+            [
+              400,
+              0.000195
+            ],
+            [
+              500,
+              0.000229
+            ],
+            [
+              600,
+              0.000196
+            ]
+          ],
+          "weights": "83c5015e63e94a529a36cf6988e36e2f8136d2cc3fc58601a17e5abf10aa7a48",
+          "params": 2050,
+          "threshold": 0.5291751623153687,
+          "state_fp32_bytes": 49152
+        }
+      },
+      "7162": {
+        "concat": {
+          "history": [
+            [
+              100,
+              0.065439
+            ],
+            [
+              200,
+              0.571755
+            ],
+            [
+              300,
+              0.623322
+            ],
+            [
+              400,
+              0.05453
+            ],
+            [
+              500,
+              0.490578
+            ],
+            [
+              600,
+              0.582619
+            ]
+          ],
+          "weights": "350b72ac3b69cc2268d02dc5b0f202e251fa28fbcfb860e8e69a30a6ff757492",
+          "params": 2050,
+          "threshold": 0.5349285006523132,
+          "state_fp32_bytes": 3072
+        },
+        "additive": {
+          "history": [
+            [
+              100,
+              0.251505
+            ],
+            [
+              200,
+              0.226634
+            ],
+            [
+              300,
+              0.218504
+            ],
+            [
+              400,
+              0.300925
+            ],
+            [
+              500,
+              0.260751
+            ],
+            [
+              600,
+              0.255939
+            ]
+          ],
+          "weights": "c220424b131c5ca7cb0be898bba7a15459c874729f6434ee5dfd4e0a8375d324",
+          "params": 2050,
+          "threshold": 0.5758174061775208,
+          "state_fp32_bytes": 49152
+        },
+        "product": {
+          "history": [
+            [
+              100,
+              0.000682
+            ],
+            [
+              200,
+              0.000395
+            ],
+            [
+              300,
+              0.000271
+            ],
+            [
+              400,
+              0.000198
+            ],
+            [
+              500,
+              0.000199
+            ],
+            [
+              600,
+              0.000181
+            ]
+          ],
+          "weights": "b2a131b07beeeb6e2da8b373ee9581b9749cf0636b5a57c0ebb38d6def118e12",
+          "params": 2050,
+          "threshold": 0.5267120599746704,
+          "state_fp32_bytes": 49152
+        }
+      },
+      "7163": {
+        "concat": {
+          "history": [
+            [
+              100,
+              0.069822
+            ],
+            [
+              200,
+              0.484375
+            ],
+            [
+              300,
+              0.70028
+            ],
+            [
+              400,
+              0.078989
+            ],
+            [
+              500,
+              0.673917
+            ],
+            [
+              600,
+              0.632179
+            ]
+          ],
+          "weights": "52e4d415306e6234b66315ef4f26d3b69863da15a304217c62ab3c289657fb63",
+          "params": 2050,
+          "threshold": 0.533612847328186,
+          "state_fp32_bytes": 3072
+        },
+        "additive": {
+          "history": [
+            [
+              100,
+              0.338204
+            ],
+            [
+              200,
+              0.220926
+            ],
+            [
+              300,
+              0.251056
+            ],
+            [
+              400,
+              0.215734
+            ],
+            [
+              500,
+              0.217323
+            ],
+            [
+              600,
+              0.234027
+            ]
+          ],
+          "weights": "240232e771d29f60230eb0429f0e1eb95c1d027e7b2f1351dfd74ac8973415ef",
+          "params": 2050,
+          "threshold": 0.5754936933517456,
+          "state_fp32_bytes": 49152
+        },
+        "product": {
+          "history": [
+            [
+              100,
+              0.000726
+            ],
+            [
+              200,
+              0.000413
+            ],
+            [
+              300,
+              0.000305
+            ],
+            [
+              400,
+              0.000235
+            ],
+            [
+              500,
+              0.000193
+            ],
+            [
+              600,
+              0.000198
+            ]
+          ],
+          "weights": "10b3a65db0dd137317d254d762556ec9907859b12dde8258b787669a81dab7ee",
+          "params": 2050,
+          "threshold": 0.5296732783317566,
+          "state_fp32_bytes": 49152
+        }
+      }
+    }
+  },
+  "seed": 31991,
+  "source_sha256": "5ad177237e4b3056c4535c17f3df2cd0651b983fcb78e9dcc4a0109e7cda50bf",
+  "episodes": 64,
+  "rounds": 128,
+  "groups": {
+    "15-random": {
+      "table": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64
+      },
+      "7161-concat": {
+        "updated": 4096,
+        "blocked": 3854,
+        "protected": 7214,
+        "unknown": 7206,
+        "wrong_unknown": 986,
+        "known_abstained": 820,
+        "full": 2,
+        "paired_final": 25,
+        "final_correct": 948,
+        "all_final": 9,
+        "strict": 2,
+        "read_ms": [
+          0.0673,
+          0.0752
+        ],
+        "write_ms": [
+          0.0959,
+          0.1204
+        ],
+        "state_bytes": 3072
+      },
+      "7161-additive": {
+        "updated": 1710,
+        "blocked": 2175,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 0,
+        "paired_final": 32,
+        "final_correct": 448,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.0643,
+          0.0705
+        ],
+        "write_ms": [
+          0.1053,
+          0.1386
+        ],
+        "state_bytes": 49152
+      },
+      "7161-product": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.0646,
+          0.0758
+        ],
+        "write_ms": [
+          0.1159,
+          0.1341
+        ],
+        "state_bytes": 49152
+      },
+      "7161-packed": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.0755,
+          0.0896
+        ],
+        "write_ms": [
+          0.1708,
+          0.3042
+        ],
+        "state_bytes": 12292
+      },
+      "7161-untrained": {
+        "updated": 4096,
+        "blocked": 4094,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 2,
+        "full": 62,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 62,
+        "read_ms": [
+          0.066,
+          0.0814
+        ],
+        "write_ms": [
+          0.1188,
+          0.1714
+        ],
+        "state_bytes": 49152
+      },
+      "7162-concat": {
+        "updated": 4096,
+        "blocked": 3839,
+        "protected": 6904,
+        "unknown": 7186,
+        "wrong_unknown": 1006,
+        "known_abstained": 1192,
+        "full": 2,
+        "paired_final": 22,
+        "final_correct": 963,
+        "all_final": 22,
+        "strict": 2,
+        "read_ms": [
+          0.0673,
+          0.0772
+        ],
+        "write_ms": [
+          0.0967,
+          0.1268
+        ],
+        "state_bytes": 3072
+      },
+      "7162-additive": {
+        "updated": 1643,
+        "blocked": 2079,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 0,
+        "paired_final": 32,
+        "final_correct": 474,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.1725,
+          0.3737
+        ],
+        "write_ms": [
+          0.2744,
+          0.5068
+        ],
+        "state_bytes": 49152
+      },
+      "7162-product": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1508,
+          0.255
+        ],
+        "write_ms": [
+          0.2601,
+          0.4704
+        ],
+        "state_bytes": 49152
+      },
+      "7162-packed": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1696,
+          0.3104
+        ],
+        "write_ms": [
+          0.3844,
+          0.6142
+        ],
+        "state_bytes": 12292
+      },
+      "7162-untrained": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8174,
+        "wrong_unknown": 18,
+        "known_abstained": 0,
+        "full": 62,
+        "paired_final": 32,
+        "final_correct": 1022,
+        "all_final": 62,
+        "strict": 62,
+        "read_ms": [
+          0.1608,
+          0.4188
+        ],
+        "write_ms": [
+          0.2794,
+          0.5815
+        ],
+        "state_bytes": 49152
+      },
+      "7163-concat": {
+        "updated": 4096,
+        "blocked": 3865,
+        "protected": 7054,
+        "unknown": 6926,
+        "wrong_unknown": 1266,
+        "known_abstained": 1115,
+        "full": 2,
+        "paired_final": 24,
+        "final_correct": 940,
+        "all_final": 8,
+        "strict": 0,
+        "read_ms": [
+          0.165,
+          0.4023
+        ],
+        "write_ms": [
+          0.2585,
+          0.6226
+        ],
+        "state_bytes": 3072
+      },
+      "7163-additive": {
+        "updated": 1657,
+        "blocked": 2080,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 0,
+        "paired_final": 32,
+        "final_correct": 455,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.1495,
+          0.2673
+        ],
+        "write_ms": [
+          0.2295,
+          0.4355
+        ],
+        "state_bytes": 49152
+      },
+      "7163-product": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1502,
+          0.2712
+        ],
+        "write_ms": [
+          0.25,
+          0.3861
+        ],
+        "state_bytes": 49152
+      },
+      "7163-packed": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1755,
+          0.4127
+        ],
+        "write_ms": [
+          0.3947,
+          0.7651
+        ],
+        "state_bytes": 12292
+      },
+      "7163-untrained": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1554,
+          0.2473
+        ],
+        "write_ms": [
+          0.2697,
+          0.4109
+        ],
+        "state_bytes": 49152
+      }
+    },
+    "15-prefix": {
+      "table": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64
+      },
+      "7161-concat": {
+        "updated": 4096,
+        "blocked": 2556,
+        "protected": 5568,
+        "unknown": 5048,
+        "wrong_unknown": 3144,
+        "known_abstained": 1820,
+        "full": 0,
+        "paired_final": 16,
+        "final_correct": 643,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.1526,
+          0.2549
+        ],
+        "write_ms": [
+          0.2226,
+          0.3911
+        ],
+        "state_bytes": 3072
+      },
+      "7161-additive": {
+        "updated": 1700,
+        "blocked": 2149,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 0,
+        "paired_final": 32,
+        "final_correct": 469,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.0673,
+          0.1101
+        ],
+        "write_ms": [
+          0.1126,
+          0.157
+        ],
+        "state_bytes": 49152
+      },
+      "7161-product": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1585,
+          0.2536
+        ],
+        "write_ms": [
+          0.2723,
+          0.583
+        ],
+        "state_bytes": 49152
+      },
+      "7161-packed": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1833,
+          0.352
+        ],
+        "write_ms": [
+          0.4035,
+          0.6312
+        ],
+        "state_bytes": 12292
+      },
+      "7161-untrained": {
+        "updated": 4096,
+        "blocked": 3631,
+        "protected": 3962,
+        "unknown": 6082,
+        "wrong_unknown": 2110,
+        "known_abstained": 3746,
+        "full": 0,
+        "paired_final": 8,
+        "final_correct": 859,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.1505,
+          0.1931
+        ],
+        "write_ms": [
+          0.2545,
+          0.3569
+        ],
+        "state_bytes": 49152
+      },
+      "7162-concat": {
+        "updated": 4096,
+        "blocked": 2558,
+        "protected": 5648,
+        "unknown": 5036,
+        "wrong_unknown": 3156,
+        "known_abstained": 1693,
+        "full": 0,
+        "paired_final": 18,
+        "final_correct": 643,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.1546,
+          0.2948
+        ],
+        "write_ms": [
+          0.2236,
+          0.4599
+        ],
+        "state_bytes": 3072
+      },
+      "7162-additive": {
+        "updated": 1669,
+        "blocked": 2145,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 0,
+        "paired_final": 32,
+        "final_correct": 475,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.1516,
+          0.3782
+        ],
+        "write_ms": [
+          0.2345,
+          0.3549
+        ],
+        "state_bytes": 49152
+      },
+      "7162-product": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1518,
+          0.2616
+        ],
+        "write_ms": [
+          0.2573,
+          0.4556
+        ],
+        "state_bytes": 49152
+      },
+      "7162-packed": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1709,
+          0.2587
+        ],
+        "write_ms": [
+          0.3695,
+          0.661
+        ],
+        "state_bytes": 12292
+      },
+      "7162-untrained": {
+        "updated": 4096,
+        "blocked": 3694,
+        "protected": 5610,
+        "unknown": 6886,
+        "wrong_unknown": 1306,
+        "known_abstained": 2504,
+        "full": 0,
+        "paired_final": 13,
+        "final_correct": 900,
+        "all_final": 9,
+        "strict": 0,
+        "read_ms": [
+          0.152,
+          0.1981
+        ],
+        "write_ms": [
+          0.2572,
+          0.3599
+        ],
+        "state_bytes": 49152
+      },
+      "7163-concat": {
+        "updated": 4096,
+        "blocked": 2564,
+        "protected": 5610,
+        "unknown": 5004,
+        "wrong_unknown": 3188,
+        "known_abstained": 1725,
+        "full": 0,
+        "paired_final": 18,
+        "final_correct": 643,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.1524,
+          0.2035
+        ],
+        "write_ms": [
+          0.2235,
+          0.2915
+        ],
+        "state_bytes": 3072
+      },
+      "7163-additive": {
+        "updated": 1681,
+        "blocked": 2142,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 0,
+        "paired_final": 32,
+        "final_correct": 466,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.1532,
+          0.1926
+        ],
+        "write_ms": [
+          0.2372,
+          0.2818
+        ],
+        "state_bytes": 49152
+      },
+      "7163-product": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1515,
+          0.3716
+        ],
+        "write_ms": [
+          0.2505,
+          0.4369
+        ],
+        "state_bytes": 49152
+      },
+      "7163-packed": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1888,
+          0.5166
+        ],
+        "write_ms": [
+          0.4555,
+          0.833
+        ],
+        "state_bytes": 12292
+      },
+      "7163-untrained": {
+        "updated": 4096,
+        "blocked": 3804,
+        "protected": 5868,
+        "unknown": 6964,
+        "wrong_unknown": 1228,
+        "known_abstained": 1970,
+        "full": 0,
+        "paired_final": 19,
+        "final_correct": 937,
+        "all_final": 13,
+        "strict": 0,
+        "read_ms": [
+          0.1496,
+          0.2358
+        ],
+        "write_ms": [
+          0.261,
+          0.4721
+        ],
+        "state_bytes": 49152
+      }
+    },
+    "15-suffix": {
+      "table": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64
+      },
+      "7161-concat": {
+        "updated": 4096,
+        "blocked": 2557,
+        "protected": 5620,
+        "unknown": 5074,
+        "wrong_unknown": 3118,
+        "known_abstained": 1735,
+        "full": 0,
+        "paired_final": 18,
+        "final_correct": 646,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.1502,
+          0.1868
+        ],
+        "write_ms": [
+          0.2156,
+          0.3195
+        ],
+        "state_bytes": 3072
+      },
+      "7161-additive": {
+        "updated": 1676,
+        "blocked": 2113,
+        "protected": 8166,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 26,
+        "full": 0,
+        "paired_final": 31,
+        "final_correct": 464,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.1486,
+          0.2148
+        ],
+        "write_ms": [
+          0.2294,
+          0.3344
+        ],
+        "state_bytes": 49152
+      },
+      "7161-product": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1482,
+          0.2113
+        ],
+        "write_ms": [
+          0.2459,
+          0.3556
+        ],
+        "state_bytes": 49152
+      },
+      "7161-packed": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1696,
+          0.2571
+        ],
+        "write_ms": [
+          0.3729,
+          0.6646
+        ],
+        "state_bytes": 12292
+      },
+      "7161-untrained": {
+        "updated": 4096,
+        "blocked": 3786,
+        "protected": 6030,
+        "unknown": 7226,
+        "wrong_unknown": 966,
+        "known_abstained": 1766,
+        "full": 0,
+        "paired_final": 17,
+        "final_correct": 934,
+        "all_final": 16,
+        "strict": 0,
+        "read_ms": [
+          0.1542,
+          0.3076
+        ],
+        "write_ms": [
+          0.256,
+          0.4338
+        ],
+        "state_bytes": 49152
+      },
+      "7162-concat": {
+        "updated": 4096,
+        "blocked": 2576,
+        "protected": 5574,
+        "unknown": 5050,
+        "wrong_unknown": 3142,
+        "known_abstained": 1771,
+        "full": 0,
+        "paired_final": 17,
+        "final_correct": 644,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.1574,
+          0.2552
+        ],
+        "write_ms": [
+          0.2286,
+          0.4585
+        ],
+        "state_bytes": 3072
+      },
+      "7162-additive": {
+        "updated": 1674,
+        "blocked": 2176,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 0,
+        "paired_final": 32,
+        "final_correct": 454,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.1595,
+          0.302
+        ],
+        "write_ms": [
+          0.2417,
+          0.4194
+        ],
+        "state_bytes": 49152
+      },
+      "7162-product": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1497,
+          0.2859
+        ],
+        "write_ms": [
+          0.2535,
+          0.4121
+        ],
+        "state_bytes": 49152
+      },
+      "7162-packed": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.1817,
+          0.45
+        ],
+        "write_ms": [
+          0.4095,
+          0.7303
+        ],
+        "state_bytes": 12292
+      },
+      "7162-untrained": {
+        "updated": 4096,
+        "blocked": 3643,
+        "protected": 6240,
+        "unknown": 6810,
+        "wrong_unknown": 1382,
+        "known_abstained": 1617,
+        "full": 0,
+        "paired_final": 15,
+        "final_correct": 895,
+        "all_final": 9,
+        "strict": 0,
+        "read_ms": [
+          0.0678,
+          0.0774
+        ],
+        "write_ms": [
+          0.123,
+          0.1523
+        ],
+        "state_bytes": 49152
+      },
+      "7163-concat": {
+        "updated": 4096,
+        "blocked": 2571,
+        "protected": 5682,
+        "unknown": 5018,
+        "wrong_unknown": 3174,
+        "known_abstained": 1666,
+        "full": 0,
+        "paired_final": 16,
+        "final_correct": 645,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.0694,
+          0.0804
+        ],
+        "write_ms": [
+          0.1013,
+          0.1203
+        ],
+        "state_bytes": 3072
+      },
+      "7163-additive": {
+        "updated": 1611,
+        "blocked": 2088,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 0,
+        "paired_final": 32,
+        "final_correct": 447,
+        "all_final": 0,
+        "strict": 0,
+        "read_ms": [
+          0.0668,
+          0.0798
+        ],
+        "write_ms": [
+          0.1101,
+          0.1411
+        ],
+        "state_bytes": 49152
+      },
+      "7163-product": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.065,
+          0.0753
+        ],
+        "write_ms": [
+          0.1165,
+          0.147
+        ],
+        "state_bytes": 49152
+      },
+      "7163-packed": {
+        "updated": 4096,
+        "blocked": 4096,
+        "protected": 8192,
+        "unknown": 8192,
+        "wrong_unknown": 0,
+        "known_abstained": 0,
+        "full": 64,
+        "paired_final": 32,
+        "final_correct": 1024,
+        "all_final": 64,
+        "strict": 64,
+        "read_ms": [
+          0.0762,
+          0.1067
+        ],
+        "write_ms": [
+          0.1706,
+          0.4274
+        ],
+        "state_bytes": 12292
+      },
+      "7163-untrained": {
+        "updated": 4096,
+        "blocked": 3672,
+        "protected": 5326,
+        "unknown": 7420,
+        "wrong_unknown": 772,
+        "known_abstained": 2562,
+        "full": 0,
+        "paired_final": 14,
+        "final_correct": 913,
+        "all_final": 6,
+        "strict": 0,
+        "read_ms": [
+          0.0658,
+          0.1144
+        ],
+        "write_ms": [
+          0.1204,
+          0.2344
+        ],
+        "state_bytes": 49152
+      }
+    }
+  },
+  "rows_sha256": "48314c69ed684bd636839b890774cf4a0dc0add040425ca0111aa96243706c25"
+}

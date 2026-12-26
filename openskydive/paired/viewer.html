@@ -86,6 +86,7 @@ const names=[..."ABCDEFGHIJKL"].reduce((m,k,i)=>(m[k]=["搜索","主页","收藏
 const labels={serial:"串行",parallel:"并行",paced:"常规限频",priority:"优先视觉",open:"打开",page:"翻页",save:"保存",
 prefix:"中文流式",buffered:"中文整段",symbolic:"V3 符号",complete:"V3 完整",
 eager_stream:"原始流式",eager_buffer:"原始整段",graph_stream:"图回放流式",graph_buffer:"图回放整段",
+header_stream:"固定前缀流式",header_buffer:"固定前缀整段",
 ready:"校验通过",invalid:"拒绝",abstain:"弃答",cancelled:"已取消",stop:"停止",
 accept:"通过",retry:"重试",wait:"等待",normal:"常规编码",cache:"复用",watchdog:"超时刷新",target_roi:"目标区域",
 no_capture:"无合格截图",not_encoded:"合格帧未编码",late:"预测迟到",wrong_prediction:"定位错误",
@@ -166,7 +167,7 @@ function load(){
     lane("回执验证",[...r.effects,...r.receipts].map(e=>[e.start,e.end]),"#ad5312");
     if(r.requests.length>1)lane("请求版本",r.requests.map((q,i)=>[q.start,r.requests[i+1]?.start??q.end,i===0?"#6c8198":"#cc4f38"]));
   }
-  txt("decode",JSON.stringify({requests:r.requests,bindings:r.bindings,decoding:r.decoding,ids:r.timings.ids,qwen:r.timings.qwen,board:r.timings.board},null,2));
+  txt("decode",JSON.stringify({requests:r.requests,bindings:r.bindings,decoding:r.decoding,prefills:r.timings.prefills,ids:r.timings.ids,qwen:r.timings.qwen,board:r.timings.board},null,2));
   $("scrub").max=events.length-1;show(0)
 }
 function show(n){

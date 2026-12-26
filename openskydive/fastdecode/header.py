@@ -5,6 +5,7 @@ any requests. Never retain user content in the seed. Only batch one is supported
 """
 
 from functools import partial
+from hashlib import sha256
 from time import perf_counter
 
 import torch
@@ -52,6 +53,15 @@ class PrefixState:
             fields[0] = True
         for work, seed in self.pairs:
             work.copy_(seed)
+
+    def digest(self):
+        """Run outside trials, after the private stream has drained."""
+        h = sha256()
+        for work, seed in self.pairs:
+            require(work.data_ptr() != seed.data_ptr(), "mutable prefix alias")
+            h.update(str((tuple(seed.shape), seed.dtype)).encode("ascii"))
+            h.update(seed.reshape(-1).view(torch.uint8).cpu().numpy())
+        return h.hexdigest()
 
 
 class Routes(nn.Module):

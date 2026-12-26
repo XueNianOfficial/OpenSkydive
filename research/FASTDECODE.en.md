@@ -55,7 +55,21 @@ The [second language-only run](./paired/header02.json) paired the same 82 inputs
 
 Earliest parseable time is arrival of the delimiter after a valid first goal or completion of a valid delimiter-free generation. We recomputed this from measured prefix times, excluding vision and dispatch. The fixed prefix finished 15/82 full generations below 30 ms. On 79 pairs matching the two-graph IDs, median first-token and whole-generation differences were −8.972 and −8.780 ms. The original was slower in this run; comparisons stay within each run. The 38 extra graphs covering 19 lengths took 9.482 s to set up. Seeding took 125.980 ms. Minimum board free memory sampled during trials was 16,364 MiB. Only captured lengths are supported.
 
-All parsed plans matched the original. Removing padding left one ID difference on input 1. The fixed prefix differed on 1 and on 47, where `喜欢 | 邮件 | 下载` became `喜欢|邮件|下载`. Both changes can affect separator choice. One machine and one template give limited evidence for general token fidelity. The next browser test separates actions issued before a replacement from those issued after invalidation.
+All parsed plans matched the original. Removing padding left one ID difference on input 1. The fixed prefix differed on 1 and on 47, where `喜欢 | 邮件 | 下载` became `喜欢|邮件|下载`. Both changes can affect separator choice. One machine and one template give limited evidence for general token fidelity.
+
+## Fixed prefix in the browser: the cost of early dispatch
+
+The [16-trial smoke test](./paired/prefix01.json) compared two-graph execution and fixed-prefix reuse on the same model, each with streaming and buffered release. We precompiled 25 input lengths from 160 through 184, logged the selected path for each prefill and compared a digest of all seed tensors before and after the run. Vision pacing, page, scoring and the 30 ms worker-thread revision were unchanged.
+
+In `r01-c025-header_stream`, the model published Mail (D) at 28.4425 ms, the controller issued the open at 28.8143 ms, a revision arrived at 30.7722 ms and the dispatch function returned at 64.5351 ms. The page visited `DF` where scoring required `F`. Reaching the correct last window still scored a failure. No new obsolete dispatch occurred after invalidation. Dispatch return is a host timestamp; the browser's precise click receipt time is unknown. This failure was one of the 2/4 first inputs below 30 ms for streaming with the fixed prefix. All three other arms finished 4/4. This smoke test is too small for a general comparison. [Raw](./paired/prefix01.jsonl.gz) · [Revision timing](./paired/prefix01-replacement.json) · [Publication and consumption](./paired/prefix01-revisions.json) · [Decisions](./paired/prefix01-decisions.json) · [Opens](./paired/prefix01-opens.json)
+
+```powershell
+& $py -B -m openskydive.paired.run myprefix --suite speed-header-pilot
+& $py -B -m openskydive.paired.archive myprefix
+& $py -B -m openskydive.fastdecode.archive --browser myprefix
+& $py -B -m openskydive.fastdecode.replacement myprefix
+& $py -B -m openskydive.paired.replay myprefix
+```
 
 ## Implementation and evidence
 

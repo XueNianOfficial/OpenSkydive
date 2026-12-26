@@ -1,0 +1,264 @@
+{
+  "arms": {
+    "graph_stream": {
+      "trials": 4,
+      "timer_trials": 1,
+      "before_timer_replacement": {},
+      "overlapping_timer_replacement": 0,
+      "at_or_after_timer_replacement": 0,
+      "all_timer_failures": [],
+      "reached_final_window": 1,
+      "first_input_under_30": 0,
+      "sub30_kind": {},
+      "sub30_pass": 0,
+      "sub30_strict": 0,
+      "sub30_prior_to_timer_revision": 0,
+      "without_timer_first_input": {
+        "n": 3,
+        "p50_p95": [
+          37.959,
+          41.092
+        ],
+        "under_30_ms": 0
+      },
+      "without_timer_first_open": {
+        "n": 3,
+        "p50_p95": [
+          41.441,
+          86.548
+        ],
+        "under_30_ms": 0
+      },
+      "without_timer_pass": 3,
+      "without_timer_strict": 1,
+      "early_details": [
+        {
+          "run": "r01-c025-graph_stream",
+          "early": true,
+          "first_old_release_ms": null,
+          "old_issues": [],
+          "replacement_ms": 31.0212,
+          "invalidated_ms": 31.0371,
+          "first_new_issue_ms": 73.0205,
+          "opened": "F",
+          "expected": "F",
+          "last_window": "F",
+          "passed": true,
+          "strict": true
+        }
+      ]
+    },
+    "graph_buffer": {
+      "trials": 4,
+      "timer_trials": 1,
+      "before_timer_replacement": {},
+      "overlapping_timer_replacement": 0,
+      "at_or_after_timer_replacement": 0,
+      "all_timer_failures": [],
+      "reached_final_window": 1,
+      "first_input_under_30": 0,
+      "sub30_kind": {},
+      "sub30_pass": 0,
+      "sub30_strict": 0,
+      "sub30_prior_to_timer_revision": 0,
+      "without_timer_first_input": {
+        "n": 3,
+        "p50_p95": [
+          58.67,
+          68.272
+        ],
+        "under_30_ms": 0
+      },
+      "without_timer_first_open": {
+        "n": 3,
+        "p50_p95": [
+          58.67,
+          115.165
+        ],
+        "under_30_ms": 0
+      },
+      "without_timer_pass": 3,
+      "without_timer_strict": 1,
+      "early_details": [
+        {
+          "run": "r01-c025-graph_buffer",
+          "early": true,
+          "first_old_release_ms": null,
+          "old_issues": [],
+          "replacement_ms": 30.4249,
+          "invalidated_ms": 30.4376,
+          "first_new_issue_ms": 73.2527,
+          "opened": "F",
+          "expected": "F",
+          "last_window": "F",
+          "passed": true,
+          "strict": true
+        }
+      ]
+    },
+    "header_stream": {
+      "trials": 4,
+      "timer_trials": 1,
+      "before_timer_replacement": {
+        "open": 1
+      },
+      "overlapping_timer_replacement": 1,
+      "at_or_after_timer_replacement": 0,
+      "all_timer_failures": [
+        "r01-c025-header_stream"
+      ],
+      "reached_final_window": 1,
+      "first_input_under_30": 2,
+      "sub30_kind": {
+        "open": 2
+      },
+      "sub30_pass": 1,
+      "sub30_strict": 0,
+      "sub30_prior_to_timer_revision": 1,
+      "without_timer_first_input": {
+        "n": 3,
+        "p50_p95": [
+          34.994,
+          40.929
+        ],
+        "under_30_ms": 1
+      },
+      "without_timer_first_open": {
+        "n": 3,
+        "p50_p95": [
+          41.589,
+          81.947
+        ],
+        "under_30_ms": 1
+      },
+      "without_timer_pass": 3,
+      "without_timer_strict": 1,
+      "early_details": [
+        {
+          "run": "r01-c025-header_stream",
+          "early": true,
+          "first_old_release_ms": 28.4425,
+          "old_issues": [
+            {
+              "kind": "open",
+              "goal": "D",
+              "issued_ms": 28.8143,
+              "returned_ms": 64.5351,
+              "outcome": {
+                "event": "D",
+                "window": "B",
+                "outcome": "applied"
+              },
+              "overlaps_submission": true,
+              "after_submission": false
+            }
+          ],
+          "replacement_ms": 30.7722,
+          "invalidated_ms": 30.7881,
+          "first_new_issue_ms": 92.6845,
+          "opened": "DF",
+          "expected": "F",
+          "last_window": "F",
+          "passed": false,
+          "strict": false
+        }
+      ]
+    },
+    "header_buffer": {
+      "trials": 4,
+      "timer_trials": 1,
+      "before_timer_replacement": {},
+      "overlapping_timer_replacement": 0,
+      "at_or_after_timer_replacement": 0,
+      "all_timer_failures": [],
+      "reached_final_window": 1,
+      "first_input_under_30": 1,
+      "sub30_kind": {
+        "open": 1
+      },
+      "sub30_pass": 1,
+      "sub30_strict": 0,
+      "sub30_prior_to_timer_revision": 0,
+      "without_timer_first_input": {
+        "n": 3,
+        "p50_p95": [
+          48.882,
+          58.777
+        ],
+        "under_30_ms": 1
+      },
+      "without_timer_first_open": {
+        "n": 3,
+        "p50_p95": [
+          48.882,
+          117.553
+        ],
+        "under_30_ms": 1
+      },
+      "without_timer_pass": 3,
+      "without_timer_strict": 1,
+      "early_details": [
+        {
+          "run": "r01-c025-header_buffer",
+          "early": true,
+          "first_old_release_ms": null,
+          "old_issues": [],
+          "replacement_ms": 30.916,
+          "invalidated_ms": 30.933,
+          "first_new_issue_ms": 66.8287,
+          "opened": "F",
+          "expected": "F",
+          "last_window": "F",
+          "passed": true,
+          "strict": true
+        }
+      ]
+    }
+  },
+  "paired_without_timer": {
+    "header_stream_minus_graph_stream": {
+      "first_action_ms": {
+        "n": 3,
+        "tasks": 3,
+        "lower": 2,
+        "median": -1.762,
+        "task_bootstrap_95": [
+          -10.271,
+          0.148
+        ]
+      },
+      "e2e_ms": {
+        "n": 3,
+        "tasks": 3,
+        "lower": 3,
+        "median": -26.045,
+        "task_bootstrap_95": [
+          -38.458,
+          -4.559
+        ]
+      }
+    },
+    "header_buffer_minus_graph_buffer": {
+      "first_action_ms": {
+        "n": 3,
+        "tasks": 3,
+        "lower": 3,
+        "median": -9.486,
+        "task_bootstrap_95": [
+          -9.788,
+          -9.463
+        ]
+      },
+      "e2e_ms": {
+        "n": 3,
+        "tasks": 3,
+        "lower": 1,
+        "median": 11.176,
+        "task_bootstrap_95": [
+          -21.264,
+          91.46
+        ]
+      }
+    }
+  }
+}

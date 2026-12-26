@@ -55,7 +55,21 @@
 
 「可解析」取首段末尾分隔符到达的时间，无分隔符则取完整有效生成结束。由真实前缀时间戳事后重算，尚无该路线的视觉或派发开销。固定前缀对应完整生成 15/82 低于 30 ms。与双图 ID 相同的 79 对，首 token 和整段中位差 −8.972、−8.780 ms。原始路线比第一批慢，只在同批内比较。19 种输入长度共新增 38 张图，额外准备 9.482 s；固定前缀建种 125.980 ms，整卡采样最低剩余 16,364 MiB。仅支持已捕获形状。
 
-所有解析计划与原始一致。无填充后仅输入 1 的 ID 仍不同。固定前缀条件除 1 外，输入 47 的 `喜欢 | 邮件 | 下载` 变为 `喜欢|邮件|下载`。说明去掉填充和复用前缀都可能改变分隔符选择。只有单台机器和一个模板，尚不能保证任意输入逐 ID 等价。下一步在独立闭环记录提前到达的旧动作与失效后派发的区别。
+所有解析计划与原始一致。无填充后仅输入 1 的 ID 仍不同。固定前缀条件除 1 外，输入 47 的 `喜欢 | 邮件 | 下载` 变为 `喜欢|邮件|下载`。说明去掉填充和复用前缀都可能改变分隔符选择。只有单台机器和一个模板，尚不能保证任意输入逐 ID 等价。
+
+## 固定前缀闭环：提前派发的代价
+
+[冒烟](./paired/prefix01.json)共 16 次，比较同一模型的原双图与复用固定前缀，两种实现分别按流式与整段发布。预先捕获 160–184 共 25 种输入长度。逐次记录实际选中的路径，实验前后对全部种子张量做摘要比对。保留相同视觉限频、页面、判分和工作线程 30 ms 改口。
+
+`r01-c025-header_stream` 在 28.4425 ms 发布邮件 D，28.8143 ms 发出打开操作，30.7722 ms 收到改口，64.5351 ms 派发函数返回。页面实际访问 `DF`，原判分只接受 `F`。这次到达正确的最终窗口，仍然判失败。失效后新增旧派发为 0。派发返回时刻只说明主机完成了调用，日志没有给出浏览器接收点击的精确时刻。固定前缀流式首动作低于 30 ms 的 2/4 中包含这次失败。其余三组均最终 4/4，冒烟不能用来推断总体效果。[原始](./paired/prefix01.jsonl.gz) · [改口](./paired/prefix01-replacement.json) · [发布与消费](./paired/prefix01-revisions.json) · [决策](./paired/prefix01-decisions.json) · [打开](./paired/prefix01-opens.json)
+
+```powershell
+& $py -B -m openskydive.paired.run myprefix --suite speed-header-pilot
+& $py -B -m openskydive.paired.archive myprefix
+& $py -B -m openskydive.fastdecode.archive --browser myprefix
+& $py -B -m openskydive.fastdecode.replacement myprefix
+& $py -B -m openskydive.paired.replay myprefix
+```
 
 ## 实现边界与证据
 

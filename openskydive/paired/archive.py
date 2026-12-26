@@ -8,6 +8,7 @@ import argparse
 import gzip
 import json
 
+from ..fastdecode.live import verify_seed
 from . import ROOT
 from .audit import read_suite, report, require, verify_design, verify_trial
 from .evidence import digest, load, run_path, write
@@ -29,6 +30,9 @@ def gather(folder):
         "startup": load(folder / "warmup.json"),
         "warmup_trials": [load(f) for f in sorted(folder.glob("warm-*.json"))],
     }
+    if doc["suite"].startswith("speed-header-"):
+        metadata["postflight"] = load(folder / "postflight.json")
+        verify_seed(metadata, rows)
     return metadata, rows, result
 
 
@@ -70,6 +74,7 @@ def archived(name):
         require(archived_pulses(rows) == result, "pulse results changed")
     else:
         verify_design(doc)
+        verify_seed(metadata, rows)
         for row in rows:
             verify_trial(row)
         require(report(rows) == result, "closed-loop results changed")

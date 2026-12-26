@@ -8,6 +8,7 @@ from ..paired.protocol import verify_legacy, verify_prompt
 from ..relay.evaluate import percentiles
 from ..relay.streams import instruction
 from .graph import GraphDecoder
+from .header import SYSTEM_TOKENS, HeaderDecoder
 
 LIVE_ARMS = ("eager_stream", "eager_buffer", "graph_stream", "graph_buffer")
 LIVE_PAIRS = (
@@ -16,14 +17,39 @@ LIVE_PAIRS = (
     ("graph_buffer", "graph_stream"),
     ("eager_buffer", "eager_stream"),
 )
+PREFIX_ARMS = ("graph_stream", "graph_buffer", "header_stream", "header_buffer")
+PREFIX_PAIRS = (
+    ("header_stream", "graph_stream"),
+    ("header_buffer", "graph_buffer"),
+    ("header_buffer", "header_stream"),
+    ("graph_buffer", "graph_stream"),
+)
+LIVE_MODES = frozenset(LIVE_ARMS + PREFIX_ARMS)
+# Reserve a bounded range from the language-only probe. Do not tokenize live
+# requests to choose the captured shapes or use a test prompt as a cache seed.
+SIZES = range(160, 185)
+
+
+def live_arms(rows):
+    modes = {r["mode"] for r in rows}
+    for arms in (LIVE_ARMS, PREFIX_ARMS):
+        if modes == set(arms):
+            return arms
+    raise ValueError("incomplete or mixed decoder comparison")
 
 
 class Decoders:
     """Never capture the browser or a hook in a graph. Reuse the same frozen tower."""
 
-    def __init__(self, native):
+    def __init__(self, native, *, prefix_board=None):
         self.native = native
-        self.graph = GraphDecoder(native)
+        self.arms = LIVE_ARMS if prefix_board is None else PREFIX_ARMS
+        if prefix_board is None:
+            self.graph = GraphDecoder(native)
+        else:
+            self.graph = HeaderDecoder(native, SIZES, prefix_board, routes=("header",))
+            self.graph.startup["seed_before"] = self.graph.seed.digest()
+        self.paths = []
         self.tok = native.tok
         self.arm = None
         self.native_logits = []
@@ -41,13 +67,16 @@ class Decoders:
         self.native_logits.append(output.detach()[0, -1])
 
     def generate_stream_json(self, *args):
-        require(self.arm in LIVE_ARMS, "missing experimental arm")
+        require(self.arm in self.arms, "missing experimental arm")
         if self.arm.startswith("eager"):
             return self.native.generate_stream_json(*args)
+        self.graph.execution = self.arm.split("_", 1)[0]
         try:
             return self.graph.generate_stream_json(*args)
         finally:
             self.ids.extend(self.graph.ids)
+            if self.arms == PREFIX_ARMS and self.graph.ids:
+                self.paths.append(list(self.graph.prefill.key))
 
     def take(self, origin):
         native, prefill, steps = [c.take(origin) for c in self.clocks]
@@ -59,7 +88,16 @@ class Decoders:
         require(not (native or self.native_logits), "eager leaked into graph arm")
         ids, self.ids = self.ids, []
         events = sorted(prefill + steps, key=lambda e: e["start"])
-        return {"qwen": events, "ids": ids}
+        data = {"qwen": events, "ids": ids}
+        if self.arms == PREFIX_ARMS:
+            data["prefills"], self.paths = self.paths, []
+        return data
+
+    def finish(self):
+        self.graph.stream.synchronize()
+        digest = self.graph.seed.digest()
+        require(self.graph.startup["seed_before"] == digest, "prefix seed changed")
+        return {"seed_after": digest}
 
     def close(self):
         self.tap.remove()
@@ -79,6 +117,43 @@ def split_steps(row):
         yield q, ids[start:end], events[start:end]
         start = end
     require(start == len(events), "trailing token id")
+
+
+def verify_seed(meta, rows, tokenizer=None):
+    """Bind the actual prefill path, immutable seed and optional retokenization."""
+    if not meta["manifest"]["suite"].startswith("speed-header-"):
+        return
+    startup = meta["startup"]["graph"]
+    require(
+        startup["prefix_len"] == SYSTEM_TOKENS
+        and startup["header_tokens"] == 150
+        and startup["seed_before"] == meta["postflight"]["seed_after"]
+        and len(startup["seed_before"]) == 64,
+        "changed system seed",
+    )
+    require(
+        [(s["route"], s["tokens"]) for s in startup["shapes"]]
+        == [("header", n) for n in SIZES],
+        "captured sizes changed",
+    )
+    require(
+        sorted(r["mode"] for r in meta["warmup_trials"]) == sorted(PREFIX_ARMS),
+        "incomplete prefix warmup",
+    )
+    for row in (*meta["warmup_trials"], *rows):
+        route = row["mode"].split("_", 1)[0]
+        decoded = [q for q, ids, _ in split_steps(row) if ids]
+        for (kind, n), trace in zip(row["timings"]["prefills"], decoded, strict=True):
+            require(
+                kind == route
+                and (
+                    (kind == "graph" and n is None) or (kind == "header" and n in SIZES)
+                ),
+                "wrong prefill path",
+            )
+            if kind == "header" and tokenizer is not None:
+                tokens = tokenizer.encode(trace["prompt"], add_special_tokens=False)
+                require(n == len(tokens), "prefill length mismatch")
 
 
 def verify_live(row):
@@ -199,15 +274,18 @@ def arm_stats(rows):
 
 
 def compare(rows):
+    arms = live_arms(rows)
     index = {(r["case"], r["round"], r["mode"]): r for r in rows}
     result = {}
-    for release in ("stream", "buffer"):
+    for release, ref, test in zip(
+        ("stream", "buffer"), arms[:2], arms[2:], strict=True
+    ):
         counts = Counter()
         differences = []
         for (case, repeat, arm), left in index.items():
-            if arm != "eager_" + release:
+            if arm != ref:
                 continue
-            right = index[case, repeat, "graph_" + release]
+            right = index[case, repeat, test]
 
             def by_version(row):
                 return {q["version"]: (q, ids) for q, ids, _ in split_steps(row)}

@@ -4,7 +4,7 @@ import asyncio
 from time import sleep
 
 from ..duplex.streams import DuplexEyes, LanguageStream, Mode
-from ..fastdecode.live import LIVE_ARMS
+from ..fastdecode.live import LIVE_MODES
 from ..relay import APPS
 from ..relay.runtime import MODES, Pipeline
 from ..relay.streams import Eyes, plan
@@ -139,14 +139,14 @@ def components(name, source, vision, journal):
     if name in ("serial", "parallel"):
         mode = MODES[name]
         return mode, ControlEyes(source, wrapped, mode.continuous, journal=journal)
-    if name not in ("paced", "priority", *PROTOCOLS, *LIVE_ARMS):
+    if name not in ("paced", "priority", *PROTOCOLS, *LIVE_MODES):
         raise ValueError(f"unknown arm {name}")
     schedule = Mode(
         priority_vision=name == "priority", use_fast_planner=False, lookahead=False
     )
     eyes = ScheduledEyes(Passive(source), wrapped, schedule, journal=journal)
     eyes.protocol = name if name in PROTOCOLS else None
-    eyes.wall_timer = name in PROTOCOLS or name in LIVE_ARMS
+    eyes.wall_timer = name in PROTOCOLS or name in LIVE_MODES
     buffered = name in ("buffered", *TRANSPORT) or name.endswith("_buffer")
     mode = MODES["buffered"] if buffered else MODES["parallel"]
     return mode, eyes

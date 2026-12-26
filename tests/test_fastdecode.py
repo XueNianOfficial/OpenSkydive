@@ -12,8 +12,9 @@ from openskydive.fastdecode.availability import available
 from openskydive.fastdecode.decisions import matches, measurements, revisions
 from openskydive.fastdecode.graph import EXECUTIONS, GraphDecoder, greedy, masks
 from openskydive.fastdecode.header import HeaderDecoder, PrefixState
-from openskydive.fastdecode.live import verify_live
+from openskydive.fastdecode.live import PREFIX_ARMS, live_arms, verify_live, verify_seed
 from openskydive.fastdecode.probe import order, validate_record, verify
+from openskydive.fastdecode.replacement import group
 from openskydive.paired.archive import archived
 
 
@@ -95,6 +96,7 @@ def test_immutable_header_resets_convolution_recurrence_kv_and_positions():
         cumulative_length=torch.tensor(128),
     )
     prefix = PrefixState(SimpleNamespace(layers=[linear, full]))
+    frozen = prefix.digest()
     for _ in range(3):
         linear.has_previous_state[0] = False
         for state, seed in prefix.pairs:
@@ -103,6 +105,9 @@ def test_immutable_header_resets_convolution_recurrence_kv_and_positions():
         prefix.restore()
         assert linear.has_previous_state == {0: True}
         assert [state.item() for state, _ in prefix.pairs] == [2, 3, 128, 4, 5, 128]
+        assert frozen == prefix.digest()
+    prefix.pairs[0][1].zero_()
+    assert frozen != prefix.digest()
 
 
 def test_wrong_system_or_length_cannot_use_static_prefix():
@@ -246,3 +251,47 @@ def test_publishing_a_longer_prefix_does_not_imply_an_extra_action(live):
     assert delta["differences"]["published"] > 0
     assert delta["differences"]["consumed"] == delta["differences"]["issued"] == 0
     assert sum(delta["at_or_after_replacement"].values()) == 0
+
+
+@pytest.fixture(scope="module")
+def browser_prefix():
+    return archived("prefix01")
+
+
+def test_a_correct_last_window_can_still_fail_the_ordered_visits(browser_prefix):
+    _, rows, summary = browser_prefix
+    assert live_arms(rows) == PREFIX_ARMS
+    r = next(r for r in rows if r["run"] == "r01-c025-header_stream")
+    b, c = r["boundaries"][:2]
+    assert b["at"] < 30 < r["requests"][1]["submitted_at"] < c["at"]
+    assert r["last_window"] == r["task"]["visits"] == "F"
+    assert r["opened"] == "DF"
+    assert not r["success"] and not r["strict"] and r["obsolete_inputs"] == 0
+    assert summary["decode"]["header_stream"]["prior_actions_early"] == [r["run"]]
+    risk = group([r])
+    assert (
+        risk["overlapping_timer_replacement"]
+        == risk["sub30_prior_to_timer_revision"]
+        == 1
+    )
+    assert risk["sub30_pass"] == risk["at_or_after_timer_replacement"] == 0
+    with pytest.raises(ValueError, match="incomplete"):
+        live_arms([r])
+
+
+@pytest.mark.parametrize("field", ["digest", "shape", "path", "size", "warmup"])
+def test_prefix_cache_trace_is_bound_to_each_decode(browser_prefix, field):
+    meta, rows, _ = deepcopy(browser_prefix)
+    r = next(r for r in rows if r["mode"] == "header_stream")
+    if field == "digest":
+        meta["postflight"]["seed_after"] = "0" * 64
+    elif field == "shape":
+        meta["startup"]["graph"]["shapes"].pop()
+    elif field == "path":
+        r["timings"]["prefills"][0] = ["graph", None]
+    elif field == "size":
+        r["timings"]["prefills"][0] = ["header", 192]
+    else:
+        meta["warmup_trials"].pop()
+    with pytest.raises(ValueError):
+        verify_seed(meta, rows)

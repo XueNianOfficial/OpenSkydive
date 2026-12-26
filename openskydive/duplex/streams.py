@@ -20,6 +20,7 @@ import threading
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from math import isfinite
 from time import perf_counter as now
 from typing import Any
 
@@ -31,6 +32,7 @@ from . import (
     APP_CODES,
     APP_NAMES,
     APP_SYNONYMS,
+    APP_TO_TARGET,
     CALC_SYMBOL_TO_TARGET,
     MEMORIZE,
     MODE_NAMES,
@@ -64,12 +66,23 @@ class Mode:
     paced_interval: float = 0.050
     feedback_replan: bool = False
     plan_protocol: str = "v2_stream"
+    priority_vision: bool = False  # Opt-in research ablation only.
+    priority_watchdog_interval: float = 0.100
+    priority_min_interval: float = 0.025
+    priority_roi_radius: int = 8
 
     def __post_init__(self) -> None:
         if self.name not in MODE_NAMES:
             raise ValueError(f"Unknown mode {self.name!r}; expected one of {MODE_NAMES}")
         if self.plan_protocol not in ("v2_stream","v3_complete"):
             raise ValueError("Unknown language plan protocol")
+        if self.priority_vision and (not isfinite(self.paced_interval) or self.paced_interval <= 0
+                or not isfinite(self.priority_watchdog_interval)
+                or not 0 < self.priority_watchdog_interval <= 1.0
+                or not isfinite(self.priority_min_interval)
+                or not 0 < self.priority_min_interval <= min(.250, self.paced_interval)
+                or type(self.priority_roi_radius) is not int or not 1 <= self.priority_roi_radius <= 32):
+            raise ValueError("Invalid priority vision experiment bounds")
 
 
 MODES: dict[str, Mode] = {
@@ -584,6 +597,10 @@ class Observation:
             self.source_seq = self.frame.seq
 
 
+class _PriorityFeedEOF(EOFError):
+    """The passive priority waiter observed normal feed closure."""
+
+
 class DuplexEyes:
     """Adaptive frame-delta gated & LLM-paced continuous vision producer."""
 
@@ -620,6 +637,11 @@ class DuplexEyes:
         self._fresh_after: float = 0.0
         self._force_fresh: bool = False
         self._action_boost: bool = False
+        self._priority_epoch = 0
+        self._priority_target: str | None = None
+        self.priority_roi_encodes = 0
+        self.priority_watchdog_encodes = 0
+        self.priority_feed_wakes = 0
 
     async def __aenter__(self) -> DuplexEyes:
         if self.mode.continuous:
@@ -674,10 +696,150 @@ class DuplexEyes:
         except TimeoutError:
             pass
 
+    def set_priority_target(self, epoch: int, target: str | None) -> None:
+        """Read-only semantic demand from a committed navigation step; no coordinates."""
+        if not self.mode.priority_vision:
+            return
+        if type(epoch) is not int or epoch < 1:
+            raise ValueError("priority target requires a positive request epoch")
+        if target is not None and target not in APP_TO_TARGET.values():
+            raise ValueError("priority target must be a registered app icon")
+        if epoch < self._priority_epoch:
+            return
+        if epoch != self._priority_epoch or target != self._priority_target:
+            self._priority_epoch, self._priority_target = epoch, target
+            self._wake_event.set()
+
+    def _check_priority_passive_feed(self, *, require_latest: bool = False) -> None:
+        """Fail closed on the owned latest-feed's existing fault/empty latch.
+
+        MssArenaFeed stores a capture fault and clears latest. A simultaneous
+        pace wake can cancel its passive waiter before that waiter raises.
+        This check does not replace the capture guard or native dispatch gate.
+        """
+        if not (self.mode.priority_vision and self.mode.continuous
+                and getattr(self.feed, "continuous", False) is True):
+            return
+        fault = getattr(self.feed, "_error", None)  # Existing MssArenaFeed latch.
+        if isinstance(fault, BaseException):
+            raise RuntimeError("Priority passive feed fault") from fault
+        if fault is not None:
+            raise RuntimeError("Priority passive feed fault")
+        if require_latest and getattr(self.feed, "latest", None) is None:
+            raise RuntimeError("Priority passive feed lost its latest frame")
+
+    def _priority_reason(self, frame: Frame) -> str | None:
+        """Local change at a model-predicted target, or an aged nonidentical frame.
+
+        This only schedules an encoder pass. It never supplies an action position
+        or relaxes a generation/causal freshness requirement.
+        """
+        if (not self.mode.priority_vision or not self.mode.continuous
+                or self._last_encoded_rgb is None or self._last_view is None
+                or self._encoded_generation != self._fresh_generation
+                or self._source_start < self._fresh_after):
+            return None
+        prev, rgb = self._last_encoded_rgb, frame.rgb
+        if prev.shape != rgb.shape or rgb.ndim != 3:
+            return "watchdog"
+        if self._priority_target is not None:
+            try:
+                h, w = rgb.shape[:2]
+                view = self._last_view
+                # An off-page navigation target may use the visible page-flip
+                # control for scheduling only. No oracle coordinates are accepted.
+                for target in (self._priority_target, "page_flip"):
+                    score = float(view.score_of(target))
+                    xy = view.xy_of(target)
+                    if not isfinite(score) or score < .45 or xy is None:
+                        continue
+                    x, y = map(float, xy)
+                    if not (isfinite(x) and isfinite(y) and 0 <= x < w and 0 <= y < h):
+                        continue
+                    radius = self.mode.priority_roi_radius
+                    roi = np.s_[max(0, int(y)-radius):min(h, int(y)+radius+1),
+                                max(0, int(x)-radius):min(w, int(x)+radius+1)]
+                    if not np.array_equal(prev[roi], rgb[roi]):
+                        return "target_roi"
+                    break
+            except (AttributeError, TypeError, ValueError):
+                pass  # Unknown/unqualified target: global gate and watchdog only.
+        if (frame.start - self._source_start >= self.mode.priority_watchdog_interval
+                and not np.array_equal(prev, rgb)):
+            return "watchdog"
+        return None
+
+    async def _pace_priority(self, frame: Frame) -> Frame:
+        """Latest-only passive arrival race against normal and priority deadlines.
+
+        The priority interval limits extra encodes while Qwen is active;
+        accepted-action/causal force-fresh and LLM idle keep their existing
+        bypass. Only continuously passive feeds may offer a second wait.
+        No shortened feed timeout is passed because a real feed's own timeout
+        can latch an ownership/capture fault.
+        """
+        if (not self.mode.llm_pacing or not self.llm_active.is_set()
+                or self._action_boost or self._force_fresh or self._last_gpu_end <= 0):
+            return frame
+        normal_deadline = self._last_gpu_end + self.mode.paced_interval
+        priority_deadline = self._last_gpu_end + self.mode.priority_min_interval
+        reason = self._priority_reason(frame)
+        if now() >= (priority_deadline if reason is not None else normal_deadline):
+            return frame
+        if (getattr(self.feed, "continuous", False) is not True
+                or not callable(getattr(self.feed, "get", None))
+                or (self.worker is None and getattr(self.feed, "latest", None) is None)):
+            await self._pace_if_llm_active()
+            return frame
+        self.paced_waits += 1
+        entry_seq = frame.seq
+        while True:
+            self._check_priority_passive_feed(require_latest=self.worker is not None)
+            newest = getattr(self.feed, "latest", None)
+            if newest is not None and newest.seq > frame.seq:
+                frame = newest
+            if self.closing:
+                raise _PriorityFeedEOF("DuplexEyes closing")
+            if not self.llm_active.is_set() or self._action_boost or self._force_fresh:
+                return frame
+            reason = self._priority_reason(frame)
+            stamp = now()
+            deadline = priority_deadline if reason is not None else normal_deadline
+            remaining = deadline - stamp
+            if remaining <= 0:
+                if reason is not None and frame.seq > entry_seq and stamp < normal_deadline:
+                    self.priority_feed_wakes += 1
+                return frame
+            self._wake_event.clear()
+            # No await between state check and installing these two waiters.
+            # Both are always drained; never queue extra inference/capture work.
+            arrival = asyncio.create_task(self.feed.get(seq=frame.seq))
+            wake = asyncio.create_task(self._wake_event.wait())
+            try:
+                await asyncio.wait((arrival, wake), timeout=remaining,
+                                   return_when=asyncio.FIRST_COMPLETED)
+            finally:
+                for task in (arrival, wake):
+                    if not task.done():
+                        task.cancel()
+                await asyncio.gather(arrival, wake, return_exceptions=True)
+            if not arrival.cancelled():
+                try:
+                    arrived = arrival.result()  # Preserve real feed faults.
+                    self._check_priority_passive_feed(require_latest=self.worker is not None)
+                except EOFError as exc:
+                    raise _PriorityFeedEOF("Passive feed closed") from exc
+                if arrived.seq <= frame.seq:
+                    raise RuntimeError("continuous feed did not advance")
+                frame = arrived
+
     async def encode(self, frame: Frame, allow_cache: bool = True) -> Observation:
         t0 = now()
+        self._check_priority_passive_feed(require_latest=self.worker is not None)
+        priority_reason = self._priority_reason(frame)
         use_cache = (
             allow_cache
+            and priority_reason is None
             and self.mode.delta_gate
             and not self._force_fresh
             and self._last_view is not None
@@ -693,6 +855,7 @@ class DuplexEyes:
                 threshold=self.mode.delta_threshold,
             )
             if not changed:
+                self._check_priority_passive_feed(require_latest=self.worker is not None)
                 t1 = now()
                 self.cache_hits += 1
                 self.cached_timestamps.append(t1)
@@ -710,18 +873,30 @@ class DuplexEyes:
                 )
 
         if self.mode.continuous:
-            await self._pace_if_llm_active()
+            if self.mode.priority_vision:
+                frame = await self._pace_priority(frame)
+            else:
+                await self._pace_if_llm_active()
             # Re-fetch newest frame if a fresher one arrived while paced!
             newest = getattr(self.feed, "latest", None)
             if newest is not None and newest.seq > frame.seq:
                 frame = newest
                 self.seq = frame.seq
+            if self.mode.priority_vision:
+                self.seq = max(self.seq, frame.seq)
 
+        self._check_priority_passive_feed(require_latest=self.worker is not None)
+        priority_reason = self._priority_reason(frame)
+        if priority_reason == "target_roi":
+            self.priority_roi_encodes += 1
+        elif priority_reason == "watchdog":
+            self.priority_watchdog_encodes += 1
         gpu_start = now()
         encoded_generation = self._fresh_generation
         eligible = frame.start >= self._fresh_after
         self._action_boost = False
         view = await asyncio.to_thread(self.vision.see, frame.rgb)
+        self._check_priority_passive_feed(require_latest=self.worker is not None)
         gpu_end = now()
         self._last_gpu_end = gpu_end
         self._last_encoded_rgb = frame.rgb
@@ -756,7 +931,10 @@ class DuplexEyes:
                 if self.closing:
                     break
                 self.seq = frame.seq
-                self.latest = await self.encode(frame, allow_cache=True)
+                try:
+                    self.latest = await self.encode(frame, allow_cache=True)
+                except _PriorityFeedEOF:
+                    break
                 self.signal.set()
         finally:
             self.signal.set()
@@ -799,6 +977,7 @@ class DuplexEyes:
                     await asyncio.sleep(0)
         async with asyncio.timeout(timeout):
             while True:
+                self._check_priority_passive_feed(require_latest=self.seq > 0)
                 obs = self.latest
                 if acceptable(obs):
                     return obs
@@ -806,6 +985,7 @@ class DuplexEyes:
                     self.worker.result()
                     raise EOFError("DuplexEyes producer stopped")
                 self.signal.clear()
+                self._check_priority_passive_feed(require_latest=self.seq > 0)
                 obs = self.latest
                 if acceptable(obs):
                     return obs
@@ -1016,6 +1196,32 @@ class LanguageStream:
         self.eyes = eyes
         self._lock = asyncio.Lock()
 
+    async def _await_qwen(self, req: Any, fn: Callable, *args: Any) -> Any:
+        """Opt-in pacing owns the actual decode worker lifetime, not its caller.
+
+        Cancellation requests cooperative stop but does not release the shared
+        Qwen lock or clear llm_active until the already-started thread exits.
+        A non-cooperative worker remains busy rather than allowing overlap.
+        """
+        if not self.mode.priority_vision:
+            return await asyncio.to_thread(fn, *args)
+        worker = asyncio.create_task(asyncio.to_thread(fn, *args))
+        try:
+            return await asyncio.shield(worker)
+        except asyncio.CancelledError:
+            req.cancel.set()
+            while not worker.done():
+                try:
+                    await asyncio.shield(worker)
+                except asyncio.CancelledError:
+                    # A repeated caller cancellation still cannot end a thread.
+                    req.cancel.set()
+                except Exception:
+                    break
+            if worker.done() and not worker.cancelled():
+                worker.exception()  # Retrieve any failure while cancellation wins.
+            raise
+
     async def replan_navigation(self, req: Any, app: str, obs: Observation,
                                 reason: str) -> str:
         from .feedback_replan import feedback_from_observation, request_navigation_replan
@@ -1036,7 +1242,7 @@ class LanguageStream:
                     paced = True
                 record["inference_start"] = now()
                 try:
-                    route, raw, tokens = await asyncio.to_thread(
+                    route, raw, tokens = await self._await_qwen(req,
                         request_navigation_replan, self.qwen, feedback, req.cancel.is_set
                     )
                 finally:
@@ -1076,7 +1282,7 @@ class LanguageStream:
                     if req.cancel.is_set():return
                     if self.eyes is not None:self.eyes.set_llm_active(True)
                     try:
-                        result=await asyncio.to_thread(decode_complete_v3,self.qwen,text,req.cancel.is_set)
+                        result=await self._await_qwen(req,decode_complete_v3,self.qwen,text,req.cancel.is_set)
                         req.raw=result.raw;req.tokens=result.tokens
                         if result.status=="ready" and result.runtime_compatible and not req.cancel.is_set():
                             # A fully validated typed plan becomes visible at once.
@@ -1155,7 +1361,7 @@ class LanguageStream:
                 if self.eyes is not None:
                     self.eyes.set_llm_active(True)
                 try:
-                    raw, n_tok = await asyncio.to_thread(
+                    raw, n_tok = await self._await_qwen(req,
                         stream_qwen_plan,
                         self.qwen,
                         action_command,

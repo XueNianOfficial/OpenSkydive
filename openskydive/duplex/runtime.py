@@ -395,6 +395,8 @@ class DuplexPipeline:
         invalidated_now: list[Request] = []
         if self.mode.preempt:
             self._active_version = req.version
+            if self.mode.priority_vision:
+                self.eyes.set_priority_target(req.version, None)
             t_inv = now()
             for old in self.requests:
                 if not old.done.is_set() and not old.cancel.is_set():
@@ -403,7 +405,11 @@ class DuplexPipeline:
                     invalidated_now.append(old)
             if invalidated_now or DuplexInterrupt.is_preempt_cue(req.text):
                 self._invoke_cancel_active_now(invalidated_now)
-                self.eyes.set_llm_active(False)
+                if not self.mode.priority_vision:
+                    self.eyes.set_llm_active(False)
+                # Opt-in scheduling tracks actual decode activity until the
+                # producer releases its model lock/finally; target cancellation
+                # already wakes the passive pace waiter.
         elif self._active_version == 0:
             self._active_version = req.version
 
@@ -479,6 +485,9 @@ class DuplexPipeline:
                     break
                 req.steps.append(step)
                 step_idx += 1
+                if self.mode.priority_vision:
+                    demand = APP_TO_TARGET.get(step.target) if step.op == "open" else None
+                    self.eyes.set_priority_target(req.version, demand)
 
                 if step.op == "memorize":
                     if getattr(self.eyes.vision,"native_scope",None) == "owned_tk_localization_only":
@@ -551,6 +560,8 @@ class DuplexPipeline:
                             req, step, lookahead_obs=(verified_obs if route == "OPEN" else None),
                             next_step_hint=next_hint)
                 executed_any = True
+                if self.mode.priority_vision:
+                    self.eyes.set_priority_target(req.version, None)
 
             if lang_task is not None:
                 await lang_task
@@ -571,6 +582,8 @@ class DuplexPipeline:
                 if lang_task is not None and not lang_task.done():
                     await lang_task
             finally:
+                if self.mode.priority_vision:
+                    self.eyes.set_priority_target(req.version, None)
                 req.end = now()
                 if self.paused_by_user or req.status == "paused_by_user":
                     req.status = "paused_by_user"

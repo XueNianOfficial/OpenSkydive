@@ -92,16 +92,25 @@ class Latest:
         self.stopped = True
         self._wake_terminal()
         self.wake.set()
-        # Bound teardown even if the source has stopped producing.
+        # Owner cancellation must not abandon the capture coroutine during
+        # the graceful-wait interval. Shield cleanup, not an unbounded grab.
         if self.worker.done():
             self.worker.result()
         else:
-            done, _ = await asyncio.wait([self.worker], timeout=0.5)
-            if not done:
-                self.worker.cancel()
-                await asyncio.gather(self.worker, return_exceptions=True)
-            else:
-                self.worker.result()
+            await drain_worker(asyncio.create_task(self._finish_close()))
+
+    async def _finish_close(self):
+        # A capture wait may be cancelled after the existing grace period.
+        # Unlike an inference worker, cancelling this coroutine does not
+        # assert that all underlying native capture work has physically stopped.
+        await asyncio.wait([self.worker], timeout=0.5)
+        if self.worker.done():
+            self.worker.result()
+            return
+        self.worker.cancel()
+        await asyncio.gather(self.worker, return_exceptions=True)
+        if not self.worker.cancelled():
+            self.worker.result()  # Preserve any genuine fault during cleanup.
 
     async def _loop(self):
         try:

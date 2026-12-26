@@ -936,6 +936,8 @@ class DuplexEyes:
                 frame = arrived
 
     async def encode(self, frame: Frame, allow_cache: bool = True) -> Observation:
+        if self.mode.continuous and self.closing:
+            raise _PriorityFeedEOF("DuplexEyes closing")
         t0 = now()
         self._check_passive_feed(require_latest=self.worker is not None)
         priority_reason = self._priority_reason(frame)
@@ -979,6 +981,11 @@ class DuplexEyes:
                 frame = await self._pace_priority(frame)
             else:
                 await self._pace_if_llm_active()
+            # A closing wake is not permission to start another Reader.
+            # No await separates this check from preparing the encode below;
+            # already-started work still drains through __aexit__.
+            if self.closing:
+                raise _PriorityFeedEOF("DuplexEyes closing")
             # Re-fetch newest frame if a fresher one arrived while paced!
             newest = getattr(self.feed, "latest", None)
             if newest is not None and newest.seq > frame.seq:

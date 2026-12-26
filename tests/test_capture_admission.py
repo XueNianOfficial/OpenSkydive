@@ -1,4 +1,4 @@
-"""No browser or board: replay threshold bits and the two unscored attempts."""
+"""No browser or board: replay threshold bits and the unscored attempts."""
 
 import pytest
 
@@ -7,7 +7,7 @@ from openskydive.capture_study import admission as a
 
 def test_failed_attempts():
     data = a.verify()
-    first, second = data.values()
+    first, second, third = data.values()
     assert first["first_eligible"] == 719
     assert first["longest_eligible_inclusive_sample_range"] == [571, 719]
     assert first["longest_eligible_seconds"] == 30.0518094
@@ -23,6 +23,24 @@ def test_failed_attempts():
             "high_load_and_low_free",
         )
     ] == [374, 10, 187, 315]
+    assert third == {
+        "within_limits": 540,
+        "high_load_only": 343,
+        "low_free_only": 0,
+        "high_load_and_low_free": 0,
+        "maximum_gap_seconds": 0.2161681,
+        "longest_eligible_seconds": 13.4622307,
+        "longest_eligible_inclusive_sample_range": [56, 122],
+        "first_eligible": None,
+    }
+
+
+def test_no_missing_tail_or_projection_swap(monkeypatch):
+    first, last = a.PROJECTIONS.items()
+    for projected in ([first], [last, first]):
+        monkeypatch.setattr(a, "PROJECTIONS", dict(projected))
+        with pytest.raises(ValueError):
+            a.verify()
 
 
 def test_thresholds_and_nanoseconds():

@@ -64,3 +64,5 @@ python -X utf8 -B -m openskydive.capture_study.navigation_replay
 ```
 
 前两条只读公开档。另以独立十进制实现从原机 18 批 JSON 复核全部分组、两个配对差、改口和跳过，结果一致。统计 SHA-256 `ca385b318dee761af76c5a4de54423e5cce83064cda02fc0adb6ebfeca7950c3`。最后一条需原机 PNG 和已生成的回放；仅在新目录首次导出时加 `--create`。打开 `artifacts/paired/navigation-verification/index.html` 或解压同目录 `navigation.zip`。回放可比较三臂，选择初读、重读、在途、跳过和采用帧，展开原始 Reader、Delta 与对应 Effect 输出。仅本地使用，不包含原生客户端素材。
+
+ZIP SHA-256 `11fe3f1182c2def97b9d919d6c06b017955a4304174f79a21b143c301552efeb`。离线解压后用无头 Edge 检查 264 组三臂、3,088 个帧引用及 197 张原图，核对时间显示、筛选、语言切换和 1360 / 375 像素宽度。帧引用包括初读 792、重读 72、在途 1,038、跳过 148、采用 1,038；同一图像可对应多个事件。

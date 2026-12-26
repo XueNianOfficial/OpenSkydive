@@ -2,6 +2,8 @@
 
 [简体中文](ONLINE_READER.md) · English · [Preregistration](ONLINE_READER_PROTOCOL.en.md) · [Original loop](ONLINE_RECALL.en.md) · [Paired results](online/reader-study.json) · [Process receipts and digests](online/reader-processes.json)
 
+Follow-up: [792 query-to-verification paths and three-arm replay](CAPTURE_VERIFICATION.en.md) · [Historical frame sources](CAPTURE_HISTORY.en.md)
+
 **Restricting Reader to Windows class 1 raised correct navigations with a first dispatch under 30 ms from 41/264 to 49/264.** The paired median dispatch difference was negative on all six layouts and −2.87935 ms pooled. Incorrect visits, incorrect memory commits and stale admissions did not increase. H meets the preregistered criterion for priority in a follow-up experiment. It remains optional. The default schedule is unchanged.
 
 The improvement has limits. Only H met the deadline in 39 pairs and only the system scheduler A did in 31. Of H's 49 hits, 17 began with a page turn; only 32 issued an open within 30 ms. All 792 navigations succeeded across the three arms. **Verified opens under 30 ms: 0/792.**

@@ -64,3 +64,5 @@ python -X utf8 -B -m openskydive.capture_study.navigation_replay
 ```
 
 The first two commands use public records. Independent decimal arithmetic on the original JSON for all 18 batches matched all strata, both paired contrasts, revisions and skips. Statistics SHA-256 `ca385b318dee761af76c5a4de54423e5cce83064cda02fc0adb6ebfeca7950c3`. The final command needs original PNGs and the existing replay. Add `--create` only for initial export into a new directory. Open `artifacts/paired/navigation-verification/index.html` or extract `navigation.zip` beside it. Compare arms, select the initial read, reread, in-flight, skipped and used frames, and expand raw Reader, Delta and applicable Effect outputs. Local only, with no native-client material.
+
+ZIP SHA-256 `11fe3f1182c2def97b9d919d6c06b017955a4304174f79a21b143c301552efeb`. After extraction, offline headless Edge checks covered 264 three-arm groups, 3,088 frame references and 197 original images, displayed times, filters, language selection and 1360 / 375 px layouts. References include 792 initial reads, 72 rereads, 1,038 in flight, 148 skips and 1,038 used. An image can appear in several events.

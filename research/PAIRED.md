@@ -2,6 +2,8 @@
 
 简体中文 | [English](./PAIRED.en.md) · [调度器审查](./DUPLEX.md) · [Relay 发布基线](./RELAY.md) · [实验代码](../openskydive/paired/) · [CUDA Graph 对照](./FASTDECODE.md)
 
+截图与动作：[960 个换位窗](CAPTURE_HISTORY.md) · [792 次打开验证](CAPTURE_VERIFICATION.md) · [无模型截图探针的准入记录](CAPTURE_TIMEOUT.md)
+
 ## 流式前缀、整段缓冲与 V3 · 2026-12-26
 
 **等待完整输出没有消除语义错误。** 固定常规限频、同一套视觉权重和动作验证，只改语言路线。16 题 × 四组 × 四轮均使用冻结 Qwen3.5-4B 和自有无头 Edge 页面。只涉及两边都支持的邮件、日历、云盘；便签执行语义不同，本组不测。中文两组使用相同提示和 32 token 预算，只有前缀组能提早发布。V3 两组均先建立来源账本，96 token，符号组读完整符号序列，完整组额外要求 `PLAN` / `END` 包装；收到实际生成结束后再绑定和释放。无回退。表中时间为毫秒 P50 / P95。

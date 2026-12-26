@@ -2,6 +2,8 @@
 
 简体中文 · [English](ONLINE_READER.en.md) · [预注册](ONLINE_READER_PROTOCOL.md) · [原闭环](ONLINE_RECALL.md) · [配对汇总](online/reader-study.json) · [进程回执与摘要](online/reader-processes.json)
 
+后续：[从查询到验证的 792 条轨迹和三臂回放](CAPTURE_VERIFICATION.md) · [历史截图来源](CAPTURE_HISTORY.md)
+
 **将 Reader 限制在 Windows 类别 1 后，首派发低于 30 ms 且导航正确的次数从 41/264 增至 49/264。** 六个布局的首派发配对中位差都为负，合并为 −2.87935 ms。没有增加错误访问、错误记忆提交或过期放行。H 达到预注册的后续实验条件，保留为可选项。默认调度不变。
 
 这个改善有明显的边界。39 对只有 H 达标，31 对只有系统调度 A 达标。H 的 49 次中 17 次先翻页，只有 32 次在 30 ms 内发出打开操作。三臂共 792 次查询全部导航正确，**完成打开验证低于 30 ms 为 0/792**。

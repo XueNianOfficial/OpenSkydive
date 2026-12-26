@@ -2,6 +2,8 @@
 
 [简体中文](./PAIRED.md) | English · [Scheduler review](./DUPLEX.en.md) · [Relay release](./RELAY.en.md) · [Source](../openskydive/paired/) · [CUDA Graph trials](./FASTDECODE.en.md)
 
+Capture and action: [960 change windows](CAPTURE_HISTORY.en.md) · [792 verified opens](CAPTURE_VERIFICATION.en.md) · [Admission records for the no-model probe](CAPTURE_TIMEOUT.en.md)
+
 ## Prefix release, buffering and V3 · 2026-12-26
 
 **Waiting for a complete answer did not eliminate semantic errors.** We held regular pacing, visual weights and the action verifier fixed. The 16 tasks × four arms × four rounds used frozen Qwen3.5-4B and the project's headless Edge page. Only Mail, Calendar and Cloud Drive have shared navigation semantics. Notes were excluded because their execution differs. Both Chinese arms used identical prompts and a 32-token budget. Only the prefix arm could release early. Both V3 arms built a source ledger with a 96-token generation budget. Symbolic waited for a complete symbolic sequence; Complete additionally required a `PLAN` / `END` envelope. Both waited for transport completion before binding and release, with no fallback. Times are P50 / P95 in milliseconds.

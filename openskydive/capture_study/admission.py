@@ -1,4 +1,4 @@
-"""Verify the two unscored snap attempts, including every cold gate transition.
+"""Verify the unscored snap attempts, including every cold gate transition.
 
 Public rows contain only relative nanoseconds and two threshold comparisons.
 Keep all other board values and the traceback on the original host.
@@ -22,9 +22,12 @@ BASE = ROOT / "research/capture"
 RECEIPTS = {
     "snap01": "b35dc734ac8602ecf2114acad1b98010d088a6d179dd127770b934f814c76798",
     "snap02": "b49996f6eb723fb1546b588d9b0cd27a8957df50c2b943f20badaa9bb7206b3b",
+    "snap03": "c7f68e3230c42ce237aeddb412706e3cb69d077ab59bc38c3fc8fe40af8bd4ac",
 }
-GATES = BASE / "admission.jsonl.gz"
-PIN = "22f6b02f850b081039c28549ec3643d20d662eb630dbc082d3f7066253fc767c"
+PROJECTIONS = {
+    "admission.jsonl.gz": "22f6b02f850b081039c28549ec3643d20d662eb630dbc082d3f7066253fc767c",
+    "snap03.admission.jsonl.gz": "33739415cc8a79e5e068a33729252c7bbb7cce1867c576a1ef9b92d1ae3e1cdf",
+}
 SECOND = 1_000_000_000
 
 
@@ -148,9 +151,12 @@ def originals(name, receipt):
 
 
 def verify(*, local=False):
-    require(digest(GATES) == PIN, "unrecognized admission projection")
-    with gzip.open(GATES, "rb") as f:
-        saved = [strict_json(line) for line in f]
+    saved = []
+    for filename, sha in PROJECTIONS.items():
+        path = BASE / filename
+        require(digest(path) == sha, "unrecognized admission projection")
+        with gzip.open(path, "rb") as f:
+            saved.extend(strict_json(line) for line in f)
     result = {}
     for (name, pin), rows in zip(RECEIPTS.items(), saved, strict=True):
         path = BASE / (name + ".failure.json")
@@ -185,13 +191,15 @@ def verify(*, local=False):
             )
         else:
             require(
-                stats["first_eligible"] is None
+                receipt["status"] == "cold_timeout"
+                and receipt["admitted_utc"] is None
+                and stats["first_eligible"] is None
                 and all(
                     typed_equal(receipt[k], v)
                     for k, v in stats.items()
                     if k != "first_eligible"
                 ),
-                "changed snap02 admission",
+                f"changed {name} admission",
             )
         result[name] = stats
     return result

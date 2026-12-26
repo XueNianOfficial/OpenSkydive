@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "scope": "Independent static safety, exact external registry/source/helper/plan and CPU-only fake review for prospective schema-3 P2 whole-run passive acquisition. No actual acquisition, window, native capture, input, GPU workload or model training by reviewer.",
+  "source_review": {
+    "collector_checkpoint": "a12dce0",
+    "independent_auditor_checkpoint": "f18857a",
+    "binding_tool_checkpoint": "6245e3b",
+    "frozen_binding_metadata_checkpoint": "afe8f6c",
+    "python_independent_acquisition_p2_stage_owned_fake_passed": 129,
+    "original_native_guard_base_provider_helper_and_input_boundaries_unchanged": true
+  },
+  "external_pins": {
+    "binding_relpath": "research/duplex_wgc_p2_whole4_binding_v1",
+    "registry_canonical_sha256": "f0b66211ec85ae88c4d1b4cdbe5c2d22ed84505ee5ae8e888a6c69795777ed59",
+    "source_bundle_canonical_sha256": "d47949ef859e0ef6fd5755bccf756e8fe15c489d91427dd6b6049009715e03e7",
+    "source_allowlist_count": 24,
+    "all24_actual_source_hashes_matched": true,
+    "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+    "actual_helper_hash_matched": true,
+    "immutable_draft_raw_sha256": "7a5e0f341010125a4ba32423f4810d7e87314b1c52fb469ccde84d40bbb1e0a3",
+    "immutable_draft_template_canonical_sha256": "d61a0af76c09b47b9ba8f3d0f492b7eb79cf4670da1b1eb94a211524004b7bf5",
+    "draft_and_registry_actual_verified": true,
+    "unique_fresh_seeds_count": 48,
+    "train_seed_range": [
+      660100,
+      660123
+    ],
+    "val_seed_range": [
+      760100,
+      760123
+    ],
+    "all_seeds_excluded_from_historical_ranges": true,
+    "prospective_runs_per_fold": 6,
+    "scenes_per_run": 4
+  },
+  "first_staged_contracts": [
+    {
+      "shard_id": "wgc-whole4-candidate-v1-train-01",
+      "run_id": "wgc-whole4-candidate-v1-train-01-run",
+      "fold": "train",
+      "seeds": [
+        660100,
+        660101,
+        660102,
+        660103
+      ],
+      "capture_plan_raw_sha256": "1e2cd68d840f29e23ef1049176a94ed686271fe0d6456e4af3b108e0d96269ed",
+      "planned_scenes_sha256": "801d3ffa6a7b87b7c27d6679f4dddab17436145d9affb8960053e4906cd3cc90",
+      "output_relpath": "artifacts/duplex/native_singlewindow_wgc_p2_whole_run_shards_v1/wgc-whole4-candidate-v1/wgc-whole4-candidate-v1-train-01",
+      "output_exists_at_review": false,
+      "supervisor_log_exists_at_review": false
+    },
+    {
+      "shard_id": "wgc-whole4-candidate-v1-val-01",
+      "run_id": "wgc-whole4-candidate-v1-val-01-run",
+      "fold": "val",
+      "seeds": [
+        760100,
+        760101,
+        760102,
+        760103
+      ],
+      "capture_plan_raw_sha256": "75c5566ba3a12f92e6efd644278a10c385de351b023ad31ea497dd66da5d6d6e",
+      "planned_scenes_sha256": "36957e486588f4b48c21e2e2703b33b15a30c540cc450e8ddbd1c00f75203a5e",
+      "output_relpath": "artifacts/duplex/native_singlewindow_wgc_p2_whole_run_shards_v1/wgc-whole4-candidate-v1/wgc-whole4-candidate-v1-val-01",
+      "output_exists_at_review": false,
+      "supervisor_log_exists_at_review": false
+    }
+  ],
+  "static_gate": {
+    "domain": "native_singlewindow_wgc_p2_whole_run_passive_v1",
+    "schema_version": 3,
+    "purpose": "passive_localization_candidate_noncausal",
+    "validated_invariants": [
+      "Separate explicit acquisition CLI, no default diagnostic path changes or old diagnostic relabel. Registry-fixed run_id/shard_id/fold and exact ordered four scenes; assignment persisted before any Tk creation and propagated through NPZ, ACK and durable journal/final manifest; explicit training_admissible false even intermediate. Zero causal transition/receipt pairs.",
+      "Exact registry canonical, source bundle canonical with fixed24 source hashes and raw capture plan verified supervisor, worker and shared core prior to native; core reload rejects fabricated/internal-only contract, exact immutable draft and reserved historical seeds, strict scalar types and nonoverlapping layout/font fold groups. External reviewed pins required.",
+      "Fresh exact output under registry/shard path, no link/reparse escape. Exclusive supervisor log consumes attempted ID even failed launch; ordinary exact log reservation rechecked before core native/output; no retry or replacement under same ID. Dedicated one child, exact parent PID/token and hard-exit supervisor, parent→worker→core 60-second idle/empty held input and exact unchanged tick sentinel.",
+      "No capture scope expansion: same exact owned Tk window/geometry/descendants, helper hash/Job/owner/activity/occlusion guards, only CreateForWindow, no screen/monitor/picker/global input/forced focus. Original strict QPC and stage work deadline (3s−50ms), total14s; P2 event-triggered marker-only pulse unchanged, no body/oracle modification.",
+      "Complete only all four exact consecutive accepted frames/ACK journal, complete durable stage manifest with terminal generation1..4 emit and last terminal sequence equals record count, pulse trace durable/valid, worker stopped, no diagnostic failure; incomplete prefixes never candidate promoted. Independent schema3 audit required and no training admission."
+    ]
+  },
+  "limitations": [
+    "No actual schema3 native acquisition in this independent review; pure tests and contract checks do not establish real performance.",
+    "Two initial 4-scene runs provide only four records per fold even if both complete, below current aggregate gate min24 unique frames per fold plus coverage/duplicate/group requirements. No model training, no diagnostic or causal data relabel.",
+    "Registry has six runs per fold exactly24 planned scenes. An incomplete attempted ID remains consumed; do not substitute/retry within this registry. Any later replacement lineage requires separately reviewed prospective registry design, not posthoc mutation.",
+    "No new system health query during offline acquisition static review; earlier P2 postflight was healthy point-in-time only."
+  ],
+  "verdict": {
+    "status": "CONDITIONAL_PASS_FOR_STAGED_INITIAL_CONTRACTS_ONLY",
+    "no_current_live_by_reviewer": true,
+    "future_conditions": [
+      "Root explicit authorization for train-01 only after fresh postrepair relevant health and 60s uninterrupted idle/empty input preflight; reverify all helper/source/registry/plan pins and no output/log attempt before launch.",
+      "After train-01 completes, check exact actual metadata/independent audit and current cleanup/health, stop on any failure/activity/anomaly. Only then root separately authorizes val-01 after fresh guards.",
+      "Each run one exact four-scene one-fold passive window, <=14s, no retry, replay, broad capture/input/focus or training. Any failure consumes that run ID and preserves incomplete diagnostic prefix; no subsequent acquisition automatically."
+    ]
+  }
+}

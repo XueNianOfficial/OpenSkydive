@@ -132,7 +132,7 @@ def group_summary(
     paired = {k: median(v) for k, v in differences.items()}
     return {
         "trajectories": len(trajectories),
-        "sources": len(totals["dense"]),
+        "sources": len(totals[candidate]),
         "arms": arms,
         "paired": paired,
         "gate": all(

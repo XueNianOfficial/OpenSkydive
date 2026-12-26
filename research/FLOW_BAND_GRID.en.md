@@ -32,6 +32,8 @@ All new items localized correctly. No arm reported false enables. Each seed had 
 
 **All 16 remaining errors were new missed enables.** Seed 5192 recovered the 208 screen misses but lost eight previously correct decisions on each of (−13,−14) and (−19,−10), all on layout index 10, target D. The reference span changed from 235 to 218 while the current span was 185. Comparing overlap with paired isolates the benefit of correcting the reference span on this sample. Phase alignment alone was insufficient.
 
+The [sparse reference study](FLOW_SPARSE_ANCHOR.en.md) checks all historical predictions and evaluates new layouts and stale memory.
+
 ## Verification and limits
 
 ```sh

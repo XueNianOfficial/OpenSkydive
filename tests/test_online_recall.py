@@ -601,6 +601,83 @@ def test_real_reader_drains_at_close_without_fabricated_publication():
         check(meta, rows)
 
 
+@pytest.fixture(scope="module")
+def s027():
+    return archived("memory07")
+
+
+@pytest.mark.parametrize(
+    "part,i,field,value,reason",
+    [
+        ("readings", -1, "generation", 147, "generation beyond shutdown"),
+        ("readings", -1, "entry_seq", 471, "Reader entry frame"),
+        ("readings", -1, "entry_seq", 467, "Reader entry frame"),
+        ("commands", 20, "end", 2425.0625, "revision command outside"),
+        ("attempts", 36, "at", 7427.3314, "displacement outside"),
+        ("attempts", 36, "at", 7451.0512, "displacement outside"),
+    ],
+)
+def test_s027_independent_timing_and_disposition_mutations(
+    s027, part, i, field, value, reason
+):
+    m, rows, _ = deepcopy(s027)
+    row = next(r for r in rows if r["run"] == "s027")
+    row[part][i][field] = value
+    with pytest.raises(ValueError, match=reason):
+        check(m, rows)
+
+
+def test_generation_and_capture_provenance_on_unpublished_result(s027):
+    m, rows, _ = deepcopy(s027)
+    r = rows[0]
+    r["producer_end"]["generation"] += 1
+    r["readings"][-1]["generation"] = r["producer_end"]["generation"]
+    with pytest.raises(ValueError, match="unexplained generation"):
+        check(m, rows)
+    m, rows, _ = deepcopy(s027)
+    r = rows[0]
+    last = r["readings"][-1]
+    last["entry"] = r["captures"][last["entry_seq"] - 1]["end"] - 0.0001
+    with pytest.raises(ValueError, match="Reader entry frame"):
+        check(m, rows)
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        "before_enter",
+        "before_wait",
+        "after_wait",
+        "at_receipt",
+        "candidate",
+        "in_comparison",
+    ],
+)
+def test_revision_cannot_outlive_synchronous_barrier(s027, key):
+    m, rows, _ = deepcopy(s027)
+    r = rows[0]
+    tx = next(t for t in r["transactions"] if t["condition"] == key)
+    a = r["actions"][tx["ordinal"]]
+    cmd = next(
+        c
+        for c in r["commands"]
+        if c["version"] == tx["revision"] and c["purpose"] == "revision"
+    )
+    if key == "before_enter":
+        until = a["guards"][1][0]
+    elif key in ("before_wait", "after_wait"):
+        target = a["checks"][int(key == "after_wait")]["seq"]
+        until = next(x["start"] for x in r["reads"] if x["seq"] == target)
+    elif key == "in_comparison":
+        until = a["checks"][-1]["comparison"]["released_at"]
+    else:
+        until = tx["delivery"]["worker_end" if key == "candidate" else "start"]
+    assert cmd["end"] <= until
+    cmd["end"] = until + 0.0001
+    with pytest.raises(ValueError, match="revision command outside"):
+        check(m, rows)
+
+
 def test_memory05_s023_synthetic_last_frame_may_drain_but_never_publish_after_close():
     """Replicate the independent review mutation without touching the original archive."""
     meta, rows, _ = archived("memory05")

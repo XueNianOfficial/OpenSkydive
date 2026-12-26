@@ -300,6 +300,63 @@ def revision_hit(row, tx):
     return "in_flight_duplicate" in d and d["computed"] <= when < d["worker_end"]
 
 
+def synchronous_revision(row, tx, command, reads):
+    """A revision submits and runs its command synchronously inside the callback."""
+    key = tx["condition"]
+    if key == "before_issue":
+        # The next eligibility check is bound to the end of this command.
+        return
+    action = row["actions"][tx["ordinal"]]
+    d = tx["delivery"]
+    checks = action["checks"]
+    if key == "before_enter":
+        lo, hi = action["draft_at"], action["guards"][1][0]
+    elif key == "before_wait":
+        lo, hi = action["sent"], reads[checks[0]["seq"]]["start"]
+    elif key == "after_wait":
+        require(
+            len(checks) > 1 and checks[0]["verdict"] == "wait", "revision without WAIT"
+        )
+        lo, hi = checks[0]["at"], reads[checks[1]["seq"]]["start"]
+    elif key == "in_comparison":
+        trace = checks[-1].get("comparison")
+        require(trace, "revision without comparison")
+        lo, hi = trace["forward_at"], trace["released_at"]
+    elif key == "at_receipt":
+        lo, hi = d.get("redelivery", {}).get("end", d["queued"]), d["start"]
+    elif key == "candidate":
+        require("in_flight_duplicate" in d, "revision without candidate")
+        lo, hi = d["in_flight_duplicate"]["end"], d["worker_end"]
+    else:
+        raise ValueError("unscheduled revision")
+    req = row["requests"][tx["revision"] - 1]
+    require(
+        lo <= req["submitted_at"] <= command["start"] <= command["end"] <= hi,
+        "revision command outside synchronous callback",
+    )
+
+
+def verify_entries(row):
+    """A newer frame may replace the one presented at entry, never the reverse."""
+    previous = 0
+    generation = -1
+    for o in row["readings"]:
+        frame = o["entry_seq"]
+        require(
+            type(frame) is int
+            and type(o["seq"]) is int
+            and previous < frame <= o["seq"] <= len(row["captures"])
+            and row["captures"][frame - 1]["end"] <= o["entry"] <= o["start"],
+            "invalid Reader entry frame",
+        )
+        require(
+            type(o["generation"]) is int and generation <= o["generation"],
+            "invalid Reader generation order",
+        )
+        previous = o["seq"]
+        generation = o["generation"]
+
+
 def check_trace(row, plan):
     """Bind requests, commands, jobs and outcomes sequentially. Labels are scored later."""
     cmds = row["commands"]
@@ -318,6 +375,7 @@ def check_trace(row, plan):
         "bad frame hash",
     )
     readings = verify_observations(row, cpu=True)
+    verify_entries(row)
     requests(row)
     verify_actions(row, readings, reads)
     times = [x["end"] for x in row["reads"]]
@@ -384,7 +442,7 @@ def check_trace(row, plan):
         prev = c["end"]
         return c
 
-    def stimulus(app, page, seq):
+    def stimulus(app, page, seq, *, displacement=None):
         e = next(stimuli)
         require(
             e["app"] == app
@@ -395,6 +453,15 @@ def check_trace(row, plan):
             <= reads[seq]["after"],
             "stimulus identity or timing",
         )
+        if displacement is not None:
+            require(
+                prev
+                <= e["start"]
+                <= e["ack"]
+                <= displacement["at"]
+                <= reads[seq]["after"],
+                "displacement outside command and changed-view check",
+            )
 
     for event, purpose, app in (
         (1, "init_work", plan["work"]),
@@ -460,7 +527,8 @@ def check_trace(row, plan):
             require(
                 tx["revision"] == submit("change_while_paused"), "revision identity"
             )
-            command("revision", 4 - role, ref)
+            revision = command("revision", 4 - role, ref)
+            synchronous_revision(row, tx, revision, reads)
         if idx is None:
             eligible("save", "obsolete", v, tx["seq"], until=out["settled"])
         elif a["checks"]:
@@ -542,6 +610,7 @@ def check_trace(row, plan):
                     plan["jobs"][(k + 1) % len(plan["jobs"])]["foreground"],
                     1 - k % 2,
                     action_seq,
+                    displacement=stopped,
                 )
             require(
                 q["role"] == selected

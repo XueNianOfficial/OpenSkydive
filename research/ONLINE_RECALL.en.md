@@ -51,7 +51,7 @@ P50 / P95 in ms, with all samples retained. A query starts after registering its
 | Stage | Count | P50 / P95 | <30 ms |
 |---|---:|---:|---:|
 | CPU Reader forward | 4,322 | 14.284 / 27.903 | 4,307 |
-| Source capture start to fresh publication | 4,322 | 34.836 / 61.352 | 1,869 |
+| Source capture start to publication of a non-cached prediction (possibly stale at publication) | 4,322 | 34.836 / 61.352 | 1,869 |
 | Receipt comparison | 128 | 2.855 / 4.296 | 128 |
 | Receipt to successful commit | 32 | 2.123 / 34.522 | 30 |
 | Resume or switch policy | 352 | 0.577 / 0.698 | 352 |
@@ -85,6 +85,8 @@ Two successful commits exceeded 30 ms. In `s008/delay`, candidate work accounted
 Independent review simulated frame 347 spanning shutdown in a copy of `memory05/s023`. The initial checker accepted a closing publication with correspondingly modified terminal metadata. Lifecycle validation now requires `signal_closing is False` and publication no later than close. A final in-flight encode can drain and be discarded. Regression tests cover true and falsely cleared flags and a modified terminal list. No post-close publication occurred in the original recordings.
 
 Two further mutations on a copy of `memory03/s004` passed the old audit: changing both copies of a refused event to `ignored`, and moving the first v11 navigation check outside the interval from command completion to proposal readiness. Each save event, truncation flag and payload is now checked against the actual Enter guards and scheduled fault. Dispatch checks are consumed in order. First navigation checks must fall within that interval, retries must follow the previous verification, and save checks must follow role selection and precede ticket acquisition. Only test copies contained these changes.
+
+Mutations of `memory07/s027` also exposed missing checks on discarded generations, entry frames, revision command completion and acknowledgement of an external focus change. The entry frame must have finished capture before encoder entry; a newer frame may replace it while waiting. The terminal generation bounds even discarded results. Each synchronous revision must finish inside its callback, and a changed-view block must follow the page acknowledgement and precede the new read. The original evidence and scores for all seven batches remain unchanged.
 
 Compressed archives include source and weight digests, training settings, browser events, raw predictions and times. Images and weights stay local. Formal archive SHA-256: `7fe83dfe75ac12f88d0693b3c405376240112699a9d144ae38d70797671daf68`. Edge 159.0.4402.78, Python 3.12.13, Torch 2.12.1+cu132, Playwright 1.66.1; Recall 900 steps, seed 6126. All seven batches were replayed with the original weights. In the formal batch, caching 483 distinct Reader inputs reproduced 4,322 predictions, 924 Effects, 128 Receipts, 880 commands, 48 candidates and 7,344 shadow outputs. Floats use `rtol=atol=1e-5`; cells and choices match exactly.
 

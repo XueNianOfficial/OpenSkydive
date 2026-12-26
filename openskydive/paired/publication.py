@@ -113,6 +113,12 @@ def verify_publications(row, *, passive=False, lifecycle=False):
             prior <= r.get("entry", r["start"]) <= r["start"] <= r["end"],
             "publication order",
         )
+        if lifecycle:
+            require(
+                type(r["generation"]) is int
+                and -1 <= r["generation"] <= end["generation"],
+                "encoding generation beyond shutdown",
+            )
         if "published_at" not in r:
             require(
                 lifecycle

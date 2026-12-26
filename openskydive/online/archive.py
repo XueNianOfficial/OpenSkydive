@@ -68,6 +68,15 @@ def check(meta, rows, models=None):
             ("close_probe" in row) == m.get("close_in_reader", False),
             "shutdown probe declaration",
         )
+        if m.get("publication_lifecycle"):
+            # Actor.query ends with a get(). Only the explicit shutdown probe
+            # can force another generation between its final read and close.
+            require(
+                row["producer_end"]["generation"]
+                == row["reads"][-1]["generation"]
+                + int(m.get("close_in_reader", False)),
+                "unexplained generation at shutdown",
+            )
         if m.get("close_in_reader"):
             probe = row["close_probe"]
             end = row["producer_end"]

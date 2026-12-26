@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>中文导航 · 四种语言入口的逐题记录</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f8;color:#172e45;font:14px/1.58 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1350px,96%);margin:24px auto 60px}
+header,nav,.row,.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:25px;margin:3px 0}h2{font-size:17px;margin:0}p{margin:4px 0}
+small,.sub,summary{color:#536a83}small{letter-spacing:.09em;font-weight:650}
+nav,section,article{background:white;border:1px solid #d5dfe9;border-radius:10px;padding:16px;margin:14px 0}
+select,input,button{padding:7px 10px;border:1px solid #b9c9d9;background:white;color:inherit;font:inherit;border-radius:6px;max-width:100%}
+select,button,summary{cursor:pointer}button[aria-pressed=true]{background:#174b80;color:white;border-color:#174b80}
+button:hover,select:hover{border-color:#126098}button:disabled{opacity:.45;cursor:default}
+nav{align-items:flex-end}label{display:grid;font-size:13px;gap:3px;min-width:0}#picker{flex:1 1 300px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid article{margin:0;min-width:0}
+.row{justify-content:space-between}.tag{padding:3px 9px;border-radius:4px;background:#edf2f7;color:#415c78}
+.correct{background:#e2f5ed;color:#136443}.wrong_ready,.nonexplicit_ready{background:#ffebe0;color:#992f0a}
+.transport_failure,.parse_failure,.binding_failure{background:#fff3d4;color:#784c00}
+.sub{overflow-wrap:anywhere}.case{font-size:19px;font-weight:600;margin:9px 0}
+.track{display:flex;height:9px;border-radius:3px;overflow:hidden;background:#ecf0f4;margin:12px 0 5px}
+.prefill{background:#1e6797}.tail{background:#41a69e}
+pre{font:13px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f9;padding:10px;border-radius:6px;margin:6px 0;max-height:300px;overflow:auto}
+details{margin:9px 0 0}b{font-weight:650}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{border-bottom:1px solid #e0e7ef;text-align:right;padding:6px 8px}
+th:first-child,td:first-child{text-align:left}.scroll{overflow:auto;max-height:295px}
+.empty{font-size:16px;padding:24px 0}.plan{overflow-wrap:anywhere;margin:9px 0}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}main{margin:14px auto}h1{font-size:21px}nav,article,section{padding:11px}.case{font-size:16px}}
+</style>
+<main>
+<header><div><small>OPENSKYDIVE　/　QWEN3.5-4B</small><h1>中文导航 · 四种语言入口的逐题记录</h1>
+<p class="sub">历史合成样本 · 完整回复后判定 · 只评估语言，没有执行动作</p></div>
+<div class="tools"><button id="spent64">独立作者 64</button><button id="revision56">同一作者 56</button></div></header>
+<section>
+<div id="summary" class="scroll"></div>
+<p class="sub">“错误接纳”指明确题中操作有误。“非明确接纳”包括歧义、越界和缺上下文。CPU 注入只看给定正确答案时能否接纳。时延单位 ms，仅统计实际解码。</p>
+</section>
+<nav>
+<label>标签<select id="label"><option value="">全部标签</option></select></label>
+<label>筛选任一入口<select id="outcome"><option value="">全部结果</option><option value="lost">原文正确但未通过</option><option value="outside">含非导航操作</option></select></label>
+<label id="picker">题号与原文<select id="pick"></select></label>
+<button id="prev">上一题</button><button id="next">下一题</button>
+</nav>
+<section id="source" aria-live="polite"></section>
+<div id="grid" class="grid"></div>
+<details><summary>四次独立预热（不计分）</summary><pre id="warm"></pre></details>
+</main>
+<script id="records" type="application/json">__NAVIGATION_EVIDENCE__</script>
+<script>
+const evidence=JSON.parse(document.getElementById("records").textContent);
+const $=id=>document.getElementById(id);
+const names={chinese:"Duplex 中文",symbolic:"V3 symbolic",complete:"V3 complete",contextual:"V3 contextual"};
+const labels={explicit:"明确",ambiguous:"歧义",outside:"越界",unresolved_context:"上下文不足"};
+const outcomes={correct:"正确接纳",wrong_ready:"错误接纳",nonexplicit_ready:"非明确接纳",source_reject:"解码前拒绝",no_plan:"模型弃答",binding_failure:"绑定失败",parse_failure:"解析失败",transport_failure:"传输失败"};
+const fmt=n=>n.toFixed(3);
+const json=x=>JSON.stringify(x,null,2);
+const node=(parent,tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;parent.append(e);return e};
+const opt=(id,v,title)=>$(id).add(new Option(title,v));
+const tab=(p,head,rows)=>{const t=node(p,"table");[head,...rows].forEach((r,i)=>{const tr=node(t,"tr");r.forEach(x=>node(tr,i?"td":"th",x))})};
+const more=(p,label)=>{const d=node(p,"details");node(d,"summary",label);return d};
+let selected="",keys=[];
+for(const [k,v] of Object.entries(labels))opt("label",k,v);
+for(const [k,v] of Object.entries(outcomes))opt("outcome",k,v);
+function select(cohort){
+ selected=cohort;
+ for(const k in evidence.cohorts)$(k).setAttribute("aria-pressed",String(k===cohort));
+ const report=evidence.cohorts[cohort].arms;
+ $("summary").replaceChildren();
+ tab($("summary"),["入口","实际解码","正确接纳","错误接纳","非明确接纳","CPU 注入通过","整段 P50 / P95"],
+ Object.keys(names).map(k=>{
+  const a=report[k],x=a.groups.explicit,y=a.groups.nonexplicit;
+  return [names[k],a.decodes,`${x.outcomes.correct||0}/${x.n}`,`${x.outcomes.wrong_ready||0}/${x.n}`,`${y.outcomes.nonexplicit_ready||0}/${y.n}`,`${a.reference_accepted}/${x.n}`,a.ms.request_to_result_with_decode.p50_p95.join(" / ")||"—"];
+ }));
+ $("label").value="";$("outcome").value="";filter();
+}
+function filter(){
+ const group=evidence.cohorts[selected].cases,which=$("outcome").value,l=$("label").value;
+ keys=Object.keys(group).filter(k=>(!l||l===group[k].label)&&Object.values(group[k].rows).some(r=>
+  !which||r.outcome===which||(which==="lost"&&r.raw_matches&&r.outcome!=="correct")||(which==="outside"&&r.outside_navigation)));
+ $("pick").replaceChildren();keys.forEach(k=>opt("pick",k,k+" · "+group[k].text));
+ render();
+}
+function render(){
+ const key=$("pick").value,card=$("source"),grid=$("grid");
+ grid.replaceChildren();card.replaceChildren();
+ $("prev").disabled=$("pick").selectedIndex<=0;$("next").disabled=$("pick").selectedIndex>=keys.length-1;
+ $("pick").disabled=!key;
+ if(!key){node(card,"p","没有符合这组条件的记录。","empty");return}
+ const c=evidence.cohorts[selected].cases[key];
+ node(card,"b",`${key}　${labels[c.label]}　·　符合筛选 ${keys.length} 题`);
+ node(card,"p",c.text,"case");
+ node(card,"p","参考："+(c.expected.map(x=>evidence.apps[x]).join(" → ")||"不接纳导航计划"));
+ if(c.context)node(more(card,"合成前驱上下文（仅 contextual 接收）"),"pre",json(c.context));
+ node(card,"p","色条共用本题最慢入口的时间尺度。蓝色：请求至首个模型 ID；青色：其后至完整判定。解码前拒绝没有模型时延。","sub");
+ const max=Math.max(...Object.values(c.rows).map(r=>r.wall_ms),.001);
+ for(const a of Object.keys(names)){
+  const r=c.rows[a],d=r.decode,out=r.result,ref=r.reference_control,p=node(grid,"article");
+  const line=node(p,"div",null,"row");node(line,"h2",names[a]);node(line,"span",outcomes[r.outcome],"tag "+r.outcome);
+  const track=node(p,"div",null,"track");
+  if(d){
+   const first=d.checks[1];
+   node(track,"div",null,"prefill").style.width=(100*first/max)+"%";
+   node(track,"div",null,"tail").style.width=(100*(r.wall_ms-first)/max)+"%";
+   node(p,"p",`首个 ID ${fmt(first)}　整段 ${fmt(r.wall_ms)} ms　·　输入 ${d.input_ids.length} / 输出 ${d.tokens} token`,"sub");
+   node(p,"pre",d.raw||"（空回复）");
+  }else node(p,"p",`没有调用模型 · 源端 ${fmt(r.wall_ms)} ms`,"sub");
+  const steps=out.steps.map(s=>s[0]==="open"?evidence.apps[s[1]]:s[0]+":"+(s[1]||s[2]||""));
+  node(p,"p",out.status+"　"+(steps.join(" → ")||out.reason),"plan");
+  if(r.raw_matches&&r.outcome!=="correct")node(p,"p","原文中的导航顺序与参考一致，最终没有正确接纳。","tag wrong_ready");
+  if(ref.reference!==null)node(p,"p","CPU 参考对照："+(!ref.source_admitted?"源端拒绝，未进入注入":ref.reference_accepted?"正确接纳":"未正确接纳"),"sub");
+  node(more(p,"返回值、参考对照与身份检查"),"pre",json({result:out,control:ref,withoutIdentity:r.without_identity}));
+  if(d){
+   const steps=more(p,"每步 ID、主机时刻与 CUDA 区间");
+   node(steps,"p","相对请求起点；CUDA 区间可含主机提交间隙，不能用来证明设备并行。","sub");
+   tab(node(steps,"div",null,"scroll"),["步","ID","提交起点","提交终点","已取回 ID","CUDA ms"],
+    d.cuda.map((s,i)=>[i===d.tokens?"EOS":i+1,d.ids[i],fmt(s.start),fmt(s.submitted),fmt(d.checks[i+1]),s.cuda_ms]));
+   node(more(p,"实际提示词与输入 ID"),"pre",d.prompt+"\n\n"+JSON.stringify(d.input_ids));
+  }
+  node(more(p,r.run+" · 原始证据"),"pre",json(r));
+ }
+}
+for(const k in evidence.cohorts)$(k).onclick=()=>select(k);
+$("label").onchange=$("outcome").onchange=filter;
+$("pick").onchange=render;
+for(const [id,step] of [["prev",-1],["next",1]])$(id).onclick=()=>{$("pick").selectedIndex+=step;render()};
+$("warm").textContent=json(evidence.warmups);
+select("spent64");
+</script>
+</html>

@@ -91,11 +91,14 @@ We reused both task sets, four trials per task per arm. The held-out set had alr
 |---|---|---|
 | [Fixed 448](./paired/prefixfixed01.json) | [Raw](./paired/prefixfixed01.jsonl.gz) · [early dispatch](./paired/prefixfixed01-replacement.json) · [versions](./paired/prefixfixed01-revisions.json) | [Decisions](./paired/prefixfixed01-decisions.json) · [opens](./paired/prefixfixed01-opens.json) · [frame age](./paired/prefixfixed01-profile.json) · [pressure](./paired/prefixfixed01-pressure.json) |
 | [Held out 192](./paired/prefixheldout01.json) | [Raw](./paired/prefixheldout01.jsonl.gz) · [early dispatch](./paired/prefixheldout01-replacement.json) · [versions](./paired/prefixheldout01-revisions.json) | [Decisions](./paired/prefixheldout01-decisions.json) · [opens](./paired/prefixheldout01-opens.json) · [frame age](./paired/prefixheldout01-profile.json) · [pressure](./paired/prefixheldout01-pressure.json) |
+| [Check instrumentation smoke 16](./paired/prefix02.json) | [Raw](./paired/prefix02.jsonl.gz) · [early dispatch](./paired/prefix02-replacement.json) · [versions](./paired/prefix02-revisions.json) | [Decisions](./paired/prefix02-decisions.json) · [opens](./paired/prefix02-opens.json) · [frame age](./paired/prefix02-profile.json) · [pressure](./paired/prefix02-pressure.json) |
+
+**Live check evidence in `prefix02`.** Repeating the four representative cases after integrating `75c6ea2` yielded 4/4 final and 2/4 strict per arm, retaining faults on 8 and 22. Including four warmups, 28 real decodes recorded 60 post-generation checks. On case 25, all four first versions were cancelled during decode and blocked by the first subsequent check. Only F opened. The other 56 checks passed; no completed generation published a partial tail. Tokenizer, raw replies and check chronology all verified. This smoke test cannot explain the two historical partial tails or rule out the formal batch's early-visit failures.
 
 ```powershell
 $py = '.\.venv\Scripts\python.exe'
-& $py -B -m openskydive.paired.archive --verify prefix01 prefixfixed01 prefixheldout01
-& $py -B -m openskydive.fastdecode.archive --browser prefix01 prefixfixed01 prefixheldout01
+& $py -B -m openskydive.paired.archive --verify prefix01 prefix02 prefixfixed01 prefixheldout01
+& $py -B -m openskydive.fastdecode.archive --browser prefix01 prefix02 prefixfixed01 prefixheldout01
 & $py -B -m openskydive.fastdecode.decisions prefixfixed01 prefixheldout01
 & $py -B -m openskydive.fastdecode.decisions --revisions prefixfixed01 prefixheldout01
 & $py -B -m openskydive.fastdecode.replacement prefixfixed01 prefixheldout01

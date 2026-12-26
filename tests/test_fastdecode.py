@@ -339,6 +339,31 @@ def test_formal_early_dispatch_costs_and_unmeasured_gates(heldout_prefix):
             verify_live(changed)
 
 
+def test_prospective_checks_from_real_qwen_and_browser():
+    meta, rows, scores = archived("prefix02")
+    assert meta["manifest"]["final_checks"] is True
+    assert len(rows) == 16 and all(r["success"] for r in rows)
+    assert sum(r["strict"] for r in rows) == 8
+    assert not scores.get("partial_releases_after_eos")
+    traces = [t for r in (*meta["warmup_trials"], *rows) for t in r["decoding"]]
+    assert len(traces) == 28 and sum(len(t["final_checks"]) for t in traces) == 60
+    blocked = [t for t in traces if any(c[2] for c in t["final_checks"])]
+    assert len(blocked) == 4
+    for r in rows:
+        if r["case"] == 25:
+            t = r["decoding"][0]
+            assert t in blocked and t["cancelled"] and not t["published"]
+            assert t["end"] <= t["final_checks"][0][0]
+            assert r["opened"] == "F"
+            corrupted = deepcopy(r)
+            corrupted["decoding"][0]["final_checks"][0][2] = False
+            with pytest.raises(ValueError):
+                verify_live(corrupted)
+    meta["manifest"].pop("final_checks")
+    with pytest.raises(ValueError, match="unrecognized recorder"):
+        verify_final_checks(meta, rows)
+
+
 def simulated_release(stream, after):
     """Use the real Relay publisher, deterministic time and a CPU decoder stub."""
     journal = Journal()

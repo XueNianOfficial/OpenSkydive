@@ -77,6 +77,8 @@ Separate passive probe with **no motor dispatch**. After Qwen published Search a
 
 All 192 windows per run fell completely within decode. Each run had 96 target-region and 12 watchdog triggers. At worker-timed 40 ms, pacing missed 28: 22 late and 6 without an eligible encode. All 19 priority misses were timely only in crossing captures, followed by cache hits on unchanged pixels. Similar crossing effects occurred at 75 ms. A claim of 48/48 strict detections would be incorrect. Both timing runs and all misses are retained. Three layouts and repeated swaps of one pair provide limited external validity.
 
+**Post hoc exposure sensitivity.** Match within layout, nominal duration, AB/BA round and window index. Keep pairs where actual `until - ack` differs by at most 1.5 ms using the original precision. No rematching or changes to the original scores. At 40/75 ms the [event loop](./paired/pulse01-exposure.json) retained just 7/48 and 3/48 pairs; strict detections were 0 vs 3 and 2 vs 2 (paced vs priority). The [worker](./paired/pulse02-exposure.json) retained all 48/48 at both durations; maximum absolute gaps were 1.0915 and 0.8286 ms. At 40 ms, priority alone detected 14 and pacing alone 5. Net differences by layout were 0, +4, +5. At 75 ms the counts were 15 and 13 with net differences −2, −2, +6, showing substantial layout dependence. Windows share a layout and decode; 48 pairs are not independent replications. The historical endpoint is prediction completion. Publication and consumption remain unknown.
+
 ### Records, playback and reproduction
 
 [Smoke](./paired/pilot01.json) · [Fixed](./paired/fixed01.json) / [age](./paired/fixed01-profile.json) · [Held out](./paired/heldout01.json) / [age](./paired/heldout01-profile.json) · [Event-loop probe](./paired/pulse01.json) · [Worker probe](./paired/pulse02.json). Each matching `.jsonl.gz` begins with the environment, model and source digests, design and warmups, then one raw trial per line. Timestamps are milliseconds from first submission, or from observation startup for the probe. `requests` includes versions and invalidation times; `boundaries` marks dispatch and return. Join `reads`, `readings` and `captures` by `seq` and `source`; follow cache entries to the original prediction. `effects` and `receipts` correspond to `actions[].checks` in call order. `decoding` includes raw text, prefixes, publication and cancellation. Note literals reach the executor only.
@@ -85,6 +87,7 @@ All 192 windows per run fell completely within decode. Each run had 96 target-re
 $py = ".\.venv\Scripts\python.exe"
 & $py -B -m pytest -q tests/test_paired_bridge.py tests/test_paired_audit.py
 & $py -B -m openskydive.paired.archive --verify pilot01 fixed01 heldout01 pulse01 pulse02
+& $py -B -m openskydive.paired.exposure pulse01 pulse02
 & $py -B -m openskydive.paired.profile fixed01 heldout01
 # The following require local checkpoints, an idle GPU and Edge. Choose unused IDs.
 & $py -B -m openskydive.paired.run smoke02

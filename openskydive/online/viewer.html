@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>OpenSkydive · 跨窗口记忆回放</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152d46;--muted:#526b82;--line:#d5e0e8;--blue:#164eb7;--good:#016457;--warn:#a43d18}
+body{margin:0;background:#f0f4f7;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1480px;margin:auto;padding:22px clamp(12px,3vw,40px)}
+header,nav,.bar,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.bar{justify-content:space-between}
+header,nav{margin-bottom:16px}
+h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:16px}
+strong{color:var(--blue);font-size:12px;letter-spacing:1.3px}
+small,p,summary,label{color:var(--muted);font-size:13px}
+button,select{padding:7px 10px;border:1px solid #bfcedd;border-radius:6px;background:white;font:inherit;color:var(--ink);cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--blue)}button:disabled{opacity:.5;cursor:default}
+nav label{display:grid;gap:3px;min-width:0}
+nav{align-items:flex-end}#selectJob{flex:1 1 280px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(335px,1fr);gap:16px;align-items:start}
+section,aside,article{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+article{margin-top:16px}
+img{background:#edf2f8;border:1px solid var(--line);border-radius:6px;display:block;width:100%;aspect-ratio:5/3;object-fit:contain;margin:14px auto}
+input{width:100%;margin:14px 0 5px;accent-color:var(--blue)}label input{width:auto;vertical-align:middle;margin:0 4px 0 0}
+#play{color:white;background:var(--blue)}
+#events{max-height:445px;overflow-y:auto;margin:12px -5px 12px;scrollbar-width:thin}
+#events button{display:grid;width:100%;gap:7px;grid-template-columns:64px 36px minmax(0,1fr);padding:8px 6px;text-align:left;border:1px solid transparent;border-radius:5px}
+#events span:first-child{text-align:right}#events button:hover{background:#f1f5fa}
+#events button[aria-current=true]{background:#e5efff;border-color:#aecaff}
+#events span:nth-child(2){color:var(--muted)}
+#events .block,.bad{color:var(--warn)}
+#events .commit,.ok{color:var(--good)}
+#events .revision{color:var(--blue);font-weight:650}
+details{margin-top:12px}summary{cursor:pointer}
+pre{overflow:auto;font-size:12px;background:#f1f5f9;max-height:260px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#paired,#evidence{margin-top:6px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;border-bottom:1px solid #e1e9ef;padding:6px 4px}
+td:nth-child(n+2),th:nth-child(n+2){text-align:center}td:first-child{overflow-wrap:anywhere}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}#events{max-height:320px}}
+@media(max-width:420px){section,aside,article{padding:10px}td,th{font-size:12px;padding:5px 2px}nav label{width:100%}}
+</style>
+<main>
+<header><div><strong>OPENSKYDIVE　/　RECALL + RELAY</strong><h1>跨窗口记忆与动作回执</h1><p>隔离页面 · CPU 视觉 · 预定义指令 · 仅 Delta 实际操作</p></div><div id="total"></div></header>
+<nav>
+<label>筛选<select id="filter"><option value="all">全部任务</option><option value="failed">闭环失败</option><option value="pair">同图异目标</option><option value="different">影子策略分歧</option><option value="obsolete">过期回执</option><option value="committed">记忆已提交</option></select></label>
+<label>条件<select id="condition"><option value="">全部条件</option></select></label>
+<label id="selectJob">会话与任务<select id="job"></select></label><button id="mirror">切换配对会话</button>
+</nav>
+<p hidden id="empty">没有符合条件的任务。</p>
+<div id="content">
+<div class="grid">
+<section>
+<div class="bar"><h2 id="title"></h2><b id="result"></b></div>
+<p id="context"></p>
+<img id="image" alt="当前事件关联的实际浏览器截图">
+<div class="bar"><b id="caption"></b><label><input id="source" type="checkbox">查看编码来源帧</label></div>
+<input type="range" min="0" value="0" id="cursor" aria-label="事件序号">
+<div class="bar"><div class="controls"><button id="prev">上一步</button><button id="play">播放</button><button id="next">下一步</button></div><span id="position"></span></div>
+<p id="evidence"></p><p>图像来自事件所依赖的读取；时间均以会话开始为零点，单位 ms。播放按事件推进。</p>
+<details><summary>原始事件、Reader 输出与读取边界</summary><pre id="raw"></pre></details>
+</section>
+<aside>
+<div class="bar"><h2>事件与版本</h2><small>时间 / 版本 / 操作</small></div><div id="events"></div>
+<p id="actual"></p><details><summary>页面回执与恢复结果</summary><pre id="outcome"></pre></details>
+<details id="shutdown" hidden><summary>会话结束与未发布结果</summary>
+<p id="terminal"></p><img id="discarded" hidden alt="关闭时仅完成计算、未发布的输入帧">
+<pre id="closeTrace"></pre></details>
+</aside>
+</div>
+<article><div class="bar"><h2>同一记录上的策略提议</h2><b id="targets"></b></div>
+<p id="paired"></p><p>影子策略重放同一序列，未参与点击。字典为规则参照。“-” 表示等待。</p>
+<table><thead><tr><th>策略</th><th>恢复</th><th>另一角色</th><th>正确数</th></tr></thead><tbody id="strategies"></tbody></table>
+<details><summary>实际决策与影子模型的原始 logits</summary><pre id="logits"></pre></details>
+</article>
+</div>
+</main>
+<script>
+"use strict";
+const data=/*REPLAY*/;
+const $=id=>document.getElementById(id), set=(id,t)=>$(id).textContent=t;
+const labels={clean:"正常保存",delay:"延迟保存",refuse:"拒绝保存",corrupt:"保存截断",before_issue:"派发前改口",before_enter:"回车前改口",before_wait:"等待前改口",after_wait:"等待后两次改口",at_receipt:"回执排队时改口及窗口变化",in_comparison:"内容比对时改口",candidate:"候选计算后改口"};
+const describe={committed:"已提交",blocked:"未派发",obsolete:"回执已过期",not_accepted:"验证未接受"};
+const jobs=Object.values(data.runs).flatMap(r=>r.jobs);
+const byId=Object.fromEntries(jobs.map(j=>[`${j.run}-${j.index}`,j]));
+const fmt=v=>v==null?"未记录":v.toFixed(2);
+const option=(title,value)=>new Option(title,String(value));
+const json=value=>JSON.stringify(value,null,2);
+let job,index=0,timer=null;
+set("total",`${data.id} · ${data.passed}/${Object.keys(data.runs).length} 会话通过 · ${data.clicks}/${data.queries} 次恢复或切换正确`);
+for(const key of new Set(jobs.map(j=>j.condition)))$("condition").add(option(labels[key],key));
+function stop(){clearInterval(timer);timer=null;set("play","播放")}
+function apply(selected){
+ stop();
+ const filter=$("filter").value, cond=$("condition").value;
+ const keep=jobs.filter(j=>(!cond||cond===j.condition)&&(filter==="all"||filter===j.result||
+    (filter==="failed"&&!j.passed)||(filter==="pair"&&j.pair?.same_command_and_rgb)||
+    (filter==="different"&&Object.values(j.proposals).some(p=>p!==j.proposals.delta))));
+ $("job").replaceChildren(...keep.map(j=>option(`${j.passed?"":"! "}${j.run} · 第 ${j.index+1} 项 · ${labels[j.condition]}`,`${j.run}-${j.index}`)));
+ $("empty").hidden=keep.length!==0;$("content").hidden=!keep.length;$("mirror").disabled=true;
+ if(!keep.length)return;
+ if(keep.includes(byId[selected]))$("job").value=selected;
+ selectJob();
+}
+function selectJob(match){
+ stop(); job=byId[$("job").value];
+ const p=job.pair, name=job.run;
+ $("mirror").disabled=!(p?.same_command_and_rgb);
+ set("title",`${name} · ${labels[job.condition]}`);
+ set("result",`${job.passed?"通过":"失败"} · ${describe[job.result]||job.result}`);$("result").className=job.passed?"ok":"bad";
+ set("context",`布局 ${job.seed} · 初始工作 ${job.work} · 备用 ${job.backup} · 保存时前台 ${job.goal}`);
+ set("paired",p?`配对 ${p.runs.join(" / ")}，恢复目标 ${p.targets.split("").join(" / ")}。${p.same_command_and_rgb?"两侧最终恢复提议的编码来源图像和指令相同。切换时定位到此事件。":"两侧图像或指令有差异。"} `:"首次恢复的目标没有因备用窗口而变化。");
+ set("actual",`页面保存 ${job.outcome.saves.map(v=>v.join("：")).join("、")||"无"}　实际打开 ${job.outcome.queries.map(q=>q.opens.join("→")||"无").join(" / ")}`);
+ set("outcome",json(job.outcome)); set("targets",`预期 ${job.targets[0]} → ${job.targets[1]}`);
+ const end=data.runs[name].shutdown;
+ $("shutdown").hidden=!end;
+ if(end){
+   const last=end.discarded[0];
+   set("terminal",`会话 ${name} · 发布 ${end.published} 次 · 读取 ${end.read} 次 · 最后发布帧 ${end.latest}。`+
+     (last?`关闭时帧 ${last.frame.seq} 已进入编码，排空时丢弃，没有发布或读取。`:"没有未发布的编码。"));
+   $("discarded").hidden=!last;
+   if(last)$("discarded").src="images/"+last.frame.rgb+".png";
+   else $("discarded").removeAttribute("src");
+   set("closeTrace",json(end));
+ }
+ set("logits",json({live:job.decisions,shadow:job.shadow}));
+ $("events").replaceChildren(...job.events.map((e,i)=>{
+   const btn=document.createElement("button");btn.className=e.kind;
+   for(const v of [fmt(e.at),"v"+e.version,e.title]){const s=document.createElement("span");s.textContent=v;btn.append(s)}
+   btn.onclick=()=>{stop();show(i)};return btn;
+ }));
+ $("strategies").replaceChildren(...Object.entries(job.proposals).map(([k,v])=>{
+   const tr=document.createElement("tr"),score=Number(job.targets[0]===v[0])+Number(job.targets[1]===v[1]);
+   for(const [i,x] of [k==="delta"?"Delta（实际）":k,v[0],v[1],score+" / 2"].entries()){
+     const td=tr.insertCell();td.textContent=x;
+     if(i>0)td.className=(i===3?score===2:x===job.targets[i-1])?"ok":"bad";
+   }return tr;
+ }));
+ $("cursor").max=job.events.length-1;
+ show(match?job.events.findIndex(e=>e.kind==="command"&&e.at===job.decisions[0].end):0);
+}
+function show(i){
+ index=Math.min(Math.max(0,i),job.events.length-1);
+ const e=job.events[index],r=data.runs[job.run].frames[e.seq],f=$("source").checked?r.source:r.frame;
+ $("image").src="images/"+f.rgb+".png";
+ set("caption",`${e.title} · v${e.version} · ${fmt(e.at)} ms`);
+ set("evidence",`画面 ${f.seq} · 来源 ${r.source.seq} · 采集开始 ${fmt(r.source.start)} · 预测结束 ${fmt(r.prediction.end)} · 发布 ${fmt(r.published)} · 读取 ${fmt(r.read.end)}`);
+ set("position",`${index+1} / ${job.events.length} 　+${fmt(e.at-job.start)} ms`);
+ set("raw",json({event:e,...r}));$("cursor").value=index;
+ $("prev").disabled=index===0;$("next").disabled=index===job.events.length-1;
+ const list=$("events");
+ [...list.children].forEach((b,j)=>b.setAttribute("aria-current",String(j===index)));
+ const b=list.children[index],br=b.getBoundingClientRect(),lr=list.getBoundingClientRect();
+ if(br.top<lr.top||br.bottom>lr.bottom)list.scrollTop+=br.top-lr.top-lr.height/3;
+ if($("next").disabled)stop();
+}
+for(const id of ["filter","condition"])$(id).onchange=()=>apply($("job").value);
+$("job").onchange=()=>selectJob();
+$("mirror").onclick=()=>{
+ const id=job.pair.runs.find(k=>k!==job.run)+"-"+job.index;
+ if(![...$("job").options].some(o=>o.value===id)){$("filter").value="pair";apply(id)}
+ $("job").value=id;$("source").checked=true;selectJob(true);
+};
+$("cursor").oninput=()=>{stop();show(Number($("cursor").value))};
+$("prev").onclick=()=>{stop();show(index-1)};$("next").onclick=()=>{stop();show(index+1)};
+$("play").onclick=()=>{if(timer){stop();return}if($("next").disabled)show(0);set("play","暂停");timer=setInterval(()=>show(index+1),640)};
+$("source").onchange=()=>show(index);
+apply();
+</script>
+</html>

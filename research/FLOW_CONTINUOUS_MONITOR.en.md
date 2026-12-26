@@ -39,6 +39,8 @@ For each training seed pooled across six conditions, side had to retain at least
 | 192 | one | 152 | 7 | 0 | 0 |
 | 192 | four | 93 | 1 | 0 | 0 |
 
+The [absence and retry study](FLOW_ABSENCE.en.md) checks when mistakenly blocked targets reappeared and compares recovery rules on new histories.
+
 ## Continuous time and scope
 
 Seed 85389 generates 32 paired histories of interrupts, revisions and resumptions. Paired histories differ only in their initial binding. Noninitial commands jitter independently within ±7.5 ms. Four independent bits redraw after exponential intervals with visibility probability 0.72. A redraw may keep the same value. Resumption hides all four for 0–48 ms. State queries include changes exactly at the requested time. First visibility can occur between observations. The simulator no longer holds the environment constant for 16 ms slots.

@@ -42,12 +42,12 @@ class Scene:
         return next((at for at in check if at < stop and self.mask(at) & bit), None)
 
 
-def generate(pair, mean, hidden):
+def generate(pair, mean, hidden, *, seed=SEED):
     if mean not in MEANS:
         raise ValueError("unregistered renewal mean")
     changes = []
     for bit in range(4):
-        rng = Random(f"continuous:{SEED}:{pair}:mark:{bit}")
+        rng = Random(f"continuous:{seed}:{pair}:mark:{bit}")
         at = 0.0
         while at < HORIZON_US:
             changes.append((at, bit, rng.random() < 0.72))
@@ -60,13 +60,13 @@ def generate(pair, mean, hidden):
     return Scene(tuple(marks), tuple(marks.values()), tuple(hidden))
 
 
-def commands():
+def commands(*, seed=SEED):
     """Return pulses, separate scoring identities and occlusions, in microseconds."""
-    base, _ = resume_cases._generate("occluded", SEED)
+    base, _ = resume_cases._generate("occluded", seed)
     for i, row in enumerate(base):
         pair = i // 2
-        timing = Random(f"continuous:{SEED}:{pair}:commands")
-        blackout = Random(f"continuous:{SEED}:{pair}:blackout")
+        timing = Random(f"continuous:{seed}:{pair}:commands")
+        blackout = Random(f"continuous:{seed}:{pair}:blackout")
         visible = row.copy()
         visible[:, :4] = 1
         requested = resume_cases._targets(visible)
@@ -80,13 +80,13 @@ def commands():
         yield pulses, goals, hidden
 
 
-def side_tracks(four):
+def side_tracks(four, *, seed=SEED):
     """One independently phase-shifted, unaccelerated alternate clock per pair."""
     if len(four) != 8:
         raise ValueError("expected eight layouts")
     result = []
     for pair in range(resume_cases.PAIRS):
-        offset = Random(f"continuous:{SEED}:{pair}:phase").randint(-20000, 20000)
+        offset = Random(f"continuous:{seed}:{pair}:phase").randint(-20000, 20000)
         alternate = four[(pair + 3) % 8]
         result.append(
             [(s + offset, t + offset) for s, t in alternate if s + offset >= 0]

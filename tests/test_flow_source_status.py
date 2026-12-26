@@ -214,3 +214,48 @@ def test_rebuild_one_case_and_detect_pixel_or_plan_tampering(report, tmp_path):
     damaged.write_bytes(gzip.compress(study.encode(design)))
     with pytest.raises(ValueError):
         study.check(damaged, expected)
+
+
+def test_posthoc_loss_and_motion_diagnostics_do_not_replace_primary(report):
+    from openskydive.flow.source_status_review import review
+
+    cells = review(report)
+    assert len(cells) == 32
+    for group, r in cells.items():
+        assert r["windows"] == 512
+        assert r["veto_indistinguishable"] == r["veto_motion_errors"]
+        if group.endswith("/0/normal"):
+            assert r["timely_lost"] == r["lost_invalid_at_source"] == 28
+            assert r["lost_invalid_at_proposal"] == 18
+            assert (
+                r["sham_timely_at_all_three"] == r["status_timely_at_all_three"] == 107
+            )
+            assert r["status_motion_errors"] == 22
+            assert r["status_moved_in_queue"] == 14
+            assert r["veto_indistinguishable"] == 18
+            assert r["require_indistinguishable"] == 2
+
+
+def test_counterfactual_preserves_pre_return_sources_and_includes_dispatch_tick():
+    from openskydive.flow.source_status_review import identical_before_dispatch
+
+    design = {
+        "commands": [[0]] * 4 + [[100], [200]],
+        "end": 310,
+        "captures": [[198], [203], [214]],
+        "plans": {
+            "0/normal": [
+                [205, 0, "slow", False],
+                [210, 1, "fast", False],
+                [220, 2, "fast", False],
+            ]
+        },
+        "sources": {"steady": ["a", "a", "a"], "late": ["b", "a", "c"]},
+    }
+    ep = {"scene": "late", "link": "normal", "loss": 0}
+    assert identical_before_dispatch(design, ep, 1, 19)
+    assert not identical_before_dispatch(design, ep, 1, 20)
+    with pytest.raises(ValueError):
+        identical_before_dispatch(design, ep, 1, 110)
+    with pytest.raises(ValueError):
+        identical_before_dispatch(design, dict(ep, scene="twin"), 1, 20)

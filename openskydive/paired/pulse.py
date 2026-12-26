@@ -24,6 +24,7 @@ from ..studio.capture import browser_feed
 from .bridge import MeasuredPipeline, components
 from .evidence import write
 from .hardware import Board
+from .publication_audit import PUBLICATION_SCHEMA
 from .record import BrowserLatest, Journal
 from .run import Models, prepare
 
@@ -119,6 +120,8 @@ def measure(journal, windows, centers, tile, templates):
 
 async def observe(item, models, board, desk, cdp, folder):
     seed, arm = item["seed"], item["mode"]
+    if item.get("publication_audit", False) and item.get("publication_schema") != PUBLICATION_SCHEMA:
+        raise ValueError("new publication recordings require the prospectively declared v2 schema")
     centers, urls, tile, templates = materials(seed)
     await desk.reset(seed)
     j = Journal()
@@ -126,7 +129,9 @@ async def observe(item, models, board, desk, cdp, folder):
     windows = []
     torch.cuda.reset_peak_memory_stats()
     async with source:
-        mode, eyes = components(arm, source, models.vision, j)
+        mode, eyes = components(
+            arm, source, models.vision, j, publication_audit=item.get("publication_audit", False)
+        )
         async with eyes:
             await eyes.get(0)
             pipe = MeasuredPipeline(models.qwen, eyes, None, mode)
@@ -197,10 +202,12 @@ def summary(rows):
     }
 
 
-def pulse_order(timer):
+def pulse_order(timer, *, publication_audit=False, publication_schema=PUBLICATION_SCHEMA):
     """Keep the two timer conditions separate, including the initial legacy run."""
     if timer not in ("asyncio", "wall", None):
         raise ValueError("unknown timer")
+    if type(publication_audit) is not bool or publication_schema not in (None, PUBLICATION_SCHEMA):
+        raise ValueError("invalid publication audit")
     order = []
     for seed in SEEDS:
         for duration in (40, 75):
@@ -212,14 +219,17 @@ def pulse_order(timer):
                             "seed": seed,
                             "duration_ms": duration,
                             **({"timer": timer} if timer is not None else {}),
+                            **({"publication_audit": True} if publication_audit else {}),
+                            **({"publication_schema": publication_schema}
+                               if publication_audit and publication_schema is not None else {}),
                             "mode": arm,
                         }
                     )
     return order
 
 
-async def run(name, timer):
-    order = pulse_order(timer)
+async def run(name, timer, *, publication_audit=False):
+    order = pulse_order(timer, publication_audit=publication_audit)
     folder = prepare(name, "passive-pulse", order)
     results = []
     with Board() as board:
@@ -256,5 +266,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("id")
     p.add_argument("--timer", choices=("wall", "asyncio"), default="wall")
+    p.add_argument("--publication-audit", action="store_true",
+                   help="optional host publication stamps; not the legacy score")
     args = p.parse_args()
-    asyncio.run(run(args.id, args.timer))
+    asyncio.run(run(args.id, args.timer, publication_audit=args.publication_audit))

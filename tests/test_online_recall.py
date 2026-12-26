@@ -566,6 +566,22 @@ def test_explicit_lifecycle_is_bound_to_all_sessions():
         check(meta, rows)
 
 
+def test_s024_next_job_waits_for_previous_second_query_to_settle():
+    meta, rows, summary = archived("memory06")
+    row = next(r for r in rows if r["run"] == "s024")
+    second = row["outcomes"][0]["queries"][1]
+    version = row["transactions"][1]["version"]
+    submitted = row["requests"][version - 1]["submitted_at"]
+    assert second["settled"] < submitted < 997.7375
+    # The clock can round two sequential operations to the same timestamp.
+    second["settled"] = submitted
+    assert check(meta, rows) == summary
+    # Still before the next pause command, but after submission and observation.
+    second["settled"] = 997.7375
+    with pytest.raises(ValueError, match="job submitted before preceding settlement"):
+        check(meta, rows)
+
+
 def test_real_reader_drains_at_close_without_fabricated_publication():
     meta, rows, summary = archived("memory07")
     assert summary["clicks"] == summary["queries"] == 44

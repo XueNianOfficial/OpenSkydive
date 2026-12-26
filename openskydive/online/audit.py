@@ -476,6 +476,12 @@ def check_trace(row, plan):
     ):
         key, role = job["condition"], job["role"]
         v = submit("save_while_paused")
+        # drive() awaits the preceding job's second query and page settlement
+        # before submitting this job. Revisions within a job may still overlap.
+        require(
+            prev <= reqs[v - 1]["submitted_at"],
+            "job submitted before preceding settlement",
+        )
         require(
             tx["version"] == v
             and tx["condition"] == key

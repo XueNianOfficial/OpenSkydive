@@ -1,5 +1,7 @@
 # Flow · Can the first screen tell us which buttons still work?
 
+[Next experiment on contrast and video gaps](FLOW_RECONFIRM.en.md)
+
 [简体中文](FLOW_AFFORDANCE.md) · [Previous availability study](FLOW_EVIDENCE.en.md) · [Local features](../openskydive/flow/affordance_bank.py) · [Models](../openskydive/flow/affordance_model.py) · [Evaluation](../openskydive/flow/affordance.py) · [Decisions](flow/affordance.json.gz)
 
 **A clear first frame helped on a stable display. A change in brightness and contrast erased the gain.** Comparing local contrast to the first frame recovered all 64 episodes under a 25% disabled overlay for all three seeds. A simple pixel-distance rule did just as well. With a global display change, both methods passed 0/64. Starting with every launcher disabled caused every reference-based method to act incorrectly on the very first frame of all 64 episodes.

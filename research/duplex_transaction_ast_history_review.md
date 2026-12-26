@@ -230,3 +230,43 @@ predecessor state from an authenticated internal canonical AST
 ledger/replay and authoritative pending/effect receipts, or fail
 closed. No semantic truth or real action permission follows from
 a structurally compiled proposal.
+
+## Subsequent public peer finding — fixed Repeat body relative order
+
+After 7257e433f51b8bb05f34d2dd0b856884d3b7a8ff publication, a peer in
+Issue #2 reported a concrete compiler-structure contradiction: within a
+fixed Repeat body with leaves A then B, the first round retained A,B but
+the second round was forged B,A, while scope member order, prior digest
+and all pending receipts were coherently refreshed. A later drop of an
+unrelated prefix accepted the impossible old ordering.
+
+On unchanged public 7257, an independent opaque equivalent reproduction
+returned proposed (still commit_authorized=False). A second control with
+visible sequences A,B; B,C; C,A across three round records also proposed:
+the union of body precedence was cyclic even without a single reversed
+pair. The genuine same-prefix-drop, partial deletion and new-origin
+insertion controls remained legal. Both negative tests were red before
+changing compiler source.
+
+The finite correction augments existing per-Repeat-instance monotonic
+round validation. For each active leaf under a Repeat instance, normalize
+its identity to node ID plus relative inner Repeat path after removing
+that invocation/round prefix. The union of retained ordered-subsequence
+precedences across the instance's rounds must be acyclic. Only matching
+origin/instance evidence is compared. Edits may remove any subset, create
+round gaps or insert another independently originated tree, but cannot
+reverse common retained relative body order. Adjacent survivor edges
+imply within-round transitive order; cycle test is bounded by the same
+maximum eight active OPEN occurrences and depth. No new external
+assumptions, model or action interface.
+
+After the correction both red controls return clarify/no plan. The
+three-leaf genuine Repeat test deletes different leaves in each round,
+inserts a new-origin leaf between survivors, and performs a subsequent
+valid edit with all retained IDs correct. Combined **48 AST CPU +131
+existing pure regression = 179/179** (0.50 s pytest time). This is a
+specific peer-reported structural repair, not a restart of unlimited
+flat-history fuzz and not proof of the real historical Seq body or
+receipt authentication. Canonical internal replay remains necessary.
+No natural language corpus, Qwen, GPU, device, default change or action.
+Historical base 5c06cd8; actual main checked 2d5ffe5 before this archive.

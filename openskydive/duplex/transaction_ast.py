@@ -586,7 +586,7 @@ def _trusted_history(history, identity, digest):
                 raise _Clarify("predecessor repeat scope descendants mismatch")
     # Edits may delete rounds or interpose newer origin leaves. They
     # cannot reverse the retained rounds of the same Repeat instance.
-    latest_rounds = {}
+    latest_rounds, body_rounds = {}, {}
     for occurrence in old.occurrences:
         ref = occurrence.ref
         for depth, (repeat_id, number) in enumerate(ref.rounds):
@@ -594,6 +594,27 @@ def _trusted_history(history, identity, digest):
             if number < latest_rounds.get(instance, 0):
                 raise _Clarify("predecessor repeat round order mismatch")
             latest_rounds[instance] = number
+            # Compare surviving leaves of the same fixed Repeat body across
+            # rounds after removing invocation/round prefix. Preserve inner
+            # relative Repeat paths; new-origin insertions cannot enter it.
+            relative = (ref.node_id, ref.rounds[depth + 1:])
+            body_rounds.setdefault(instance, {}).setdefault(number, []).append(relative)
+    for rounds in body_rounds.values():
+        # Surviving per-round orders must be compatible subsequences of one
+        # fixed body order. Deletions may conceal comparisons but cannot make
+        # the union of their observed precedence relations cyclic.
+        earlier = {}
+        for members in rounds.values():
+            for member in members:
+                earlier.setdefault(member, set())
+            for left, right in zip(members, members[1:]):
+                earlier[right].add(left)
+        while earlier:
+            ready = {member for member, incoming in earlier.items() if not incoming}
+            if not ready:
+                raise _Clarify("predecessor repeat body relative order mismatch")
+            earlier = {member: incoming - ready for member, incoming in earlier.items()
+                       if member not in ready}
     # True tree scopes are disjoint or nested/equal. Valid retained scopes
     # never grow to include a different newly inserted subtree.
     memberships = [frozenset(scope.members) for scope in old.scopes]

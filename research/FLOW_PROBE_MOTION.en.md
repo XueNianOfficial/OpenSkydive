@@ -24,6 +24,8 @@ Each condition contains 2,048 items. The four displacements in pixels are (0,0),
 
 The original point still hit the intended launcher on 7,664 samples. Only the 2,048 stationary samples satisfied the displacement requirement for fixed. The image arm matched oracle item by item. Stationary and both horizontal conditions were perfect. For a 96-pixel shift to the right, image abstained on all 2,048 items. Fixed still returned 192, 192 and 240 enables. For blank frames, tested once per reference target, image abstained all 128 times while fixed always reported disabled. These outcomes have different meanings.
 
+The [paired illumination study](FLOW_BAND_GRID.en.md) separates sampling phase, replicated edges and reference coverage.
+
 ## Verification and limits
 
 ```sh

@@ -88,6 +88,7 @@ def _publication_contract(journal, schema):
         require(
             journal.get("publication_audit") is True
             and journal.get("publication_schema") == schema
+            and journal.get("format") != ONLINE_PUBLICATION
             and "publication" not in journal
             and "publication_lifecycle" not in journal,
             "publication_schema",
@@ -130,14 +131,34 @@ def _published(journal, row, generation, deadline, schema):
         # If the existing lifecycle record is available, enforce its real
         # closing edge. Do not infer one from a terminal reading or a clock.
         lifecycle = journal["producer_end"]
+        fields = {"closing_at", "drained_at", "generation", "latest", "unpublished"}
         require(
-            type(lifecycle) is dict and {"closing_at", "drained_at"} <= lifecycle.keys(),
+            type(lifecycle) is dict and fields <= lifecycle.keys(),
             "publication_lifecycle",
         )
         closing_at = number(lifecycle["closing_at"])
         drained_at = number(lifecycle["drained_at"])
-        require(0 <= closing_at <= drained_at, "publication_lifecycle")
-        require(stamp <= closing_at and deadline <= closing_at, "publication_state")
+        latest, final_generation = lifecycle["latest"], lifecycle["generation"]
+        discarded = lifecycle["unpublished"]
+        require(
+            0 <= closing_at <= drained_at
+            and type(latest) is int and latest >= 0
+            and type(final_generation) is int and final_generation >= 0
+            and type(discarded) is list
+            and all(type(s) is int and s > latest for s in discarded)
+            and len(set(discarded)) == len(discarded),
+            "publication_lifecycle",
+        )
+        # The recorded final latest is the last publication, not a requirement
+        # that every prior read equal it. A known discarded result cannot be
+        # consumed, including as a cached source. The whole-stream disposition
+        # inventory remains the separate archive auditor's responsibility.
+        require(seq <= latest and seq not in discarded, "publication_lifecycle")
+        require(
+            stamp <= closing_at and deadline <= closing_at
+            and current <= final_generation,
+            "publication_state",
+        )
     return seq, source, generation, stamp
 
 def _read(

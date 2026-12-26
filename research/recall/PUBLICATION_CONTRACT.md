@@ -30,8 +30,12 @@ Two **existing, distinct** producer formats can be selected:
   `signal_generation` and `signal_closing` fields already used by the isolated
   online experiments. If that schema's authoritative `producer_end` is
   present, its real `closing_at` and `drained_at` are checked and the read
-  and publication must both precede or equal closing. Absence of this
-  final lifecycle record during live operation does not imply any closing time.
+  and publication must both precede or equal closing. Its existing `latest`,
+  `unpublished` and `generation` fields also constrain consumed readings
+  and cached sources: a prior valid publication may be older than `latest`,
+  but may not be newer or explicitly discarded. A partial or contradictory
+  final record fails closed. Absence of this final lifecycle record during
+  live operation does not imply any closing time.
 - `PAIRED_PUBLICATION` (`openskydive.paired-publication.v2`): the evidence
   declares `publication_audit=True`, the exact `publication_schema`, and
   the existing `publications` records. A consumed reading must match exactly
@@ -94,3 +98,27 @@ trained model, video or GPU was used.
 ~~~
 python -m pytest -q tests/test_recall_publication_contract.py tests/test_recall_candidate_lane.py tests/test_relay_receipt_boundary.py tests/test_recall_receipt_semantics.py tests/test_verified_recall.py tests/test_recall_receipt_timing.py
 ~~~
+
+
+## Independent follow-up: final disposition and mixed schemas
+
+The initial optional contract still ignored three final `producer_end` fields
+and allowed the paired declaration alongside an explicit conflicting online
+format. Cross-review confirmed the actual live experiment producer's
+`latest` records its last published sequence and `unpublished` its discarded
+sequences, rather than timing estimates.
+
+Ten synthetic cases reproduced the hole on initial candidate `1a9c864`:
+contradictory final latest/discarded/generation either present at delivery
+or added during physical candidate computation (eight cases), a discarded
+cache source, and conflicting format with a paired v2 declaration. Two controls
+with a valid earlier read followed by a newer published or terminal-unpublished
+reading still passed. The consumer now checks the known final summary's shape
+and rejects inconsistent consumed identities without rerunning a full archive
+audit. A correct earlier publication need not equal the final `latest`.
+Explicit v2/online declarations cannot be mixed.
+
+All twelve follow-up cases pass after the fix; the strict suite is 82/82
+and the broader related CPU suite 319/319. These are synthetic consumer
+contracts, not evidence of a real producer error. No runtime default,
+producer, or historical archive changed.

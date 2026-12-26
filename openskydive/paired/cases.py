@@ -3,6 +3,7 @@
 import random
 from dataclasses import asdict
 
+from ..fastdecode.live import LIVE_ARMS
 from ..relay.evaluate import CASES, Case
 from .bridge import ARMS
 from .protocol import PROTOCOLS, TASKS
@@ -71,9 +72,13 @@ SUITES = {
     "heldout": tuple(range(100, 100 + len(HELD_OUT))),
     "protocol": tuple(range(200, 200 + len(TASKS))),
 }
+for base in ("pilot", "fixed", "heldout"):
+    SUITES["speed-" + base] = SUITES[base]
 
 
 def arms_for(suite):
+    if suite.startswith("speed-"):
+        return LIVE_ARMS
     return PROTOCOLS if suite == "protocol" else ARMS
 
 
@@ -100,7 +105,7 @@ def design(suite, rounds, arms=None):
     offset = dict(zip(tasks, offsets, strict=True))
     order = []
     for repeat in range(rounds):
-        if suite != "pilot":
+        if suite not in ("pilot", "speed-pilot"):
             rng.shuffle(tasks)
         for i in tasks:
             case, seed, flipped = spec(i)

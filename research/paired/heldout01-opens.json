@@ -1,0 +1,90 @@
+{
+  "serial": {
+    "trials": 48,
+    "first_open_ms": {
+      "n": 48,
+      "p50_p95": [
+        597.467,
+        934.597
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 8,
+      "p50_p95": [
+        395.841,
+        565.025
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 0,
+    "open_during_own_decode": 0,
+    "only_non_open_before_end": []
+  },
+  "parallel": {
+    "trials": 48,
+    "first_open_ms": {
+      "n": 48,
+      "p50_p95": [
+        185.621,
+        258.832
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 8,
+      "p50_p95": [
+        221.226,
+        251.32
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 48,
+    "open_during_own_decode": 48,
+    "only_non_open_before_end": []
+  },
+  "paced": {
+    "trials": 48,
+    "first_open_ms": {
+      "n": 48,
+      "p50_p95": [
+        182.39,
+        276.798
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 8,
+      "p50_p95": [
+        199.796,
+        230.795
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 48,
+    "open_during_own_decode": 48,
+    "only_non_open_before_end": []
+  },
+  "priority": {
+    "trials": 48,
+    "first_open_ms": {
+      "n": 48,
+      "p50_p95": [
+        181.028,
+        242.094
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 8,
+      "p50_p95": [
+        202.431,
+        217.16
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 48,
+    "open_during_own_decode": 48,
+    "only_non_open_before_end": []
+  }
+}

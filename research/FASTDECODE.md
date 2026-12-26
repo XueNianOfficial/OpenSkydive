@@ -1,0 +1,96 @@
+# 冻结 Qwen 的 CUDA Graph 解码与浏览器实测
+
+简体中文 | [English](./FASTDECODE.en.md) · [视觉与语言协议对照](./PAIRED.md) · [解码器](../openskydive/fastdecode/graph.py) · [动作审计](../openskydive/fastdecode/decisions.py)
+
+**2026-12-26，预热后的双图流式首动作仍需约 36 ms。** 在相同 28 道固定题和 12 道较长的新布局题上，冻结 Qwen3.5-4B 的双图流式路线分别在 112/112 和 48/48 对里更早派发、更早结束。首动作低于 30 ms 为 0/112 和 0/48。首 token 只形成文本；发布目标还要等分隔符或完整结束，首动作可能只是翻页。保留原入口，双图仅供独立实验。
+
+## 从提交到验证
+
+隔离的无头 Edge 自有页面，真实 BF16 Qwen、CUDA Reader、CPU Effect 与 Receipt。每题四轮，四条件次序平衡；输入、页面种子、故障、常规视觉限频、单写入者和 [Relay 判分](../openskydive/relay/evaluate.py) 一致。`eager` 用原始动态缓存，`graph` 复用预填充和单步两张图；`stream` 发布已解析的完整前缀，`buffer` 等完整输出。动作只发生在虚构页面内。下表为毫秒 P50 / P95，计时从任务提交开始；改口列从新请求提交开始，排除停止。
+
+| 题集 · 条件 | 首动作 | 首次派发打开 | 改口至新动作 | 停止至结束 | 整题 |
+|---|---:|---:|---:|---:|---:|
+| 固定 · 原始流式 | 142.5 / 222.4 | 179.6 / 275.1 | 186.6 / 247.7 | 24.8 / 52.2 | 483.2 / 669.5 |
+| 固定 · 原始整段 | 297.5 / 463.5 | 333.2 / 489.1 | 166.2 / 302.6 | 16.6 / 18.2 | 596.3 / 851.4 |
+| 固定 · 双图流式 | 36.4 / 69.8 | 73.2 / 133.2 | 47.0 / 54.3 | 17.6 / 19.9 | 303.0 / 490.2 |
+| 固定 · 双图整段 | 69.5 / 102.4 | 101.7 / 148.5 | 49.8 / 68.9 | 16.3 / 17.5 | 339.3 / 517.1 |
+| 新题 · 原始流式 | 138.7 / 215.1 | 180.1 / 264.9 | 181.3 / 224.3 | 57.9 / 58.8 | 860.0 / 1218.3 |
+| 新题 · 原始整段 | 590.2 / 953.1 | 623.5 / 975.9 | 372.8 / 535.8 | 18.3 / 18.9 | 1075.0 / 1577.5 |
+| 新题 · 双图流式 | 36.6 / 71.5 | 73.3 / 102.5 | 45.1 / 57.1 | 18.2 / 19.9 | 480.8 / 667.8 |
+| 新题 · 双图整段 | 135.5 / 219.6 | 175.4 / 263.3 | 80.8 / 107.5 | 17.1 / 18.7 | 584.0 / 812.0 |
+
+- 每个条件固定最终 112/112、严格 92/112、改口 32/32、停止 8/8；新题最终 48/48、严格 40/48、改口 8/8、停止 4/4。严格失败来自误切窗口或截断后补救，固定为 5、8、22、23、24，新题为 103、108；重试各 52、20 次。没有失效后新增旧派发或陈旧观察通过。双图流式另拦截 106、40 次复用旧编码的验证读取。
+- 在同一题同一轮内先相减，再按题重采样 2,000 次。双图流式减原始流式，固定首动作中位差 −106.041 ms，95% 区间 [−123.536, −100.748]；整题 −159.337 [−183.776, −140.320]。新题分别 −101.982 [−120.508, −97.988]、−378.421 [−456.138, −265.572]。双图整段减双图流式的整题中位差 +39.105、+111.022 ms。题型、布局和机器有限，重复轮次共用题目。
+- 双图流式首个有效目标从**解码入口**算为 35.417 / 46.597 和 35.765 / 47.198 ms；从对应请求提交算为 36.229 / 47.013 和 36.354 / 48.418 ms。发布至同版本首次派发中位数只有 0.300、0.321 ms。直接打开且无先行翻页的首动作中位数 36.455（48 条）、36.609（24 条）。固定 99 条在语言结束前派发，其中 55 条已经派发打开；新题均为 48 条。首次**验证接受**打开为 155.970 / 283.644（104 条）、137.725 / 289.718（44 条），停止题中断了打开验证。
+- 工作线程在约 30 ms 提交早期改口。双图流式实际中位数 30.761、30.653 ms，全部 8、4 次早期改口前都没有旧输入。新题 `r02-c109-eager_buffer` 实际 56.842 ms，保留。剩余改口或停止由首次打开触发，允许已派发操作完成。双图流式分别有 29、12 次在解码中取消；其中 24、12 个在途非 EOS 结果被丢弃，另 5、0 个未发布结果为 EOS。失效至原解码返回 7.821 / 10.259 和 5.894 / 10.444 ms。取消检查发生在主机，已提交的 CUDA 工作会跑完。
+- 双图流式 Reader 1,863、1,160 次；CUDA 事件 0.994 / 1.962、0.970 / 2.002 ms，从采集开始到预测就绪 17.485 / 22.360、18.669 / 23.239 ms。两批所有缓存复用对应的采集 RGB 与源帧一致。整卡采样最低剩余显存 15,668、16,009 MiB，没有触发试验内压力剔除。主机提交区间或单流 CUDA 事件不足以证明不同流的内核同时执行。
+
+## 纯语言消融与差异
+
+`graph02` 对比 82 个去重输入：固定及新题的原指令与改口去除便签、硬停止后得到 50 条，另有固定种子生成的 32 条重复、改口或多目标指令。每条在四条件各推理一次。原始、静态和仅单步图的预填充都走逐算子提交。双图对预填充也做回放。主机计时包括分词、生成、前缀解码和 EOS，排除聊天模板拼接、加载、预热和离线解析。
+
+| 条件 | 首 token | 后续单步 CUDA（含 EOS） | 完整生成 | 与原始 ID 相同 | 相同 ID 的配对中位加速 |
+|---|---:|---:|---:|---:|---:|
+| 原始 | 74.633 / 114.673 | 45.006 / 67.474 | 329.084 / 755.323 | 82/82 | 1.000× |
+| 静态缓存 | 69.178 / 93.578 | 43.227 / 64.327 | 319.987 / 740.179 | 79/82 | 1.054× |
+| 仅单步图 | 70.690 / 128.317 | 10.225 / 10.922 | 135.387 / 239.324 | 79/82 | 2.497× |
+| 双图 | 23.631 / 25.473 | 10.237 / 10.965 | 80.234 / 182.121 | 79/82 | 3.987× |
+
+双图 82/82 首 token、506/506 后续 CUDA 区间低于 30 ms，完整生成 0/82。解析后四组 82/82 一致。输入 1、59、75 的原始 `邮件|收藏`、`主页|主页|邮件`、`搜索|搜索|相机`，静态三组均改用 ` | `。分隔符 ID 91 改为 735、220，共多 5 步。静态缓存单独运行时已有差异，尚不能归因于某个浮点算子。静态三组彼此逐 token 一致。计划一致只衡量相对原模型的保真度；[协议对照](./PAIRED.md)保留了重复、改口和作废失败。
+
+浏览器中只比较两侧都完整返回的同提示同版本解码。固定流式 100/104、整段 132/136 逐 ID 相同，差异均为第 1 题的空格，解析分别 104/104、136/136 相同。新题流式 44/44、整段 52/52 逐 ID 相同。任一侧取消的固定 40、8 对和新题 12、4 对单列。使用本地分词器复核两批含预热共 808 条解码的原文及已记录前缀。
+
+**原版本已发布的目标有差别。** 所有改口与停止都按请求版本重算，包含解码先于失效结束的情况。[固定题流式](./paired/speedfixed01-revisions.json)原始与双图的旧文本有 27/40 对不同，已发布序列 20/40 对不同，其中 11 对只有原始组解码在途时被打断。[新题流式](./paired/speedheldout01-revisions.json)分别为 8/12、2/12。两批整段发布差异均为 0。所有配对的旧目标实际消费和派发均相同，改口提交后无旧发布、旧消费或新发出的旧动作。[冒烟复核](./paired/speed01-revisions.json)另计。
+
+## 去掉填充与复用固定提示
+
+[第二批纯语言实验](./paired/header02.json)在同一批 82 条指令上重新配对。除原始和双图外，加入按实际长度捕获的 `aligned` 和从固定系统提示的前 128 token 恢复的 `header`。二者都不填充。完整固定头长 150 token，每次先在 CPU 核对头和已捕获长度；遇到不匹配就拒绝。初始化时只输入固定提示，复制 KV、卷积、循环状态及长度。每次预填充从只读副本还原，用户内容从未写入该副本。[代码](../openskydive/fastdecode/header.py) · [可解析时间](./paired/header02-availability.json)
+
+| 路线 | 首 token | 首个可解析目标 | 目标 <30 ms | 完整生成 | 与原始 ID 相同 |
+|---|---:|---:|---:|---:|---:|
+| 原始 | 139.621 / 151.723 | 228.961 / 320.460 | 0/82 | 566.370 / 1411.241 | 82/82 |
+| 双图 | 23.756 / 24.817 | 34.224 / 45.259 | 0/82 | 76.513 / 177.794 | 79/82 |
+| 等长无填充 | 23.398 / 24.447 | 34.040 / 45.135 | 0/82 | 75.486 / 178.618 | 81/82 |
+| 固定前缀 | 14.652 / 15.624 | 25.316 / 36.165 | 69/82 | 66.884 / 166.400 | 80/82 |
+
+「可解析」取首段末尾分隔符到达的时间，无分隔符则取完整有效生成结束。由真实前缀时间戳事后重算，尚无该路线的视觉或派发开销。固定前缀对应完整生成 15/82 低于 30 ms。与双图 ID 相同的 79 对，首 token 和整段中位差 −8.972、−8.780 ms。原始路线比第一批慢，只在同批内比较。19 种输入长度共新增 38 张图，额外准备 9.482 s；固定前缀建种 125.980 ms，整卡采样最低剩余 16,364 MiB。仅支持已捕获形状。
+
+所有解析计划与原始一致。无填充后仅输入 1 的 ID 仍不同。固定前缀条件除 1 外，输入 47 的 `喜欢 | 邮件 | 下载` 变为 `喜欢|邮件|下载`。说明去掉填充和复用前缀都可能改变分隔符选择。只有单台机器和一个模板，尚不能保证任意输入逐 ID 等价。下一步在独立闭环记录提前到达的旧动作与失效后派发的区别。
+
+## 实现边界与证据
+
+RTX 5090，驱动 621.47，Torch 2.12.1+cu132、Transformers 5.27.1，卷积与门控增量注意力走 PyTorch 回退。静态宽度 192，最多 32 个新 token，批量 1，左填充，位置去除填充，因果掩码排除填充和未来 KV；每次预填充清空私有缓存。同一实例拒绝并发，取消、解析、动作和回执均留在图外。原始组的事件从语言子网到输出头，图路线包含取最大值和缓存管理。时间可包含主机提交空隙。`graph02` 模型加载 10.459 s，首次生成 1.970 s，图前预热 511.515 ms，预填充与单步捕获及首次回放 92.753、43.126 ms。浏览器四组共用一个进程及冻结权重，图和缓冲区常驻，显存不是独占进程对比。
+
+| 实验 | 汇总 · 原始轨迹 | 额外复核 |
+|---|---|---|
+| 语言冒烟 / 全量 | [20](./paired/graph01.json) · [原始](./paired/graph01.jsonl.gz) / [328](./paired/graph02.json) · [原始](./paired/graph02.jsonl.gz) | 每批另含 4 次预热、5 次定点取消和 1 次恢复 |
+| 固定提示冒烟 / 全量 | [20](./paired/header01.json) · [原始](./paired/header01.jsonl.gz) / [328](./paired/header02.json) · [原始](./paired/header02.jsonl.gz) | 相同中断与恢复检查，额外记录每种形状的准备开销 |
+| 浏览器冒烟 | [16](./paired/speed01.json) · [原始](./paired/speed01.jsonl.gz) | [派发](./paired/speed01-opens.json) · [版本](./paired/speed01-decisions.json) |
+| 固定题 | [448](./paired/speedfixed01.json) · [原始](./paired/speedfixed01.jsonl.gz) | [打开](./paired/speedfixed01-opens.json) · [版本](./paired/speedfixed01-decisions.json) · [帧龄](./paired/speedfixed01-profile.json) · [压力](./paired/speedfixed01-pressure.json) |
+| 新题 | [192](./paired/speedheldout01.json) · [原始](./paired/speedheldout01.jsonl.gz) | [打开](./paired/speedheldout01-opens.json) · [版本](./paired/speedheldout01-decisions.json) · [帧龄](./paired/speedheldout01-profile.json) · [压力](./paired/speedheldout01-pressure.json) |
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py -B -m openskydive.fastdecode.archive --verify graph01 graph02 header01 header02
+& $py -B -m openskydive.fastdecode.replay graph01 graph02 header01 header02
+& $py -B -m openskydive.fastdecode.availability graph01 graph02 header01 header02
+& $py -B -m openskydive.paired.archive --verify speed01 speedfixed01 speedheldout01
+& $py -B -m openskydive.fastdecode.decisions speed01 speedfixed01 speedheldout01
+& $py -B -m openskydive.fastdecode.decisions --revisions speed01 speedfixed01 speedheldout01
+& $py -B -m openskydive.paired.opens speed01 speedfixed01 speedheldout01
+& $py -B -m openskydive.paired.profile speedfixed01 speedheldout01
+& $py -B -m openskydive.paired.sensitivity speedfixed01 speedheldout01
+# 需要本机分词器，无需 GPU
+& $py -B -m openskydive.fastdecode.archive --verify --tokens graph01 graph02 header01 header02
+& $py -B -m openskydive.fastdecode.archive --browser speed01 speedfixed01 speedheldout01
+# 需要本地权重、空闲单卡、Edge 和新的运行 ID
+& $py -B -m openskydive.fastdecode.probe mygraph --suite full
+& $py -B -m openskydive.fastdecode.probe myheader --suite full --headers
+& $py -B -m openskydive.fastdecode.archive mygraph myheader --tokens
+& $py -B -m openskydive.paired.run myfixed --suite speed-fixed
+& $py -B -m openskydive.paired.run myheld --suite speed-heldout
+& $py -B -m openskydive.paired.archive myfixed myheld
+& $py -B -m openskydive.paired.replay myfixed myheld --zip
+```
+
+语言回放 `artifacts/paired/<id>/tokens.html` 可直接从可移植档案重建，默认定位 ID 差异。浏览器 `index.html` 和 ZIP 依赖本地自有页面 PNG。归档排除权重、原生采集、私人路径和浏览器图像。实验前连续 30 秒 GPU 负载 ≤15%、空闲 ≥20 GiB；驻留后在试验间检查 12 GiB 和 85°C。

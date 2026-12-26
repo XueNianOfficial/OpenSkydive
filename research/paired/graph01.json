@@ -1,0 +1,121 @@
+{
+  "archive_sha256": "3f07e28abc8aca9aee8d21aab4cf0c431e5611f513bb232aeff53d792683f43e",
+  "arms": {
+    "native": {
+      "n": 5,
+      "different_ids": [],
+      "different_raw": [],
+      "different_plans": [],
+      "invalid": 0,
+      "first_token_ms": [
+        75.018,
+        77.677
+      ],
+      "first_token_under_30_ms": 0,
+      "prefill_cuda": [
+        74.36,
+        77.095
+      ],
+      "step_cuda": [
+        41.961,
+        49.318
+      ],
+      "step_n": 26,
+      "step_under_30_ms": 0,
+      "wall_ms": [
+        236.812,
+        664.971
+      ],
+      "whole_under_30_ms": 0,
+      "median_speedup_same_ids": 1.0,
+      "peak_alloc_mib": 8902.696
+    },
+    "static": {
+      "n": 5,
+      "different_ids": [],
+      "different_raw": [],
+      "different_plans": [],
+      "invalid": 0,
+      "first_token_ms": [
+        61.853,
+        75.29
+      ],
+      "first_token_under_30_ms": 0,
+      "prefill_cuda": [
+        61.271,
+        74.795
+      ],
+      "step_cuda": [
+        41.528,
+        47.438
+      ],
+      "step_n": 26,
+      "step_under_30_ms": 0,
+      "wall_ms": [
+        227.137,
+        636.875
+      ],
+      "whole_under_30_ms": 0,
+      "median_speedup_same_ids": 1.008,
+      "peak_alloc_mib": 8840.433
+    },
+    "step": {
+      "n": 5,
+      "different_ids": [],
+      "different_raw": [],
+      "different_plans": [],
+      "invalid": 0,
+      "first_token_ms": [
+        65.059,
+        84.22
+      ],
+      "first_token_under_30_ms": 0,
+      "prefill_cuda": [
+        64.534,
+        83.587
+      ],
+      "step_cuda": [
+        10.13,
+        10.543
+      ],
+      "step_n": 26,
+      "step_under_30_ms": 26,
+      "wall_ms": [
+        101.266,
+        205.822
+      ],
+      "whole_under_30_ms": 0,
+      "median_speedup_same_ids": 2.223,
+      "peak_alloc_mib": 8840.433
+    },
+    "graph": {
+      "n": 5,
+      "different_ids": [],
+      "different_raw": [],
+      "different_plans": [],
+      "invalid": 0,
+      "first_token_ms": [
+        23.241,
+        23.987
+      ],
+      "first_token_under_30_ms": 5,
+      "prefill_cuda": [
+        22.674,
+        23.178
+      ],
+      "step_cuda": [
+        10.22,
+        10.717
+      ],
+      "step_n": 26,
+      "step_under_30_ms": 26,
+      "wall_ms": [
+        64.251,
+        163.883
+      ],
+      "whole_under_30_ms": 0,
+      "median_speedup_same_ids": 3.682,
+      "peak_alloc_mib": 8786.96
+    }
+  }
+}

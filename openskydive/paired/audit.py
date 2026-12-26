@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from ..fastdecode.live import LIVE_ARMS, LIVE_PAIRS, arm_stats, compare, verify_live
 from ..relay import APPS, HEIGHT, STRIDE, WIDTH
 from ..relay.evaluate import percentiles, score, summarize
 from ..relay.model import RESULTS
@@ -188,6 +189,37 @@ def verify_input(action, before, request):
     )
 
 
+def verify_demands(row):
+    """Bind issue to the current consumed goal, even across flips and retries."""
+    events = row["demands"]
+    previous = 0
+    version = 0
+    for at, owner, goal in events:
+        require(
+            previous <= at and version <= owner <= len(row["requests"]) and owner > 0,
+            "demand order",
+        )
+        request = row["requests"][owner - 1]
+        require(
+            request["submitted_at"] <= at <= request["end"] + 0.001, "demand chronology"
+        )
+        require(goal is None or goal in set(APPS), "unknown demand")
+        if owner != version:
+            require(owner == version + 1 and goal is None, "missing request boundary")
+        previous, version = at, owner
+    require(version == len(row["requests"]), "missing demand version")
+    position = 0
+    for index, action in enumerate(row["actions"]):
+        issued = row["boundaries"][2 * index]["at"]
+        while position < len(events) and events[position][0] <= issued:
+            position += 1
+        require(
+            position > 0
+            and tuple(events[position - 1][1:]) == (action["version"], action["goal"]),
+            "dispatch without current demand",
+        )
+
+
 def verify_trial(row):
     """Fail closed on missing, stale, mixed or inconsistent evidence."""
     case = spec(row["case"])[0]
@@ -211,6 +243,7 @@ def verify_trial(row):
         "revision",
     )
     require(len(row["boundaries"]) == 2 * len(row["actions"]), "missing boundaries")
+    verify_demands(row)
     require(
         len(row["effects"]) == sum(len(a["checks"]) for a in row["actions"]),
         "effect count",
@@ -379,6 +412,8 @@ def verify_trial(row):
     require(expected == (row["success"], row["strict"]), "task score mismatch")
     if row["mode"] in PROTOCOLS:
         validate_route(row)
+    elif row["mode"] in LIVE_ARMS:
+        verify_live(row)
 
 
 def verify_design(doc):
@@ -496,6 +531,8 @@ def paired(rows, left, right, field, *, both_succeeded=False):
 
 def report(rows):
     arms = PROTOCOLS if rows[0]["mode"] in PROTOCOLS else ARMS
+    if rows[0]["mode"] in LIVE_ARMS:
+        arms = LIVE_ARMS
     modes = {m: [r for r in rows if r["mode"] == m] for m in arms}
     contrasts = (
         ("priority", "paced"),
@@ -510,6 +547,8 @@ def report(rows):
             ("complete", "symbolic"),
             ("complete", "prefix"),
         )
+    elif arms == LIVE_ARMS:
+        contrasts = LIVE_PAIRS
     result = {
         "n": len(rows),
         "scope": "live Qwen3.5-4B + CUDA Reader; isolated virtual Relay desktop only",
@@ -534,8 +573,12 @@ def report(rows):
             for a, b in contrasts
         },
     }
+    if arms == LIVE_ARMS:
+        result["decode"] = {arm: arm_stats(group) for arm, group in modes.items()}
+        result["matching"] = compare(rows)
     if arms == PROTOCOLS:
         result["protocol"] = {arm: route_stats(group) for arm, group in modes.items()}
+    if arms in (PROTOCOLS, LIVE_ARMS):
         result["paired_completed"] = {
             a + "_minus_" + b: {
                 field: paired(rows, a, b, field, both_succeeded=True)

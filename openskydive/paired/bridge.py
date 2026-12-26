@@ -4,6 +4,7 @@ import asyncio
 from time import sleep
 
 from ..duplex.streams import DuplexEyes, LanguageStream, Mode
+from ..fastdecode.live import LIVE_ARMS
 from ..relay import APPS
 from ..relay.runtime import MODES, Pipeline
 from ..relay.streams import Eyes, plan
@@ -138,14 +139,16 @@ def components(name, source, vision, journal):
     if name in ("serial", "parallel"):
         mode = MODES[name]
         return mode, ControlEyes(source, wrapped, mode.continuous, journal=journal)
-    if name not in ("paced", "priority", *PROTOCOLS):
+    if name not in ("paced", "priority", *PROTOCOLS, *LIVE_ARMS):
         raise ValueError(f"unknown arm {name}")
     schedule = Mode(
         priority_vision=name == "priority", use_fast_planner=False, lookahead=False
     )
     eyes = ScheduledEyes(Passive(source), wrapped, schedule, journal=journal)
     eyes.protocol = name if name in PROTOCOLS else None
-    mode = MODES["buffered"] if name in ("buffered", *TRANSPORT) else MODES["parallel"]
+    eyes.wall_timer = name in PROTOCOLS or name in LIVE_ARMS
+    buffered = name in ("buffered", *TRANSPORT) or name.endswith("_buffer")
+    mode = MODES["buffered"] if buffered else MODES["parallel"]
     return mode, eyes
 
 
@@ -208,7 +211,7 @@ async def submit_case(pipe, case):
     """Same two interruption points as relay.evaluate.trial."""
     original = pipe.submit(case.prompt)
     if case.early:
-        if getattr(pipe.eyes, "protocol", None) in PROTOCOLS:
+        if getattr(pipe.eyes, "wall_timer", False):
             await asyncio.to_thread(sleep, 0.03)
         else:
             await asyncio.sleep(0.03)

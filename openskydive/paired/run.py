@@ -12,6 +12,7 @@ from time import perf_counter as now
 import torch
 
 from ..atlas.semantic import Qwen
+from ..fastdecode.live import Decoders
 from ..relay.environment import desktop
 from ..relay.evaluate import Case, score, timeline
 from ..relay.model import Vision
@@ -36,7 +37,7 @@ def sources():
 
 
 class Models:
-    def __init__(self):
+    def __init__(self, accelerated=False):
         start = now()
         self.vision = Vision()
         reader = now()
@@ -51,12 +52,18 @@ class Models:
             "raw": first,
         }
         self.visual = DeviceSpans(self.vision.reader, self.vision.reader)
-        self.language = DeviceSpans(self.qwen._lm, self.qwen._head)
+        if accelerated:
+            self.qwen = Decoders(self.qwen)
+            self.warmup["graph"] = self.qwen.graph.startup
+            self.language = self.qwen
+        else:
+            self.language = DeviceSpans(self.qwen._lm, self.qwen._head)
 
     def timings(self, journal, board, end):
+        language = self.language.take(journal.origin)
         return {
             "reader": self.visual.take(journal.origin),
-            "qwen": self.language.take(journal.origin),
+            **(language if isinstance(language, dict) else {"qwen": language}),
             "board": board.during(journal.origin, end),
             "peak_alloc_mib": round(torch.cuda.max_memory_allocated() / 2**20, 3),
         }
@@ -70,6 +77,8 @@ async def trial(folder, item, models, board, desk, cdp):
     """Measure from first submission through last request completion, before I/O."""
     warm = WARM_PLAN if item["mode"] in PROTOCOLS else WARM
     case = warm if item["round"] == 0 else spec(item["case"])[0]
+    if isinstance(models.qwen, Decoders):
+        models.qwen.arm = item["mode"]
     await desk.reset(item["seed"], item["flipped"], case.fault)
     j = Journal()
     source = BrowserLatest(browser_feed(cdp).acquire, j)
@@ -184,7 +193,7 @@ async def run(name, suite, rounds):
     order = design(suite, rounds)
     folder = prepare(name, suite, order)
     with Board() as board:
-        models = Models()
+        models = Models(accelerated=suite.startswith("speed-"))
         try:
             async with desktop(show=False) as (desk, cdp):
                 warmup = []
@@ -213,7 +222,7 @@ async def run(name, suite, rounds):
                     board.check()
                     row = await trial(folder, item, models, board, desk, cdp)
                     if (
-                        suite == "pilot"
+                        suite in ("pilot", "speed-pilot")
                         or not row["success"]
                         or k % 16 == 0
                         or k == len(order)
@@ -240,5 +249,9 @@ if __name__ == "__main__":
     p.add_argument("--suite", choices=SUITES, default="pilot")
     p.add_argument("--rounds", type=int)
     args = p.parse_args()
-    n = args.rounds if args.rounds is not None else (1 if args.suite == "pilot" else 4)
+    n = (
+        args.rounds
+        if args.rounds is not None
+        else (1 if args.suite in ("pilot", "speed-pilot") else 4)
+    )
     asyncio.run(run(args.id, args.suite, n))

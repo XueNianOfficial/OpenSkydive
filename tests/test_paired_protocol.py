@@ -147,6 +147,14 @@ def test_pressure_sensitivity_pairs_whole_blocks(replayed):
     assert result["completed_pairs"]["complete_minus_prefix"]["e2e_ms"]["n"] == 51
 
 
+def test_demand_cannot_start_after_its_first_dispatch(replayed):
+    row = deepcopy(replayed[0]["r01-c201-prefix"])
+    assert row["demands"][1][0] < row["boundaries"][0]["at"] < 150
+    row["demands"][1][0] = 150
+    with pytest.raises(ValueError, match="dispatch without current demand"):
+        verify_trial(row)
+
+
 @pytest.mark.parametrize(
     "field", ["binding", "prompt", "publication", "early", "cuda", "demands", "cancel"]
 )

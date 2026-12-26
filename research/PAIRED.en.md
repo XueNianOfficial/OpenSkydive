@@ -1,6 +1,6 @@
 # Duplex visual scheduling · paired Relay trials
 
-[简体中文](./PAIRED.md) | English · [Scheduler review](./DUPLEX.en.md) · [Relay release](./RELAY.en.md) · [Source](../openskydive/paired/)
+[简体中文](./PAIRED.md) | English · [Scheduler review](./DUPLEX.en.md) · [Relay release](./RELAY.en.md) · [Source](../openskydive/paired/) · [CUDA Graph trials](./FASTDECODE.en.md)
 
 ## Prefix release, buffering and V3 · 2026-12-26
 
@@ -15,6 +15,8 @@
 
 Every round produced the same failures. Each arm passed 20/20 replacements and stops with zero stale reads accepted and zero newly issued obsolete actions. A worker timer submitted the two early replacements at median offsets of 30.609, 30.632, 30.638 and 30.489 ms respectively. The prefix arm dispatched before its request's decode ended in 52/64 trials; others did so in zero trials. Median tokens for uncancelled decodes were 5, 5, 8 and 12. Each V3 arm had 68 `ready`, 8 `cancelled`, 4 `abstain`, no truncated model generation and no format failures. Stops arrived at the first open dispatch. Streaming was still decoding then and took longer to drain.
 
+**First application click.** Of the 52 early dispatches, 51 trials included an open while the same version was decoding. `r04-c210-prefix` only flipped a page early. Excluding page flips, first open dispatch P50 / P95 was 197.346 / 287.528, 417.114 / 625.951, 640.824 / 838.804 and 889.856 / 1121.821 ms respectively. Dispatch precedes confirmation of the page change. Following cross-review by the memory group, the audit now binds every dispatch to the latest consumed goal at issue time. Moving a demand beyond its dispatch fails the audit. See [language arms](./paired/protocol01-opens.json), [fixed tasks](./paired/fixed01-opens.json) and [held-out tasks](./paired/heldout01-opens.json).
+
 - **204 · Missing repetition.** For `打开日历两次，然后打开邮件` (open Calendar twice, then Mail), V3 allowed and required only one Calendar visit. Both V3 arms emitted `OPEN:CALENDAR|OPEN:MAIL`, passed validation and executed two steps. Both Chinese arms executed three. The source ledger itself needs independent validation.
 - **205 · No action.** V3 rejected `先去云盘，算了，改成只打开邮件` (go to Drive; never mind, just open Mail) as ambiguous before decoding. This counts as a failure with no first action or Qwen invocation. Both Chinese arms opened Mail only.
 - **206 · Superseded steps executed.** Both Chinese arms generated `邮件 | 云盘 | 日历` and opened all three. V3 recognized the explicit cancellation of the previous plan and opened Calendar only. All three Chinese actions belonged to the current request, beyond the scope of version checks. Separately, case 210's injected misrouting was recovered in every arm every round and counted as a strict failure.
@@ -27,6 +29,7 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -B -m pytest -q tests/test_paired_protocol.py
 & $py -B -m openskydive.paired.archive --verify protocol01
 & $py -B -m openskydive.paired.sensitivity fixed01 heldout01 protocol01
+& $py -B -m openskydive.paired.opens fixed01 heldout01 protocol01
 & $py -B -m openskydive.paired.run compare02 --suite protocol
 & $py -B -m openskydive.paired.audit compare02
 & $py -B -m openskydive.paired.replay compare02 --zip

@@ -1,6 +1,6 @@
 # Duplex 视觉调度 · Relay 配对实验
 
-简体中文 | [English](./PAIRED.en.md) · [调度器审查](./DUPLEX.md) · [Relay 发布基线](./RELAY.md) · [实验代码](../openskydive/paired/)
+简体中文 | [English](./PAIRED.en.md) · [调度器审查](./DUPLEX.md) · [Relay 发布基线](./RELAY.md) · [实验代码](../openskydive/paired/) · [CUDA Graph 对照](./FASTDECODE.md)
 
 ## 流式前缀、整段缓冲与 V3 · 2026-12-26
 
@@ -15,6 +15,8 @@
 
 每轮失败集合完全一致。各组改口和停止均 20/20，过期通过和失效后新增旧派发为 0。两道早期改口改用工作线程定时，提交中位数依次 30.609、30.632、30.638、30.489 ms。中文流式有 52/64 次在本请求解码结束前派发，另三组为 0。非取消解码 token 中位数依次 5、5、8、12。V3 各 68 次 `ready`、8 次 `cancelled`、4 次 `abstain`，无模型生成截断或格式错误。停止在首次打开派发时提交；流式当时仍在解码，收尾更慢。
 
+**首个应用点击另计。** 流式组上述 52 条中，51 条在同版本语言结束前派发了打开操作，`r04-c210-prefix` 只提前翻页。排除翻页后，首个打开派发的 P50 / P95 为 197.346 / 287.528、417.114 / 625.951、640.824 / 838.804、889.856 / 1121.821 ms。派发时刻早于确认页面变化。按记忆组交叉复核建议，新增逐动作对照派发时刻最近一次消费需求的检查，篡改需求时间到派发之后会被拒绝。详见[语言组](./paired/protocol01-opens.json)、[固定组](./paired/fixed01-opens.json)和[新题](./paired/heldout01-opens.json)。
+
 - **204 · 漏做重复项。** 「打开日历两次，然后打开邮件」的 V3 账本只授权一次日历，要求的子序列也只有一次。两组都输出 `OPEN:CALENDAR|OPEN:MAIL`，校验通过并执行两步，漏了一次日历。中文两组均完成三步。验证器能检查计划和账本的一致性，账本本身也需要独立验证。
 - **205 · 零动作。** 「先去云盘，算了，改成只打开邮件」被 V3 的歧义改口门在解码前拒绝。保留在最终成功率分母，无首动作、无 Qwen 调用。中文两组只打开邮件。
 - **206 · 作废步骤仍被执行。** 中文两组均生成 `邮件 | 云盘 | 日历` 并实际打开三个应用；V3 在建账时识别「刚才的计划作废」，仅打开日历。三次打开都来自当前请求，版本检查无法纠正。另有 210 号的注入误切，各组每轮都重试完成，但严格计分失败。
@@ -27,6 +29,7 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -B -m pytest -q tests/test_paired_protocol.py
 & $py -B -m openskydive.paired.archive --verify protocol01
 & $py -B -m openskydive.paired.sensitivity fixed01 heldout01 protocol01
+& $py -B -m openskydive.paired.opens fixed01 heldout01 protocol01
 & $py -B -m openskydive.paired.run compare02 --suite protocol
 & $py -B -m openskydive.paired.audit compare02
 & $py -B -m openskydive.paired.replay compare02 --zip

@@ -1,0 +1,92 @@
+{
+  "prefix": {
+    "trials": 64,
+    "first_open_ms": {
+      "n": 64,
+      "p50_p95": [
+        197.346,
+        287.528
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 16,
+      "p50_p95": [
+        232.31,
+        294.33
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 52,
+    "open_during_own_decode": 51,
+    "only_non_open_before_end": [
+      "r04-c210-prefix"
+    ]
+  },
+  "buffered": {
+    "trials": 64,
+    "first_open_ms": {
+      "n": 64,
+      "p50_p95": [
+        417.114,
+        625.951
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 16,
+      "p50_p95": [
+        295.279,
+        446.885
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 0,
+    "open_during_own_decode": 0,
+    "only_non_open_before_end": []
+  },
+  "symbolic": {
+    "trials": 64,
+    "first_open_ms": {
+      "n": 60,
+      "p50_p95": [
+        640.824,
+        838.804
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 16,
+      "p50_p95": [
+        475.98,
+        680.142
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 0,
+    "open_during_own_decode": 0,
+    "only_non_open_before_end": []
+  },
+  "complete": {
+    "trials": 64,
+    "first_open_ms": {
+      "n": 60,
+      "p50_p95": [
+        889.856,
+        1121.821
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 16,
+      "p50_p95": [
+        747.457,
+        1023.904
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 0,
+    "open_during_own_decode": 0,
+    "only_non_open_before_end": []
+  }
+}

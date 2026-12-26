@@ -1,0 +1,122 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>OpenSkydive C1 isolated qualification board</title>
+<style>
+html,body{margin:0;width:960px;height:576px;overflow:hidden;background:rgb(35,35,35)}
+.tile{position:absolute;top:64px;width:32px;height:32px;border:0;padding:0;margin:0;appearance:none;outline:none;box-shadow:none;border-radius:0}
+#t0{left:64px}#t1{left:128px}
+#foreground{position:absolute;left:0;top:144px;width:32px;height:32px;background:rgb(35,35,35)}
+.mark{position:absolute;width:32px;height:32px}
+</style>
+<button class="tile" id="t0" aria-label="synthetic slot 0" disabled></button>
+<button class="tile" id="t1" aria-label="synthetic slot 1" disabled></button>
+<div id="foreground"></div>
+<script>
+"use strict";
+// This page is isolated synthetic content. The actor sees screenshot RGB only.
+const tiles=[document.querySelector("#t0"),document.querySelector("#t1")];
+const foreground=document.querySelector("#foreground");
+const palette={A:"rgb(230,20,30)",B:"rgb(20,230,30)"};
+const cells=[];
+for(let r=0;r<2;r++) for(let i=0;i<8;i++){
+  const x=document.createElement("div"); x.className="mark";
+  x.style.left=(32*i)+"px"; x.style.top=(192+32*r)+"px";
+  document.body.appendChild(x); cells.push(x);
+}
+const s={run:null,doc:null,phase:null,seq:0,events:[],layout:0,display:0,
+         slots:[],shown:null,pending:new Set(),held:[],gesture:null,sealed:false};
+function log(kind,data={}){
+  if(!s.run||s.sealed) throw Error("uninitialized or sealed recorder");
+  const seq=++s.seq;
+  const e={id:s.run+"/"+kind+"/"+seq,seq,t:performance.now(),kind,...data};
+  s.events.push(e);return e;
+}
+function marker(){
+  if(s.layout>15||s.display>15) throw Error("marker epoch overflow");
+  const n=s.layout|(s.display<<4);
+  for(let i=0;i<8;i++){
+    const bit=(n>>i)&1;
+    cells[i].style.background=bit?"white":"black";
+    cells[8+i].style.background=bit?"black":"white";
+  }
+}
+function acknowledge(kind,cause,layout,display,hold=false){
+  const data={cause,layout,display};
+  if(hold){s.held.push([kind,data]);return;}
+  schedule(kind,data);
+}
+function schedule(kind,data){
+  const p=new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    log(kind,{...data,current_layout:s.layout,current_display:s.display});
+    resolve();
+  })));
+  s.pending.add(p); p.finally(()=>s.pending.delete(p));
+}
+async function waitAcks(){
+  while(s.pending.size) await Promise.all([...s.pending]);
+  return true;
+}
+function layout(slots){
+  s.slots=slots.slice();s.layout++;
+  for(let i=0;i<2;i++){
+    tiles[i].dataset.app=s.slots[i];tiles[i].style.background=palette[s.slots[i]];
+    tiles[i].disabled=false;
+  }
+  marker();
+  const e=log("layout",{layout:s.layout,slots:s.slots.slice(),display:s.display});
+  acknowledge("layout_opportunity",e.id,s.layout,s.display);
+  return e.id;
+}
+function swap(){return layout(s.slots.slice().reverse());}
+function identify(e){
+  const target=e.target.closest && e.target.closest(".tile");
+  const slot=target?tiles.indexOf(target):null;
+  return {xy:[e.clientX,e.clientY],slot,hit:target?target.dataset.app:null,
+          layout:s.layout,display:s.display,trusted:e.isTrusted,button:e.button,
+          pointer_id:Number.isInteger(e.pointerId)?e.pointerId:null};
+}
+function effect(target,cause,applied){
+  if(applied){
+    s.display++;s.shown=target;foreground.style.background=palette[target];marker();
+  }
+  const e=log("effect",{cause,target,outcome:applied?"applied":"rejected",
+                        layout:s.layout,display:s.display});
+  if(applied) acknowledge("render_opportunity",e.id,s.layout,s.display,s.phase==="delayed_ack");
+  return e.id;
+}
+document.addEventListener("pointerdown",e=>{
+  if(!s.run||!s.layout||s.sealed)return;
+  const row=log("pointerdown",identify(e));
+  s.gesture={down:row.id,up:null,pointer:row.pointer_id};
+  if(s.phase==="down_swap") swap(); // after actual down, before later browser events
+},true);
+document.addEventListener("pointerup",e=>{
+  if(!s.run||!s.layout||s.sealed)return;
+  const row=log("pointerup",{...identify(e),down:s.gesture?s.gesture.down:null});
+  if(s.gesture) s.gesture.up=row.id;
+},true);
+document.addEventListener("click",e=>{
+  if(!s.run||!s.layout||s.sealed)return;
+  const row=log("click",{...identify(e),down:s.gesture?s.gesture.down:null,
+                         up:s.gesture?s.gesture.up:null});
+  s.gesture=null;
+  effect(row.hit,row.id,row.hit!==null&&s.phase!=="external_render");
+},true);
+window.causal={
+  init(run,doc,phase){
+    if(s.run||typeof run!=="string"||typeof doc!=="string") throw Error("duplicate init");
+    s.run=run;s.doc=doc;s.phase=phase;return true;
+  },
+  probe(label){const e=log("probe",{label});return {id:e.id,seq:e.seq,t:e.t,doc:s.doc,origin:performance.timeOrigin};},
+  start(slots){if(s.layout||slots.length!==2)throw Error("duplicate start");return layout(slots);},
+  swap,
+  external(){if(s.phase!=="external_render")throw Error("external phase required");return effect("A",null,true);},
+  releaseAck(){const held=s.held.splice(0);for(const [k,d] of held)schedule(k,d);return held.length;},
+  waitAcks,
+  finish(){
+    if(s.pending.size||s.held.length)throw Error("pending render opportunities");
+    log("complete",{status:"complete"});s.sealed=true;
+    return {run:s.run,doc:s.doc,origin:performance.timeOrigin,events:s.events};
+  }
+};
+</script>

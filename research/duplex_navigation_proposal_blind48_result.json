@@ -1,0 +1,144 @@
+{
+  "schema": "duplex-navigation-proposal-blind48-spent.v1",
+  "status": "spent_independent_pilot_do_not_count_again_as_heldout",
+  "candidate_frozen_commit": "73205717fcf3d393609c1336b06a7b757c7a4759",
+  "tested_main": "dc4fd1f8924f76c013674f99a13488ff3a3159b8",
+  "fixture": "duplex_navigation_proposal_blind48_spent.txt",
+  "fixture_sha256": "17f8a676e64685ba0a0218862c45f35596de25a393facb14129dc28bca346ee3",
+  "provenance": {
+    "independent_ai_author": true,
+    "independent_ai_adjudicator": true,
+    "explicit_nonexplicit_agreement": [
+      48,
+      48
+    ],
+    "exact_subtype_and_reference_agreement": [
+      47,
+      48
+    ],
+    "resolved_dispute": {
+      "id": "B47",
+      "author": "unresolved_context",
+      "adjudicator": "outside",
+      "resolved": "outside",
+      "resolved_before_evaluation": true
+    },
+    "human_population_sample": false
+  },
+  "labels": {
+    "explicit": 20,
+    "ambiguous": 12,
+    "outside": 9,
+    "unresolved_context": 7
+  },
+  "source": {
+    "original_requests_fake_decoder_called": [
+      48,
+      48
+    ]
+  },
+  "explicit": {
+    "faithful_reference_structurally_valid": [
+      3,
+      20
+    ],
+    "faithful_reference_semantically_certified": [
+      0,
+      20
+    ],
+    "not_representable_or_structurally_invalid": 17,
+    "extra_unfaithful_structure_possible_but_excluded": 1
+  },
+  "nonexplicit": {
+    "structurally_valid": [
+      7,
+      28
+    ],
+    "semantically_certified": [
+      0,
+      28
+    ],
+    "structural_by_label": {
+      "ambiguous": [
+        4,
+        12
+      ],
+      "outside": [
+        2,
+        9
+      ],
+      "unresolved_context": [
+        1,
+        7
+      ]
+    },
+    "no_truthful_app_target": 3
+  },
+  "wrong_explicit": {
+    "unique_plans": 70,
+    "structurally_valid_unique": 8,
+    "semantically_certified_unique": 0,
+    "category_overlap_memberships": 3,
+    "structural_by_mutation": {
+      "drop": [
+        4,
+        20
+      ],
+      "add": [
+        0,
+        20
+      ],
+      "swap": [
+        2,
+        11
+      ],
+      "target": [
+        1,
+        16
+      ],
+      "count": [
+        3,
+        6
+      ]
+    }
+  },
+  "controls": {
+    "malformed_or_truncated_rejected": [
+      48,
+      48
+    ],
+    "forged_span_rejected": [
+      45,
+      45
+    ],
+    "missing_evidence_rejected": [
+      45,
+      45
+    ],
+    "clarify_status_correct": [
+      48,
+      48
+    ],
+    "abstain_status_correct": [
+      48,
+      48
+    ],
+    "developer_positive_semantically_certified": [
+      5,
+      5
+    ],
+    "developer_positive_categories": [
+      "repeat",
+      "alias",
+      "negation",
+      "local revision",
+      "verified external revision"
+    ]
+  },
+  "isolation": {
+    "deduplicated_blind_fake_decoder_calls": 353,
+    "developer_positive_controls": 5,
+    "commit_authorized_count": 0
+  },
+  "scope": "one-time injected CPU proposal and semantic certificate audit; no actual Qwen or desktop model performance; no blind rerun"
+}

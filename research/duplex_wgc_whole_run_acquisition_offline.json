@@ -1,0 +1,107 @@
+{
+  "scope": "CPU-only separate schema-3 P2 whole-run acquisition route prep. No registry-bound native acquisition, GUI, GPU, user input, or model training.",
+  "domain": "native_singlewindow_wgc_p2_whole_run_passive_v1",
+  "schema_version": 3,
+  "registry_schema": "duplex_wgc_p2_whole_run_fold_registry_v2",
+  "assignment_schema": "duplex_wgc_p2_whole_run_fold_assignment_v2",
+  "source_bundle_schema": "duplex_wgc_p2_whole_run_source_bundle_v1",
+  "capture_plan_schema": "duplex_wgc_p2_whole_run_capture_plan_v1",
+  "source_bundle_sha256_preview": "d47949ef859e0ef6fd5755bccf756e8fe15c489d91427dd6b6049009715e03e7",
+  "source_pin_count": 24,
+  "source_files": [
+    "tools/native_wgc_helper/wgc_owned_helper.cpp",
+    "tools/native_wgc_helper/stage_trace_policy.h",
+    "tools/native_wgc_helper/stage_trace_policy_test.cpp",
+    "tools/native_wgc_helper/build.ps1",
+    "tools/native_wgc_helper/strict_qpc_policy.h",
+    "tools/native_wgc_helper/strict_qpc_policy_test.cpp",
+    "openskydive/duplex/wgc_owned_provider.py",
+    "openskydive/duplex/wgc_owned_stage_provider.py",
+    "openskydive/duplex/passive_scene_wgc.py",
+    "openskydive/duplex/passive_scene_wgc_tk.py",
+    "openskydive/duplex/__init__.py",
+    "openskydive/duplex/passive_scene_wgc_manifest.py",
+    "openskydive/duplex/passive_scene_runner.py",
+    "openskydive/duplex/passive_scene_tk.py",
+    "openskydive/duplex/passive_scene_capture.py",
+    "openskydive/duplex/native_guard.py",
+    "openskydive/duplex/passive_scene_wgc_pulse.py",
+    "openskydive/duplex/win32_driver.py",
+    "openskydive/__init__.py",
+    "openskydive/studio/__init__.py",
+    "openskydive/studio/capture.py",
+    "openskydive/continuum/__init__.py",
+    "openskydive/duplex/passive_scene_wgc_shard.py",
+    "openskydive/duplex/passive_scene_wgc_shard_tk.py"
+  ],
+  "reviewed_helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+  "original_draft_raw_sha256": "7a5e0f341010125a4ba32423f4810d7e87314b1c52fb469ccde84d40bbb1e0a3",
+  "original_draft_template_sha256": "d61a0af76c09b47b9ba8f3d0f492b7eb79cf4670da1b1eb94a211524004b7bf5",
+  "historical_seed_ranges": [
+    [
+      0,
+      0
+    ],
+    [
+      41000,
+      41999
+    ],
+    [
+      61000,
+      61023
+    ],
+    [
+      82000,
+      82009
+    ],
+    [
+      83000,
+      83009
+    ],
+    [
+      91000,
+      91999
+    ],
+    [
+      97000,
+      97011
+    ],
+    [
+      128000,
+      128005
+    ],
+    [
+      129000,
+      129005
+    ],
+    [
+      310000,
+      310143
+    ],
+    [
+      470000,
+      470047
+    ]
+  ],
+  "preregistered_runs": 12,
+  "scenes_per_run": 4,
+  "runs_per_fold": 6,
+  "max_seconds_each": 14,
+  "core": "Separate explicit shard CLI; exact externally pinned registry, source bundle and per-shard capture plan verified by supervisor, worker, and core. Same strict P2 owned HWND/Job/QPC/3s−50ms deadline; no global input/monitor/focus. Parent requires ≥60s idle and unchanged input tick through worker/core; dedicated hard exit and exact ordinary exclusive supervisor-log reservation.",
+  "assignment": "Same immutable whole-run assignment bound in pre-capture planned manifest, each exact ordered scene NPZ, accepted ACK, journal envelope and final manifest. New schema3 domain only, no diagnostic relabel. Every intermediate and final training_admissible false. All four terminal native emit stages and durable stage/pulse proof needed for complete.",
+  "failure": "Failed/partial run ID is not reusable; no same-ID retry, no salvaging accepted prefix. This exact 12×4 registry has no spare slots; incomplete original assignment set cannot reach aggregate minimum. Any future replacement registry/lineage requires separate review, no reassigning old records.",
+  "tests": {
+    "focused_producer_and_existing_p0_p2": 133,
+    "independent_per_run": 21,
+    "independent_aggregate_and_binder": 57,
+    "full_cpu_regression": {
+      "passed": 855,
+      "skipped": 28,
+      "seconds": 28.21
+    },
+    "independent_safety_subset": 129
+  },
+  "limits": "No actual data or subsequent default model promotion. Source preview independently matched; binding artifact and reviewer-approved exact registry required before any single acquisition. Even complete shards must pass independent provenance, dedup, all-fold/group/class coverage and explicit aggregate allowlist; not causal action validation.",
+  "native_acquisition": false,
+  "training": false
+}

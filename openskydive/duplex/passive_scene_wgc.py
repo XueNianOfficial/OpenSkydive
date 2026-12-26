@@ -15,7 +15,9 @@ from pathlib import Path
 import queue
 import threading
 import time
-from typing import Callable, Any
+from typing import Callable, Any, TYPE_CHECKING
+if TYPE_CHECKING:
+    from .passive_scene_wgc_shard import ShardAssignment
 
 import numpy as np
 
@@ -43,13 +45,18 @@ def _json_new(path: Path,obj: object) -> None:
     os.replace(tmp,path)
 
 
-def context(run_id: str,helper_sha256: str) -> dict:
+def context(run_id: str,helper_sha256: str,shard_assignment:ShardAssignment|None=None) -> dict:
     if not isinstance(run_id,str) or not run_id or not is_hash(helper_sha256):raise ValueError('Invalid WGC run/helper identity')
-    return {"schema_version":SCHEMA_VERSION,"run_id":run_id,"domain":DOMAIN,"capture_backend":BACKEND,
+    result={"schema_version":SCHEMA_VERSION,"run_id":run_id,"domain":DOMAIN,"capture_backend":BACKEND,
             "input_backend":INPUT_BACKEND,"helper_sha256":helper_sha256,"coordinate_transform":TRANSFORM,
             "pair_provenance":"none_passive_localization","causal_transition_pairs":0,"receipt_pairs":0,
             "capture_generation_proof":"one-slot immutable READY + actual WGC marker/QPC + exact owner/provider session binding",
             "journal_policy":"Durable accepted-ACK files are diagnostic without a verified complete final manifest; incomplete runs are not training data"}
+    if shard_assignment is not None:
+        from .passive_scene_wgc_shard import DOMAIN as SHARD_DOMAIN,SCHEMA_VERSION as SHARD_SCHEMA,check_assignment
+        check_assignment(shard_assignment,run_id,helper_sha256)
+        result.update(schema_version=SHARD_SCHEMA,domain=SHARD_DOMAIN,diagnostic_only=False,training_admissible=False,shard_assignment=shard_assignment.json())
+    return result
 
 
 def _validate_diagnostic(specs:tuple[SceneSpec,...],diagnostic:dict|None)->None:
@@ -67,9 +74,19 @@ def _validate_stage_context(helper_sha256:str,stage_context:dict|None)->None:
     if stage_context!=expected or not is_hash(expected['source_plan_sha256']):raise ValueError('Malformed P0 stage instrumentation context')
 
 
-def prepare_output(output: Path,run_id: str,helper_sha256: str,specs: tuple[SceneSpec,...],diagnostic:dict|None=None,stage_context:dict|None=None,pulse_context:dict|None=None) -> None:
+def _validate_acquisition(run_id:str,helper_sha256:str,specs:tuple[SceneSpec,...],diagnostic:dict|None,
+                          stage_context:dict|None,pulse_context:dict|None,assignment:ShardAssignment|None):
+    if assignment is None:return
+    from .passive_scene_wgc_shard import check_assignment
+    check_assignment(assignment,run_id,helper_sha256,specs)
+    if diagnostic is not None or stage_context is None or pulse_context is None:
+        raise ValueError('Acquisition cannot relabel a diagnostic or omit reviewed P2 instrumentation')
+
+
+def prepare_output(output: Path,run_id: str,helper_sha256: str,specs: tuple[SceneSpec,...],diagnostic:dict|None=None,stage_context:dict|None=None,pulse_context:dict|None=None,shard_assignment:ShardAssignment|None=None) -> None:
     if not 1<=len(specs)<=MAX_NATIVE_FRAMES:raise ValueError('WGC prototype frame cap')
-    ctx=context(run_id,helper_sha256);_validate_diagnostic(specs,diagnostic);_validate_stage_context(helper_sha256,stage_context)
+    ctx=context(run_id,helper_sha256,shard_assignment);_validate_diagnostic(specs,diagnostic);_validate_stage_context(helper_sha256,stage_context)
+    _validate_acquisition(run_id,helper_sha256,specs,diagnostic,stage_context,pulse_context,shard_assignment)
     if pulse_context is not None:
         from .passive_scene_wgc_pulse import validate_context
         validate_context(stage_context,pulse_context)
@@ -102,6 +119,7 @@ class WgcProof:
 @dataclass(frozen=True)
 class WgcCaptureAck(CaptureAck):
     wgc: WgcProof
+    shard_assignment:ShardAssignment|None=None
 
 
 def _finite(x: object) -> bool:return type(x) in (float,int) and math.isfinite(x)
@@ -145,12 +163,18 @@ class WgcWriterSession:
     """Single worker-side arming, capture and persistence; never accessed by Tk."""
     def __init__(self,provider: Any,output: Path,run_id: str,helper_hash: str,
                  require_live: Callable[[],None],stopped: threading.Event,
-                 status: Callable[[str,int,str|dict],None],now: Callable[[],float]=time.perf_counter,*,pulse_attestor:Callable[[ReadyScene,WgcProof,np.ndarray],dict]|None=None):
+                 status: Callable[[str,int,str|dict],None],now: Callable[[],float]=time.perf_counter,*,pulse_attestor:Callable[[ReadyScene,WgcProof,np.ndarray],dict]|None=None,shard_assignment:ShardAssignment|None=None,shard_specs:tuple[SceneSpec,...]|None=None):
         self.provider,self.output,self.run_id,self.helper_hash=provider,output,run_id,helper_hash
         self.require_live,self.stopped,self.status,self.now=require_live,stopped,status,now
         self.armed=False;self.closed=False;self.poisoned=False;self.last_generation=0;self.last_qpc=-1
         self.session_id=None;self.owner=None;self.pulse_attestor=pulse_attestor
-        context(run_id,helper_hash)
+        self.shard_assignment,self.shard_specs=shard_assignment,shard_specs
+        context(run_id,helper_hash,shard_assignment)
+        if shard_assignment is not None:
+            from .passive_scene_wgc_shard import check_assignment
+            if shard_specs is None or pulse_attestor is None:raise ValueError('Acquisition writer requires frozen specs and P2 pulse attestation')
+            check_assignment(shard_assignment,run_id,helper_hash,shard_specs)
+        elif shard_specs is not None:raise ValueError('Unassigned acquisition writer specs')
 
     def arm(self):
         if self.armed or self.closed or self.stopped.is_set():raise RuntimeError('Invalid WGC writer arming')
@@ -173,6 +197,8 @@ class WgcWriterSession:
     def _persist(self,ready: ReadyScene) -> WgcCaptureAck:
         if not self.armed or self.closed or ready.generation!=self.last_generation+1 or ready.generation>MAX_NATIVE_FRAMES:
             raise ValueError('WGC writer requires strict next READY generation')
+        if self.shard_specs is not None and (ready.generation>len(self.shard_specs) or ready.spec!=self.shard_specs[ready.generation-1]):
+            raise ValueError('Acquisition READY differs from preregistered scene/fold')
         if scene_digest(ready.spec,ready.oracle)!=ready.scene_digest or witness_hex(ready.generation,ready.scene_digest)!=ready.witness_hex:
             raise ValueError('Malformed WGC READY')
         self.check(ready)
@@ -185,10 +211,11 @@ class WgcWriterSession:
                 or (self.owner is not None and proof.owner!=self.owner)):
             raise ValueError('WGC replayed/out-of-order frame or changed owner/session')
         pulse_observation=None if self.pulse_attestor is None else self.pulse_attestor(ready,proof,hdr)
+        if self.shard_assignment is not None and not isinstance(pulse_observation,dict):raise ValueError('Acquisition missing actual P2 header attestation')
         self.session_id,self.owner=proof.session_id,proof.owner
         start,end=proof.qpc_capture_start_100ns/QPC_TICKS_PER_SECOND,proof.qpc_capture_end_100ns/QPC_TICKS_PER_SECOND
         rgb_hash=sha256(rgb.tobytes()).hexdigest();path=self.output/frame_ref(ready.generation);tmp=path.with_suffix('.candidate.tmp')
-        meta={**context(self.run_id,self.helper_hash),"generation":ready.generation,"spec":asdict(ready.spec),"oracle":asdict(ready.oracle),
+        meta={**context(self.run_id,self.helper_hash,self.shard_assignment),"generation":ready.generation,"spec":asdict(ready.spec),"oracle":asdict(ready.oracle),
               "scene_digest":ready.scene_digest,"witness_hex":ready.witness_hex,"rgb_sha256":rgb_hash,
               "capture_start":start,"capture_end":end,"ready_at":ready.published_at,"deadline":ready.deadline,"wgc":asdict(proof)}
         if pulse_observation is not None:meta['header_pulse_observation']=pulse_observation
@@ -203,7 +230,7 @@ class WgcWriterSession:
         self.last_qpc,self.last_generation=proof.qpc_frame_100ns,ready.generation
         self.status('candidate_persisted',ready.generation,'')
         return WgcCaptureAck(ready.generation,ready.scene_digest,ready.witness_hex,frame_ref(ready.generation),rgb_hash,file_hash,
-                             start,end,persisted,ready.generation,ready.generation,proof)
+                             start,end,persisted,ready.generation,ready.generation,proof,self.shard_assignment)
 
     def close(self):
         if self.closed:return
@@ -253,11 +280,17 @@ def accepted_record(item: AcceptedScene) -> dict:
         raise ValueError('Cannot journal non-WGC/mismatched accepted receipt')
     if not (r.published_at<=a.capture_start<a.capture_end<=a.wgc.received_at<=a.persisted_at<=item.accepted_at<r.deadline):
         raise ValueError('Invalid accepted WGC chronology')
-    return {"generation":r.generation,"spec":asdict(r.spec),"oracle":asdict(r.oracle),"scene_digest":r.scene_digest,
+    record={"generation":r.generation,"spec":asdict(r.spec),"oracle":asdict(r.oracle),"scene_digest":r.scene_digest,
             "witness_hex":a.witness_hex,"frame_ref":a.frame_ref,"rgb_sha256":a.rgb_sha256,"file_sha256":a.file_sha256,
             "capture_start":a.capture_start,"capture_end":a.capture_end,"persisted_at":a.persisted_at,
             "before_generation":a.before_generation,"after_generation":a.after_generation,"ready_at":r.published_at,
             "deadline":r.deadline,"accepted_at":item.accepted_at,"wgc":asdict(a.wgc)}
+    if a.shard_assignment is not None:
+        from .passive_scene_wgc_shard import check_assignment
+        check_assignment(a.shard_assignment,a.wgc.run_id,a.wgc.helper_sha256)
+        if r.spec.split!=a.shard_assignment.whole_run_fold:raise ValueError('Accepted acquisition ACK crossed fold')
+        record['shard_assignment']=a.shard_assignment.json();record['training_admissible']=False
+    return record
 
 
 class AckJournal:
@@ -267,8 +300,14 @@ class AckJournal:
     ACK or a file on disk is never sufficient. The final manifest + independent
     audit remains authority; no partial run promotion.
     """
-    def __init__(self,output: Path,run_id: str,helper_hash: str):
-        self.output,self.ctx=output,context(run_id,helper_hash);self._lock=threading.Lock();self._rows=[]
+    def __init__(self,output: Path,run_id: str,helper_hash: str,shard_assignment:ShardAssignment|None=None,shard_specs:tuple[SceneSpec,...]|None=None):
+        self.output,self.ctx=output,context(run_id,helper_hash,shard_assignment);self._lock=threading.Lock();self._rows=[]
+        self.shard_assignment,self.shard_specs=shard_assignment,shard_specs
+        if shard_assignment is not None:
+            from .passive_scene_wgc_shard import check_assignment
+            if shard_specs is None:raise ValueError('Acquisition journal requires frozen specs')
+            check_assignment(shard_assignment,run_id,helper_hash,shard_specs)
+        elif shard_specs is not None:raise ValueError('Unassigned acquisition journal specs')
 
     def flush(self,accepted: tuple[AcceptedScene,...]) -> None:
         with self._lock:
@@ -278,6 +317,9 @@ class AckJournal:
                 record=accepted_record(item)
                 if record['generation']!=i+1 or record['wgc']['run_id']!=self.ctx['run_id'] or record['wgc']['helper_sha256']!=self.ctx['helper_sha256']:
                     raise ValueError('Nonconsecutive/foreign WGC journal record')
+                if record.get('shard_assignment')!=self.ctx.get('shard_assignment') or (
+                    self.shard_specs is not None and (i>=len(self.shard_specs) or item.ready.spec!=self.shard_specs[i])):
+                    raise ValueError('Cannot mix/relabel acquired and diagnostic ACK records')
                 if i<len(self._rows):
                     expected={k:v for k,v in self._rows[i].items() if k not in ('ack_journal_ref','ack_journal_sha256')}
                     if expected!=record:raise ValueError('Accepted WGC record mutated')
@@ -291,8 +333,11 @@ class AckJournal:
 
 
 def write_result(output: Path,run_id: str,helper_hash: str,specs: tuple[SceneSpec,...],result: CollectionResult,
-                 journal: AckJournal,worker_still_live: bool=False,diagnostic_failed: bool=False,diagnostic:dict|None=None,stage_context:dict|None=None,pulse_context:dict|None=None,pulse_count:int=0) -> dict:
+                 journal: AckJournal,worker_still_live: bool=False,diagnostic_failed: bool=False,diagnostic:dict|None=None,stage_context:dict|None=None,pulse_context:dict|None=None,pulse_count:int=0,shard_assignment:ShardAssignment|None=None) -> dict:
     _validate_diagnostic(specs,diagnostic);_validate_stage_context(helper_hash,stage_context)
+    _validate_acquisition(run_id,helper_hash,specs,diagnostic,stage_context,pulse_context,shard_assignment)
+    if journal.ctx!=context(run_id,helper_hash,shard_assignment) or journal.shard_assignment!=shard_assignment or (
+        shard_assignment is not None and journal.shard_specs!=specs):raise ValueError('Final acquisition journal identity mismatch')
     stage_summary=None
     if stage_context is not None:
         try:
@@ -305,6 +350,14 @@ def write_result(output: Path,run_id: str,helper_hash: str,specs: tuple[SceneSpe
                     or sr.get('record_count')!=len(trace_bytes.splitlines()) or (sessions and sessions!={sr.get('session_id')})
                     or not sr.get('drained') or sr.get('overflow') or sr.get('error') or (result.complete and not sr.get('complete'))):
                 raise ValueError('P0 stage trace absent/incomplete integrity')
+            if shard_assignment is not None and result.complete:
+                terminal=sr.get('terminal_generations')
+                if (sr.get('generation_count')!=len(specs) or not isinstance(terminal,list) or
+                    len(terminal)!=len(specs) or any(not isinstance(t,dict) or set(t)!= {'generation','stage','sequence'} or
+                    t['generation']!=i or t['stage']!='emit_frame' or type(t['sequence']) is not int for i,t in enumerate(terminal,1)) or
+                    not 0<terminal[0]['sequence'] or terminal[-1]['sequence']!=sr['record_count'] or
+                    any(b['sequence']<=a['sequence'] for a,b in zip(terminal,terminal[1:]))):
+                    raise ValueError('Acquisition complete stage manifest lacks exact terminal emit sequence')
             stage_summary={"manifest_sha256":sha256(stage_manifest.read_bytes()).hexdigest(),"record_count":sr['record_count'],"complete":sr['complete']}
         except Exception:
             diagnostic_failed=True;stage_summary={"manifest_sha256":None,"record_count":None,"complete":False}
@@ -324,7 +377,7 @@ def write_result(output: Path,run_id: str,helper_hash: str,specs: tuple[SceneSpe
     complete=bool(result.complete and valid)
     if not complete:reason='; '.join(x for x in (reason,error,'WGC worker still live' if worker_still_live else '',
                     'WGC diagnostics failed' if diagnostic_failed else '', 'Incomplete durable accepted record set' if len(rows)!=len(specs) else '') if x)
-    data={**context(run_id,helper_hash),"planned_count":len(specs),"complete":complete,"training_admissible":False,"training_admissibility":"Requires separate independent audit and sufficient qualified coverage",
+    data={**context(run_id,helper_hash,shard_assignment),"planned_count":len(specs),"complete":complete,"training_admissible":False,"training_admissibility":"Requires separate independent audit and sufficient qualified coverage",
           "abort_reason":reason,"accepted_frames":rows,"accepted_count":len(rows),"ack_journal_count":len(rows),
           "train_frames":sum(r['spec']['split']=='train' for r in rows),"val_frames":sum(r['spec']['split']=='val' for r in rows),
           "worker_still_live_at_shutdown":bool(worker_still_live),"diagnostic_failed":bool(diagnostic_failed),

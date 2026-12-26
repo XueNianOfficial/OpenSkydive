@@ -1,7 +1,7 @@
 """CPU-only P2 event-triggered pulse proof; no Tk creation/native UI/device."""
 from dataclasses import asdict,replace
 from hashlib import sha256
-import itertools,json,math,threading
+import itertools,json,math,threading,subprocess
 from types import SimpleNamespace
 import numpy as np
 import pytest
@@ -336,13 +336,19 @@ def test_frozen_p2_same_exact16_source_and_no_implicit_opt_in():
     p=json.loads(P2_PLAN.read_text(encoding='utf-8'))
     assert sha256(P2_PLAN.read_bytes()).hexdigest()==P2_SHA
     assert p['selected_specs']==old['selected_specs'] and p['scene_list_sha256']==old['scene_list_sha256']
-    assert all(sha256((ROOT/source).read_bytes()).hexdigest()==digest for source,digest in p['source_sha256'].items())
+    # P2 plan was actually executed at the immutable pre-acquisition source
+    # checkpoint. New separate acquisition adapter edits are not valid old pins.
+    historical_edits={'openskydive/duplex/passive_scene_wgc.py','openskydive/duplex/passive_scene_wgc_tk.py'}
+    for source,digest in p['source_sha256'].items():
+        data=subprocess.check_output(['git','show','ab10c23:'+source],cwd=ROOT) if source in historical_edits else (ROOT/source).read_bytes()
+        assert sha256(data).hexdigest()==digest
     assert p['helper_pins']==old['helper_pins'] and p['stage_helper_sha256']==HELPER_SHA256
     assert p['max_seconds']==14 and p['parent_ready_timeout_seconds']==3 and p['response_reserve_100ns']==RESERVE_TICKS
     s,_=select_wgc_capture_plan(10,6,balanced_pilot=True,train_seed_base=83000,val_seed_base=129000)
     st=stage_plan_context(s,HELPER_SHA256,P2_PLAN,P2_SHA,True)
-    ctx=pulse_plan_context(st,P2_PLAN,True)
-    assert ctx['diagnostic_only'] and not ctx['training_admissible']
+    # Old diagnostic plan is historical; current source changed under the
+    # new acquisition adapter, so old plan must now fail source pin checking.
+    with pytest.raises(ValueError,match='source pin mismatch'):pulse_plan_context(st,P2_PLAN,True)
     with pytest.raises(ValueError):pulse_plan_context(st,P2_PLAN,False)
 
 
@@ -350,17 +356,24 @@ def test_frozen_p2_same_exact16_source_and_no_implicit_opt_in():
 def test_supervisor_explicit_p2_flag_propagates_only_to_fake_child(tmp_path,monkeypatch):
     import openskydive.duplex.passive_scene_wgc_tk as route
     monkeypatch.setattr(route,'OUT',tmp_path)
+    monkeypatch.setattr(route,'ROOT',tmp_path)
+    research=tmp_path/'research';research.mkdir()
+    # Spawn-free hypothetical current diagnostic plan: exact live pins in a
+    # temporary fixture, not the historical actual plan or an executable run.
+    p=research/'fake_current_plan.json';d=json.loads(P2_PLAN.read_text(encoding='utf-8'))
+    d['source_sha256']={source:sha256((ROOT/source).read_bytes()).hexdigest() for source in SOURCE_FILES}
+    p.write_text(json.dumps(d,ensure_ascii=False),encoding='utf-8');pin=sha256(p.read_bytes()).hexdigest()
     monkeypatch.setattr(route,'verified_helper',lambda *args:tmp_path/'openskydive_wgc_owned.exe')
     calls=[]
     def fake_popen(args,**kwargs):
         calls.append((args,kwargs));return object()
     monkeypatch.setattr(route.subprocess,'Popen',fake_popen)
     monkeypatch.setattr(route,'wait_owned_child',lambda p,t:(0,False))
-    kwargs=dict(balanced_pilot=True,train_seed_base=83000,val_seed_base=129000,stage_p0=True,stage_plan=P2_PLAN,stage_plan_sha256=P2_SHA)
+    kwargs=dict(balanced_pilot=True,train_seed_base=83000,val_seed_base=129000,stage_p0=True,stage_plan=p,stage_plan_sha256=pin)
     with pytest.raises(ValueError):route.run_supervised_wgc(tmp_path/'rejected',10,6,14,tmp_path/'fake',HELPER_SHA256,**kwargs)
     assert not calls
     assert route.run_supervised_wgc(tmp_path/'fake-run',10,6,14,tmp_path/'fake',HELPER_SHA256,header_pulse_p2=True,**kwargs)==(0,False)
     args,options=calls[0]
     assert '--header-pulse-p2' in args and '--stage-p0' in args and '--balanced-pilot' in args
-    assert args[args.index('--stage-plan-sha256')+1]==P2_SHA and args[args.index('--helper-sha256')+1]==HELPER_SHA256
+    assert args[args.index('--stage-plan-sha256')+1]==pin and args[args.index('--helper-sha256')+1]==HELPER_SHA256
     assert options['env']['CUDA_VISIBLE_DEVICES']=='-1'

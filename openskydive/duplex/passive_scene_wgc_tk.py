@@ -21,7 +21,9 @@ import sysconfig
 import threading
 import time
 import uuid
-from typing import Any
+from typing import Any,TYPE_CHECKING
+if TYPE_CHECKING:
+    from .passive_scene_wgc_shard import AcquisitionContract
 
 from . import ARENA_H,ARENA_W,ARENA_X,ARENA_Y,OUT,ROOT
 from .passive_scene_runner import FULL_H,WITNESS_H,CollectionResult,PassiveController,SceneSpec,is_hash
@@ -105,21 +107,29 @@ def stage_plan_context(specs:tuple[SceneSpec,...],helper_sha256:str,plan_path:Pa
 
 
 def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,helper_sha256: str,*,
-                   max_seconds: float,hard_exit_on_stall: bool=False,diagnostic:dict|None=None,stage_context:dict|None=None,pulse_context:dict|None=None) -> dict:
+                   max_seconds: float,hard_exit_on_stall: bool=False,diagnostic:dict|None=None,stage_context:dict|None=None,pulse_context:dict|None=None,shard_contract:AcquisitionContract|None=None,expected_input_tick:int|None=None) -> dict:
     """Only the separately reviewed, dedicated CLI is permitted to call this live."""
     validate_wgc_duration(max_seconds,diagnostic is not None or stage_context is not None)
     validate_context(stage_context,pulse_context)
+    acquisition=shard_contract is not None;assignment=None
+    if acquisition:
+        from .passive_scene_wgc_shard import check_contract,check_reserved_log
+        check_contract(shard_contract,output,specs,helper_sha256,stage_context,pulse_context,max_seconds)
+        if diagnostic is not None or type(expected_input_tick) is not int or not hard_exit_on_stall:raise ValueError('Acquisition requires bounded dedicated worker, fixed parent input sentinel and no diagnostic replay')
+        check_reserved_log(shard_contract)
+        assignment=shard_contract.assignment
+    elif expected_input_tick is not None:raise ValueError('Unexpected acquisition parent input sentinel')
     if (os.name!='nt' or not 1<=len(specs)<=MAX_NATIVE_FRAMES
-            or output.resolve().parent!=OUT.resolve() or output.exists()):
+            or (not acquisition and output.resolve().parent!=OUT.resolve()) or output.exists()):
         raise ValueError('WGC run requires fresh scoped output and bounded Windows frame/time limit')
     helper=verified_helper(helper_path,helper_sha256)
     from .native_guard import (OwnedDesktopGuard,SafetyViolationError,external_held_input,root_of,
                                session_input_idle_ms,session_last_input_tick,window_identity,window_rect)
     from .win32_driver import enable_dpi_awareness
     tick=session_last_input_tick()
-    if session_input_idle_ms()<5000 or external_held_input() or session_last_input_tick()!=tick:
+    if session_input_idle_ms()<(60000 if acquisition else 5000) or external_held_input() or session_last_input_tick()!=tick or (acquisition and tick!=expected_input_tick):
         raise SafetyViolationError('Passive WGC requires untouched input and idle preflight')
-    run_id=uuid.uuid4().hex
+    run_id=uuid.uuid4().hex if assignment is None else assignment.run_id
     stop,armed,worker_failed,diagnostic_failed,abort_requested,logger_done,watchdog_done=[threading.Event() for _ in range(7)]
     ready_q: queue.Queue=queue.Queue(maxsize=1);ack_q: queue.Queue=queue.Queue(maxsize=1)
     status_q: queue.Queue=queue.Queue(maxsize=512)
@@ -194,7 +204,8 @@ def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,he
     wt=threading.Thread(target=watchdog,daemon=True,name='wgc-passive-watchdog');lt=threading.Thread(target=sideband,daemon=True,name='wgc-passive-sideband')
     wt.start();logger_started=False
     try:
-        prepare_output(output,run_id,helper_sha256,specs,diagnostic,stage_context,pulse_context);journal=AckJournal(output,run_id,helper_sha256);mark()
+        if acquisition:check_reserved_log(shard_contract)
+        prepare_output(output,run_id,helper_sha256,specs,diagnostic,stage_context,pulse_context,assignment);journal=AckJournal(output,run_id,helper_sha256,assignment,specs if acquisition else None);mark()
         lt.start();logger_started=True
         enable_dpi_awareness()
         import tkinter as tk
@@ -251,7 +262,7 @@ def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,he
                 def verify_pulse(ready,proof,header):
                     if pulse_pump is None:raise RuntimeError('P2 pulse attestor not initialized')
                     return attest_pulse(ready,proof,header,tuple(pulse_pump.records))
-                session=WgcWriterSession(provider,output,run_id,helper_sha256,live_writer,stop,status,pulse_attestor=None if pulse_inbox is None else verify_pulse)
+                session=WgcWriterSession(provider,output,run_id,helper_sha256,live_writer,stop,status,pulse_attestor=None if pulse_inbox is None else verify_pulse,shard_assignment=assignment,shard_specs=specs if acquisition else None)
                 worker=threading.Thread(target=writer_worker,args=(session,ready_q,ack_q,armed,worker_failed),daemon=True,name='wgc-passive-capture-worker')
                 controller=PassiveController(specs,schedule,time.perf_counter,renderer,ready_q.put_nowait,take_ack,passive_live,finish,
                                              settle_ms=50,poll_ms=10,render_timeout_s=3,capture_timeout_s=3)
@@ -298,7 +309,7 @@ def run_wgc_native(output: Path,specs: tuple[SceneSpec,...],helper_path: Path,he
         if journal is None:raise RuntimeError('WGC output preparation failed; no final record')
         assert result is not None
         return write_result(output,run_id,helper_sha256,specs,result,journal,
-                            bool(worker and worker.is_alive()),diagnostic_failed.is_set() or worker_failed.is_set(),diagnostic,stage_context,pulse_context,0 if pulse_pump is None else len(pulse_pump.records))
+                            bool(worker and worker.is_alive()),diagnostic_failed.is_set() or worker_failed.is_set(),diagnostic,stage_context,pulse_context,0 if pulse_pump is None else len(pulse_pump.records),assignment)
     finally:
         watchdog_done.set();wt.join(timeout=.3)
 

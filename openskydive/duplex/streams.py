@@ -619,6 +619,8 @@ class _PriorityFeedEOF(EOFError):
 class DuplexEyes:
     """Adaptive frame-delta gated & LLM-paced continuous vision producer."""
 
+    priority_targets = frozenset(APP_TO_TARGET.values())
+
     def __init__(
         self,
         feed: Any,
@@ -733,7 +735,7 @@ class DuplexEyes:
             return
         if type(epoch) is not int or epoch < 1:
             raise ValueError("priority target requires a positive request epoch")
-        if target is not None and target not in APP_TO_TARGET.values():
+        if target is not None and target not in self.priority_targets:
             raise ValueError("priority target must be a registered app icon")
         if epoch < self._priority_epoch:
             return
@@ -1315,7 +1317,8 @@ class LanguageStream:
         self.eyes = eyes
         self._lock = asyncio.Lock()
 
-    async def _await_qwen(self, req: Any, fn: Callable, *args: Any) -> Any:
+    @staticmethod
+    async def await_decode(req: Any, fn: Callable, *args: Any) -> Any:
         """Hold the model lock until the decode thread exits.
 
         Cancellation requests cooperative stop but does not release the shared
@@ -1372,7 +1375,7 @@ class LanguageStream:
                     paced = True
                 record["inference_start"] = now()
                 try:
-                    route, raw, tokens = await self._await_qwen(
+                    route, raw, tokens = await self.await_decode(
                         req,
                         request_navigation_replan,
                         self.qwen,
@@ -1419,7 +1422,7 @@ class LanguageStream:
                     if self.eyes is not None:
                         self.eyes.set_llm_active(True)
                     try:
-                        result = await self._await_qwen(
+                        result = await self.await_decode(
                             req, decode_complete_v3, self.qwen, text, req.cancel.is_set
                         )
                         req.raw = result.raw
@@ -1530,7 +1533,7 @@ class LanguageStream:
                 if self.eyes is not None:
                     self.eyes.set_llm_active(True)
                 try:
-                    raw, n_tok = await self._await_qwen(
+                    raw, n_tok = await self.await_decode(
                         req,
                         stream_qwen_plan,
                         self.qwen,

@@ -1,0 +1,209 @@
+"""Adapt only vision scheduling. Relay retains its prompts, actions and verifier."""
+
+import asyncio
+
+from ..duplex.streams import DuplexEyes, LanguageStream, Mode
+from ..relay import APPS
+from ..relay.runtime import MODES, Pipeline
+from ..relay.streams import Eyes, plan
+from .record import Passive, RecordedQwen, RecordedVision
+
+ARMS = ("serial", "parallel", "paced", "priority")
+
+
+class Instrumented:
+    """The same per-observation accounting for the original and paced producers."""
+
+    def __init__(self, *args, journal, **kwargs):
+        self.journal = journal
+        self.version = 0
+        self.goal = None
+        self.busy = False
+        super().__init__(*args, **kwargs)
+
+    def demand(self, version, goal):
+        if version < self.version:
+            return
+        self.version, self.goal = version, goal
+        if isinstance(self, DuplexEyes):
+            self.set_priority_target(version, goal)
+        self.journal.demands.append([self.journal.at(), version, goal])
+
+    def active(self, value):
+        self.busy = value
+        if isinstance(self, DuplexEyes):
+            self.set_llm_active(value)
+
+    def mark(self, act, key):
+        if isinstance(self, DuplexEyes):
+            if key == "issue":
+                self.notify_action_dispatched()
+            else:
+                self.request_fresh(act[key])
+        self.journal.boundaries.append(
+            {
+                "version": act["version"],
+                "phase": key,
+                "at": self.journal.at(act[key]),
+                "generation": getattr(self, "_fresh_generation", 0),
+            }
+        )
+
+    async def encode(self, frame, *args, **kwargs):
+        j = self.journal
+        entry = j.at()
+        if isinstance(self, Eyes) and not self.continuous:
+            j.frames.append(frame)
+        roi = getattr(self, "priority_roi_encodes", 0)
+        watchdog = getattr(self, "priority_watchdog_encodes", 0)
+        busy, version, goal = self.busy, self.version, self.goal
+        obs = await super().encode(frame, *args, **kwargs)
+        reason = "normal"
+        if getattr(obs, "cached", False):
+            reason = "cache"
+        elif getattr(self, "priority_roi_encodes", 0) > roi:
+            reason = "target_roi"
+        elif getattr(self, "priority_watchdog_encodes", 0) > watchdog:
+            reason = "watchdog"
+        row = {
+            "entry": entry,
+            "entry_seq": frame.seq,
+            "version_at_entry": version,
+            "goal_at_entry": goal,
+            "busy_at_entry": busy,
+            "seq": obs.frame.seq,
+            "source": getattr(obs, "source_seq", obs.frame.seq),
+            "source_start": j.at(getattr(obs, "source_start", obs.frame.start)),
+            "generation": getattr(obs, "generation", 0),
+            "start": j.at(obs.start),
+            "end": j.at(obs.end),
+            "reason": reason,
+            "delta_l1": getattr(obs, "delta_l1", None),
+        }
+        if reason != "cache":
+            row.update(scores=obs.view.scores.tolist(), cells=obs.view.cells.tolist())
+        j.readings.append(row)
+        return obs
+
+    async def get(self, after, seq=0):
+        j = self.journal
+        start = j.at()
+        async with asyncio.timeout(5):
+            while True:
+                obs = await super().get(after, seq)
+                source = getattr(obs, "source_seq", obs.frame.seq)
+                raw_start = getattr(obs, "source_start", obs.frame.start)
+                generation = getattr(self, "_fresh_generation", 0)
+                boundary = max(after, getattr(self, "_fresh_after", 0))
+                read = {
+                    "start": start,
+                    "end": j.at(),
+                    "after": j.at(after),
+                    "boundary": j.at(boundary),
+                    "min_seq": seq,
+                    "seq": obs.frame.seq,
+                    "source": source,
+                    "generation": generation,
+                }
+                if isinstance(self, DuplexEyes):
+                    self.feed.check()
+                    # A second WAIT check needs new evidence even when the
+                    # underlying pixels did not change. A new JPEG alone is insufficient.
+                    if source <= seq:
+                        j.rejects.append(read)
+                        self.request_fresh(after)
+                        continue
+                if not (
+                    seq < source <= obs.frame.seq
+                    and boundary <= raw_start <= obs.frame.start
+                    and getattr(obs, "generation", 0) == generation
+                ):
+                    raise RuntimeError(f"stale observation blocked: {read}")
+                j.reads.append(read)
+                return obs
+
+
+class ControlEyes(Instrumented, Eyes):
+    """Relay's original on-demand or continuous producer."""
+
+
+class ScheduledEyes(Instrumented, DuplexEyes):
+    priority_targets = frozenset(APPS)
+
+
+def components(name, source, vision, journal):
+    wrapped = RecordedVision(vision, journal)
+    if name in ("serial", "parallel"):
+        mode = MODES[name]
+        return mode, ControlEyes(source, wrapped, mode.continuous, journal=journal)
+    if name not in ("paced", "priority"):
+        raise ValueError(f"unknown arm {name}")
+    schedule = Mode(
+        priority_vision=name == "priority", use_fast_planner=False, lookahead=False
+    )
+    return MODES["parallel"], ScheduledEyes(
+        Passive(source), wrapped, schedule, journal=journal
+    )
+
+
+class MeasuredPipeline(Pipeline):
+    def submit(self, text):
+        request = super().submit(text)
+        if request.version == 1:
+            self.eyes.journal.origin = request.start
+        self.eyes.demand(request.version, None)
+        return request
+
+    async def decode(self, req, command, send):
+        j = self.eyes.journal
+        model = RecordedQwen(self.qwen, j, req.version)
+
+        def publish(code):
+            model.row["published"].append([j.at(), code])
+            send(code)
+
+        self.eyes.active(True)
+        try:
+            args = (model, command, self.mode.streaming, publish, req.cancel.is_set)
+            if isinstance(self.eyes, DuplexEyes):
+                return await LanguageStream.await_decode(req, plan, *args)
+            return await asyncio.to_thread(plan, *args)
+        finally:
+            self.eyes.active(False)
+
+    async def operate(self, req, goal, note=None):
+        self.eyes.demand(req.version, goal)
+        try:
+            await super().operate(req, goal, note)
+        finally:
+            self.eyes.demand(req.version, None)
+
+    async def deliver(self, act, valid, preview):
+        async def draft():
+            await preview()
+            act["draft_seq"] = self.eyes.journal.reads[-1]["seq"]
+
+        self.eyes.mark(act, "issue")
+        await super().deliver(act, valid, draft)
+        self.eyes.mark(act, "sent")
+
+
+async def submit_case(pipe, case):
+    """Same two interruption points as relay.evaluate.trial."""
+    original = pipe.submit(case.prompt)
+    if case.early:
+        await asyncio.sleep(0.03)
+        pipe.submit(case.revision)
+    elif case.revision:
+        waits = [
+            asyncio.create_task(e.wait()) for e in (original.first_open, original.done)
+        ]
+        try:
+            await asyncio.wait(waits, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            for task in waits:
+                task.cancel()
+            await asyncio.gather(*waits, return_exceptions=True)
+        if original.first_open.is_set():
+            pipe.submit(case.revision)
+    await pipe.finish()

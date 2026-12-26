@@ -1,0 +1,303 @@
+{
+  "source": "fixed01",
+  "suite": "fixed",
+  "warmup": {
+    "vision_load_ms": 145.667,
+    "qwen_load_ms": 15118.666,
+    "cold_generate_ms": 2989.797,
+    "raw": [
+      "相机|主页"
+    ],
+    "edge": "159.0.4402.78",
+    "trials": [
+      [
+        "serial",
+        true,
+        908.518
+      ],
+      [
+        "parallel",
+        true,
+        690.506
+      ],
+      [
+        "paced",
+        true,
+        607.806
+      ],
+      [
+        "priority",
+        true,
+        686.031
+      ]
+    ]
+  },
+  "arms": {
+    "serial": {
+      "trials": 112,
+      "first_action": {
+        "n": 112,
+        "p50_p95": [
+          319.837,
+          677.301
+        ],
+        "under_30_ms": 0
+      },
+      "first_action_source_age": {
+        "n": 112,
+        "p50_p95": [
+          15.941,
+          23.258
+        ],
+        "under_30_ms": 112
+      },
+      "all_actions_source_age": {
+        "n": 484,
+        "p50_p95": [
+          17.899,
+          23.919
+        ],
+        "under_30_ms": 483
+      },
+      "all_actions_frame_age": {
+        "n": 484,
+        "p50_p95": [
+          17.899,
+          23.919
+        ],
+        "under_30_ms": 483
+      },
+      "first_source_over_100_ms": 0,
+      "identical_rgb_cache_hits": 0,
+      "different_rgb_cache_hits": 0,
+      "early_revision_actual_ms": [
+        31.0336,
+        38.0888,
+        39.0266,
+        33.7771,
+        34.7358,
+        31.823,
+        38.1452,
+        41.2002
+      ],
+      "early_revision_p50_p95": [
+        36.412,
+        40.439
+      ],
+      "peak_alloc_mib": 9828.715,
+      "whole_board_samples_in_task": 380,
+      "whole_board_util_p50_p95": [
+        17.0,
+        41.0
+      ],
+      "whole_board_free_min_mib": 15730.0,
+      "whole_board_temperature_max_c": 57.28
+    },
+    "parallel": {
+      "trials": 112,
+      "first_action": {
+        "n": 112,
+        "p50_p95": [
+          157.713,
+          357.132
+        ],
+        "under_30_ms": 0
+      },
+      "first_action_source_age": {
+        "n": 112,
+        "p50_p95": [
+          27.6,
+          40.505
+        ],
+        "under_30_ms": 71
+      },
+      "all_actions_source_age": {
+        "n": 484,
+        "p50_p95": [
+          21.55,
+          36.543
+        ],
+        "under_30_ms": 403
+      },
+      "all_actions_frame_age": {
+        "n": 484,
+        "p50_p95": [
+          21.55,
+          36.543
+        ],
+        "under_30_ms": 403
+      },
+      "first_source_over_100_ms": 0,
+      "identical_rgb_cache_hits": 0,
+      "different_rgb_cache_hits": 0,
+      "early_revision_actual_ms": [
+        13.7797,
+        22.4051,
+        16.6344,
+        12.5656,
+        16.3162,
+        10.1782,
+        15.2642,
+        0.2195
+      ],
+      "early_revision_p50_p95": [
+        14.522,
+        20.385
+      ],
+      "peak_alloc_mib": 9835.685,
+      "whole_board_samples_in_task": 330,
+      "whole_board_util_p50_p95": [
+        19.0,
+        39.0
+      ],
+      "whole_board_free_min_mib": 15701.0,
+      "whole_board_temperature_max_c": 57.08
+    },
+    "paced": {
+      "trials": 112,
+      "first_action": {
+        "n": 112,
+        "p50_p95": [
+          161.454,
+          341.12
+        ],
+        "under_30_ms": 0
+      },
+      "first_action_source_age": {
+        "n": 112,
+        "p50_p95": [
+          161.424,
+          341.071
+        ],
+        "under_30_ms": 0
+      },
+      "all_actions_source_age": {
+        "n": 484,
+        "p50_p95": [
+          22.209,
+          274.646
+        ],
+        "under_30_ms": 289
+      },
+      "all_actions_frame_age": {
+        "n": 484,
+        "p50_p95": [
+          21.14,
+          32.242
+        ],
+        "under_30_ms": 428
+      },
+      "first_source_over_100_ms": 112,
+      "identical_rgb_cache_hits": 1803,
+      "different_rgb_cache_hits": 0,
+      "early_revision_actual_ms": [
+        14.4413,
+        16.8617,
+        15.843,
+        16.3662,
+        16.5451,
+        15.6769,
+        16.0683,
+        23.4457
+      ],
+      "early_revision_p50_p95": [
+        16.217,
+        21.141
+      ],
+      "peak_alloc_mib": 9828.715,
+      "whole_board_samples_in_task": 316,
+      "whole_board_util_p50_p95": [
+        17.0,
+        39.25
+      ],
+      "whole_board_free_min_mib": 15699.0,
+      "whole_board_temperature_max_c": 57.2
+    },
+    "priority": {
+      "trials": 112,
+      "first_action": {
+        "n": 112,
+        "p50_p95": [
+          166.197,
+          373.141
+        ],
+        "under_30_ms": 0
+      },
+      "first_action_source_age": {
+        "n": 112,
+        "p50_p95": [
+          166.177,
+          373.097
+        ],
+        "under_30_ms": 0
+      },
+      "all_actions_source_age": {
+        "n": 484,
+        "p50_p95": [
+          22.292,
+          281.078
+        ],
+        "under_30_ms": 285
+      },
+      "all_actions_frame_age": {
+        "n": 484,
+        "p50_p95": [
+          21.435,
+          33.525
+        ],
+        "under_30_ms": 423
+      },
+      "first_source_over_100_ms": 112,
+      "identical_rgb_cache_hits": 1824,
+      "different_rgb_cache_hits": 0,
+      "early_revision_actual_ms": [
+        17.406,
+        16.8024,
+        14.2482,
+        13.449,
+        21.6223,
+        11.9988,
+        11.7384,
+        13.9044
+      ],
+      "early_revision_p50_p95": [
+        14.076,
+        20.147
+      ],
+      "peak_alloc_mib": 9828.715,
+      "whole_board_samples_in_task": 320,
+      "whole_board_util_p50_p95": [
+        19.0,
+        41.0
+      ],
+      "whole_board_free_min_mib": 15711.0,
+      "whole_board_temperature_max_c": 57.31
+    }
+  },
+  "rounds": {
+    "1": {
+      "serial": 935.228,
+      "parallel": 862.921,
+      "paced": 793.177,
+      "priority": 826.354
+    },
+    "2": {
+      "serial": 574.743,
+      "parallel": 511.024,
+      "paced": 520.544,
+      "priority": 504.658
+    },
+    "3": {
+      "serial": 564.852,
+      "parallel": 474.292,
+      "paced": 465.918,
+      "priority": 476.15
+    },
+    "4": {
+      "serial": 575.956,
+      "parallel": 506.523,
+      "paced": 506.432,
+      "priority": 496.994
+    }
+  }
+}

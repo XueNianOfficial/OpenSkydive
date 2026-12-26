@@ -80,6 +80,15 @@ class Pipeline:
         if self.writer:
             await self.writer
 
+    async def decode(self, req, command, send):
+        return await asyncio.to_thread(
+            plan, self.qwen, command, self.mode.streaming, send, req.cancel.is_set
+        )
+
+    async def deliver(self, act, valid, preview):
+        await self.dispatch(act["kind"], act["input"], valid, preview)
+        self.boundary = act["sent"] = now()
+
     async def language(self, req, command, tokens):
         loop = asyncio.get_running_loop()
 
@@ -92,14 +101,7 @@ class Pipeline:
                 return
             start = now()
             try:
-                req.raw, req.tokens = await asyncio.to_thread(
-                    plan,
-                    self.qwen,
-                    command,
-                    self.mode.streaming,
-                    send,
-                    req.cancel.is_set,
-                )
+                req.raw, req.tokens = await self.decode(req, command, send)
             except ValueError as exc:
                 req.error = str(exc)
             finally:
@@ -196,10 +198,9 @@ class Pipeline:
                     self.images.append(before.frame.rgb)
                     act["draft_frame"] = len(self.images) - 1
 
-            await self.dispatch(
-                kind, value, lambda: not req.cancel.is_set() and not req.error, preview
+            await self.deliver(
+                act, lambda: not req.cancel.is_set() and not req.error, preview
             )
-            self.boundary = act["sent"] = now()
             seq = before.frame.seq
             while True:
                 if req.cancel.is_set() or req.error:

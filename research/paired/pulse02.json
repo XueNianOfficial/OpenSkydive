@@ -1,0 +1,2038 @@
+{
+  "archive_sha256": "fb13bc1a1f5b2ecc8fa691ad2756b7bac8beec11bec7894c23b62f8be5397fd9",
+  "summary": {
+    "paced-40": {
+      "trials": 6,
+      "changes": 48,
+      "detected": 20,
+      "misses": {
+        "not_encoded": 6,
+        "late": 22
+      },
+      "busy_changes": 48,
+      "busy_detected": 20,
+      "reader_calls": 60,
+      "detected_ms": [
+        36.094,
+        39.123
+      ],
+      "paced_waits": 42,
+      "priority_feed_wakes": 0,
+      "target_roi": 0,
+      "watchdog": 0,
+      "actual_window_ms": [
+        40.579,
+        40.941
+      ],
+      "pixel_ready": 26,
+      "crossing_only": 6,
+      "busy_visible": 26,
+      "strict_misses_excluding_crossing": {
+        "late": 22
+      }
+    },
+    "paced-75": {
+      "trials": 6,
+      "changes": 48,
+      "detected": 29,
+      "misses": {
+        "not_encoded": 19
+      },
+      "busy_changes": 48,
+      "busy_detected": 29,
+      "reader_calls": 60,
+      "detected_ms": [
+        28.695,
+        32.657
+      ],
+      "paced_waits": 0,
+      "priority_feed_wakes": 0,
+      "target_roi": 0,
+      "watchdog": 0,
+      "actual_window_ms": [
+        75.502,
+        75.98
+      ],
+      "pixel_ready": 48,
+      "crossing_only": 19,
+      "busy_visible": 48,
+      "strict_misses_excluding_crossing": {}
+    },
+    "priority-40": {
+      "trials": 6,
+      "changes": 48,
+      "detected": 29,
+      "misses": {
+        "not_encoded": 19
+      },
+      "busy_changes": 48,
+      "busy_detected": 29,
+      "reader_calls": 60,
+      "detected_ms": [
+        25.411,
+        31.383
+      ],
+      "paced_waits": 0,
+      "priority_feed_wakes": 0,
+      "target_roi": 48,
+      "watchdog": 6,
+      "actual_window_ms": [
+        40.546,
+        40.841
+      ],
+      "pixel_ready": 48,
+      "crossing_only": 19,
+      "busy_visible": 48,
+      "strict_misses_excluding_crossing": {}
+    },
+    "priority-75": {
+      "trials": 6,
+      "changes": 48,
+      "detected": 31,
+      "misses": {
+        "not_encoded": 17
+      },
+      "busy_changes": 48,
+      "busy_detected": 31,
+      "reader_calls": 60,
+      "detected_ms": [
+        24.887,
+        32.558
+      ],
+      "paced_waits": 0,
+      "priority_feed_wakes": 0,
+      "target_roi": 48,
+      "watchdog": 6,
+      "actual_window_ms": [
+        75.51,
+        75.88
+      ],
+      "pixel_ready": 48,
+      "crossing_only": 17,
+      "busy_visible": 48,
+      "strict_misses_excluding_crossing": {}
+    }
+  },
+  "events": [
+    {
+      "run": "p01-paced",
+      "index": 0,
+      "duration": 40.344,
+      "strict": 22,
+      "visible": 22,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p01-paced",
+      "index": 1,
+      "duration": 40.234,
+      "strict": 25,
+      "visible": 25,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p01-paced",
+      "index": 2,
+      "duration": 40.527,
+      "strict": null,
+      "visible": 27,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p01-paced",
+      "index": 3,
+      "duration": 40.367,
+      "strict": 30,
+      "visible": 30,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p01-paced",
+      "index": 4,
+      "duration": 40.575,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p01-paced",
+      "index": 5,
+      "duration": 40.747,
+      "strict": 35,
+      "visible": 35,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p01-paced",
+      "index": 6,
+      "duration": 40.435,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p01-paced",
+      "index": 7,
+      "duration": 40.399,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p02-priority",
+      "index": 0,
+      "duration": 40.166,
+      "strict": 21,
+      "visible": 21,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p02-priority",
+      "index": 1,
+      "duration": 40.352,
+      "strict": null,
+      "visible": 23,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p02-priority",
+      "index": 2,
+      "duration": 40.406,
+      "strict": 26,
+      "visible": 26,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p02-priority",
+      "index": 3,
+      "duration": 40.486,
+      "strict": 29,
+      "visible": 29,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p02-priority",
+      "index": 4,
+      "duration": 40.42,
+      "strict": null,
+      "visible": 31,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p02-priority",
+      "index": 5,
+      "duration": 41.014,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p02-priority",
+      "index": 6,
+      "duration": 40.66,
+      "strict": null,
+      "visible": 36,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p02-priority",
+      "index": 7,
+      "duration": 40.655,
+      "strict": null,
+      "visible": 39,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p03-priority",
+      "index": 0,
+      "duration": 40.247,
+      "strict": null,
+      "visible": 21,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p03-priority",
+      "index": 1,
+      "duration": 40.722,
+      "strict": 24,
+      "visible": 24,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p03-priority",
+      "index": 2,
+      "duration": 40.27,
+      "strict": 26,
+      "visible": 26,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p03-priority",
+      "index": 3,
+      "duration": 40.318,
+      "strict": null,
+      "visible": 28,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p03-priority",
+      "index": 4,
+      "duration": 40.53,
+      "strict": 31,
+      "visible": 31,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p03-priority",
+      "index": 5,
+      "duration": 40.369,
+      "strict": 33,
+      "visible": 33,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p03-priority",
+      "index": 6,
+      "duration": 40.328,
+      "strict": null,
+      "visible": 35,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p03-priority",
+      "index": 7,
+      "duration": 40.301,
+      "strict": 38,
+      "visible": 38,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p04-paced",
+      "index": 0,
+      "duration": 41.339,
+      "strict": 22,
+      "visible": 22,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p04-paced",
+      "index": 1,
+      "duration": 41.119,
+      "strict": 25,
+      "visible": 25,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p04-paced",
+      "index": 2,
+      "duration": 40.436,
+      "strict": null,
+      "visible": 27,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p04-paced",
+      "index": 3,
+      "duration": 40.694,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p04-paced",
+      "index": 4,
+      "duration": 40.587,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p04-paced",
+      "index": 5,
+      "duration": 40.565,
+      "strict": 35,
+      "visible": 35,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p04-paced",
+      "index": 6,
+      "duration": 40.384,
+      "strict": 38,
+      "visible": 38,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p04-paced",
+      "index": 7,
+      "duration": 40.69,
+      "strict": 41,
+      "visible": 41,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 0,
+      "duration": 75.647,
+      "strict": 21,
+      "visible": 21,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 1,
+      "duration": 75.49,
+      "strict": 26,
+      "visible": 26,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 2,
+      "duration": 75.237,
+      "strict": 31,
+      "visible": 31,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 3,
+      "duration": 75.604,
+      "strict": null,
+      "visible": 35,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p05-paced",
+      "index": 4,
+      "duration": 75.403,
+      "strict": 40,
+      "visible": 40,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 5,
+      "duration": 75.56,
+      "strict": null,
+      "visible": 44,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p05-paced",
+      "index": 6,
+      "duration": 75.688,
+      "strict": 49,
+      "visible": 49,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p05-paced",
+      "index": 7,
+      "duration": 75.457,
+      "strict": 53,
+      "visible": 53,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 0,
+      "duration": 75.255,
+      "strict": 24,
+      "visible": 24,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 1,
+      "duration": 75.441,
+      "strict": null,
+      "visible": 28,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p06-priority",
+      "index": 2,
+      "duration": 75.274,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 3,
+      "duration": 75.674,
+      "strict": 38,
+      "visible": 38,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 4,
+      "duration": 75.708,
+      "strict": 42,
+      "visible": 42,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 5,
+      "duration": 75.36,
+      "strict": 47,
+      "visible": 47,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 6,
+      "duration": 75.493,
+      "strict": 51,
+      "visible": 51,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p06-priority",
+      "index": 7,
+      "duration": 75.203,
+      "strict": null,
+      "visible": 55,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p07-priority",
+      "index": 0,
+      "duration": 75.526,
+      "strict": 22,
+      "visible": 22,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p07-priority",
+      "index": 1,
+      "duration": 75.437,
+      "strict": null,
+      "visible": 26,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p07-priority",
+      "index": 2,
+      "duration": 75.283,
+      "strict": null,
+      "visible": 31,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p07-priority",
+      "index": 3,
+      "duration": 75.619,
+      "strict": null,
+      "visible": 35,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p07-priority",
+      "index": 4,
+      "duration": 75.929,
+      "strict": 40,
+      "visible": 40,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p07-priority",
+      "index": 5,
+      "duration": 75.301,
+      "strict": null,
+      "visible": 44,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p07-priority",
+      "index": 6,
+      "duration": 75.643,
+      "strict": null,
+      "visible": 49,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p07-priority",
+      "index": 7,
+      "duration": 75.461,
+      "strict": 54,
+      "visible": 54,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 0,
+      "duration": 76.302,
+      "strict": 21,
+      "visible": 21,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 1,
+      "duration": 75.498,
+      "strict": null,
+      "visible": 26,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p08-paced",
+      "index": 2,
+      "duration": 75.44,
+      "strict": 31,
+      "visible": 31,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 3,
+      "duration": 75.708,
+      "strict": 35,
+      "visible": 35,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 4,
+      "duration": 75.447,
+      "strict": 40,
+      "visible": 40,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 5,
+      "duration": 75.587,
+      "strict": null,
+      "visible": 44,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p08-paced",
+      "index": 6,
+      "duration": 75.384,
+      "strict": 49,
+      "visible": 49,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p08-paced",
+      "index": 7,
+      "duration": 75.561,
+      "strict": null,
+      "visible": 53,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p09-paced",
+      "index": 0,
+      "duration": 40.788,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p09-paced",
+      "index": 1,
+      "duration": 40.7,
+      "strict": 26,
+      "visible": 26,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p09-paced",
+      "index": 2,
+      "duration": 40.788,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p09-paced",
+      "index": 3,
+      "duration": 40.431,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p09-paced",
+      "index": 4,
+      "duration": 40.382,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p09-paced",
+      "index": 5,
+      "duration": 40.232,
+      "strict": 37,
+      "visible": 37,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p09-paced",
+      "index": 6,
+      "duration": 40.599,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p09-paced",
+      "index": 7,
+      "duration": 40.642,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p10-priority",
+      "index": 0,
+      "duration": 40.649,
+      "strict": 22,
+      "visible": 22,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p10-priority",
+      "index": 1,
+      "duration": 40.661,
+      "strict": null,
+      "visible": 24,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p10-priority",
+      "index": 2,
+      "duration": 40.721,
+      "strict": 27,
+      "visible": 27,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p10-priority",
+      "index": 3,
+      "duration": 40.264,
+      "strict": null,
+      "visible": 29,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p10-priority",
+      "index": 4,
+      "duration": 40.809,
+      "strict": 32,
+      "visible": 32,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p10-priority",
+      "index": 5,
+      "duration": 40.52,
+      "strict": null,
+      "visible": 34,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p10-priority",
+      "index": 6,
+      "duration": 40.703,
+      "strict": 37,
+      "visible": 37,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p10-priority",
+      "index": 7,
+      "duration": 40.705,
+      "strict": null,
+      "visible": 39,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p11-priority",
+      "index": 0,
+      "duration": 40.744,
+      "strict": 25,
+      "visible": 25,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p11-priority",
+      "index": 1,
+      "duration": 40.694,
+      "strict": 27,
+      "visible": 27,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p11-priority",
+      "index": 2,
+      "duration": 40.571,
+      "strict": null,
+      "visible": 29,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p11-priority",
+      "index": 3,
+      "duration": 40.468,
+      "strict": 32,
+      "visible": 32,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p11-priority",
+      "index": 4,
+      "duration": 40.663,
+      "strict": null,
+      "visible": 34,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p11-priority",
+      "index": 5,
+      "duration": 40.711,
+      "strict": 37,
+      "visible": 37,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p11-priority",
+      "index": 6,
+      "duration": 40.442,
+      "strict": null,
+      "visible": 39,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p11-priority",
+      "index": 7,
+      "duration": 40.364,
+      "strict": 42,
+      "visible": 42,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p12-paced",
+      "index": 0,
+      "duration": 40.624,
+      "strict": null,
+      "visible": 21,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p12-paced",
+      "index": 1,
+      "duration": 40.413,
+      "strict": 24,
+      "visible": 24,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p12-paced",
+      "index": 2,
+      "duration": 40.757,
+      "strict": null,
+      "visible": 26,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p12-paced",
+      "index": 3,
+      "duration": 40.536,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p12-paced",
+      "index": 4,
+      "duration": 40.866,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p12-paced",
+      "index": 5,
+      "duration": 40.666,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p12-paced",
+      "index": 6,
+      "duration": 40.462,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p12-paced",
+      "index": 7,
+      "duration": 40.551,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p13-paced",
+      "index": 0,
+      "duration": 75.284,
+      "strict": null,
+      "visible": 21,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p13-paced",
+      "index": 1,
+      "duration": 75.575,
+      "strict": 26,
+      "visible": 26,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 2,
+      "duration": 75.882,
+      "strict": 30,
+      "visible": 30,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 3,
+      "duration": 75.719,
+      "strict": 35,
+      "visible": 35,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 4,
+      "duration": 75.728,
+      "strict": 39,
+      "visible": 39,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 5,
+      "duration": 75.614,
+      "strict": 43,
+      "visible": 43,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 6,
+      "duration": 75.232,
+      "strict": 48,
+      "visible": 48,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p13-paced",
+      "index": 7,
+      "duration": 75.367,
+      "strict": null,
+      "visible": 52,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p14-priority",
+      "index": 0,
+      "duration": 75.316,
+      "strict": null,
+      "visible": 22,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p14-priority",
+      "index": 1,
+      "duration": 75.385,
+      "strict": null,
+      "visible": 26,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p14-priority",
+      "index": 2,
+      "duration": 75.559,
+      "strict": null,
+      "visible": 30,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p14-priority",
+      "index": 3,
+      "duration": 75.948,
+      "strict": 35,
+      "visible": 35,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p14-priority",
+      "index": 4,
+      "duration": 75.678,
+      "strict": null,
+      "visible": 39,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p14-priority",
+      "index": 5,
+      "duration": 75.535,
+      "strict": 44,
+      "visible": 44,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p14-priority",
+      "index": 6,
+      "duration": 75.338,
+      "strict": null,
+      "visible": 48,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p14-priority",
+      "index": 7,
+      "duration": 75.369,
+      "strict": 53,
+      "visible": 53,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 0,
+      "duration": 75.606,
+      "strict": 21,
+      "visible": 21,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 1,
+      "duration": 75.309,
+      "strict": 26,
+      "visible": 26,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 2,
+      "duration": 75.635,
+      "strict": 31,
+      "visible": 31,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 3,
+      "duration": 75.532,
+      "strict": null,
+      "visible": 35,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p15-priority",
+      "index": 4,
+      "duration": 76.292,
+      "strict": 40,
+      "visible": 40,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 5,
+      "duration": 75.275,
+      "strict": null,
+      "visible": 44,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p15-priority",
+      "index": 6,
+      "duration": 75.419,
+      "strict": 49,
+      "visible": 49,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p15-priority",
+      "index": 7,
+      "duration": 75.672,
+      "strict": 54,
+      "visible": 54,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 0,
+      "duration": 75.623,
+      "strict": 22,
+      "visible": 22,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 1,
+      "duration": 75.442,
+      "strict": 27,
+      "visible": 27,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 2,
+      "duration": 75.506,
+      "strict": null,
+      "visible": 31,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p16-paced",
+      "index": 3,
+      "duration": 75.518,
+      "strict": 36,
+      "visible": 36,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 4,
+      "duration": 75.719,
+      "strict": null,
+      "visible": 40,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p16-paced",
+      "index": 5,
+      "duration": 76.033,
+      "strict": 44,
+      "visible": 44,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p16-paced",
+      "index": 6,
+      "duration": 75.452,
+      "strict": null,
+      "visible": 48,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p16-paced",
+      "index": 7,
+      "duration": 75.309,
+      "strict": 53,
+      "visible": 53,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p17-paced",
+      "index": 0,
+      "duration": 40.442,
+      "strict": null,
+      "visible": 21,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p17-paced",
+      "index": 1,
+      "duration": 40.622,
+      "strict": 24,
+      "visible": 24,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p17-paced",
+      "index": 2,
+      "duration": 40.499,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p17-paced",
+      "index": 3,
+      "duration": 40.583,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p17-paced",
+      "index": 4,
+      "duration": 40.851,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p17-paced",
+      "index": 5,
+      "duration": 40.198,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p17-paced",
+      "index": 6,
+      "duration": 40.981,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p17-paced",
+      "index": 7,
+      "duration": 40.283,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p18-priority",
+      "index": 0,
+      "duration": 40.36,
+      "strict": 22,
+      "visible": 22,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 1,
+      "duration": 40.747,
+      "strict": 25,
+      "visible": 25,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 2,
+      "duration": 40.64,
+      "strict": 27,
+      "visible": 27,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 3,
+      "duration": 40.565,
+      "strict": null,
+      "visible": 29,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p18-priority",
+      "index": 4,
+      "duration": 40.701,
+      "strict": 32,
+      "visible": 32,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 5,
+      "duration": 40.858,
+      "strict": null,
+      "visible": 34,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p18-priority",
+      "index": 6,
+      "duration": 41.568,
+      "strict": 37,
+      "visible": 37,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p18-priority",
+      "index": 7,
+      "duration": 40.516,
+      "strict": null,
+      "visible": 39,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p19-priority",
+      "index": 0,
+      "duration": 40.395,
+      "strict": 21,
+      "visible": 21,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 1,
+      "duration": 40.375,
+      "strict": 24,
+      "visible": 24,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 2,
+      "duration": 40.489,
+      "strict": null,
+      "visible": 26,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p19-priority",
+      "index": 3,
+      "duration": 40.7,
+      "strict": 29,
+      "visible": 29,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 4,
+      "duration": 40.562,
+      "strict": 31,
+      "visible": 31,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 5,
+      "duration": 40.255,
+      "strict": 34,
+      "visible": 34,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 6,
+      "duration": 40.683,
+      "strict": 36,
+      "visible": 36,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p19-priority",
+      "index": 7,
+      "duration": 40.403,
+      "strict": null,
+      "visible": 38,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p20-paced",
+      "index": 0,
+      "duration": 40.513,
+      "strict": 21,
+      "visible": 21,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 1,
+      "duration": 40.673,
+      "strict": 24,
+      "visible": 24,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 2,
+      "duration": 40.429,
+      "strict": null,
+      "visible": 27,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p20-paced",
+      "index": 3,
+      "duration": 40.609,
+      "strict": 30,
+      "visible": 30,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 4,
+      "duration": 40.715,
+      "strict": 33,
+      "visible": 33,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 5,
+      "duration": 40.644,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p20-paced",
+      "index": 6,
+      "duration": 40.844,
+      "strict": 38,
+      "visible": 38,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p20-paced",
+      "index": 7,
+      "duration": 40.57,
+      "strict": null,
+      "visible": null,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": "late"
+    },
+    {
+      "run": "p21-paced",
+      "index": 0,
+      "duration": 75.518,
+      "strict": null,
+      "visible": 23,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p21-paced",
+      "index": 1,
+      "duration": 75.233,
+      "strict": 28,
+      "visible": 28,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p21-paced",
+      "index": 2,
+      "duration": 75.413,
+      "strict": null,
+      "visible": 32,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p21-paced",
+      "index": 3,
+      "duration": 75.276,
+      "strict": 37,
+      "visible": 37,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p21-paced",
+      "index": 4,
+      "duration": 75.685,
+      "strict": 42,
+      "visible": 42,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p21-paced",
+      "index": 5,
+      "duration": 75.484,
+      "strict": null,
+      "visible": 46,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p21-paced",
+      "index": 6,
+      "duration": 75.267,
+      "strict": null,
+      "visible": 51,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p21-paced",
+      "index": 7,
+      "duration": 76.444,
+      "strict": null,
+      "visible": 56,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p22-priority",
+      "index": 0,
+      "duration": 75.594,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 1,
+      "duration": 75.789,
+      "strict": 28,
+      "visible": 28,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 2,
+      "duration": 75.32,
+      "strict": 33,
+      "visible": 33,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 3,
+      "duration": 75.426,
+      "strict": null,
+      "visible": 37,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p22-priority",
+      "index": 4,
+      "duration": 75.561,
+      "strict": 42,
+      "visible": 42,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 5,
+      "duration": 75.347,
+      "strict": 46,
+      "visible": 46,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p22-priority",
+      "index": 6,
+      "duration": 75.587,
+      "strict": null,
+      "visible": 51,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p22-priority",
+      "index": 7,
+      "duration": 75.616,
+      "strict": 56,
+      "visible": 56,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 0,
+      "duration": 75.433,
+      "strict": 23,
+      "visible": 23,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 1,
+      "duration": 75.653,
+      "strict": 28,
+      "visible": 28,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 2,
+      "duration": 75.638,
+      "strict": 33,
+      "visible": 33,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 3,
+      "duration": 75.55,
+      "strict": 38,
+      "visible": 38,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 4,
+      "duration": 75.297,
+      "strict": null,
+      "visible": 43,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p23-priority",
+      "index": 5,
+      "duration": 75.491,
+      "strict": 49,
+      "visible": 49,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 6,
+      "duration": 75.442,
+      "strict": 54,
+      "visible": 54,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p23-priority",
+      "index": 7,
+      "duration": 75.755,
+      "strict": 60,
+      "visible": 60,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p24-paced",
+      "index": 0,
+      "duration": 75.43,
+      "strict": null,
+      "visible": 21,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p24-paced",
+      "index": 1,
+      "duration": 75.435,
+      "strict": null,
+      "visible": 26,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p24-paced",
+      "index": 2,
+      "duration": 75.674,
+      "strict": 31,
+      "visible": 31,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p24-paced",
+      "index": 3,
+      "duration": 75.217,
+      "strict": 36,
+      "visible": 36,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p24-paced",
+      "index": 4,
+      "duration": 75.494,
+      "strict": 41,
+      "visible": 41,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    },
+    {
+      "run": "p24-paced",
+      "index": 5,
+      "duration": 75.587,
+      "strict": null,
+      "visible": 45,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p24-paced",
+      "index": 6,
+      "duration": 75.474,
+      "strict": null,
+      "visible": 50,
+      "crossing_only": true,
+      "busy": true,
+      "strict_miss": "not_encoded"
+    },
+    {
+      "run": "p24-paced",
+      "index": 7,
+      "duration": 75.574,
+      "strict": 56,
+      "visible": 56,
+      "crossing_only": false,
+      "busy": true,
+      "strict_miss": null
+    }
+  ]
+}

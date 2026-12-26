@@ -29,14 +29,18 @@ def write(path, data):
         stream.write(text + "\n")
 
 
-def new_run(name):
+def run_path(name):
     if (
         not name
         or not name.isascii()
         or not name.replace("-", "").replace("_", "").isalnum()
     ):
         raise ValueError("choose a new run id with ASCII letters, digits, - or _")
-    folder = OUT / name
+    return OUT / name
+
+
+def new_run(name):
+    folder = run_path(name)
     folder.mkdir(parents=True, exist_ok=False)
     return folder
 

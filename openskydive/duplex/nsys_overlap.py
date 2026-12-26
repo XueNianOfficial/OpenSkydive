@@ -8,6 +8,7 @@ import sqlite3
 from pathlib import Path
 
 from .device_overlap_audit import audit_kernels, integer, intersection, load, merge, require, sha256, size
+from .nvtx_roles import STAGE_LABELS, WINDOW_LABEL
 
 
 FORMAT = "openskydive.nsys-overlap.v1"
@@ -18,12 +19,6 @@ KERNEL = "CUPTI_ACTIVITY_KIND_KERNEL"
 GRAPH = "CUPTI_ACTIVITY_KIND_GRAPH_TRACE"
 RUNTIME = "CUPTI_ACTIVITY_KIND_RUNTIME"
 DRIVER = "CUPTI_ACTIVITY_KIND_DRIVER"
-STAGE_LABELS = {
-    f"openskydive.{role}{suffix}": (role, bool(suffix))
-    for role in ("reader", "qwen", "other")
-    for suffix in ("", ".graph")
-}
-WINDOW_LABEL = "openskydive.measure"
 # Match known CUDA API names, not arbitrary strings containing "Launch".
 DIRECT_LAUNCH = re.compile(
     r"(?:(?:cuda|cu|__cuda)LaunchKernel(?:ExC|Ex)?|(?:cuda|cu)LaunchCooperativeKernel)"

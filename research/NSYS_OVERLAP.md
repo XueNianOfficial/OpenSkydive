@@ -11,6 +11,41 @@ This is a **short-trace, one-export, one-serialized-process, one CUDA device ord
 
 Use the exact `globalPid` from the kernel table, not Windows PID. The importer removes only the 24 thread bits from `globalTid`, preserving the hardware and VM identity. CUDA `deviceId` is process-relative, not board index. Use actual CUDA device mapping and UUID externally if identifying the physical device across captures. This tool does not align multiple reports/processes/clocks.
 
+## Optional capture-only role helper (no runtime default change)
+
+`openskydive.duplex.nvtx_roles.RoleMarkers` is an explicit push/pop adapter, not a capture launcher. Its default has no backend; production runtime does not import or call it. The capture owner can construct a single shared helper after deliberately selecting the real NVTX backend:
+
+```python
+from openskydive.duplex.nvtx_roles import RoleMarkers
+
+marks = RoleMarkers(torch.cuda.nvtx.range_push, torch.cuda.nvtx.range_pop)
+# Outside any graph capture, after both worker warmups and device drain:
+with marks.measure():
+    ...  # coordinator's one bounded window; join/drain workers before exit
+```
+
+The adapter uses exact labels consumed by the importer. It emits nothing outside its measurement window; different worker threads may have simultaneous role ranges. On each thread, role ranges must be separate, not nested, even when the labels are related. It detects repeated windows, invalid nested markers, wrong-thread closing, an unmarked host role still active when a window opens, and a coordinator closing while a role is still open. When NVTX returns native stack depths, mismatches and negative depths are also rejected. Backend failures are not silently swallowed. `balanced_window` checks only Python-side marker lifecycle, not workload success, loss accounting, GPU completion, or a homogeneous graph attestation.
+
+For the `fec25de` public implementation, install the following capture-only calls **on the actual executing threads**; these are insertion points, not normal-runtime changes:
+
+- Reader: wrap the synchronous call to `Vision.see` (for the paired run, the actual worker-side `RecordedVision.see` invocation). This covers the GPU input `.to`, Reader, `read_grid`, and output `.cpu` work in `relay/model.py`. A marker on the async `Instrumented.encode` caller alone cannot attribute the worker's CUDA launch.
+- Native Qwen: wrap the synchronous native `generate_stream_json` path in an ordinary `marks.role("qwen")`. For the speed experiment, this is only the eager branch of `Decoders.generate_stream_json` in `fastdecode/live.py`. Do not wrap its graph branch in a broad ordinary role.
+- Graph Qwen: in `GraphDecoder.generate_stream_json`, wrap `self.stage(tokens)` in an ordinary role (the stage includes graph-external prompt/padding/offset fills and copies). In `Forward.forward` select the label by the actual execution route; wrap only replay itself with a graph label:
+
+  ```python
+  if captured:
+      with marks.role("qwen", graph=True):
+          self.graph.replay()
+      return self.result
+  with marks.role("qwen"):
+      return self.fn()
+  ```
+
+  The `Forward.capture` method directly executes `self.fn` during graph construction; do not mark that as replay. After each graph/eager forward, wrap `int(token[0, 0])` in an ordinary role if tracing external tensor operations/copies. The fixed-header route overrides `stage` and dispatches concrete `Forward` through `Routes`; the same selected boundaries cover it without an extra enclosing role. Cache restore inside the replay graph stays associated with its separately verified graph role.
+
+The example intentionally introduces no CUDA synchronization, profiler launch, GPU work or default runtime changes. It must be integrated only into the independent capture harness; the real GPU trace owner still controls collection, drain, and diagnostics. The helper's tests use injected CPU callables and a fake per-thread marker stack, not NVTX or CUDA. A graph marker is **not itself a proof** that all child kernels are Qwen.
+
+
 ## Operator manifest
 
 Replace the illustrative digest/serialized PID/device ordinal/domain with observed values, pinning both database and manifest hashes independently. Status flags are true/false/null, with null meaning unverified. Use `nsys_sqlite_export` only for an actual retained export, or `synthetic_fixture` for a constructed database.

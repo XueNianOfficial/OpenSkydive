@@ -61,3 +61,5 @@ Run from the repository root. Verification reconstructs the schedules, proposals
 python -B -m openskydive.flow.deadlines --verify research/flow/deadlines.json.gz
 python -B -m openskydive.flow.deadlines --verify research/flow/deadlines.json.gz --refit
 ```
+
+[Further experiment · Finite policy service time](FLOW_BUDGET.en.md)

@@ -170,3 +170,66 @@ def test_public_and_synthetic_archives_rebuild_without_labels_in_the_filter():
         for p in panels.values():
             assert len(p["windows"]) == 8
             assert not set(p["kept"]["direct"]) & set(p["removed"])
+
+
+def test_paired_first_errors_include_old_pixels_even_if_the_location_changes():
+    from collections import Counter
+    from hashlib import sha256
+
+    raw = gzip.decompress(study.ARCHIVE.read_bytes())
+    assert (
+        sha256(raw).hexdigest()
+        == "e0b7215ecb8004a0cf54b711a871184407b50ad4f75c5ecc6262a735c3a65309"
+    )
+    current = json.loads(raw)
+    earlier = json.loads(gzip.decompress(study.pairs.ARCHIVE.read_bytes()))
+    clocks = Counter()
+    recovered = Counter()
+    later = Counter()
+    for row, prior in zip(current["runs"], earlier["runs"], strict=True):
+        assert row["run"] == prior["run"]
+        panel = row["panels"]["whole"]
+        for result, original in zip(panel["windows"], prior["windows"], strict=True):
+            events = {e["seq"]: e for e in original["events"]}
+            for m, (seq, label, _) in result.items():
+                if study.timely(result[m]) and not study.timely(result["direct"]):
+                    recovered[m, row["group"]] += 1
+                if label != "wrong":
+                    continue
+                reading = events[seq]
+                assert reading["source_state"] != original["state"]
+                assert reading["start"] < original["ack"]
+                assert panel["kept"]["direct"][0] < seq
+                same = reading["support"] is not None
+                across = reading["end"] >= original["ack"]
+                clocks[m, same, across] += 1
+                if any(i > seq and e["label"] == "strict" for i, e in events.items()):
+                    later[m] += 1
+    assert recovered == {("change", "pulse06-R-40"): 32, ("renew", "pulse06-R-40"): 32}
+    assert later["change"] == 14
+    assert clocks == {
+        ("direct", True, False): 90,
+        ("direct", True, True): 97,
+        ("direct", False, False): 26,
+        ("direct", False, True): 14,
+        ("change", False, False): 26,
+        ("change", False, True): 14,
+        ("renew", False, False): 26,
+        ("renew", False, True): 14,
+        ("renew", True, False): 52,
+        ("renew", True, True): 26,
+    }
+
+
+@pytest.mark.parametrize("phase,missing", [("thin0", 44), ("thin1", 62), ("thin2", 54)])
+def test_dropped_distinct_encodings_can_hide_the_whole_return(phase, missing):
+    current = json.loads(gzip.decompress(study.ARCHIVE.read_bytes()))
+    cases = [
+        w
+        for row in current["runs"]
+        for w in row["panels"][phase]["windows"]
+        if study.timely(w["direct"])
+    ]
+    assert sum(w["change"][1] == "absent" for w in cases) == missing
+    assert all(w["change"][1] == "absent" or study.timely(w["change"]) for w in cases)
+    assert all(study.timely(w["renew"]) for w in cases)

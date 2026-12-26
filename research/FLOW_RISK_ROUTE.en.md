@@ -33,11 +33,26 @@ For each seed the primary arm had to preserve timely hits, reduce errors and los
 
 **Probability scoring uses shared candidates.** With the 8 ms shift, 16 of 432 older direct proposals were cancelled before dispatch. All 416 remaining targets were visible at the source, and 60 disappeared. Brier scores for prior, fixed and actual were 0.123362, 0.126105 and 0.119519. With no shift, 26 of 698 were cancelled, 96 of 672 disappeared and scores were 0.122679, 0.123487 and 0.118914. Predicting absence does not estimate whether waiting will leave time for another useful action. A future test could model this cost on new trajectories.
 
+## Post hoc paired outcomes
+
+The [paired ledger](../openskydive/flow/risk_accounting.py) joins alternatives by resumption window, regenerates the labels and checks the archived scores. The table compares each rule with direct dispatch in the primary condition. A recovery requires a correct dispatch on a window that would have hit an absent target.
+
+| Rule | Held | Absent to correct | Absent to cancelled or missing | Correct to absent | Correct to cancelled or missing |
+|---|---:|---:|---:|---:|---:|
+| age | 432 | 16 | 33 | 20 | 63 |
+| fixed | 326 | 15 | 30 | 19 | 50 |
+| actual | 203 | 13 | 21 | 13 | 37 |
+
+**Actual recovered 13 windows but turned 13 other correct dispatches into errors.** The net reduction of 21 errors came entirely from cancellations or missing proposals. Waiting also replaced 37 correct dispatches with cancellations or missing proposals.
+
+Of the 155 direct errors, 95 occurred at ages up to 30 ms where both paths act immediately. Another 11 remained errors under either choice. Even a hindsight selector choosing between the complete direct and age paths must retain at least 106 errors. The corresponding floor without the delivery shift is 45 + 35 = 80 out of 141 direct errors. This bound is specific to the two paths and these histories. Other strategies may change the source, localize again or abstain.
+
 ## Verification
 
 ```sh
 python -m openskydive.flow.risk_replay --verify research/flow/risk_replay.json.gz --refit
-python -m pytest -q tests/test_flow_risk_route.py
+python -m openskydive.flow.risk_accounting
+python -m pytest -q tests/test_flow_risk_route.py tests/test_flow_risk_accounting.py
 ```
 
 Omitting `--refit` replays the archived actions and verifies proposals, common candidate statistics and scores. This simulation sends no real inputs and measures no task completion latency.

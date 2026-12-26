@@ -12,7 +12,7 @@ from ..relay.evaluate import percentiles
 from .audit import require, verify_observations
 from .evidence import load, run_path, write
 from .pulse import COMMAND, materials, pulse_order, summary
-from .publication_audit import published_before, verify_publications
+from .publication_audit import PUBLICATION_SCHEMA, published_before, verify_publications
 from .record import verify_rgb
 
 
@@ -206,6 +206,16 @@ def per_arm(rows, details):
             )
             data[label]["strict_published"] = sum(e["strict_published"] is not None for e in entries)
             data[label]["visible_published"] = sum(e["visible_published"] is not None for e in entries)
+        if any(r.get("publication_schema") == PUBLICATION_SCHEMA for r in selected):
+            require(all(r.get("publication_schema") == PUBLICATION_SCHEMA for r in selected),
+                    "mixed publication disposition schemas")
+            dispositions = [p for r in selected for p in r["publications"]]
+            terminal = [p for p in dispositions if p["status"] == "terminal_unpublished"]
+            data[label]["reading_dispositions"] = {
+                "published": len(dispositions) - len(terminal),
+                "terminal_unpublished": len(terminal),
+                "terminal_reasons": dict(Counter(p["terminal_reason"] for p in terminal)),
+            }
     return data
 
 

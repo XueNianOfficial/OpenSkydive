@@ -7,7 +7,7 @@ from ..atlas.semantic import parse
 from ..paired.archive import ARCHIVE, archived
 from ..paired.audit import latency
 from ..paired.evidence import load, require, write
-from .live import LIVE_ARMS, split_steps
+from .live import live_arms, split_steps
 
 
 def measurements(rows):
@@ -192,15 +192,17 @@ def revisions(rows, left, right):
 
 def interrupted(name):
     _, rows, _ = archived(name)
+    arms = live_arms(rows)
     return {
         f"{test}_vs_{ref}": revisions(rows, ref, test)
-        for ref, test in zip(LIVE_ARMS[:2], LIVE_ARMS[2:], strict=True)
+        for ref, test in zip(arms[:2], arms[2:], strict=True)
     }
 
 
 def report(name):
     meta, rows, summary = archived(name)
     require(meta["manifest"]["suite"].startswith("speed-"), "expected a speed suite")
+    arms = live_arms(rows)
     return {
         "arms": {
             arm: measurements([r for r in rows if r["mode"] == arm])
@@ -208,7 +210,7 @@ def report(name):
         },
         "paired": {
             f"{test}_vs_{ref}": matches(rows, ref, test)
-            for ref, test in zip(LIVE_ARMS[:2], LIVE_ARMS[2:], strict=True)
+            for ref, test in zip(arms[:2], arms[2:], strict=True)
         },
     }
 

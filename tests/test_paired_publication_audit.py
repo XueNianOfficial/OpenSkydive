@@ -119,9 +119,27 @@ def exercise_inflight_close(expect_terminal):
     asyncio.run(asyncio.wait_for(exercise(), 5))
 
 
-def test_inflight_encoder_drains_and_closing_publication_not_consumable():
-    # Current base really assigns the drained observation despite closing.
-    # The audit must represent that historical behavior, but never count it.
+def test_integrated_producer_drains_and_records_terminal_unpublished():
+    # Latest main includes the reviewed closing discard. This is the actual
+    # producer, not the deterministic seam below.
+    exercise_inflight_close(True)
+
+
+def test_historical_closing_publication_remains_observed_not_consumable(monkeypatch):
+    # Old producer semantics assigned a completed observation during closing.
+    # Preserve truthful auditing for that behavior, without reviving it.
+    async def old_policy(eyes):
+        try:
+            for _ in range(2):
+                frame = await eyes.feed.get(seq=eyes.seq)
+                eyes.seq = frame.seq
+                obs = await eyes.encode(frame)
+                eyes.latest = obs
+                eyes.signal.set()
+        finally:
+            eyes.signal.set()
+
+    monkeypatch.setattr(DuplexEyes, "produce", old_policy)
     exercise_inflight_close(False)
 
 
@@ -174,6 +192,65 @@ def test_actual_encoder_fault_wakeup_never_fabricates_publication():
             assert len(journal.publications) == 1
 
     asyncio.run(asyncio.wait_for(exercise(), 5))
+
+
+def test_real_upstream_fault_in_flight_never_invents_completed_reading():
+    entered, release = threading.Event(), threading.Event()
+
+    class GatedVision(FakeVision):
+        calls = 0
+
+        def see(self, rgb):
+            self.calls += 1
+            if self.calls == 2:
+                entered.set()
+                if not release.wait(2):
+                    raise RuntimeError("test release timeout")
+            return super().see(rgb)
+
+    async def exercise():
+        image = np.zeros((32,32,3),np.uint8)
+        journal = Journal()
+        fail = asyncio.Event()
+        allow_second = asyncio.Event()
+        counter = 0
+
+        async def grab():
+            nonlocal counter
+            counter += 1
+            if counter == 1:
+                return image
+            if counter == 2:
+                await allow_second.wait()
+                return np.full_like(image,255)
+            await fail.wait()
+            raise OSError("upstream failed during reader")
+
+        try:
+            with pytest.raises(OSError,match="upstream failed"):
+                async with BrowserLatest(grab,journal) as source:
+                    _,eyes=components("paced",source,GatedVision(),journal,publication_audit=True)
+                    await eyes.__aenter__()
+                    first=await eyes.get(0)
+                    allow_second.set()
+                    assert await asyncio.to_thread(entered.wait,1)
+                    fail.set()
+                    await asyncio.wait([source.worker])
+                    # Actual terminal watch wakes immediately before Reader drain.
+                    with pytest.raises(RuntimeError):
+                        await eyes.get(0,seq=first.frame.seq)
+                    release.set()
+                    await asyncio.wait([eyes.worker])
+                    assert len(journal.readings)==len(journal.publications)==1
+                    assert journal.publications[0]["status"]=="published"
+                    assert eyes.latest.frame.seq==first.frame.seq
+                    assert verify_publications(journal_row(journal))
+                    with pytest.raises(RuntimeError):
+                        await eyes.__aexit__(None,None,None)
+        finally:
+            release.set()
+
+    asyncio.run(asyncio.wait_for(exercise(),5))
 
 
 def minimal():
@@ -488,3 +565,31 @@ def test_terminal_unpublished_legacy_match_does_not_add_publication_hit():
     assert [e["strict"] for e in events]==[e["strict"] for e in legacy]
     assert events[-1]["strict"]==8 and events[-1]["strict_published"] is None
     assert events[-1]["visible_published"] is None
+
+
+def test_v2_reading_dispositions_are_not_window_counts_and_v1_summary_unchanged():
+    rows, details, legacy_rows, legacy_details = [], [], [], []
+    for i,(mode,duration) in enumerate((("paced",40),("paced",75),("priority",40),("priority",75))):
+        row,states=pulse_row()
+        row.update(run=f"disposition-{i}",mode=mode,duration_ms=duration)
+        v1=copy.deepcopy(row)
+        legacy_rows.append(v1)
+        legacy_details.extend(recheck(v1,states))
+        row["publication_schema"]=PUBLICATION_SCHEMA
+        for pub in row["publications"]:
+            pub["status"]="published"
+        tail=row["publications"][-1]
+        tail.pop("published_at")
+        tail.update(status="terminal_unpublished",terminal_reason="closing",
+                    closing=True,terminal_at=row["readings"][-1]["end"]+1)
+        rows.append(row)
+        details.extend(recheck(row,states))
+    v1=per_arm(legacy_rows,legacy_details)
+    v2=per_arm(rows,details)
+    assert all("reading_dispositions" not in entry for entry in v1.values())
+    for arm,entry in v2.items():
+        assert entry["detected"] == v1[arm]["detected"] == 8
+        assert entry["strict_published"] == v1[arm]["strict_published"] - 1
+        assert entry["reading_dispositions"] == {
+            "published": 7, "terminal_unpublished": 1,
+            "terminal_reasons": {"closing":1}}

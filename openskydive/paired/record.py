@@ -123,6 +123,12 @@ class Passive:
         if error:
             raise RuntimeError("passive browser feed unavailable") from error
 
+    def watch_terminal(self, signal):
+        self.source.watch_terminal(signal)
+
+    def unwatch_terminal(self, signal):
+        self.source.unwatch_terminal(signal)
+
     @property
     def latest(self):
         self.check()
@@ -193,6 +199,20 @@ class RecordedQwen:
             raise
         finally:
             row.update(end=self.journal.at(), cancelled=cancelled())
+
+    def final_gate(self, cancelled):
+        """Record the actual cancellation checks in plan() after generation returns."""
+        checks = self.row["final_checks"] = []
+
+        def check():
+            if "end" not in self.row:
+                return cancelled()
+            start = self.journal.at()
+            result = cancelled()
+            checks.append([start, self.journal.at(), result])
+            return result
+
+        return check
 
 
 def verify_rgb(file, key):

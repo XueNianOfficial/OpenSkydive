@@ -23,6 +23,33 @@ class Frame:
         return (self.end - self.start) * 1000
 
 
+async def drain_worker(worker):
+    """Wait for a physical worker even if the owner is cancelled during close.
+
+    Cancelling a to_thread await does not end its native work. Keep ownership
+    until completion, then propagate cancellation (with any worker fault).
+    """
+    cancelled = None
+    while not worker.done():
+        try:
+            await asyncio.shield(worker)
+        except asyncio.CancelledError as exc:
+            if worker.cancelled():
+                break
+            cancelled = exc
+        except Exception:
+            break  # Retrieve the worker's original error below.
+    try:
+        result = worker.result()
+    except BaseException as exc:
+        if cancelled is not None:
+            raise cancelled from exc
+        raise
+    if cancelled is not None:
+        raise cancelled
+    return result
+
+
 class Latest:
     def __init__(self, acquire, interval=0):
         self.acquire = acquire
@@ -33,6 +60,29 @@ class Latest:
         self.wake = asyncio.Event()
         self.worker = None
         self.stopped = False
+        self._terminal_signals = set()
+
+    def check_live(self):
+        """Raise the original capture fault before a matching cache is consumed."""
+        if self.worker is not None and self.worker.done():
+            self.worker.result()
+            raise EOFError("capture stopped")
+        if self.stopped:
+            raise EOFError("capture stopped")
+
+    def watch_terminal(self, signal):
+        """Wake a downstream event on terminal state, never on ordinary frames."""
+        self._terminal_signals.add(signal)
+        if self.stopped or (self.worker is not None and self.worker.done()):
+            signal.set()
+
+    def unwatch_terminal(self, signal):
+        self._terminal_signals.discard(signal)
+
+    def _wake_terminal(self):
+        self.event.set()
+        for signal in self._terminal_signals:
+            signal.set()
 
     async def __aenter__(self):
         self.worker = asyncio.create_task(self._loop())
@@ -40,17 +90,27 @@ class Latest:
 
     async def __aexit__(self, *_):
         self.stopped = True
+        self._wake_terminal()
         self.wake.set()
-        # Bound teardown even if the source has stopped producing.
+        # Owner cancellation must not abandon the capture coroutine during
+        # the graceful-wait interval. Shield cleanup, not an unbounded grab.
         if self.worker.done():
             self.worker.result()
         else:
-            done, _ = await asyncio.wait([self.worker], timeout=0.5)
-            if not done:
-                self.worker.cancel()
-                await asyncio.gather(self.worker, return_exceptions=True)
-            else:
-                self.worker.result()
+            await drain_worker(asyncio.create_task(self._finish_close()))
+
+    async def _finish_close(self):
+        # A capture wait may be cancelled after the existing grace period.
+        # Unlike an inference worker, cancelling this coroutine does not
+        # assert that all underlying native capture work has physically stopped.
+        await asyncio.wait([self.worker], timeout=0.5)
+        if self.worker.done():
+            self.worker.result()
+            return
+        self.worker.cancel()
+        await asyncio.gather(self.worker, return_exceptions=True)
+        if not self.worker.cancelled():
+            self.worker.result()  # Preserve any genuine fault during cleanup.
 
     async def _loop(self):
         try:
@@ -70,20 +130,16 @@ class Latest:
                 else:
                     await asyncio.sleep(0)
         finally:
-            self.event.set()
+            self._wake_terminal()
 
     async def get(self, after=0, seq=0, timeout=4):
         # Reject a frame whose acquisition *began* before the action completed.
         async with asyncio.timeout(timeout):
             while True:
+                self.check_live()
                 f = self.latest
                 if f and f.seq > seq and f.start >= after:
                     return f
-                if self.worker is not None and self.worker.done():
-                    self.worker.result()
-                    raise EOFError("capture stopped")
-                if self.stopped:
-                    raise EOFError("capture stopped")
                 self.event.clear()
                 await self.event.wait()
 
@@ -151,7 +207,7 @@ async def screencast_feed(session, quality=92):
     finally:
         session.remove_listener("Page.screencastFrame", on_frame)
         feed.stopped = True
-        feed.event.set()
+        feed._wake_terminal()
         if pending:
             await asyncio.gather(*pending, return_exceptions=True)
         with suppress(PlaywrightError):

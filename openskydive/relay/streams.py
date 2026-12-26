@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from time import perf_counter as now
 
 from ..atlas.semantic import SYSTEM, parse
-from ..studio.capture import Frame
+from ..studio.capture import Frame, drain_worker
 from . import APPS
 
 
@@ -68,6 +68,12 @@ class Observation:
 class Eyes:
     def __init__(self, feed, vision, continuous):
         self.feed = feed
+        # Existing get-only feeds remain usable. The production Latest source
+        # also supplies this terminal-notification contract.
+        self._source_health = feed if all(
+            callable(getattr(feed, name, None))
+            for name in ("check_live", "watch_terminal", "unwatch_terminal")
+        ) else None
         self.vision = vision
         self.continuous = continuous
         self.latest = None
@@ -76,17 +82,28 @@ class Eyes:
         self.worker = None
         self.seq = 0
         self.closing = False
+        self._pending_capture = None
 
     async def __aenter__(self):
         if self.continuous:
+            if self._source_health is not None:
+                self._source_health.watch_terminal(self.signal)
             self.worker = asyncio.create_task(self.produce())
         return self
 
     async def __aexit__(self, *args):
         if self.worker is not None:
             self.closing = True
-            # Drain inference before another episode reuses the model.
-            await self.worker
+            self.signal.set()
+            # A quiet source need not publish another frame just to stop Eyes.
+            # Cancel only the pending capture coroutine, never the Reader.
+            if self._pending_capture is not None:
+                self._pending_capture.cancel()
+            try:
+                await drain_worker(self.worker)
+            finally:
+                if self._source_health is not None:
+                    self._source_health.unwatch_terminal(self.signal)
 
     async def encode(self, frame):
         t = now()
@@ -98,10 +115,28 @@ class Eyes:
     async def produce(self):
         try:
             while not self.closing:
-                frame = await self.feed.get(seq=self.seq)
+                self._pending_capture = asyncio.ensure_future(
+                    self.feed.get(seq=self.seq)
+                )
+                try:
+                    frame = await self._pending_capture
+                except asyncio.CancelledError:
+                    if self.closing and not asyncio.current_task().cancelling():
+                        return
+                    raise
+                finally:
+                    self._pending_capture = None
+                if self.closing:
+                    return
                 self.seq = frame.seq
-                self.latest = await self.encode(frame)
-                self.signal.set()
+                obs = await self.encode(frame)
+                # A live Reader is not evidence that its capture source is live.
+                # Discard the in-flight output if capture failed during encode.
+                if self._source_health is not None:
+                    self._source_health.check_live()
+                if not self.closing:
+                    self.latest = obs
+                    self.signal.set()
         finally:
             self.signal.set()
 
@@ -115,6 +150,10 @@ class Eyes:
             while True:
                 if self.worker.done():
                     self.worker.result()
+                    raise EOFError("vision stopped")
+                if self._source_health is not None:
+                    self._source_health.check_live()
+                if self.closing:
                     raise EOFError("vision stopped")
                 x = self.latest
                 if x and x.frame.start >= after and x.frame.seq > seq:

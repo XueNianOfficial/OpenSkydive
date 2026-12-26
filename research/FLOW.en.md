@@ -8,6 +8,10 @@
 
 ## Results
 
+In a [matched training comparison](FLOW_MULTIRATE_CONTROL.md) the event-driven model passed 64/64 episodes at 128 frames for each of three seeds with one revision. All three seeds scored 0/64 on resuming the original target in a new suite with a second revision. The number and order of instructions need independent evaluation.
+
+Two independent follow-ups use synthetic observations. The [interruption study](FLOW_MULTIRATE.md) compares per-frame, periodic and event-triggered memory updates with four commands per episode. In the [interval-clock study](FLOW_GAP_CLOCK.md), asking for additional observations from the first sighting improved whole-episode success from 283 to 441 of 512. When only half the additional requests could be delivered, conservative tracking fell to 210. The two experiments have yet to run together in a closed loop.
+
 Each row counts all **changes** in its arm. Hits finished while the stimulus was current. The 30 ms column counts hits that also met the tighter deadline. Misses split into unseen, wrong-only and late, in that order. The latency columns give raw milliseconds to the first correct result, including late results and excluding changes with no correct result. Reads and gate skips count **frames** over the full run including warm-up and drain.
 
 | Run | Arm | Hits / changes | Within 30 ms | Misses U/W/L | p50/p95 ms | Reads | Skips |

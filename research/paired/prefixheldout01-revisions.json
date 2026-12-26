@@ -1,0 +1,1361 @@
+{
+  "header_stream_vs_graph_stream": {
+    "n": 12,
+    "differences": {
+      "decode_cancelled": 0,
+      "raw": 5,
+      "ids": 7,
+      "published": 5,
+      "consumed": 4,
+      "issued": 4
+    },
+    "at_or_after_replacement": {
+      "late_publications": 0,
+      "late_demands": 0,
+      "late_issues": 0
+    },
+    "pairs": [
+      [
+        {
+          "run": "r01-c107-graph_stream",
+          "replaced_ms": 40.529,
+          "decode_cancelled": true,
+          "raw": "邮件|",
+          "ids": [
+            100853,
+            91,
+            104563
+          ],
+          "returned_tokens": 2,
+          "published": "D",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r01-c107-header_stream",
+          "replaced_ms": 27.993,
+          "decode_cancelled": true,
+          "raw": "邮件|",
+          "ids": [
+            100853,
+            91,
+            104563
+          ],
+          "returned_tokens": 2,
+          "published": "D",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r01-c109-graph_stream",
+          "replaced_ms": 30.4527,
+          "decode_cancelled": true,
+          "raw": "搜索",
+          "ids": [
+            98287,
+            91
+          ],
+          "returned_tokens": 1,
+          "published": "",
+          "consumed": "",
+          "issued": [],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r01-c109-header_stream",
+          "replaced_ms": 31.1645,
+          "decode_cancelled": true,
+          "raw": "搜索|",
+          "ids": [
+            98287,
+            91,
+            96662
+          ],
+          "returned_tokens": 2,
+          "published": "A",
+          "consumed": "A",
+          "issued": [
+            [
+              "open",
+              "A"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r01-c106-graph_stream",
+          "replaced_ms": 90.1011,
+          "decode_cancelled": true,
+          "raw": "回收站 | 主页 | ",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846
+          ],
+          "returned_tokens": 7,
+          "published": "LB",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r01-c106-header_stream",
+          "replaced_ms": 81.9271,
+          "decode_cancelled": true,
+          "raw": "回收站 | 主页 | ",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846
+          ],
+          "returned_tokens": 7,
+          "published": "LB",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r02-c106-graph_stream",
+          "replaced_ms": 93.4125,
+          "decode_cancelled": true,
+          "raw": "回收站 | 主页 | 日历",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735
+          ],
+          "returned_tokens": 8,
+          "published": "LB",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r02-c106-header_stream",
+          "replaced_ms": 117.146,
+          "decode_cancelled": true,
+          "raw": "回收站 | 主页 | 日历 | 下载",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735,
+            220,
+            97277,
+            248046
+          ],
+          "returned_tokens": 11,
+          "published": "LBE",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r02-c109-graph_stream",
+          "replaced_ms": 30.7934,
+          "decode_cancelled": true,
+          "raw": "搜索",
+          "ids": [
+            98287,
+            91
+          ],
+          "returned_tokens": 1,
+          "published": "",
+          "consumed": "",
+          "issued": [],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r02-c109-header_stream",
+          "replaced_ms": 31.1237,
+          "decode_cancelled": true,
+          "raw": "搜索|",
+          "ids": [
+            98287,
+            91,
+            96662
+          ],
+          "returned_tokens": 2,
+          "published": "A",
+          "consumed": "A",
+          "issued": [
+            [
+              "open",
+              "A"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r02-c107-graph_stream",
+          "replaced_ms": 33.4638,
+          "decode_cancelled": true,
+          "raw": "邮件|",
+          "ids": [
+            100853,
+            91
+          ],
+          "returned_tokens": 2,
+          "published": "D",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r02-c107-header_stream",
+          "replaced_ms": 25.1735,
+          "decode_cancelled": true,
+          "raw": "邮件|",
+          "ids": [
+            100853,
+            91,
+            104563
+          ],
+          "returned_tokens": 2,
+          "published": "D",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r03-c109-graph_stream",
+          "replaced_ms": 30.9563,
+          "decode_cancelled": true,
+          "raw": "搜索",
+          "ids": [
+            98287,
+            91
+          ],
+          "returned_tokens": 1,
+          "published": "",
+          "consumed": "",
+          "issued": [],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r03-c109-header_stream",
+          "replaced_ms": 30.7358,
+          "decode_cancelled": true,
+          "raw": "搜索|",
+          "ids": [
+            98287,
+            91,
+            96662
+          ],
+          "returned_tokens": 2,
+          "published": "A",
+          "consumed": "A",
+          "issued": [
+            [
+              "open",
+              "A"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r03-c106-graph_stream",
+          "replaced_ms": 96.5597,
+          "decode_cancelled": true,
+          "raw": "回收站 | 主页 | 日历",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735
+          ],
+          "returned_tokens": 8,
+          "published": "LB",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r03-c106-header_stream",
+          "replaced_ms": 92.1224,
+          "decode_cancelled": true,
+          "raw": "回收站 | 主页 | 日历",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735
+          ],
+          "returned_tokens": 8,
+          "published": "LB",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r03-c107-graph_stream",
+          "replaced_ms": 36.331,
+          "decode_cancelled": true,
+          "raw": "邮件|",
+          "ids": [
+            100853,
+            91
+          ],
+          "returned_tokens": 2,
+          "published": "D",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r03-c107-header_stream",
+          "replaced_ms": 25.1643,
+          "decode_cancelled": true,
+          "raw": "邮件|",
+          "ids": [
+            100853,
+            91,
+            104563
+          ],
+          "returned_tokens": 2,
+          "published": "D",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r04-c106-graph_stream",
+          "replaced_ms": 140.3933,
+          "decode_cancelled": true,
+          "raw": "回收站 | 主页 | 日历",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735
+          ],
+          "returned_tokens": 8,
+          "published": "LB",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r04-c106-header_stream",
+          "replaced_ms": 94.4451,
+          "decode_cancelled": true,
+          "raw": "回收站 | 主页 | 日历",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735
+          ],
+          "returned_tokens": 8,
+          "published": "LB",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r04-c107-graph_stream",
+          "replaced_ms": 33.6178,
+          "decode_cancelled": true,
+          "raw": "邮件|",
+          "ids": [
+            100853,
+            91,
+            104563
+          ],
+          "returned_tokens": 2,
+          "published": "D",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r04-c107-header_stream",
+          "replaced_ms": 25.1703,
+          "decode_cancelled": true,
+          "raw": "邮件|",
+          "ids": [
+            100853,
+            91,
+            104563
+          ],
+          "returned_tokens": 2,
+          "published": "D",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r04-c109-graph_stream",
+          "replaced_ms": 30.5875,
+          "decode_cancelled": true,
+          "raw": "搜索",
+          "ids": [
+            98287,
+            91
+          ],
+          "returned_tokens": 1,
+          "published": "",
+          "consumed": "",
+          "issued": [],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r04-c109-header_stream",
+          "replaced_ms": 31.4241,
+          "decode_cancelled": true,
+          "raw": "搜索|",
+          "ids": [
+            98287,
+            91,
+            96662
+          ],
+          "returned_tokens": 2,
+          "published": "A",
+          "consumed": "A",
+          "issued": [
+            [
+              "open",
+              "A"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ]
+    ]
+  },
+  "header_buffer_vs_graph_buffer": {
+    "n": 12,
+    "differences": {
+      "decode_cancelled": 0,
+      "raw": 4,
+      "ids": 4,
+      "published": 2,
+      "consumed": 0,
+      "issued": 0
+    },
+    "at_or_after_replacement": {
+      "late_publications": 0,
+      "late_demands": 0,
+      "late_issues": 0
+    },
+    "pairs": [
+      [
+        {
+          "run": "r01-c107-graph_buffer",
+          "replaced_ms": 124.8338,
+          "decode_cancelled": false,
+          "raw": "邮件|相机|日历|搜索|收藏",
+          "ids": [
+            100853,
+            91,
+            104563,
+            91,
+            105846,
+            91,
+            98287,
+            91,
+            98824,
+            248046
+          ],
+          "returned_tokens": 9,
+          "published": "DFEAC",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r01-c107-header_buffer",
+          "replaced_ms": 115.6353,
+          "decode_cancelled": false,
+          "raw": "邮件|相机|日历|搜索|收藏",
+          "ids": [
+            100853,
+            91,
+            104563,
+            91,
+            105846,
+            91,
+            98287,
+            91,
+            98824,
+            248046
+          ],
+          "returned_tokens": 9,
+          "published": "DFEAC",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r01-c109-graph_buffer",
+          "replaced_ms": 30.5698,
+          "decode_cancelled": true,
+          "raw": "搜索",
+          "ids": [
+            98287,
+            91
+          ],
+          "returned_tokens": 1,
+          "published": "",
+          "consumed": "",
+          "issued": [],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r01-c109-header_buffer",
+          "replaced_ms": 31.005,
+          "decode_cancelled": true,
+          "raw": "搜索|",
+          "ids": [
+            98287,
+            91,
+            96662
+          ],
+          "returned_tokens": 2,
+          "published": "",
+          "consumed": "",
+          "issued": [],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r01-c106-graph_buffer",
+          "replaced_ms": 196.4815,
+          "decode_cancelled": false,
+          "raw": "回收站 | 主页 | 日历 | 下载",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735,
+            220,
+            97277,
+            248046
+          ],
+          "returned_tokens": 11,
+          "published": "LBEH",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r01-c106-header_buffer",
+          "replaced_ms": 169.459,
+          "decode_cancelled": false,
+          "raw": "回收站 | 主页 | 日历 | 下载",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735,
+            220,
+            97277,
+            248046
+          ],
+          "returned_tokens": 11,
+          "published": "LBEH",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r02-c106-graph_buffer",
+          "replaced_ms": 182.2609,
+          "decode_cancelled": false,
+          "raw": "回收站 | 主页 | 日历 | 下载",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735,
+            220,
+            97277,
+            248046
+          ],
+          "returned_tokens": 11,
+          "published": "LBEH",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r02-c106-header_buffer",
+          "replaced_ms": 184.9363,
+          "decode_cancelled": false,
+          "raw": "回收站 | 主页 | 日历 | 下载",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735,
+            220,
+            97277,
+            248046
+          ],
+          "returned_tokens": 11,
+          "published": "LBEH",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r02-c109-graph_buffer",
+          "replaced_ms": 31.0495,
+          "decode_cancelled": true,
+          "raw": "搜索",
+          "ids": [
+            98287,
+            91
+          ],
+          "returned_tokens": 1,
+          "published": "",
+          "consumed": "",
+          "issued": [],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r02-c109-header_buffer",
+          "replaced_ms": 31.0088,
+          "decode_cancelled": true,
+          "raw": "搜索|",
+          "ids": [
+            98287,
+            91,
+            96662
+          ],
+          "returned_tokens": 2,
+          "published": "",
+          "consumed": "",
+          "issued": [],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r02-c107-graph_buffer",
+          "replaced_ms": 117.779,
+          "decode_cancelled": false,
+          "raw": "邮件|相机|日历|搜索|收藏",
+          "ids": [
+            100853,
+            91,
+            104563,
+            91,
+            105846,
+            91,
+            98287,
+            91,
+            98824,
+            248046
+          ],
+          "returned_tokens": 9,
+          "published": "DFEAC",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r02-c107-header_buffer",
+          "replaced_ms": 101.3998,
+          "decode_cancelled": false,
+          "raw": "邮件|相机|日历|搜索|收藏",
+          "ids": [
+            100853,
+            91,
+            104563,
+            91,
+            105846,
+            91,
+            98287,
+            91,
+            98824,
+            248046
+          ],
+          "returned_tokens": 9,
+          "published": "DFEA",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r03-c109-graph_buffer",
+          "replaced_ms": 30.8499,
+          "decode_cancelled": true,
+          "raw": "搜索",
+          "ids": [
+            98287,
+            91
+          ],
+          "returned_tokens": 1,
+          "published": "",
+          "consumed": "",
+          "issued": [],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r03-c109-header_buffer",
+          "replaced_ms": 31.0004,
+          "decode_cancelled": true,
+          "raw": "搜索|",
+          "ids": [
+            98287,
+            91,
+            96662
+          ],
+          "returned_tokens": 2,
+          "published": "",
+          "consumed": "",
+          "issued": [],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r03-c106-graph_buffer",
+          "replaced_ms": 183.2633,
+          "decode_cancelled": false,
+          "raw": "回收站 | 主页 | 日历 | 下载",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735,
+            220,
+            97277,
+            248046
+          ],
+          "returned_tokens": 11,
+          "published": "LBEH",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r03-c106-header_buffer",
+          "replaced_ms": 191.4102,
+          "decode_cancelled": false,
+          "raw": "回收站 | 主页 | 日历 | 下载",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735,
+            220,
+            97277,
+            248046
+          ],
+          "returned_tokens": 11,
+          "published": "LBEH",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r03-c107-graph_buffer",
+          "replaced_ms": 109.9439,
+          "decode_cancelled": false,
+          "raw": "邮件|相机|日历|搜索|收藏",
+          "ids": [
+            100853,
+            91,
+            104563,
+            91,
+            105846,
+            91,
+            98287,
+            91,
+            98824,
+            248046
+          ],
+          "returned_tokens": 9,
+          "published": "DFEA",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r03-c107-header_buffer",
+          "replaced_ms": 102.154,
+          "decode_cancelled": false,
+          "raw": "邮件|相机|日历|搜索|收藏",
+          "ids": [
+            100853,
+            91,
+            104563,
+            91,
+            105846,
+            91,
+            98287,
+            91,
+            98824,
+            248046
+          ],
+          "returned_tokens": 9,
+          "published": "DFEAC",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r04-c106-graph_buffer",
+          "replaced_ms": 188.537,
+          "decode_cancelled": false,
+          "raw": "回收站 | 主页 | 日历 | 下载",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735,
+            220,
+            97277,
+            248046
+          ],
+          "returned_tokens": 11,
+          "published": "LBEH",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r04-c106-header_buffer",
+          "replaced_ms": 183.3955,
+          "decode_cancelled": false,
+          "raw": "回收站 | 主页 | 日历 | 下载",
+          "ids": [
+            101798,
+            96293,
+            735,
+            220,
+            110656,
+            735,
+            220,
+            105846,
+            735,
+            220,
+            97277,
+            248046
+          ],
+          "returned_tokens": 11,
+          "published": "LBEH",
+          "consumed": "L",
+          "issued": [
+            [
+              "page",
+              "L"
+            ],
+            [
+              "open",
+              "L"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r04-c107-graph_buffer",
+          "replaced_ms": 109.3398,
+          "decode_cancelled": false,
+          "raw": "邮件|相机|日历|搜索|收藏",
+          "ids": [
+            100853,
+            91,
+            104563,
+            91,
+            105846,
+            91,
+            98287,
+            91,
+            98824,
+            248046
+          ],
+          "returned_tokens": 9,
+          "published": "DFEAC",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r04-c107-header_buffer",
+          "replaced_ms": 102.9654,
+          "decode_cancelled": false,
+          "raw": "邮件|相机|日历|搜索|收藏",
+          "ids": [
+            100853,
+            91,
+            104563,
+            91,
+            105846,
+            91,
+            98287,
+            91,
+            98824,
+            248046
+          ],
+          "returned_tokens": 9,
+          "published": "DFEAC",
+          "consumed": "D",
+          "issued": [
+            [
+              "open",
+              "D"
+            ]
+          ],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ],
+      [
+        {
+          "run": "r04-c109-graph_buffer",
+          "replaced_ms": 30.6212,
+          "decode_cancelled": true,
+          "raw": "搜索",
+          "ids": [
+            98287,
+            91
+          ],
+          "returned_tokens": 1,
+          "published": "",
+          "consumed": "",
+          "issued": [],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        },
+        {
+          "run": "r04-c109-header_buffer",
+          "replaced_ms": 33.4067,
+          "decode_cancelled": true,
+          "raw": "搜索|",
+          "ids": [
+            98287,
+            91,
+            96662
+          ],
+          "returned_tokens": 2,
+          "published": "",
+          "consumed": "",
+          "issued": [],
+          "late_publications": 0,
+          "late_demands": 0,
+          "late_issues": 0
+        }
+      ]
+    ]
+  }
+}

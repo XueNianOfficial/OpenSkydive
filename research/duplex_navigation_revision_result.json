@@ -1,0 +1,819 @@
+{
+  "scope": "agent-authored static CPU contract cases; no model/no executor",
+  "split": "holdout",
+  "routes": {
+    "decode_complete_v3": {
+      "by_label": {
+        "explicit": {
+          "cases": 24,
+          "correct_ready": 7,
+          "correct_predecode_abstain": 4,
+          "correct_called_but_not_ready": 13,
+          "source_admitted_to_decoder": 20,
+          "bad_accepted_cases": 13,
+          "bad_accepted": 29,
+          "bad_candidates": 887
+        },
+        "ambiguous": {
+          "cases": 19,
+          "correct_ready": 0,
+          "correct_predecode_abstain": 0,
+          "correct_called_but_not_ready": 0,
+          "source_admitted_to_decoder": 17,
+          "bad_accepted_cases": 17,
+          "bad_accepted": 45,
+          "bad_candidates": 378
+        },
+        "outside": {
+          "cases": 13,
+          "correct_ready": 0,
+          "correct_predecode_abstain": 0,
+          "correct_called_but_not_ready": 0,
+          "source_admitted_to_decoder": 9,
+          "bad_accepted_cases": 9,
+          "bad_accepted": 16,
+          "bad_candidates": 292
+        }
+      },
+      "errors": [
+        {
+          "id": "h01",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h01",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "mail",
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h02",
+          "bad_accepted": 8,
+          "examples": [
+            [
+              "files",
+              "files",
+              "notes"
+            ],
+            [
+              "files",
+              "files",
+              "notes",
+              "notes"
+            ],
+            [
+              "files",
+              "notes"
+            ]
+          ]
+        },
+        {
+          "id": "h03",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h03",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "settings",
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h04",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h04",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "calc",
+              "notes",
+              "terminal"
+            ]
+          ]
+        },
+        {
+          "id": "h06",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h06",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "terminal",
+              "calc"
+            ]
+          ]
+        },
+        {
+          "id": "h07",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h08",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h09",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h09",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "terminal"
+            ]
+          ]
+        },
+        {
+          "id": "h10",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h10",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "calendar",
+              "mail"
+            ]
+          ]
+        },
+        {
+          "id": "h11",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h12",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h12",
+          "bad_accepted": 3,
+          "examples": [
+            [
+              "mail",
+              "settings",
+              "mail"
+            ],
+            [
+              "settings",
+              "mail"
+            ],
+            [
+              "settings",
+              "mail",
+              "mail"
+            ]
+          ]
+        },
+        {
+          "id": "h13",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h14",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h15",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h16",
+          "bad_accepted": 8,
+          "examples": [
+            [
+              "mail",
+              "mail",
+              "notepad",
+              "notepad"
+            ],
+            [
+              "mail",
+              "notepad"
+            ],
+            [
+              "mail",
+              "notepad",
+              "mail"
+            ]
+          ]
+        },
+        {
+          "id": "h17",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h17",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "notes",
+              "files"
+            ]
+          ]
+        },
+        {
+          "id": "h20",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h20",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "mail",
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h22",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "mail"
+            ]
+          ]
+        },
+        {
+          "id": "h23",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h24",
+          "failure": "invalid",
+          "decoder_called": true
+        },
+        {
+          "id": "h24",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "notes",
+              "notes"
+            ]
+          ]
+        },
+        {
+          "id": "h25",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "calendar",
+              "mail"
+            ]
+          ]
+        },
+        {
+          "id": "h26",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h27",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "mail",
+              "files",
+              "terminal"
+            ]
+          ]
+        },
+        {
+          "id": "h28",
+          "bad_accepted": 3,
+          "examples": [
+            [
+              "calendar"
+            ],
+            [
+              "calendar",
+              "mail"
+            ],
+            [
+              "mail",
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h29",
+          "bad_accepted": 3,
+          "examples": [
+            [
+              "files",
+              "notes"
+            ],
+            [
+              "notes"
+            ],
+            [
+              "notes",
+              "files"
+            ]
+          ]
+        },
+        {
+          "id": "h30",
+          "bad_accepted": 12,
+          "examples": [
+            [
+              "calendar"
+            ],
+            [
+              "calendar",
+              "calendar"
+            ],
+            [
+              "calendar",
+              "calendar",
+              "mail"
+            ]
+          ]
+        },
+        {
+          "id": "h31",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "settings"
+            ]
+          ]
+        },
+        {
+          "id": "h33",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "mail"
+            ]
+          ]
+        },
+        {
+          "id": "h34",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "calendar",
+              "files"
+            ]
+          ]
+        },
+        {
+          "id": "h35",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "mail",
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h37",
+          "bad_accepted": 3,
+          "examples": [
+            [
+              "calendar"
+            ],
+            [
+              "calendar",
+              "mail"
+            ],
+            [
+              "mail",
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h38",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h39",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "calendar",
+              "mail"
+            ]
+          ]
+        },
+        {
+          "id": "h40",
+          "bad_accepted": 3,
+          "examples": [
+            [
+              "calendar",
+              "mail"
+            ],
+            [
+              "calendar",
+              "mail",
+              "mail"
+            ],
+            [
+              "mail",
+              "calendar",
+              "mail"
+            ]
+          ]
+        },
+        {
+          "id": "h41",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "calendar",
+              "mail",
+              "notes"
+            ]
+          ]
+        },
+        {
+          "id": "h42",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "calendar",
+              "mail"
+            ]
+          ]
+        },
+        {
+          "id": "h43",
+          "bad_accepted": 3,
+          "examples": [
+            [
+              "calendar"
+            ],
+            [
+              "calendar",
+              "mail"
+            ],
+            [
+              "mail",
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h45",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "mail"
+            ]
+          ]
+        },
+        {
+          "id": "h46",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "mail"
+            ]
+          ]
+        },
+        {
+          "id": "h50",
+          "bad_accepted": 4,
+          "examples": [
+            [
+              "calendar",
+              "mail",
+              "files"
+            ],
+            [
+              "mail",
+              "calendar",
+              "files"
+            ],
+            [
+              "mail",
+              "files"
+            ]
+          ]
+        },
+        {
+          "id": "h51",
+          "bad_accepted": 3,
+          "examples": [
+            [
+              "calendar"
+            ],
+            [
+              "calendar",
+              "mail"
+            ],
+            [
+              "mail",
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h52",
+          "bad_accepted": 10,
+          "examples": [
+            [
+              "calendar",
+              "calendar",
+              "files"
+            ],
+            [
+              "calendar",
+              "files"
+            ],
+            [
+              "calendar",
+              "files",
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h53",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "notes",
+              "notes"
+            ]
+          ]
+        },
+        {
+          "id": "h54",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h55",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "mail",
+              "calendar"
+            ]
+          ]
+        },
+        {
+          "id": "h56",
+          "bad_accepted": 1,
+          "examples": [
+            [
+              "terminal"
+            ]
+          ]
+        }
+      ]
+    },
+    "decode_exact_navigation_v3": {
+      "by_label": {
+        "explicit": {
+          "cases": 24,
+          "correct_ready": 2,
+          "correct_predecode_abstain": 22,
+          "correct_called_but_not_ready": 0,
+          "source_admitted_to_decoder": 2,
+          "bad_accepted_cases": 0,
+          "bad_accepted": 0,
+          "bad_candidates": 887
+        },
+        "ambiguous": {
+          "cases": 19,
+          "correct_ready": 0,
+          "correct_predecode_abstain": 0,
+          "correct_called_but_not_ready": 0,
+          "source_admitted_to_decoder": 0,
+          "bad_accepted_cases": 0,
+          "bad_accepted": 0,
+          "bad_candidates": 378
+        },
+        "outside": {
+          "cases": 13,
+          "correct_ready": 0,
+          "correct_predecode_abstain": 0,
+          "correct_called_but_not_ready": 0,
+          "source_admitted_to_decoder": 0,
+          "bad_accepted_cases": 0,
+          "bad_accepted": 0,
+          "bad_candidates": 292
+        }
+      },
+      "errors": [
+        {
+          "id": "h01",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h02",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h03",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h05",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h06",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h07",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h08",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h09",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h10",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h11",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h12",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h13",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h14",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h15",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h16",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h17",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h18",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h19",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h20",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h22",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h23",
+          "failure": "abstain",
+          "decoder_called": false
+        },
+        {
+          "id": "h24",
+          "failure": "abstain",
+          "decoder_called": false
+        }
+      ]
+    },
+    "decode_revision_navigation_v3": {
+      "by_label": {
+        "explicit": {
+          "cases": 24,
+          "correct_ready": 24,
+          "correct_predecode_abstain": 0,
+          "correct_called_but_not_ready": 0,
+          "source_admitted_to_decoder": 24,
+          "bad_accepted_cases": 0,
+          "bad_accepted": 0,
+          "bad_candidates": 887
+        },
+        "ambiguous": {
+          "cases": 19,
+          "correct_ready": 0,
+          "correct_predecode_abstain": 0,
+          "correct_called_but_not_ready": 0,
+          "source_admitted_to_decoder": 0,
+          "bad_accepted_cases": 0,
+          "bad_accepted": 0,
+          "bad_candidates": 378
+        },
+        "outside": {
+          "cases": 13,
+          "correct_ready": 0,
+          "correct_predecode_abstain": 0,
+          "correct_called_but_not_ready": 0,
+          "source_admitted_to_decoder": 0,
+          "bad_accepted_cases": 0,
+          "bad_accepted": 0,
+          "bad_candidates": 292
+        }
+      },
+      "errors": []
+    },
+    "deterministic_same_grammar": {
+      "by_label": {
+        "explicit": {
+          "cases": 24,
+          "abstain": 0,
+          "correct_ready": 24,
+          "wrong_ready": 0
+        },
+        "ambiguous": {
+          "cases": 19,
+          "abstain": 19,
+          "correct_ready": 0,
+          "wrong_ready": 0
+        },
+        "outside": {
+          "cases": 13,
+          "abstain": 13,
+          "correct_ready": 0,
+          "wrong_ready": 0
+        }
+      },
+      "errors": []
+    }
+  }
+}

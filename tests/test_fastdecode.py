@@ -12,9 +12,21 @@ from openskydive.fastdecode.availability import available
 from openskydive.fastdecode.decisions import matches, measurements, revisions
 from openskydive.fastdecode.graph import EXECUTIONS, GraphDecoder, greedy, masks
 from openskydive.fastdecode.header import HeaderDecoder, PrefixState
-from openskydive.fastdecode.live import verify_live
+from openskydive.fastdecode.live import (
+    PREFIX_ARMS,
+    UNOBSERVED_GATES,
+    live_arms,
+    release_tail,
+    verify_final_checks,
+    verify_live,
+    verify_seed,
+)
 from openskydive.fastdecode.probe import order, validate_record, verify
+from openskydive.fastdecode.replacement import group
 from openskydive.paired.archive import archived
+from openskydive.paired.protocol import verify_legacy
+from openskydive.paired.record import Journal, RecordedQwen
+from openskydive.relay.streams import plan
 
 
 def test_prefill_mask_ignores_left_padding_and_future_kv():
@@ -95,6 +107,7 @@ def test_immutable_header_resets_convolution_recurrence_kv_and_positions():
         cumulative_length=torch.tensor(128),
     )
     prefix = PrefixState(SimpleNamespace(layers=[linear, full]))
+    frozen = prefix.digest()
     for _ in range(3):
         linear.has_previous_state[0] = False
         for state, seed in prefix.pairs:
@@ -103,6 +116,9 @@ def test_immutable_header_resets_convolution_recurrence_kv_and_positions():
         prefix.restore()
         assert linear.has_previous_state == {0: True}
         assert [state.item() for state, _ in prefix.pairs] == [2, 3, 128, 4, 5, 128]
+        assert frozen == prefix.digest()
+    prefix.pairs[0][1].zero_()
+    assert frozen != prefix.digest()
 
 
 def test_wrong_system_or_length_cannot_use_static_prefix():
@@ -246,3 +262,199 @@ def test_publishing_a_longer_prefix_does_not_imply_an_extra_action(live):
     assert delta["differences"]["published"] > 0
     assert delta["differences"]["consumed"] == delta["differences"]["issued"] == 0
     assert sum(delta["at_or_after_replacement"].values()) == 0
+
+
+@pytest.fixture(scope="module")
+def browser_prefix():
+    return archived("prefix01")
+
+
+def test_a_correct_last_window_can_still_fail_the_ordered_visits(browser_prefix):
+    _, rows, summary = browser_prefix
+    assert live_arms(rows) == PREFIX_ARMS
+    r = next(r for r in rows if r["run"] == "r01-c025-header_stream")
+    b, c = r["boundaries"][:2]
+    assert b["at"] < 30 < r["requests"][1]["submitted_at"] < c["at"]
+    assert r["last_window"] == r["task"]["visits"] == "F"
+    assert r["opened"] == "DF"
+    assert not r["success"] and not r["strict"] and r["obsolete_inputs"] == 0
+    assert summary["decode"]["header_stream"]["prior_actions_early"] == [r["run"]]
+    risk = group([r])
+    assert (
+        risk["overlapping_timer_replacement"]
+        == risk["sub30_prior_to_timer_revision"]
+        == 1
+    )
+    assert risk["sub30_pass"] == risk["at_or_after_timer_replacement"] == 0
+    with pytest.raises(ValueError, match="incomplete"):
+        live_arms([r])
+
+
+@pytest.mark.parametrize("field", ["digest", "shape", "path", "size", "warmup"])
+def test_prefix_cache_trace_is_bound_to_each_decode(browser_prefix, field):
+    meta, rows, _ = deepcopy(browser_prefix)
+    r = next(r for r in rows if r["mode"] == "header_stream")
+    if field == "digest":
+        meta["postflight"]["seed_after"] = "0" * 64
+    elif field == "shape":
+        meta["startup"]["graph"]["shapes"].pop()
+    elif field == "path":
+        r["timings"]["prefills"][0] = ["graph", None]
+    elif field == "size":
+        r["timings"]["prefills"][0] = ["header", 192]
+    else:
+        meta["warmup_trials"].pop()
+    with pytest.raises(ValueError):
+        verify_seed(meta, rows)
+
+
+@pytest.fixture(scope="module")
+def heldout_prefix():
+    return archived("prefixheldout01")
+
+
+def test_formal_early_dispatch_costs_and_unmeasured_gates(heldout_prefix):
+    _, rows, summary = heldout_prefix
+    assert len(rows) == 192
+    failures = [r for r in rows if not r["success"]]
+    assert len(failures) == 4
+    for r in failures:
+        assert r["mode"] == "header_stream" and r["case"] == 109
+        assert r["opened"] == "AKDH" and r["task"]["visits"] == "KDH"
+        assert r["boundaries"][0]["at"] < 30 < r["requests"][1]["submitted_at"]
+        assert r["requests"][1]["submitted_at"] < r["boundaries"][1]["at"]
+        assert not r["obsolete_inputs"] and r["last_window"] == "H"
+    events = summary["partial_releases_after_eos"]
+    assert {e["run"] for e in events} == set(UNOBSERVED_GATES)
+    for e in events:
+        assert e["plan"] == "DFEAC" and e["released"] == "DFEA"
+        assert e["evidence"] == "gate_unobserved"
+        assert e["model_end"] < e["replacement"] <= e["invalidated"] < e["language_end"]
+        record = next(r for r in rows if r["run"] == e["run"])
+        assert record["opened"] == "D"
+        assert [g for _, _, g in record["demands"] if g] == ["D"]
+        changed = deepcopy(record)
+        changed["decoding"][0]["published"].pop()
+        with pytest.raises(ValueError, match="unverified partial"):
+            verify_live(changed)
+
+
+def simulated_release(stream, after):
+    """Use the real Relay publisher, deterministic time and a CPU decoder stub."""
+    journal = Journal()
+    journal.at = iter(range(100)).__next__
+    cancel = threading.Event()
+    first = {"status": "complete", "invalidated_at": None, "error": ""}
+    row = {"run": "simulated", "requests": [first], "decoding": journal.decoding}
+
+    def stop():
+        row["requests"].append({"submitted_at": journal.at()})
+        cancel.set()
+        first.update(status="cancelled", invalidated_at=journal.at())
+
+    def generate(prompt, limit, callback, cancelled):
+        raw = "邮件|相机|日历"
+        if callback:
+            for i in range(1, len(raw) + 1):
+                callback(raw[:i])
+        if after == 0:
+            stop()
+        return raw, len(raw)
+
+    model = RecordedQwen(
+        SimpleNamespace(
+            tok=SimpleNamespace(apply_chat_template=lambda *args, **kw: "prompt"),
+            generate_stream_json=generate,
+        ),
+        journal,
+        1,
+    )
+
+    def send(goal):
+        out = model.row["published"]
+        out.append([journal.at(), goal])
+        if len(out) == after:
+            stop()
+
+    plan(model, "test", stream, send, model.final_gate(cancel.is_set))
+    first["language"] = [0, journal.at()]
+    return row, model.row
+
+
+@pytest.mark.parametrize(
+    "stream,after,expected",
+    [
+        (False, 0, [True]),
+        (False, 1, [False, False, True, True]),
+        (False, 2, [False, False, False, True]),
+        (False, 3, [False] * 4),
+        (False, None, [False] * 4),
+        (True, None, [False, False]),
+        (True, 2, [True]),
+    ],
+)
+def test_final_checks_track_the_publisher_and_skip_forward_checks(
+    stream, after, expected
+):
+    row, q = simulated_release(stream, after)
+    assert [v for _, _, v in q["final_checks"]] == expected
+    detail = release_tail(row, q)
+    verify_legacy(q, stream, interrupted_tail=detail is not None)
+    if not stream and after in (1, 2):
+        assert detail["evidence"] == "cancel_checked"
+        assert detail["released"] == "DFE"[:after] and detail["plan"] == "DFE"
+    else:
+        assert detail is None
+    meta = {
+        "manifest": {"suite": "speed-pilot", "final_checks": True},
+        "warmup_trials": [],
+    }
+    verify_final_checks(meta, [row])
+    del q["final_checks"]
+    with pytest.raises(ValueError, match="manifest"):
+        verify_final_checks(meta, [row])
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "erase",
+        "skip",
+        "unblock",
+        "reorder",
+        "too_early",
+        "late",
+        "wrong",
+        "uncancel",
+        "pre_eos",
+        "missing",
+        "null",
+    ],
+)
+def test_missing_or_false_terminal_checks_cannot_authorize_releases(change):
+    row, q = simulated_release(False, 1)
+    checks = q["final_checks"]
+    if change == "erase":
+        del q["final_checks"]
+    elif change == "skip":
+        checks.pop()
+    elif change == "unblock":
+        checks[-1][2] = False
+    elif change == "reorder":
+        checks[:2] = checks[:2][::-1]
+    elif change == "too_early":
+        checks[1][2] = True
+    elif change == "late":
+        q["published"][0][0] = checks[-1][1]
+    elif change == "wrong":
+        q["published"][0][1] = "A"
+    elif change == "uncancel":
+        row["requests"][0]["status"] = "complete"
+    elif change == "pre_eos":
+        row["requests"][1]["submitted_at"] = q["end"] - 1
+    elif change == "missing":
+        checks.clear()
+    else:
+        q["final_checks"] = None
+    with pytest.raises(ValueError):
+        release_tail(row, q)

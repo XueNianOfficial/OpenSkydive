@@ -8,6 +8,7 @@ import argparse
 import gzip
 import json
 
+from ..fastdecode.live import verify_final_checks, verify_seed
 from . import ROOT
 from .audit import read_suite, report, require, verify_design, verify_trial
 from .evidence import digest, load, run_path, write
@@ -31,6 +32,10 @@ def gather(folder):
         "startup": load(folder / "warmup.json"),
         "warmup_trials": [load(f) for f in sorted(folder.glob("warm-*.json"))],
     }
+    verify_final_checks(metadata, rows)
+    if doc["suite"].startswith("speed-header-"):
+        metadata["postflight"] = load(folder / "postflight.json")
+        verify_seed(metadata, rows)
     return metadata, rows, result
 
 
@@ -65,6 +70,7 @@ def archived(name):
         rows = [json.loads(line) for line in stream]
     require(metadata["format"] == "openskydive.paired.v1", "unsupported archive")
     doc = metadata["manifest"]
+    verify_final_checks(metadata, rows)
     for row, item in zip(rows, doc["order"], strict=True):
         require(all(row[k] == v for k, v in item.items()), "mixed trial identities")
     if doc["suite"] == "passive-pulse":
@@ -74,6 +80,7 @@ def archived(name):
         require(archived_pulses(rows) == result, "pulse results changed")
     else:
         verify_design(doc)
+        verify_seed(metadata, rows)
         for row in rows:
             verify_trial(row)
         require(report(rows) == result, "closed-loop results changed")
@@ -88,5 +95,7 @@ if __name__ == "__main__":
     for name in args.ids:
         if not args.verify:
             export(name)
-        meta, verified, _ = archived(name)
+        meta, verified, result = archived(name)
         print(name, meta["manifest"]["suite"], len(verified), "raw trials verified")
+        for event in result.get("partial_releases_after_eos", []):
+            print("partial publication after EOS", event["run"], event["evidence"])

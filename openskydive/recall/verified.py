@@ -19,6 +19,12 @@ from .candidate_lane import CandidateLane
 # Journal stamps use six decimals in ms. Relay timeline exports three.
 ROUNDING_MS = 0.000501
 
+# Existing producer formats, not a new publication wire format. The caller
+# explicitly selects a contract; backwards-compatible legacy is None.
+ONLINE_PUBLICATION = "openskydive.online.v1"
+PAIRED_PUBLICATION = "openskydive.paired-publication.v2"
+PUBLICATION_SCHEMAS = (ONLINE_PUBLICATION, PAIRED_PUBLICATION)
+
 
 class Rejected(ValueError):
     """Insufficient evidence for committing memory."""
@@ -60,6 +66,80 @@ def _probabilities(values, n):
     return torch.tensor(values, dtype=torch.float32)
 
 
+def _publication_contract(journal, schema):
+    """Fail closed for an explicitly selected producer format.
+
+    The online adapter must carry its existing manifest format and both flags
+    into live evidence. The paired format already declares its row schema.
+    """
+    if schema is None:
+        return
+    require(type(schema) is str and schema in PUBLICATION_SCHEMAS, "publication_schema")
+    if schema == ONLINE_PUBLICATION:
+        require(
+            journal.get("format") == schema
+            and journal.get("publication") is True
+            and journal.get("publication_lifecycle") is True
+            and not {"publication_schema", "publications", "publication_audit",
+                     "publication_audit_error"}.intersection(journal),
+            "publication_schema",
+        )
+    else:
+        require(
+            journal.get("publication_audit") is True
+            and journal.get("publication_schema") == schema
+            and "publication" not in journal
+            and "publication_lifecycle" not in journal,
+            "publication_schema",
+        )
+        require("publication_audit_error" not in journal, "publication_unknown")
+        require(type(journal.get("publications")) is list, "publication_missing")
+
+
+def _published(journal, row, generation, deadline, schema):
+    """Prove an individual published, non-closing observation by its read deadline."""
+    seq, source = counter(row["seq"]), counter(row["source"])
+    if schema == ONLINE_PUBLICATION:
+        fields = {"published_at", "signal_generation", "signal_closing"}
+        require(fields <= row.keys(), "publication_missing")
+        stamp = number(row["published_at"])
+        current = counter(row["signal_generation"])
+        closing = row["signal_closing"]
+    else:
+        entries = journal["publications"]
+        require(all(type(p) is dict for p in entries), "publication_identity")
+        pub = one((p for p in entries if p.get("seq") == seq), "publication_missing")
+        require(pub.get("status") == "published", "publication_unavailable")
+        require(
+            set(pub) == {"seq", "source", "generation", "fresh_generation",
+                         "closing", "status", "published_at"},
+            "publication_identity",
+        )
+        require(
+            counter(pub["seq"]) == seq
+            and counter(pub["source"]) == source
+            and counter(pub["generation"]) == generation,
+            "publication_identity",
+        )
+        stamp = number(pub["published_at"])
+        current = counter(pub["fresh_generation"])
+        closing = pub["closing"]
+    require(closing is False and current == generation, "publication_state")
+    require(number(row["end"]) <= stamp <= deadline, "publication_time")
+    if schema == ONLINE_PUBLICATION and "producer_end" in journal:
+        # If the existing lifecycle record is available, enforce its real
+        # closing edge. Do not infer one from a terminal reading or a clock.
+        lifecycle = journal["producer_end"]
+        require(
+            type(lifecycle) is dict and {"closing_at", "drained_at"} <= lifecycle.keys(),
+            "publication_lifecycle",
+        )
+        closing_at = number(lifecycle["closing_at"])
+        drained_at = number(lifecycle["drained_at"])
+        require(0 <= closing_at <= drained_at, "publication_lifecycle")
+        require(stamp <= closing_at and deadline <= closing_at, "publication_state")
+    return seq, source, generation, stamp
+
 def _read(
     journal,
     seq,
@@ -70,6 +150,8 @@ def _read(
     min_generation,
     *,
     consumed_after=None,
+    publication_schema=None,
+    proof=None,
 ):
     """Join one consumption to an actual encode, including the cache case."""
     require(counter(seq) > previous, "sequence")
@@ -126,6 +208,20 @@ def _read(
         number(frame["end"]) <= number(reading["start"]) <= reading["end"],
         "encoding_time",
     )
+    if publication_schema is not None:
+        published = _published(
+            journal, reading, gen, number(read["end"]), publication_schema
+        )
+        original = (
+            _published(journal, encoded, gen, number(reading["start"]), publication_schema)
+            if source != seq
+            else published
+        )
+        # Keep immutable publication/consumption identity for later revalidation.
+        proof.append(
+            (published, original, read["start"], read["end"],
+             reading["start"], reading["end"], encoded["end"])
+        )
     scores = _probabilities(encoded["scores"], CLASSES - 1)
     foreground = scores[len(BUTTONS) : len(BUTTONS) + len(APPS)]
     require(
@@ -135,8 +231,15 @@ def _read(
     return scores, read["end"], gen
 
 
-def validate(journal, ticket, now_ms):
-    """Validate the entire WAIT chain, terminal content comparison and ownership."""
+def validate(journal, ticket, now_ms, *, publication_schema=None):
+    """Validate a receipt under the explicitly selected evidence contract."""
+    return _validate(journal, ticket, now_ms, publication_schema)[0]
+
+
+def _validate(journal, ticket, now_ms, publication_schema):
+    """Validate the entire WAIT chain, comparison and ownership; retain strict proof."""
+    _publication_contract(journal, publication_schema)
+    proof = []
     v = ticket.version
     idx = ticket.ordinal
     require(journal["run"] == ticket.run, "run")
@@ -181,6 +284,8 @@ def validate(journal, ticket, now_ms):
         draft_at + ROUNDING_MS,
         ticket.goal,
         counter(issue["generation"]),
+        publication_schema=publication_schema,
+        proof=proof,
     )
     require(counter(sent["generation"]) >= generation, "sent_generation")
     checks = a["checks"]
@@ -206,6 +311,8 @@ def validate(journal, ticket, now_ms):
             ticket.goal,
             generation,
             consumed_after=floor,
+            publication_schema=publication_schema,
+            proof=proof,
         )
         previous = check["seq"]
         floor = at
@@ -228,7 +335,7 @@ def validate(journal, ticket, now_ms):
     )
     require(number(receipt["mismatch"]) == mismatch, "comparison_value")
     require(number(receipt["end"]) <= now_ms, "comparison_pending")
-    return scores
+    return scores, tuple(proof)
 
 
 class VerifiedMemory:
@@ -241,14 +348,27 @@ class VerifiedMemory:
     before dispatching the next action (and before a dependent query). A newer
     action/command can invalidate a valid but uncommitted receipt even when
     the newer action later fails. Never defer genuine user cancellation for this.
+
+    Publication verification is opt-in by an explicit, fixed producer schema;
+    legacy callers and archives retain their old contract. The event loop must
+    own journal updates; this is not a lock against foreign thread mutation.
     """
 
-    def __init__(self, run, model, gate, clock: Callable[[], float], *, latest_only=False):
+    def __init__(
+        self, run, model, gate, clock: Callable[[], float], *,
+        latest_only=False, publication_schema=None,
+    ):
+        require(
+            publication_schema is None
+            or (type(publication_schema) is str and publication_schema in PUBLICATION_SCHEMAS),
+            "publication_schema",
+        )
         require(isinstance(run, str) and run, "run")
         self.run = run
         self.clock = clock
         self.session = Session(model, readonly_idle=True)
         self.gate = gate
+        self._publication_schema = publication_schema
         self.version = 0
         self.ordinal = -1
         self.pending = None
@@ -309,20 +429,22 @@ class VerifiedMemory:
         # delivery cannot reopen the ticket. A retry is a new action.
         self.pending = None
         revision = self.revision
+        schema = self._publication_schema
         try:
             if self._lane is not None and self._lane.closed:
                 return "obsolete"
             # Terminal evidence must already be valid on delivery. Waiting must not
             # let an initially truncated journal heal and become an eligible save.
             start = number(self.clock())
-            scores = validate(journal, ticket, start)
+            scores, proof = _validate(journal, ticket, start, schema)
             if self._lane is not None and self._lane.busy:
                 if not await self._lane.wait_turn() or revision != self.revision:
                     return "obsolete"
                 admitted = number(self.clock())
                 require(admitted >= start, "clock")
-                current = validate(journal, ticket, admitted)
+                current, current_proof = _validate(journal, ticket, admitted, schema)
                 require(torch.equal(scores, current), "changed_observation")
+                require(proof == current_proof, "changed_publication")
                 start = admitted
             # Session.advance creates new hidden tensors. It never mutates its input cache.
             stage = asyncio.to_thread if self._lane is None else self._lane.run
@@ -331,8 +453,9 @@ class VerifiedMemory:
                 return "obsolete"
             end = number(self.clock())
             require(end >= start, "clock")
-            current = validate(journal, ticket, end)
+            current, current_proof = _validate(journal, ticket, end, schema)
             require(torch.equal(scores, current), "changed_observation")
+            require(proof == current_proof, "changed_publication")
         except Rejected as exc:
             return str(exc)
         except (KeyError, IndexError, TypeError, ValueError, OverflowError):

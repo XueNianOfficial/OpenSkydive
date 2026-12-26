@@ -37,6 +37,8 @@ All location estimates exactly recovered the translation and hit the intended ta
 
 A separate zero-displacement control used stale memory from the opposite side. The criterion required zero enables. All 2,048 checks per direction abstained. This test did not trigger automatic reinitialization and cannot demonstrate recovery after a layout switch.
 
+[Next experiment on opposite-side lighting and local differences](FLOW_GAIN.en.md)
+
 ## Verification
 
 ```sh

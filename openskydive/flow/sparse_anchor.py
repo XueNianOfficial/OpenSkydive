@@ -4,6 +4,8 @@ Wire format, in order: RGB[72,120,3], then four packed records. A missing
 cell uses 0xffff. A constant template denotes an unsupported anchor.
 """
 
+from typing import NamedTuple
+
 import numpy as np
 import torch
 
@@ -56,9 +58,19 @@ def _indices(coords, delta, limit):
     return old // STEP
 
 
-@torch.inference_mode()
-def predict(payload, index, rgb, heads):
-    """Locate one target and resample the same surviving sites in both frames."""
+class Observation(NamedTuple):
+    offset: tuple
+    center: tuple
+    rows: np.ndarray
+    cols: np.ndarray
+    prior: np.ndarray
+    current: np.ndarray
+    patch: np.ndarray
+    reference: np.ndarray
+
+
+def observe(payload, index, rgb):
+    """Locate one target and return paired samples with pre-roll coordinates."""
     if not isinstance(payload, bytes) or len(payload) != SIZE:
         raise ValueError("invalid sparse payload")
     if type(index) is not int or not 0 <= index < 4:
@@ -66,22 +78,40 @@ def predict(payload, index, rgb, heads):
     row = np.frombuffer(payload, RECORD, count=4, offset=GRID_BYTES)[index]
     cell = int(row["cell"])
     if cell == MISSING or np.ptp(row["gray"]) == 0:
-        return None, None, None
+        return None
     x, y = sensor.center(cell)
     half = locator.SIZE // 2
     anchor = locator.Anchor(x - half, y - half, row["gray"])
     offset = locator.locate(anchor, rgb)
     if offset is None:
-        return None, None, None
+        return None
     dx, dy = offset
     ys, xs = band.grid(cell, offset, "overlap")
     rows = _indices(ys, dy, HEIGHT)
     cols = _indices(xs, dx, WIDTH)
     grid = np.frombuffer(payload, np.uint8, count=GRID_BYTES).reshape(SHAPE)
-    prior = np.float32(sensor.scale._range(grid[np.ix_(rows, cols)]))
-    now = np.float32(sensor.scale._range(band.gather(rgb, ys, xs)))
     patch, _ = sensor.sample_at(rgb, x + dx, y + dy)
-    reference = row["reference"], np.array([0, prior], np.float32)
-    inputs = sensor.head_input((patch, now), reference).unsqueeze(0)
+    return Observation(
+        offset,
+        (x, y),
+        rows * STEP,
+        cols * STEP,
+        grid[np.ix_(rows, cols)],
+        band.gather(rgb, ys, xs),
+        patch,
+        row["reference"],
+    )
+
+
+@torch.inference_mode()
+def predict(payload, index, rgb, heads):
+    """Predict using the original ratio of matched contrast spans."""
+    samples = observe(payload, index, rgb)
+    if samples is None:
+        return None, None, None
+    prior = np.float32(sensor.scale._range(samples.prior))
+    now = np.float32(sensor.scale._range(samples.current))
+    reference = samples.reference, np.array([0, prior], np.float32)
+    inputs = sensor.head_input((samples.patch, now), reference).unsqueeze(0)
     bits = [head(inputs).item() >= 0 for head in heads]
-    return offset, bits, [float(prior), float(now)]
+    return samples.offset, bits, [float(prior), float(now)]

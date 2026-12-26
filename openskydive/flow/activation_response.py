@@ -38,6 +38,17 @@ def first_fresh(data, times, sources, truth, actions):
                 predicted = raw[i, slot]
                 if target:
                     bucket["visible"] += 1
+                    # These labels are offline diagnostics only. A qualifying
+                    # capture may precede the target becoming visible.
+                    captured = truth[i, sources[i, slot] // act.STEP_US]
+                    if captured != target:
+                        bucket["absent_at_capture"] += 1
+                        bucket["wait_absent_at_capture"] += int(predicted == 0)
+                    elif not row[slot, target - 1]:
+                        bucket["missed_by_reader"] += 1
+                    else:
+                        bucket["available"] += 1
+                        bucket["available_hits"] += int(predicted == target)
                     bucket[
                         "hit"
                         if target == predicted
@@ -85,6 +96,11 @@ def main():
         "hidden",
         "false",
         "abstain",
+        "absent_at_capture",
+        "wait_absent_at_capture",
+        "missed_by_reader",
+        "available",
+        "available_hits",
     )
     print("seed event mode", *fields)
     for seed, rows in summarize(act.load(args.archive)):

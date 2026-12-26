@@ -34,6 +34,12 @@ def test_blind_control_restores_the_original_but_never_identifies_the_replacemen
     log = study.load(study.ARCHIVE.with_name("activation.json.gz"))
     for _, rows in summarize(log):
         assert rows["resume", "blind"] == rows["resume", "full"]
+        for mode in ("full", "skip"):
+            res = rows["resume", mode]
+            assert res["visible"] == 320
+            assert res["absent_at_capture"] == res["wait_absent_at_capture"] == 273
+            assert res["missed_by_reader"] == 0
+            assert res["available"] == res["available_hits"] == 47
         for kind, n, correct in (("revise", 2186, 2100), ("interrupt", 1168, 1122)):
             full = rows[kind, "full"]
             assert full["visible"] == n and full["hit"] == correct
@@ -43,3 +49,18 @@ def test_blind_control_restores_the_original_but_never_identifies_the_replacemen
             for control in ("blind", "ignore_command"):
                 assert rows[kind, control]["hit"] == 0
                 assert rows[kind, control]["wrong"] > 0
+
+
+def test_separate_world_change_reader_failure_and_wrong_policy():
+    data = np.zeros((3, 2, 12), np.float32)
+    data[:, 0, 11] = 1
+    data[2, 1, 0] = 1
+    now = np.tile([0, 16000], (3, 1))
+    source = np.tile([-1, 0], (3, 1))
+    truth = np.array([[0, 1], [1, 1], [1, 1]])
+    raw = {"policy": np.array([[0, 0], [0, 0], [0, 2]])}
+    c = first_fresh(data, now, source, truth, raw)["resume", "policy"]
+    assert c["visible"] == 3 and c["wait"] == 2 and c["wrong"] == 1
+    assert c["absent_at_capture"] == c["wait_absent_at_capture"] == 1
+    assert c["missed_by_reader"] == 1
+    assert c["available"] == 1 and c["available_hits"] == 0

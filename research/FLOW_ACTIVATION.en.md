@@ -45,6 +45,12 @@ The original gate permits a single proposal per resume. All nine policies return
 
 Ignoring commands alone reproduces the failure. With command wakeups, roughly 96.1% of visible interrupt and revision targets are correct on the first qualifying frame. Resumption remains at 47/320. Future controls should vary restored targets, visually identical replacements and fleeting hints. These scenes cannot establish whether ignoring source validity is safe.
 
+### Why only 47 of 320 first responses after resumption hit
+
+Compare the world at capture and at delivery with the visual bits and raw action. Of 320 resumes with the target visible at delivery, **273 captures preceded target visibility and both full and skip waited**. The remaining 47 captures showed the target, the corresponding bit was set and both policies hit 47/47. The same timing condition accounts for 5 waits on bind, 46 on interrupt and 86 on revision. This breakdown is conditional on visibility at delivery. It does not offset nonzero predictions made on subsequently hidden targets.
+
+Test one bounded new read after resumption against recomputing on the same pixels. Measure time to new evidence and queuing overhead. World labels must remain offline. Whether a new read can actually resolve these waits and how often readers fail on real images remain open.
+
 ## CPU step timing
 
 [Timer](../openskydive/flow/activation_timing.py) · [First run](flow/activation_timing.json.gz) · [Repeat after refit](flow/activation_retiming.json.gz)

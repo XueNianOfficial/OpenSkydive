@@ -24,7 +24,8 @@ def verify_publications(row):
 
     Legacy flag-only archives retain their original published-only shape. The
     v2 schema additionally permits the last completed reading to be explicitly
-    unpublished at producer termination. Neither an unpublished result nor an
+    unpublished at producer termination, and forbids closing publications under
+    the integrated producer contract. Neither an unpublished result nor an
     incomplete/ambiguous audit is evidence of actual visibility or readiness.
     """
     enabled = row.get("publication_audit", False)
@@ -85,6 +86,8 @@ def verify_publications(row):
                and previous_seq < seq and type(generation) is int and type(current) is int
                and -1 <= generation <= current and current >= 0
                and type(pub["closing"]) is bool, "invalid publication identity")
+        _check(not v2 or terminal or pub["closing"] is False,
+               "v2 closing publication violates producer contract")
         _check(seq == reading["seq"] and source == reading["source"]
                and generation == reading["generation"], "publication identity mismatch")
         _check(previous_generation <= current and (not closing_seen or pub["closing"]),
@@ -110,8 +113,8 @@ def verify_publications(row):
         result[seq] = pub
         previous_at, previous_seq = at, seq
         previous_generation, closing_seen = current, pub["closing"]
-    # Consumer observations must follow publication. A closing/stale publication
-    # may be recorded while draining, but cannot be returned as fresh evidence.
+    # Consumer observations must follow publication. A legacy closing or any
+    # stale publication cannot be returned as fresh evidence.
     for consumed in row["reads"]:
         _check(type(consumed["seq"]) is type(consumed["source"]) is type(consumed["generation"]) is int,
                "non-integral consumer identity")

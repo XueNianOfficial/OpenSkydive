@@ -100,15 +100,35 @@ def exercise_inflight_close(expect_terminal):
                 await closing
                 assert len(journal.publications) == 2 and journal.publications[1]["closing"]
                 tail = journal.publications[1]
-                pubs = verify_publications(journal_row(journal))
+                row = journal_row(journal)
                 if expect_terminal:
+                    pubs = verify_publications(row)
                     assert eyes.latest.frame.seq == 1
                     assert tail["status"] == "terminal_unpublished" and tail["terminal_reason"] == "closing"
                     assert "published_at" not in tail and tail["terminal_at"] >= journal.readings[1]["end"]
                     edge = tail["terminal_at"] + 1
+                    # Independently re-label the actual closing discard as a
+                    # publication: timestamps and identities still fit, but
+                    # the v2 producer contract explicitly prohibits this.
+                    forged = copy.deepcopy(row)
+                    false_pub = forged["publications"][-1]
+                    false_pub["published_at"] = false_pub.pop("terminal_at")
+                    false_pub.pop("terminal_reason")
+                    false_pub["status"] = "published"
+                    with pytest.raises(ValueError, match="v2 closing publication"):
+                        verify_publications(forged)
                 else:
                     assert tail["status"] == "published" and eyes.latest.frame.seq == 2
                     edge = tail["published_at"] + 1
+                    with pytest.raises(ValueError, match="v2 closing publication"):
+                        verify_publications(row)
+                    # Historical producer evidence used explicit opt-in v1,
+                    # not the v2 schema that forbids closing publication.
+                    v1 = copy.deepcopy(row)
+                    v1.pop("publication_schema")
+                    for p in v1["publications"]:
+                        p.pop("status")
+                    pubs = verify_publications(v1)
                 assert published_before([journal.readings[1]], pubs, edge) is None
             finally:
                 release.set()
@@ -127,7 +147,7 @@ def test_integrated_producer_drains_and_records_terminal_unpublished():
 
 def test_historical_closing_publication_remains_observed_not_consumable(monkeypatch):
     # Old producer semantics assigned a completed observation during closing.
-    # Preserve truthful auditing for that behavior, without reviving it.
+    # Preserve faithful v1 auditing of that behavior; v2 explicitly rejects it.
     async def old_policy(eyes):
         try:
             for _ in range(2):
@@ -433,6 +453,29 @@ def test_v2_terminal_unpublished_not_a_ready_hit_and_v1_preserved():
     assert published_before([row["readings"][1]], verified, 20) is None
     assert published_before([row["readings"][0]], verified, 20) == 1
     assert verify_publications(minimal())[2]["published_at"] == 9
+
+
+def test_v2_closing_publication_cannot_be_forged_but_explicit_v1_remains_compatible():
+    row = terminal_fixture()
+    tail = row["publications"][-1]
+    tail["published_at"] = tail.pop("terminal_at")
+    tail.pop("terminal_reason")
+    tail["status"] = "published"
+    with pytest.raises(ValueError, match="v2 closing publication"):
+        verify_publications(row)
+
+    # This is a separately constructed historical flag-only schema; an actual
+    # v2 manifest would reject a row claiming v1 (see design checks above).
+    legacy = copy.deepcopy(row)
+    legacy.pop("publication_schema")
+    for pub in legacy["publications"]:
+        pub.pop("status")
+    verified = verify_publications(legacy)
+    assert verified[2]["closing"] is True and verified[2]["published_at"] == 9
+    assert published_before([legacy["readings"][1]], verified, 20) is None
+    legacy["reads"].append({"seq": 2, "source": 1, "generation": 0, "end": 10})
+    with pytest.raises(ValueError, match="consumer before/without valid publication"):
+        verify_publications(legacy)
 
 
 @pytest.mark.parametrize("mutation", [

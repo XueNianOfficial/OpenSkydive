@@ -389,7 +389,7 @@ def stream_qwen_plan(
     streaming: bool = True,
     max_new_tokens: int = 40,
 ) -> tuple[list[PlanStep], str, int]:
-    """Stream validated prefix steps from Qwen3.5-4B as `|` delimiters appear, checking cancel every token."""
+    """Stream the stable prefix and defer argument binding until the plan is complete."""
     if FastInterrupt.is_hard_stop(text):
         return [], "-", 0
     masked, extracted = extract_structured_args(text)
@@ -402,20 +402,54 @@ def stream_qwen_plan(
         add_generation_prompt=True,
         enable_thinking=False,
     )
-    emitted_count = 0
-    emitted_tokens: list[str] = []
+    emitted: list[PlanStep] = []
+    observed_tokens: list[str] = []
+    cancelled = False
 
-    def _publish_prefix(raw_prefix: str) -> None:
-        nonlocal emitted_count, emitted_tokens
+    def _cancelled() -> bool:
+        nonlocal cancelled
+        if not cancelled and cancel_check is not None:
+            cancelled = cancel_check()
+        return cancelled
+
+    def _publish(raw_prefix: str, *, final: bool) -> list[PlanStep]:
+        nonlocal observed_tokens
+        # The generic parser discards empty and stop tokens. Reject these
+        # inside an action sequence before releasing any deferred actions.
+        if raw_prefix not in ("-", "停止") and any(
+            part.strip() in ("", "-", "停止") for part in raw_prefix.split("|")
+        ):
+            raise ValueError(f"Invalid action sequence: {raw_prefix!r}")
         steps = parse_canonical_plan(raw_prefix, extracted)
-        cur_tokens = [s.token for s in steps]
-        if cur_tokens[: len(emitted_tokens)] != emitted_tokens:
+        tokens = [s.token for s in steps]
+        if final:
+            # Never guess which value to discard or reuse if the decoded
+            # actions do not account for the supplied arguments of a kind.
+            for token, argument_list in (
+                ("写入", "texts"),
+                ("计算", "exprs"),
+                ("滑块", "percents"),
+            ):
+                used = tokens.count(token)
+                if used and used != len(extracted[argument_list]):
+                    raise ValueError(f"Ambiguous argument count for {token}")
+        if (
+            tokens[: len(observed_tokens)] != observed_tokens
+            or steps[: len(emitted)] != emitted
+        ):
             raise ValueError(f"Non-monotonic streaming prefix: {raw_prefix!r}")
-        for s in steps[emitted_count:]:
-            if (cancel_check is None or not cancel_check()) and send_step is not None:
-                send_step(s)
-        emitted_count = len(steps)
-        emitted_tokens = cur_tokens
+        observed_tokens = tokens
+        if send_step is not None:
+            for step in steps[len(emitted) :]:
+                # Arguments bind from the end of their source lists. A later
+                # action of the same kind can change an earlier binding.
+                if not final and step.op in ("write_text", "calc_expr", "set_slider"):
+                    break
+                if _cancelled():
+                    break
+                send_step(step)
+                emitted.append(step)
+        return steps
 
     def _on_token(partial: str) -> bool:
         if "\n" in partial:
@@ -423,29 +457,23 @@ def stream_qwen_plan(
         if streaming and "|" in partial:
             completed = partial.rsplit("|", 1)[0].strip()
             if completed:
-                _publish_prefix(completed)
+                _publish(completed, final=False)
+                return cancelled
         return False
 
     raw, n_tok = qwen.generate_stream_json(
         prompt,
         max_new_tokens,
         _on_token,
-        cancel_check,
+        _cancelled if cancel_check is not None else None,
     )
     raw_clean = raw.splitlines()[0].strip() if raw.strip() else "-"
-    if cancel_check is not None and cancel_check():
+    if _cancelled():
         return [], raw_clean, n_tok
     if n_tok >= max_new_tokens and "\n" not in raw:
         raise ValueError("Truncated Qwen plan")
-    final_steps = parse_canonical_plan(raw_clean, extracted)
-    if send_step is not None:
-        final_tokens = [s.token for s in final_steps]
-        if final_tokens[: len(emitted_tokens)] != emitted_tokens:
-            raise ValueError(f"Invalid final plan continuation: {raw_clean!r}")
-        for s in final_steps[emitted_count:]:
-            if cancel_check is None or not cancel_check():
-                send_step(s)
-    return final_steps, raw_clean, n_tok
+    final_steps = _publish(raw_clean, final=True)
+    return ([] if _cancelled() else final_steps), raw_clean, n_tok
 
 
 # Compact character vocabulary for neural encoder (special tokens: 0=<PAD>, 1=<UNK>, 2=<BOS>).

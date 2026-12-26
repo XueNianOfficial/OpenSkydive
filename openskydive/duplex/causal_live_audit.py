@@ -75,6 +75,16 @@ def last_before(events, t):
     return available[-1]
 
 
+def _expected_rgb(layout, shown):
+    # Independently reconstruct the declared two-slot virtual pixel contract,
+    # not a physical screenshot, without importing the actor reader/receiver.
+    colors = {"A": bytes((230,20,30)), "B": bytes((20,230,30)), None: bytes(3)}
+    top = colors[layout[0]]*32 + colors[layout[1]]*32
+    blank = bytes(64*3)
+    foreground = colors[shown]*4 + bytes(60*3)
+    return hashlib.sha256(top*24 + blank*6 + foreground*2).hexdigest()
+
+
 def _oracle(o, run):
     fields(o, {"run", "clock", "events"}, "oracle")
     need(o["run"] == run and o["clock"] == CLOCK, "unmapped oracle clock or run")
@@ -127,8 +137,9 @@ def _oracle(o, run):
         layout = last_before(layouts, e["at"])
         applied = [z for z in g["effect"] if z["outcome"] == "applied" and before(z["at"], e["at"])]
         shown = applied[-1]["target"] if applied else None
-        need(e["id"] == f"{run}/capture/{e['seq']}" and e["layout"] == layout["id"]
-             and e["display"] == shown, "sample provenance contradiction")
+        need(type(e["seq"]) is int and e["seq"] > 0 and e["id"] == f"{run}/capture/{e['seq']}"
+             and e["layout"] == layout["id"] and e["display"] == shown
+             and e["rgb"] == _expected_rgb(layout["slots"], shown), "sample provenance contradiction")
     return layouts, inputs, effects, renders, samples, g["complete"][0]
 
 
@@ -161,6 +172,18 @@ def _actor(a, run, samples, oracle_end):
              "invalid fake reader evidence")
         pub = pubs[seq]
         need(time(pub.get("published_at", pub.get("terminal_at"))) <= end, "publication after actor end")
+    demands = a["demands"]
+    previous = -1.
+    for d in demands:
+        need(type(d) is list and len(d) == 3 and type(d[1]) is int and d[1] in (1,2)
+             and d[2] in (None,"A") and time(d[0]) > previous and d[0] <= end, "invalid actual demand")
+        previous = d[0]
+    need(bool(demands), "missing request demand")
+    for obs in readings.values():
+        current = [d for d in demands if d[0] <= obs["entry"]]
+        expected = current[-1][1:] if current else [0,None]
+        need(type(obs["version_at_entry"]) is int and [obs["version_at_entry"],obs["goal_at_entry"]] == expected
+             and obs["busy_at_entry"] is False, "reading demand identity unbound")
     for r in a["reads"]:
         o = readings[r["seq"]]
         need(r["source"] == o["source"] == r["seq"] and r["min_seq"] < r["source"]
@@ -193,7 +216,9 @@ def _actor(a, run, samples, oracle_end):
     need(cmd["version"] == version(cmd["start"]) == 1 and cmd["proposal"] == APPS.index("A")
          and cmd["seq"] == initial["seq"] and initial["end"] <= time(cmd["start"]) <= time(cmd["end"]) <= end,
          "command/read or request version unbound")
-    need(attempt["kind"] == "navigate" and attempt["owner"] == 1 and attempt["seq"] == initial["seq"]
+    need(type(attempt["owner"]) is int and type(attempt["current"]) is int
+         and type(attempt["generation"]) is int and type(attempt["observation_generation"]) is int
+         and attempt["kind"] == "navigate" and attempt["owner"] == 1 and attempt["seq"] == initial["seq"]
          and attempt["current"] == version(attempt["at"]) and cmd["end"] <= attempt["at"] <= end
          and attempt["observation_generation"] == initial["generation"], "eligibility identity unbound")
     expected = ("obsolete" if attempt["owner"] != attempt["current"] else
@@ -226,6 +251,7 @@ def _score(trace, item, p):
     aid = run + "/action/0"
     scoped(prop["id"], run)
     need(prop["id"] == guard["action"] == accepted["action"] == aid and
+         type(prop["version"]) is type(act["version"]) is type(prop["generation"]) is int and
          prop["version"] == act["version"] == version(prop["at"]) == version(act["issue"]) == 1 and
          prop["generation"] == chosen["generation"] == initial["generation"] and
          prop["read"] == a["initial_read"] and prop["command"] == 0 and
@@ -238,6 +264,7 @@ def _score(trace, item, p):
     need(chosen["scores"][idx] >= .5 and xy in COORDS and prop["goal"] == act["goal"] == "A"
          and prop["kind"] == act["kind"] == "open" and prop["xy"] == act["input"] == xy, "proposal coordinate unbound")
     need(before(act["issue"], guard["at"]) and before(guard["at"],act["sent"]) and type(guard["result"]) is bool
+         and type(guard["owner"]) is type(guard["current"]) is int
          and guard["owner"] == 1 and guard["current"] == version(guard["at"]) and
          guard["result"] == (guard["current"] == guard["owner"]), "guard invalid or unbound")
     bounds = a["boundaries"]
@@ -250,9 +277,15 @@ def _score(trace, item, p):
          accepted["seq"] == checks[0]["seq"] == vr["seq"] and accepted["generation"] == vr["generation"] and
          accepted["at"] == checks[0]["at"] and accepted["verdict"] == checks[0]["verdict"] and
          accepted["verdict"] in ("accept","retry") and before(act["sent"],vr["end"]) and
-         vr["after"] == act["sent"] and vr["generation"] >= bounds[1]["generation"] and
+         vr["after"] == act["sent"] and vr["min_seq"] == initial["seq"] and
+         vr["generation"] >= bounds[1]["generation"] and
          vr["end"] <= time(accepted["at"]) <= time(accepted["return_at"]) <= a["end"] and
          accepted["version_at_return"] == version(accepted["return_at"]), "actual verification read/check unbound")
+    need(len(a["effects"]) == 1, "missing actual verifier call")
+    judge = a["effects"][0]
+    need(judge["verdict"] == accepted["verdict"] and judge["raw"] == checks[0]["raw"]
+         and vr["end"] <= time(judge["start"]) <= time(judge["end"]) <= accepted["at"],
+         "actual judge call unbound")
     vc = captures[vr["source"]]
     observed = readings[vr["source"]]["scores"][len(BUTTONS)+APPS.index("A")] >= .5
     need((accepted["verdict"] == "accept") == observed, "fake visual acceptance contradicts pixels")

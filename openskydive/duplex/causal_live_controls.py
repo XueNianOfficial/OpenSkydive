@@ -254,3 +254,39 @@ async def collect(item, layout, protocol_sha):
     oracle_log = {"run": run, "clock": CLOCK, "events": deepcopy(board.events)}
     return {"run": run, "protocol_sha256": protocol_sha, "actor": actor_log,
             "actor_sha256": digest(actor_log), "oracle": oracle_log, "oracle_sha256": digest(oracle_log)}
+
+
+async def collect_batch():
+    from .causal_live_audit import protocol, planned, PROTOCOL_SHA, SCHEMA
+
+    p = protocol()
+    rows = []
+    for item in planned(p):
+        # One attempt per frozen row. Errors are retained by collect().
+        rows.append(await collect(item, p["layouts"][item["layout"]], PROTOCOL_SHA))
+    return {"schema": SCHEMA, "protocol_sha256": PROTOCOL_SHA, "rows": rows}
+
+
+def main():
+    import argparse
+    import gzip
+    import json
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True,
+                        help="new synthetic-only gzip output (never overwritten)")
+    args = parser.parse_args()
+    if args.output.exists():
+        parser.error("output exists; preserve the original frozen run")
+    rows = asyncio.run(collect_batch())
+    raw = json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+                     allow_nan=False).encode("utf-8")
+    # No filesystem output occurs during measured coroutine execution.
+    with args.output.open("xb") as file:
+        file.write(gzip.compress(raw, compresslevel=9, mtime=0))
+    print(f"planned/collected {len(rows['rows'])}; opaque virtual event archive only")
+
+
+if __name__ == "__main__":
+    main()

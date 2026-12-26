@@ -2,6 +2,8 @@
 
 [English](./FLOW.en.md) · [采集实现](../openskydive/flow/benchmark.py) · [逐帧证据](./flow/) · [真实时间戳诊断](./FLOW_CLOCK.md) · [合成计时消融](./FLOW_TIME.md) · [计时模型输出](./flow/time.json)
 
+[事件跳算与恢复首帧](FLOW_ACTIVATION.md) · [指针反馈](FLOW_SERVO.md) · [掉帧重试](FLOW_REACQUIRE.md) · [撤销窗口](FLOW_CANCEL.md) · [在途动作](FLOW_PREDISPATCH.md) · [研究建议](STREAMING_RESEARCH_AGENDA.md)
+
 **先让模型及时看到变化，再用源时间戳驱动记忆。** 在隔离页面上，四线程 Reader 通过视频轨在 30 ms 内认出了 162/192 次变化，原截图路径为 50/192。视频轨的 P95 仍为 36.97 ms。所有计时截至 Reader 输出，不含 Qwen、规划、鼠标派发和环境响应。项目默认执行路径保持不变。
 
 OpenAI [公开介绍](https://openai.com/index/meet-skydive/)描述了边操作边接收实时桌面视频，以及感知时间流逝的能力。这里独立验证两条工程假设。公开介绍没有给出具体采集 API、零拷贝承诺或内部计时机制。

@@ -209,6 +209,33 @@ def test_viewer_embeds_only_verified_formal_data(batch):
     assert "warm-" not in raw and "<" not in raw
 
 
+@pytest.mark.parametrize(
+    "first,hit,expected",
+    [(20, 20, 0), (19, 20, 1), (29, 30, 1), (30, 31, 0)],
+)
+def test_repeat_does_not_count_itself_as_an_earlier_aligned_proposal(
+    first, hit, expected
+):
+    row = {
+        "windows": [{}],
+        "captures": [{"seq": i, "rgb": "same"} for i in (1, 2)],
+        "reencode": {"entries": [{"branch": "repeat", "entry_seq": 1, "returned": 2}]},
+    }
+    window = {
+        "path": "hit",
+        "strict_from_repeat": True,
+        "source": 2,
+        "steps_ns": {"total": hit * 1_000_000},
+        "first_aligned_ns": first * 1_000_000,
+        "strict_after_aligned": first < hit,
+        "wrong": [],
+    }
+    reference = [{"strict_downstream": {"consumed": None}}]
+    counts = deadline.origins(row, {}, {"windows": [window]}, reference)
+    assert counts["repeat_hit"] == 1
+    assert counts["repeat_after_aligned_under_30"] == expected
+
+
 def test_post_hoc_clock_accounting_does_not_relabel_the_experiment(batch):
     before = fingerprint(batch[-1])
     checked = deadline.analyze(*batch)

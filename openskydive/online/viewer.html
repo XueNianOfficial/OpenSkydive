@@ -14,6 +14,10 @@ header,.bar{justify-content:space-between}
 header,nav{margin-bottom:16px}
 h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:16px}
 strong{color:var(--blue);font-size:12px;letter-spacing:1.3px}
+[hidden]{display:none!important}
+#consumer,#chain{overflow-wrap:anywhere}
+#chain{margin:8px 0;padding-left:20px}
+#chain li{margin-bottom:5px}
 small,p,summary,label{color:var(--muted);font-size:13px}
 button,select{padding:7px 10px;border:1px solid #bfcedd;border-radius:6px;background:white;font:inherit;color:var(--ink);cursor:pointer;max-width:100%}
 button:hover,select:hover{border-color:var(--blue)}button:disabled{opacity:.5;cursor:default}
@@ -43,6 +47,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:center}td:first-child{overflow-wr
 </style>
 <main>
 <header><div><strong>OPENSKYDIVE　/　RECALL + RELAY</strong><h1>跨窗口记忆与动作回执</h1><p>隔离页面 · CPU 视觉 · 预定义指令 · 仅 Delta 实际操作</p></div><div id="total"></div></header>
+<p id="consumer"></p>
 <nav>
 <label>筛选<select id="filter"><option value="all">全部任务</option><option value="failed">闭环失败</option><option value="pair">同图异目标</option><option value="different">影子策略分歧</option><option value="obsolete">过期回执</option><option value="committed">记忆已提交</option></select></label>
 <label>条件<select id="condition"><option value="">全部条件</option></select></label>
@@ -58,12 +63,14 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:center}td:first-child{overflow-wr
 <div class="bar"><b id="caption"></b><label><input id="source" type="checkbox">查看编码来源帧</label></div>
 <input type="range" min="0" value="0" id="cursor" aria-label="事件序号">
 <div class="bar"><div class="controls"><button id="prev">上一步</button><button id="play">播放</button><button id="next">下一步</button></div><span id="position"></span></div>
-<p id="evidence"></p><p>图像来自事件所依赖的读取；时间均以会话开始为零点，单位 ms。播放按事件推进。</p>
+<p id="evidence"></p><p id="processor"></p><p>图像来自事件所依赖的读取；时间均以会话开始为零点，单位 ms。播放按事件推进。</p>
 <details><summary>原始事件、Reader 输出与读取边界</summary><pre id="raw"></pre></details>
 </section>
 <aside>
 <div class="bar"><h2>事件与版本</h2><small>时间 / 版本 / 操作</small></div><div id="events"></div>
 <p id="actual"></p><details><summary>页面回执与恢复结果</summary><pre id="outcome"></pre></details>
+<details id="contract"><summary>保存：草稿、等待与终态的发布证据</summary>
+<p id="ticket"></p><ol id="chain"></ol><pre id="delivery"></pre></details>
 <details id="shutdown" hidden><summary>会话结束与未发布结果</summary>
 <p id="terminal"></p><img id="discarded" hidden alt="关闭时仅完成计算、未发布的输入帧">
 <pre id="closeTrace"></pre></details>
@@ -89,6 +96,7 @@ const option=(title,value)=>new Option(title,String(value));
 const json=value=>JSON.stringify(value,null,2);
 let job,index=0,timer=null;
 set("total",`${data.id} · ${data.passed}/${Object.keys(data.runs).length} 会话通过 · ${data.clicks}/${data.queries} 次恢复或切换正确`);
+set("consumer",data.receipt_publication_schema?`保存回执显式检查视觉发布 · ${data.receipt_publication_schema}`:"保存回执沿用原消费规则 · 未启用显式发布检查");
 for(const key of new Set(jobs.map(j=>j.condition)))$("condition").add(option(labels[key],key));
 function stop(){clearInterval(timer);timer=null;set("play","播放")}
 function apply(selected){
@@ -113,6 +121,15 @@ function selectJob(match){
  set("paired",p?`配对 ${p.runs.join(" / ")}，恢复目标 ${p.targets.split("").join(" / ")}。${p.same_command_and_rgb?"两侧最终恢复提议的编码来源图像和指令相同。切换时定位到此事件。":"两侧图像或指令有差异。"} `:"首次恢复的目标没有因备用窗口而变化。");
  set("actual",`页面保存 ${job.outcome.saves.map(v=>v.join("：")).join("、")||"无"}　实际打开 ${job.outcome.queries.map(q=>q.opens.join("→")||"无").join(" / ")}`);
  set("outcome",json(job.outcome)); set("targets",`预期 ${job.targets[0]} → ${job.targets[1]}`);
+ const d=job.delivery;
+ set("ticket",d?`开始消费 ${fmt(d.start)} · 返回 ${fmt(d.end)} · ${describe[d.result]||d.result}`:"本项在派发前中止，没有回执。");
+ $("chain").replaceChildren(...job.receipt_chain.map(([phase,seq])=>{
+   const li=document.createElement("li"),r=data.runs[name].frames[seq];
+   const stage={draft:"草稿",wait:"等待",retry:"重试",accept:"接受"}[phase]||phase;
+   li.textContent=`${stage} · 来源 ${r.source.seq} 发布 ${fmt(r.prediction.published_at)} → 帧 ${seq} 发布 ${fmt(r.published)} → 读取 ${fmt(r.read.end)} · 信号代次 ${r.signal_generation??"未记录"}`;
+   return li;
+ }));
+ $("delivery").hidden=!d;set("delivery",d?json(d):"");
  const end=data.runs[name].shutdown;
  $("shutdown").hidden=!end;
  if(end){
@@ -146,6 +163,9 @@ function show(i){
  $("image").src="images/"+f.rgb+".png";
  set("caption",`${e.title} · v${e.version} · ${fmt(e.at)} ms`);
  set("evidence",`画面 ${f.seq} · 来源 ${r.source.seq} · 采集开始 ${fmt(r.source.start)} · 预测结束 ${fmt(r.prediction.end)} · 发布 ${fmt(r.published)} · 读取 ${fmt(r.read.end)}`);
+ const cpu=r.reader_forward;
+ set("processor",`来源 Reader 前向 ${fmt(cpu.end-cpu.start)} ms`+("before_class" in cpu?
+   ` · CPU 效率类别 ${cpu.before_class} → ${cpu.after_class} · 两端${cpu.same_processor?"同一":"不同"}逻辑处理器`:" · 无 CPU 位置记录"));
  set("position",`${index+1} / ${job.events.length} 　+${fmt(e.at-job.start)} ms`);
  set("raw",json({event:e,...r}));$("cursor").value=index;
  $("prev").disabled=index===0;$("next").disabled=index===job.events.length-1;

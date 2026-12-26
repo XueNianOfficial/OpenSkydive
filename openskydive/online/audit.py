@@ -9,7 +9,7 @@ import numpy as np
 from ..paired.audit import verify_demands, verify_input, verify_observations
 from ..paired.evidence import require
 from ..recall import WAIT
-from ..recall.verified import Rejected, Ticket, validate
+from ..recall.verified import ONLINE_PUBLICATION, Rejected, Ticket, validate
 from ..relay import APPS, BUTTONS
 from ..relay.model import RESULTS
 from . import POLICIES, REVISING
@@ -188,12 +188,19 @@ def verify_actions(row, readings, reads):
     )
 
 
-def delivery(row, tx, prior):
+def delivery(row, tx, prior, *, publication_schema=None, trace_receipt_contract=False):
     """Validate at actual consumption, then again as the candidate returns."""
     v, idx = tx["version"], tx["ordinal"]
     req = row["requests"][v - 1]
     a = row["actions"][idx]
     d = tx["delivery"]
+    require(
+        ("receipt_publication_schema" in d) == trace_receipt_contract
+        and ("live_producer_end" in d) == trace_receipt_contract
+        and d.get("receipt_publication_schema") == publication_schema
+        and d.get("live_producer_end", False) is False,
+        "receipt consumer does not match the declared contract",
+    )
     evidence = a["checks"][-1]["at"] if a["checks"] else a["sent"]
     require(
         d["ordinal"] == idx
@@ -218,11 +225,30 @@ def delivery(row, tx, prior):
             "old ticket disarmed the new one",
         )
     ticket = Ticket(row["run"], v, idx, tx["goal"])
+    # At delivery no final lifetime is available. Replay that view first,
+    # then check the same eligible observations against actual shutdown.
+    live = row
+    if publication_schema is not None:
+        live = {k: v for k, v in row.items() if k != "producer_end"}
+
+    def verify(at):
+        scores = validate(live, ticket, at, publication_schema=publication_schema)
+        if publication_schema is not None:
+            try:
+                final = validate(row, ticket, at, publication_schema=publication_schema)
+            except Rejected as exc:
+                raise ValueError("inconsistent recorded shutdown evidence") from exc
+            require(
+                final.equal(scores),
+                "shutdown evidence contradicts live validation",
+            )
+        return scores
+
     result = "obsolete"
     candidate = False
     if req["end"] > d["start"]:
         try:
-            predictions = validate(row, ticket, d["start"])
+            predictions = verify(d["start"])
         except Rejected as ex:
             result = str(ex)
         else:
@@ -239,7 +265,7 @@ def delivery(row, tx, prior):
             logits(d["candidate_logits"])
             if req["end"] > d["end"]:
                 require(
-                    validate(row, ticket, d["end"]).equal(predictions),
+                    verify(d["end"]).equal(predictions),
                     "changed terminal evidence",
                 )
                 result = "committed"
@@ -357,8 +383,34 @@ def verify_entries(row):
         generation = o["generation"]
 
 
-def check_trace(row, plan):
+def check_trace(row, plan, *, publication_schema=None, trace_receipt_contract=False):
     """Bind requests, commands, jobs and outcomes sequentially. Labels are scored later."""
+    require(
+        type(trace_receipt_contract) is bool
+        and (publication_schema is None or trace_receipt_contract)
+        and not {
+            "publication_schema",
+            "publication_audit",
+            "publication_audit_error",
+            "publications",
+            "receipt_publication_schema",
+        }.intersection(row)
+        and (
+            (
+                publication_schema is None
+                and not {"format", "publication", "publication_lifecycle"}.intersection(
+                    row
+                )
+            )
+            or (
+                publication_schema == ONLINE_PUBLICATION == row.get("format")
+                and row.get("publication") is True
+                and row.get("publication_lifecycle") is True
+                and "producer_end" in row
+            )
+        ),
+        "session receipt contract mismatch",
+    )
     cmds = row["commands"]
     qs = row["queries"]
     reads = {x["seq"]: x for x in row["reads"]}
@@ -514,7 +566,13 @@ def check_trace(row, plan):
             )
             eligible("save", "ready", v, tx["seq"], until=a["expect_start"])
             action_index += 1
-            result = delivery(row, tx, prior)
+            result = delivery(
+                row,
+                tx,
+                prior,
+                publication_schema=publication_schema,
+                trace_receipt_contract=trace_receipt_contract,
+            )
             prior = tx
             require(
                 tx["delivery"]["duplicate_end"] <= out["settled"],

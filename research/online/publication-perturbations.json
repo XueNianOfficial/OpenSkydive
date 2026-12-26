@@ -1,0 +1,5666 @@
+[
+  {
+    "batch": "memory08",
+    "run": "s028",
+    "ordinal": 10,
+    "condition": "delay",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          3072.8361
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          48
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          3072.7516
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          3072.8361
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          48
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          3072.7516
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory08",
+    "run": "s028",
+    "ordinal": 18,
+    "condition": "clean",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          4500.449
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          72
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          4500.3659
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          4500.449
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          72
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          4500.3659
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory08",
+    "run": "s029",
+    "ordinal": 10,
+    "condition": "delay",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          2769.4489
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          48
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          2769.3724
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          2769.4489
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          48
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          2769.3724
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory08",
+    "run": "s029",
+    "ordinal": 18,
+    "condition": "clean",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          4049.2472
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          72
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          4049.1646
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          4049.2472
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          72
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          4049.1646
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory09",
+    "run": "s028",
+    "ordinal": 10,
+    "condition": "delay",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          2152.3322
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          50
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          2152.2713
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          2152.3322
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          50
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          2152.2713
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.0668535903096199,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314566612243652,
+          -0.12172522395849228,
+          0.00020560780831146985,
+          0.00015434362285304815,
+          0.0007438565953634679,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          -6.87542200088501,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory09",
+    "run": "s028",
+    "ordinal": 18,
+    "condition": "clean",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          2942.9188
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          74
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          2942.8564
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          2942.9188
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          74
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          2942.8564
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06097786873579025,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9455792903900146,
+          -0.09894672781229019,
+          -0.0006810182821936905,
+          -1.2036032676696777,
+          -0.0014784602681174874,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          5.043967247009277,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory09",
+    "run": "s029",
+    "ordinal": 10,
+    "condition": "delay",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          1853.0957
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          50
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          1853.033
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          1853.0957
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          50
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          1853.033
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.3187429904937744,
+          1.9706690311431885
+        ],
+        "candidate_logits": [
+          -0.06689853966236115,
+          0.0003284472331870347,
+          0.0005268497625365853,
+          8.314597129821777,
+          -0.12151361256837845,
+          0.00021827303862664849,
+          0.00014660511806141585,
+          -6.874866485595703,
+          0.00018404517322778702,
+          -0.05666482821106911,
+          0.9608708024024963,
+          0.00018105629715137184,
+          20.917739868164062
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory09",
+    "run": "s029",
+    "ordinal": 18,
+    "condition": "clean",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          2602.7369
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          74
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          2602.6471
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 29,
+        "tick_after": 29,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          2602.7369
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          74
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          2602.6471
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 29,
+        "tick_after": 30,
+        "gate_logits": [
+          -2.103454351425171,
+          2.185835123062134
+        ],
+        "candidate_logits": [
+          -0.06094496324658394,
+          -10.184433937072754,
+          -0.0013983804965391755,
+          -1.9456021785736084,
+          -0.09910204261541367,
+          -0.0006903106113895774,
+          -1.2035975456237793,
+          5.043092250823975,
+          -0.0009230884606949985,
+          -0.3804696500301361,
+          -0.6412342190742493,
+          -0.0005990966456010938,
+          20.546661376953125
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory10",
+    "run": "s031",
+    "ordinal": 9,
+    "condition": "delay",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          1666.1527
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          42
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          1666.0955
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          1666.1527
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          42
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          1666.0955
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory10",
+    "run": "s031",
+    "ordinal": 36,
+    "condition": "clean",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          4760.1617
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          132
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          4760.0986
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          4760.1617
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          132
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          4760.0986
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory10",
+    "run": "s030",
+    "ordinal": 9,
+    "condition": "delay",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          1405.6305
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          42
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          1405.5762
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          1405.6305
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          42
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          1405.5762
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory10",
+    "run": "s030",
+    "ordinal": 36,
+    "condition": "clean",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          6020.9167
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          131
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          6020.8346
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          6020.9167
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          131
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          6020.8346
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory11",
+    "run": "s031",
+    "ordinal": 9,
+    "condition": "delay",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          2565.6619
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          42
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          2565.5972
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          2565.6619
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          42
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          2565.5972
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004018400504719466,
+          0.0005482917767949402,
+          -0.00012312771286815405,
+          5.842723840032704e-05,
+          -0.15490613877773285,
+          -0.05054157227277756,
+          8.169960975646973,
+          0.00033159274607896805,
+          0.00024210750416386873,
+          0.2668953537940979,
+          -6.182610511779785,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory11",
+    "run": "s031",
+    "ordinal": 36,
+    "condition": "clean",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          5715.4742
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          134
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          5715.4107
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          5715.4742
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          134
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          5715.4107
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.36015811562538147,
+          -0.013028747402131557,
+          0.012237060815095901,
+          -0.0003509391099214554,
+          -0.01254263985902071,
+          -9.444217681884766,
+          -2.3499667644500732,
+          0.015808403491973877,
+          -0.4733377695083618,
+          -0.3304431736469269,
+          6.16589879989624,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory11",
+    "run": "s030",
+    "ordinal": 9,
+    "condition": "delay",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          1340.5622
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          42
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          1340.5079
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 19,
+        "tick_after": 19,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          1340.5622
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          42
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          1340.5079
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 19,
+        "tick_after": 20,
+        "gate_logits": [
+          -2.691315174102783,
+          2.0882067680358887
+        ],
+        "candidate_logits": [
+          0.29322606325149536,
+          0.0004014158039353788,
+          0.000734474218916148,
+          0.00027797778602689505,
+          -6.183327674865723,
+          -0.15468265116214752,
+          -0.05052708089351654,
+          8.169960975646973,
+          0.000331331102643162,
+          0.00024210750416386873,
+          0.2670591175556183,
+          -1.95833981706528e-05,
+          21.786418914794922
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  },
+  {
+    "batch": "memory11",
+    "run": "s030",
+    "ordinal": 36,
+    "condition": "clean",
+    "trials": [
+      {
+        "arm": "A",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "publication_missing",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "late",
+        "edit": [
+          "published_at",
+          4168.7618
+        ],
+        "result": "publication_time",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          133
+        ],
+        "result": "publication_state",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": null,
+        "candidate_logits": null,
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "A",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          4168.6984
+        ],
+        "result": "changed_publication",
+        "state_changed": false,
+        "hidden_changed": false,
+        "matrix_changed": false,
+        "session_replaced": false,
+        "tick_before": 49,
+        "tick_after": 49,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "unchanged",
+        "edit": null,
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "missing",
+        "edit": [
+          "published_at",
+          null
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "closing",
+        "edit": [
+          "signal_closing",
+          true
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "late",
+        "edit": [
+          "published_at",
+          4168.7618
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "generation",
+        "edit": [
+          "signal_generation",
+          133
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      },
+      {
+        "arm": "B",
+        "change": "after_candidate",
+        "edit": [
+          "published_at",
+          4168.6984
+        ],
+        "result": "committed",
+        "state_changed": true,
+        "hidden_changed": true,
+        "matrix_changed": true,
+        "session_replaced": true,
+        "tick_before": 49,
+        "tick_after": 50,
+        "gate_logits": [
+          -2.584413766860962,
+          2.194892644882202
+        ],
+        "candidate_logits": [
+          0.008032821118831635,
+          -0.3601575791835785,
+          -0.013214047998189926,
+          0.011837133206427097,
+          6.1665263175964355,
+          -0.01276544388383627,
+          -9.444231986999512,
+          -2.3499667644500732,
+          0.015808625146746635,
+          -0.4733377695083618,
+          -0.3306049704551697,
+          -0.000185703655006364,
+          20.38408088684082
+        ],
+        "duplicate": "obsolete"
+      }
+    ]
+  }
+]

@@ -17,11 +17,46 @@ from ..paired.evidence import digest, new_run, require, write
 from ..paired.publication import Publication
 from ..paired.record import BrowserLatest, Journal
 from ..recall import COMMANDS, Session
+from ..recall.verified import ONLINE_PUBLICATION
 from ..relay.environment import desktop
 from ..studio.capture import browser_feed
 from . import POLICIES, REVISING, SEED, schedule
 from .actor import Actor
 from .models import cpu_models
+from .placement import Placement
+
+
+def consumer_contract(manifest):
+    """Only the explicit, fixed selection may opt a run into receipt checks."""
+    require(
+        "trace_receipt_contract" not in manifest
+        or manifest["trace_receipt_contract"] is True,
+        "invalid receipt tracing flag",
+    )
+    require(
+        not {
+            "publication_schema",
+            "publications",
+            "publication_audit",
+            "publication_audit_error",
+        }.intersection(manifest),
+        "unexpected paired evidence in online manifest",
+    )
+    if "receipt_publication_schema" not in manifest:
+        require("format" not in manifest, "undeclared receipt schema")
+        return None
+    require(
+        manifest.get("trace_receipt_contract") is True
+        and manifest["receipt_publication_schema"]
+        == manifest.get("format")
+        == ONLINE_PUBLICATION
+        and manifest.get("publication") is True
+        and manifest.get("publication_lifecycle") is True,
+        "invalid receipt publication selection",
+    )
+    return {
+        key: manifest[key] for key in ("format", "publication", "publication_lifecycle")
+    }
 
 
 def order(pairs, offset, *, comparison=True):
@@ -171,7 +206,17 @@ async def drive(actor, desk, item):
     j.ticks = actor.memory.session.tick
 
 
-async def episode(folder, item, desk, cdp, models, *, close_in_reader=False):
+async def episode(
+    folder,
+    item,
+    desk,
+    cdp,
+    models,
+    *,
+    close_in_reader=False,
+    publication_contract=None,
+    placement=None,
+):
     await desk.reset(item["seed"], item["flipped"])
     j = Journal()
     source = BrowserLatest(browser_feed(cdp).acquire, j)
@@ -180,12 +225,18 @@ async def episode(folder, item, desk, cdp, models, *, close_in_reader=False):
     armed = threading.Event()
     staged = asyncio.Event()
     release = threading.Event()
+    initial = None
 
     def begin(*_):
+        nonlocal initial
+        if placement is not None:
+            initial = placement.current()
         spans.append({"start": j.at()})
 
     def end(*_):
         spans[-1]["end"] = j.at()
+        if placement is not None:
+            spans[-1].update(placement.endpoints(initial))
         if armed.is_set() and spans[-1]["start"] >= j.close_probe["armed"]:
             # Pause once after the real Reader forward, before see() returns.
             # Only the measured session's final, extra inference is eligible.
@@ -203,7 +254,13 @@ async def episode(folder, item, desk, cdp, models, *, close_in_reader=False):
                 _, eyes = components("paced", source, models.vision, j)
                 eyes.signal = Publication(eyes, lifecycle=True)
                 async with eyes:
-                    actor = Actor(item["run"], eyes, desk.dispatch, models)
+                    actor = Actor(
+                        item["run"],
+                        eyes,
+                        desk.dispatch,
+                        models,
+                        publication_contract=publication_contract,
+                    )
                     await drive(actor, desk, item)
                     if close_in_reader:
                         j.close_probe = {"armed": j.at()}
@@ -249,11 +306,36 @@ async def episode(folder, item, desk, cdp, models, *, close_in_reader=False):
         raise
 
 
-async def run(name, pairs, offset, *, comparison=True, close_in_reader=False):
+async def run(
+    name,
+    pairs,
+    offset,
+    *,
+    comparison=True,
+    close_in_reader=False,
+    verify_publication=False,
+    cpu_placement=False,
+):
+    require(
+        type(verify_publication) is bool and type(cpu_placement) is bool,
+        "invalid consumer or CPU sampling option",
+    )
     jobs = order(pairs, offset, comparison=comparison)
     folder = new_run(name)
     torch.set_num_threads(1)
     models = cpu_models()
+    placement = None
+    if cpu_placement:
+        try:
+            placement = Placement()
+        except Exception as exc:
+            # No manifest exists yet. Leave a minimal local stage marker; the
+            # supervising process independently retains stderr and exit status.
+            write(
+                folder / "placement.error.json",
+                {"stage": "reader_placement_init", "exception": type(exc).__name__},
+            )
+            raise
     paths = [
         p
         for module in (
@@ -268,31 +350,44 @@ async def run(name, pairs, offset, *, comparison=True, close_in_reader=False):
         for p in (ROOT / "openskydive" / module).glob("*.py")
     ]
     async with desktop() as (desk, cdp):
-        write(
-            folder / "manifest.json",
-            {
-                "scope": "isolated_headless_edge_cpu_reader_effect_receipt_live_delta",
-                "seed": SEED,
-                "pairs": pairs,
-                "offset": offset,
-                "comparison": comparison,
-                "publication": True,
-                "publication_lifecycle": True,
-                "close_in_reader": close_in_reader,
-                "order": jobs,
-                "started_utc": datetime.now(UTC).isoformat(),
-                "edge": desk.page.context.browser.version,
-                "models": models.meta,
-                "python": platform.python_version(),
-                "packages": {k: version(k) for k in ("torch", "playwright", "numpy")},
-                "sources": {
-                    p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(paths)
-                },
+        manifest = {
+            "scope": "isolated_headless_edge_cpu_reader_effect_receipt_live_delta",
+            "seed": SEED,
+            "pairs": pairs,
+            "offset": offset,
+            "comparison": comparison,
+            "publication": True,
+            "publication_lifecycle": True,
+            "trace_receipt_contract": True,
+            "close_in_reader": close_in_reader,
+            "order": jobs,
+            "started_utc": datetime.now(UTC).isoformat(),
+            "edge": desk.page.context.browser.version,
+            "models": models.meta,
+            "python": platform.python_version(),
+            "packages": {k: version(k) for k in ("torch", "playwright", "numpy")},
+            "sources": {
+                p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(paths)
             },
-        )
+        }
+        if verify_publication:
+            manifest.update(
+                format=ONLINE_PUBLICATION, receipt_publication_schema=ONLINE_PUBLICATION
+            )
+        if placement is not None:
+            manifest["reader_placement"] = placement.manifest()
+        contract = consumer_contract(manifest)
+        write(folder / "manifest.json", manifest)
         for item in jobs:
             row = await episode(
-                folder, item, desk, cdp, models, close_in_reader=close_in_reader
+                folder,
+                item,
+                desk,
+                cdp,
+                models,
+                close_in_reader=close_in_reader,
+                publication_contract=contract,
+                placement=placement,
             )
             print(
                 item["run"],
@@ -324,6 +419,16 @@ if __name__ == "__main__":
     parser.add_argument("--pairs", type=int, default=1)
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument(
+        "--verify-publication",
+        action="store_true",
+        help="Validate live publication evidence when consuming save receipts",
+    )
+    parser.add_argument(
+        "--cpu-placement",
+        action="store_true",
+        help="Record Windows CPU efficiency classes around each Reader forward",
+    )
+    parser.add_argument(
         "--close-in-reader",
         action="store_true",
         help="after the last job, hold a Reader forward at return while shutting down",
@@ -341,5 +446,7 @@ if __name__ == "__main__":
             args.offset,
             comparison=not args.original_smoke,
             close_in_reader=args.close_in_reader,
+            verify_publication=args.verify_publication,
+            cpu_placement=args.cpu_placement,
         )
     )

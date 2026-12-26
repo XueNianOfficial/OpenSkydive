@@ -66,11 +66,17 @@ A post hoc split by execution order keeps pairs intact, with eight sessions and 
 
 Two successful commits exceeded 30 ms. In `s008/delay`, candidate work accounted for 163.2530 of 166.6637 ms. In `s013/clean`, 38.3614 of 40.6277 ms elapsed before consumption started. Both remain in the [session, role and commit breakdown](online/memory03-diagnostics.json).
 
+## Optional publication checks at receipt consumption
+
+[Live pairs and offline interventions](ONLINE_PUBLICATION.en.md): each arm passed 88/88 navigation queries. The explicit consumer rejected 80/80 constructed publication faults and the default consumer accepted 80/80. First-dispatch differences reversed across orders. Neither arm verified an open within 30 ms. Two post-task shutdown probes are scored separately.
+
+The default consumer is unchanged. The [paired follow-up](ONLINE_PUBLICATION_PROTOCOL.en.md) records publication and shutdown in both conditions. Only `--verify-publication` passes `ONLINE_PUBLICATION` to the consumer. It explicitly includes the format and both enabled flags in live evidence and logs the selected mode on every ticket. The event loop keeps its actual prediction, read, action and request lists live through candidate return. Offline checks add the final lifecycle after drain. The separate Windows option `--cpu-placement` samples efficiency classes and logical processor equality at both endpoints of each Reader forward without changing scheduling. Historical logs retain their original fields.
+
 ## Evidence and reproduction
 
 | Batch | Purpose | Actual navigation | Evidence |
 |---|---|---:|---|
-| [memory01](online/memory01.json) | Ten-condition smoke, no publication timestamps | 40/40 | [Raw](online/memory01.jsonl.gz) |
+| [memory01](online/memory01.json) | 10-condition smoke, no publication timestamps | 40/40 | [Raw](online/memory01.jsonl.gz) |
 | [memory02](online/memory02.json) | In-comparison revision and signal time | 44/44 | [Raw](online/memory02.jsonl.gz) |
 | [memory03](online/memory03.json) | Formal batch reported above | 352/352 | [Raw](online/memory03.jsonl.gz) |
 | [memory04](online/memory04.json) | New seed after integrating worker drain | 44/44 | [Raw](online/memory04.jsonl.gz) |

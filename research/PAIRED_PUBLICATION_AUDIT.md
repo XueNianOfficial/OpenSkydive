@@ -1,5 +1,9 @@
 # Optional transient publication receipt (CPU-verified producer hook)
 
+## Integration checks for the passive v2 experiment
+
+This particular schedule has one initial read and no actions or freshness requests. Its publication generations therefore stay at zero. A synthetic generation change on pulse02 frame 22 and later incorrectly reduced the paced 40 ms publication count from 20 to 16. The passive replay now rejects that change, requires the first published target before the first stimulus window, and checks that the single decode ended by the observation cutoff. The general publication validator still supports producers that advance generations. These checks have been exercised on synthetic copies of historical runs. No v2 live capture is implied.
+
 The passive pulse producer currently records `readings.end` after the Reader worker returns and upstream health check (`gpu_end` is a **host perf_counter timestamp**, not a CUDA event). On a live successful path it then records the prediction, assigns `latest`, and calls `signal.set()` synchronously on the same event loop. The integrated closing guard (07ca876, now in 75c6ea) can instead discard a completed in-flight Reader before assignment or signal. The actual window mutation samples that event loop's same Journal clock. Existing `end` is useful for completed-path event ordering but is not an independently measured publication or consumer deadline.
 
 To permit a future controlled run, `python -m openskydive.paired.pulse <new-id> --timer wall --publication-audit` opts in prospectively using the same design/order and unchanged original strict score. **This command has not been run on a real browser or GPU for this change.** It would require normal isolated-run authorization and GPU scheduling. Without the flag, the original class, manifest, journal fields and score remain unchanged; no new logging runs. Neither `DuplexEyes` nor Relay's default scheduler or action path is edited.

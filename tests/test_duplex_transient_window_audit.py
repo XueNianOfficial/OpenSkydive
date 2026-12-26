@@ -176,8 +176,8 @@ def test_cli_and_json_parser(tmp_path):
     p.write_text(json.dumps(d),encoding="utf8")
     cmd=[sys.executable,"-B","-m","openskydive.duplex.transient_window_audit",
          str(p),"--manifest-sha256",digest(d["manifest"])]
-    proc=subprocess.run(cmd,cwd=ROOT,text=True,capture_output=True)
+    proc=subprocess.run(cmd,cwd=ROOT,text=True,capture_output=True,check=False)
     assert proc.returncode==0 and json.loads(proc.stdout)["matched_pair_outcomes"]=={"both":2}
     p.write_text('{"x":1,"x":2}',encoding="utf8")
-    proc=subprocess.run(cmd,cwd=ROOT,text=True,capture_output=True)
+    proc=subprocess.run(cmd,cwd=ROOT,text=True,capture_output=True,check=False)
     assert proc.returncode==2 and "duplicate JSON field" in proc.stderr

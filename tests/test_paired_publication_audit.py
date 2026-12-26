@@ -8,10 +8,23 @@ import pytest
 import torch
 
 from openskydive.duplex.streams import DuplexEyes
-from openskydive.paired.bridge import PublicationScheduledEyes, ScheduledEyes, components
-from openskydive.paired.publication_audit import PUBLICATION_SCHEMA, published_before, verify_publications
+from openskydive.paired.bridge import (
+    PublicationScheduledEyes,
+    ScheduledEyes,
+    components,
+)
+from openskydive.paired.publication_audit import (
+    PUBLICATION_SCHEMA,
+    published_before,
+    verify_publications,
+)
 from openskydive.paired.pulse import COMMAND, pulse_order
-from openskydive.paired.pulse_audit import (per_arm, recheck, verify_publication_design_row, verify_pulse_design)
+from openskydive.paired.pulse_audit import (
+    per_arm,
+    recheck,
+    verify_publication_design_row,
+    verify_pulse_design,
+)
 from openskydive.paired.record import BrowserLatest, Journal, Prediction
 
 
@@ -662,6 +675,42 @@ def public_v2_counterexamples():
         verify_publication_design_row(row, item)
     baseline = archived_pulses(rows)
     return rows, baseline
+
+
+def test_native_v2_passive_pulse_has_no_generation_change(public_v2_counterexamples):
+    from openskydive.paired.pulse_audit import archived_pulses
+
+    rows, _ = public_v2_counterexamples
+    rows = copy.deepcopy(rows)
+    row = next(r for r in rows if r["run"] == "p01-paced")
+    assert row["windows"][0]["matched"] == 22
+    for publication in row["publications"]:
+        if publication["seq"] >= 22:
+            publication["fresh_generation"] = 1
+    # A shared producer can publish a stale prediction, but this passive
+    # schedule has no action or fresh-frame request to explain the advance.
+    assert verify_publications(row)
+    with pytest.raises(ValueError, match="generation change in passive pulse"):
+        archived_pulses(rows)
+
+
+@pytest.mark.parametrize("change", ["early_cutoff", "late_goal", "extra_decode"])
+def test_native_v2_pulse_waits_for_goal_and_decoder(public_v2_counterexamples, change):
+    from openskydive.paired.pulse_audit import archived_pulses
+
+    rows, _ = public_v2_counterexamples
+    rows = copy.deepcopy(rows)
+    row = next(r for r in rows if r["run"] == "p01-paced")
+    last = row["windows"][-1]["until"]
+    assert last < row["decoding"][0]["end"] <= row["observed_ms"]
+    if change == "early_cutoff":
+        row["observed_ms"] = last
+    elif change == "late_goal":
+        row["decoding"][0]["published"][0][0] = last
+    else:
+        row["decoding"].append(copy.deepcopy(row["decoding"][0]))
+    with pytest.raises(ValueError, match="passive decode"):
+        archived_pulses(rows)
 
 
 @pytest.mark.parametrize("change", [{"entry_seq": 74}, {"entry": 1377.3013}])

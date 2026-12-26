@@ -184,7 +184,7 @@ def test_external_pins_detect_edited_payload_even_if_envelope_self_consistent():
     assert adapt(raw,export_sha256=e)["status"]=="unknown"
     assert adapt(raw,contract_sha256=c,export_sha256=e)["status"]=="reported_only"
     d["completed"][0]["readings"][0]["ready"]="30"
-    edited,c2,e2=pins(d)
+    edited,_,_=pins(d)
     with pytest.raises(ValueError,match="export bytes hash mismatch"):
         adapt(edited,contract_sha256=c,export_sha256=e)
     d["contract"]["readiness"]="end_attested"
@@ -212,9 +212,9 @@ def test_cli_known_and_unknown(tmp_path):
     p.write_bytes(raw)
     cmd=[sys.executable,"-B","-m","openskydive.duplex.transient_pulse_adapter",str(p),
          "--contract-sha256",c]
-    result=subprocess.run(cmd,cwd=ROOT,text=True,capture_output=True)
+    result=subprocess.run(cmd,cwd=ROOT,text=True,capture_output=True,check=False)
     assert result.returncode==0 and json.loads(result.stdout)["status"]=="unknown"
-    result=subprocess.run(cmd+["--export-sha256",e],cwd=ROOT,text=True,capture_output=True)
+    result=subprocess.run(cmd+["--export-sha256",e],cwd=ROOT,text=True,capture_output=True,check=False)
     assert result.returncode==0 and json.loads(result.stdout)["status"]=="reported_only"
 
 

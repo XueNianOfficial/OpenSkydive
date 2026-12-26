@@ -13,7 +13,10 @@ from . import ROOT
 from .audit import read_suite, report, require, verify_design, verify_trial
 from .evidence import digest, load, run_path, write
 from .pulse_audit import (
-    archived_pulses, read_pulses, verify_publication_design_row, verify_pulse_design,
+    archived_pulses,
+    read_pulses,
+    verify_publication_design_row,
+    verify_pulse_design,
 )
 
 ARCHIVE = ROOT / "research" / "paired"

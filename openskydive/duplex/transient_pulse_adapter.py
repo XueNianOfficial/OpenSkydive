@@ -4,6 +4,7 @@ This is not a parser for unpublished pulse01/02 files. It never imputes times.
 """
 import argparse
 import hashlib
+import itertools
 import json
 import re
 from collections import Counter
@@ -209,7 +210,7 @@ def adapt(raw,*,contract_sha256=None,export_sha256=None):
             windows=sorted(s["windows"])
             starts=[v[0] for _,v in sorted(s["captures"].items())]
             _need(starts==sorted(starts),"origin capture source order reversed across windows")
-            _need(all(left[1]<=right[0] for left,right in zip(windows,windows[1:])),
+            _need(all(left[1]<=right[0] for left,right in itertools.pairwise(windows)),
                   "overlapping stimulus windows in one origin session")
             _need(sum(w[3]=="observation_end" for w in windows)<=1
                   and all(w[3]!="observation_end" for w in windows[:-1]),

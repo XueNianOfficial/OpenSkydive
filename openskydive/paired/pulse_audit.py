@@ -12,10 +12,13 @@ from ..relay import STRIDE, WIDTH
 from ..relay.evaluate import percentiles
 from .audit import require, verify_observations
 from .evidence import load, run_path, write
-from .pulse import COMMAND, materials, pulse_order, summary
 from .publication_audit import (
-    PUBLICATION_SCHEMA, published_before, verify_publications, verify_reading_entries,
+    PUBLICATION_SCHEMA,
+    published_before,
+    verify_publications,
+    verify_reading_entries,
 )
+from .pulse import COMMAND, materials, pulse_order, summary
 from .record import verify_rgb
 
 
@@ -28,6 +31,27 @@ def matching(reading, center):
             abs(col * STRIDE + STRIDE // 2 - x), abs(row * STRIDE + STRIDE // 2 - y)
         )
         <= STRIDE // 2
+    )
+
+
+def _verify_passive_lifetime(row, decode):
+    """Only the native pulse v2 schedule has these observation boundaries."""
+    # observe() does one get(0), sets a priority target and never dispatches
+    # actions or requests a generation change. Other producers can go stale.
+    require(
+        all(p["generation"] == p["fresh_generation"] == 0 for p in row["publications"]),
+        "unexpected generation change in passive pulse",
+    )
+    # The first goal starts the stimulus sequence. The task is joined before
+    # observed_ms, even when decoding outlasts the final visible window.
+    start, end = decode["start"], decode["end"]
+    first = decode["published"][0][0]
+    require(
+        len(row["decoding"]) == 1
+        and all(type(t) in (int, float) and math.isfinite(t) for t in (start, end, first))
+        and 0 <= start <= end <= row["observed_ms"]
+        and start <= first <= row["windows"][0]["begin"],
+        "passive decode outside stimulus or observation lifetime",
     )
 
 
@@ -53,6 +77,8 @@ def recheck(row, states):
         "unbound pulse target",
     )
     require(len(row["windows"]) == 8, "missing change")
+    if v2:
+        _verify_passive_lifetime(row, decode)
     frames = {f["seq"]: f for f in row["captures"]}
     for i, w in enumerate(row["windows"]):
         left, right = w["ack"], w["until"]

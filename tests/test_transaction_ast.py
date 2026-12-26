@@ -765,3 +765,110 @@ def test_genuine_cross_epoch_insert_reuse_node_id_and_disjoint_retain_stay_legal
                   ["mail", "notes", "notes", "calc"])
     assert tuple(o.ref for o in p9.occurrences) == (t.ScopeRef(8, "a"), a2, b2, sfx)
     proposed(drop_old_scope("Opaque v10", trusted(p9), g2, 10), ["mail", "calc"])
+
+
+
+def forged_reordered_history(prior, occurrences):
+    """Retain membership and refresh each ordered scope, digest, and pending receipt."""
+    positions = {o.ref: i for i, o in enumerate(occurrences)}
+    return replace(prior, occurrences=tuple(occurrences),
+                   scopes=tuple(replace(sc, members=tuple(sorted(sc.members, key=positions.__getitem__)))
+                                for sc in prior.scopes))
+
+
+def test_forged_repeat_rounds_cannot_reverse_in_predecessor_history():
+    prior, (pfx, a1, b1, a2, b2, sfx, _, _) = trusted_scope_review_fixture()
+    genuine = proposed(drop_old_scope("opaque v8", trusted(prior), pfx, 8),
+                       ["notes", "notes", "notes", "notes", "calc"])
+    assert tuple(o.ref for o in genuine.occurrences) == (a1, b1, a2, b2, sfx)
+    o = prior.occurrences
+    forged = forged_reordered_history(prior, (o[0], *o[3:5], *o[1:3], o[-1]))
+    blocked(drop_old_scope("opaque v8", trusted(forged), pfx, 8), "clarify")
+
+
+def test_forged_nested_repeat_cannot_reverse_one_inner_instance():
+    s = "Opaque nested independent repeat instances."
+    tree = repeat("outer", 2, repeat("inner", 2,
+                 seq("g", [op("a", "notes", s), op("b", "calc", s)], s), s), s)
+    prior = proposed(compile_program(program(tree), s, identity(s, 7)), ["notes", "calc"] * 4)
+    o = prior.occurrences
+    scope = t.ScopeRef(7, "g", (("outer", 1), ("inner", 2)))
+    genuine = proposed(drop_old_scope("opaque v8", trusted(prior), scope, 8), ["notes", "calc"] * 3)
+    assert [x.ref.rounds for x in genuine.occurrences] == [
+        (("outer", 1), ("inner", 1)), (("outer", 1), ("inner", 1)),
+        (("outer", 2), ("inner", 1)), (("outer", 2), ("inner", 1)),
+        (("outer", 2), ("inner", 2)), (("outer", 2), ("inner", 2))]
+    forged = forged_reordered_history(prior, (*o[:4], *o[6:8], *o[4:6]))
+    blocked(drop_old_scope("opaque v8", trusted(forged), scope, 8), "clarify")
+
+
+def test_genuine_round_gap_and_new_origin_insertion_preserve_monotone_rounds():
+    source = "Opaque three repeated rounds."
+    tree = seq("root", [op("prefix", "files", source),
+                       repeat("rep", 3, seq("g", [op("a", "notes", source),
+                                                  op("b", "calc", source)], source), source),
+                       op("suffix", "mail", source)], source)
+    prior = proposed(compile_program(program(tree), source, identity(source, 7)),
+                     ["files", "notes", "calc", "notes", "calc", "notes", "calc", "mail"])
+    s8 = "Opaque drop middle round and insert a newer origin."
+    h = trusted(prior)
+    g1, g2 = [t.ScopeRef(7, "g", (("rep", r),)) for r in (1, 2)]
+    edits = [
+        {"op": "drop", "scope": g2.wire(), "span": span(s8)},
+        {"op": "insert_after", "scope": g1.wire(),
+         "tree": repeat("rep", 2, op("a", "settings", s8), s8), "span": span(s8)},
+    ]
+    p8 = proposed(compile_program(external_program(h, edits), s8, identity(s8, 8), history=h),
+                  ["files", "notes", "calc", "settings", "settings", "notes", "calc", "mail"])
+    p9 = proposed(drop_old_scope("Opaque remove prefix", trusted(p8), t.ScopeRef(7, "prefix"), 9),
+                  ["notes", "calc", "settings", "settings", "notes", "calc", "mail"])
+    assert [(o.ref.origin_epoch, o.ref.rounds) for o in p9.occurrences] == [
+        (7, (("rep", 1),)), (7, (("rep", 1),)), (8, (("rep", 1),)), (8, (("rep", 2),)),
+        (7, (("rep", 3),)), (7, (("rep", 3),)), (7, ())]
+
+
+
+
+@pytest.mark.parametrize("members_kind", ["unrelated", "one_round"])
+def test_forged_repeat_scope_cannot_hide_or_replace_its_active_descendants(members_kind):
+    prior, (pfx, a1, b1, a2, b2, sfx, _, _) = trusted_scope_review_fixture()
+    rep = t.ScopeRef(7, "rep")
+    genuine = proposed(drop_old_scope("opaque v8", trusted(prior), rep, 8), ["files", "calc"])
+    assert tuple(o.ref for o in genuine.occurrences) == (pfx, sfx)
+    members = (pfx,) if members_kind == "unrelated" else (a1, b1)
+    forged = replace(prior, scopes=tuple(replace(sc, members=members) if sc.ref == rep else sc
+                                         for sc in prior.scopes))
+    blocked(drop_old_scope("opaque v8", trusted(forged), rep, 8), "clarify")
+
+
+def remap_old_references(prior, remap):
+    return replace(prior, occurrences=tuple(replace(o, ref=remap.get(o.ref, o.ref))
+                                           for o in prior.occurrences),
+                   scopes=tuple(t.Scope(remap.get(sc.ref, sc.ref),
+                                        tuple(remap.get(m, m) for m in sc.members))
+                                for sc in prior.scopes))
+
+
+def three_leaf_history_fixture():
+    s = "Opaque three distinct leaves."
+    tree = seq("root", [op("anchor", "files", s), op("x", "notes", s),
+                        op("y", "calc", s)], s)
+    prior = proposed(compile_program(program(tree), s, identity(s, 40)), ["files", "notes", "calc"])
+    return prior, t.ScopeRef(40, "x"), t.ScopeRef(40, "y")
+
+
+def test_forged_repeat_ancestor_cannot_be_an_existing_leaf():
+    prior, x, _ = three_leaf_history_fixture()
+    proposed(drop_old_scope("opaque v41", trusted(prior), x, 41), ["files", "calc"])
+    bad_x = t.ScopeRef(40, "x", (("anchor", 1),))
+    forged = remap_old_references(prior, {x: bad_x})
+    blocked(drop_old_scope("opaque v41", trusted(forged), bad_x, 41), "clarify")
+
+
+def test_forged_inferred_repeat_node_cannot_have_two_ancestor_paths():
+    prior, x, y = three_leaf_history_fixture()
+    proposed(drop_old_scope("opaque v41", trusted(prior), x, 41), ["files", "calc"])
+    bad_x = t.ScopeRef(40, "x", (("left", 1), ("shared", 1)))
+    bad_y = t.ScopeRef(40, "y", (("right", 1), ("shared", 1)))
+    forged = remap_old_references(prior, {x: bad_x, y: bad_y})
+    blocked(drop_old_scope("opaque v41", trusted(forged), bad_x, 41), "clarify")

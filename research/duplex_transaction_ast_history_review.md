@@ -167,3 +167,66 @@ trusted transaction ledger with canonical AST replay/verification
 and authenticated caller/receipt boundary, or explicitly reject
 unavailable/untrusted external history. This pure compiler has
 no such external integration and never authorizes an action.
+
+## Final bounded Repeat consistency review
+
+Exact 831f4bbd522b7d2bbc247e9437e85e1c139807c3 passed its
+independent structural and genuine history controls, but two
+reviewers supplied further *deducible* Repeat invariants missing
+from its flat history validator. No raw language or desktop data was
+involved. Before changing compiler source, six expected-block
+controls were run against unchanged 831f4bb:
+
+- A complete two-round Repeat was reversed (members still sorted to
+  match the fabricated active order) and the independently supplied
+  digest/receipt records were refreshed. It incorrectly proposed.
+- The extra nested version reversed only the two inner rounds inside
+  the second outer round. It likewise proposed, while the genuine
+  history and the newer-origin insertion with a genuine round gap
+  passed their positive controls.
+- A known Repeat's scope was forged to cover an unrelated prefix, or
+  only its first round despite visible second-round leaves. Both
+  proposed with refreshed digest/receipts.
+- An existing Open node was named as a Repeat ancestor of another
+  leaf, with coherent ref/scope changes. The fabricated record
+  proposed.
+- The same inferred Repeat node ID was given two different ancestor
+  paths within a single origin. The fabricated record proposed.
+
+A final finite change (31 lines, trusted-history path only) now
+infers the Repeat node role and its fixed ancestor-ID ordering from
+every visible leaf/scope ref path. Inferred Repeat IDs cannot be
+known leaves, conflict with known node ancestor IDs, or disagree
+across visible occurrences of an origin. Any active scope known to
+be a Repeat must equal the ordered visible descendant occurrences
+whose same-origin path has the scope path followed by that Repeat
+ID. Along active occurrences, each (origin epoch, complete ancestor
+instance path, repeat ID) keeps nondecreasing round numbers. Gaps,
+different nested instances and intervening newly originated trees
+remain valid. This does not require reconstruction of removed
+occurrences or of revoked scopes.
+
+All six red controls now block with clarify/no plan. Genuine current
+and older mixed-origin revision controls, nested repeats, absent
+rounds, distinct-node equal aliases and new origin Repeat ID reuse
+remain green. The new three-round fixture specifically deletes the
+middle round and inserts a newer origin repeat with the same ID,
+then revises the mixed-epoch result successfully while retaining
+old rounds 1 and 3 and new rounds 1 and 2. All **45 AST CPU tests +
+131 existing pure regressions = 176/176 passed** (0.39 s pytest
+time; not model/UI latency). Code remains shadow-only,
+commit_authorized=False, no model, GPU, execution, integration, or
+new language corpus. The historical starting base remains
+5c06cd8570fce2c2caffc635313a1e23c53962e6 and actual remote main
+was checked as 2d5ffe5e09f2cdaa1424a29ca25df1f8563215ae before
+this final bounded review archive; no merging/rebasing was needed.
+
+This closes the finite independently reported, structurally
+deducible Repeat checks. Flat self-consistent metadata still does
+not attest arbitrary same-round Seq ordering/parentage, the original
+source absent from a record, or the authenticity/completeness of
+external ledger and receipts. A future integration must derive
+predecessor state from an authenticated internal canonical AST
+ledger/replay and authoritative pending/effect receipts, or fail
+closed. No semantic truth or real action permission follows from
+a structurally compiled proposal.

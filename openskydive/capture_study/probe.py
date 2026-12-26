@@ -1,4 +1,4 @@
-"""snap03: finite, no-model development measurements on our headless page only."""
+"""snap04: finite, no-model development measurements on our headless page only."""
 
 import argparse
 import asyncio
@@ -26,9 +26,9 @@ from .breakdown import durations
 from .instrument import OPTIONS, TimedGrab
 from .page import AUTOMATION, FLAGS, page
 
-NAME = "snap03"
-BASE = "5fd7fb2f6763083960950347845f4a87dbcb655c"
-FROZEN = "b8befb6f90c704ab9248818b8f201723eae9280201b89a173ff7701d36cf3815"
+NAME = "snap04"
+BASE = "d10ab7143a93e348a42f72ed37632330ce3d0b15"
+FROZEN = "97ef2b11d0bf4c09e49815c93843b084196bead0987833ab0d3e589f191b14c1"
 PLAN = {
     "research/CAPTURE_PROBE_PLAN.md": "e32b6ed4ab4b9843df8232d0d60136310297ebc606ac4bdb46da4f2f905ce09b",
     "research/CAPTURE_PROBE_PLAN.en.md": "4045e0c584f0bec20d6eca882ff8aa8bdfcae959faeee21b10a9985a57d6265b",
@@ -38,6 +38,12 @@ PLAN = {
     "research/capture/snap02.failure.json": "b49996f6eb723fb1546b588d9b0cd27a8957df50c2b943f20badaa9bb7206b3b",
     "research/CAPTURE_ADMISSION.md": "cf8489109e72c5e0c257088fbc7da29fb1c74631a1973118b358d5a5638a3f70",
     "research/CAPTURE_ADMISSION.en.md": "1dcc0de264e4a7fb931b9db56ca4f5d8312ce6b7695a2d13f9b2d73dfe9df42e",
+    "research/capture/snap03.failure.json": "c7f68e3230c42ce237aeddb412706e3cb69d077ab59bc38c3fc8fe40af8bd4ac",
+    "research/capture/snap03.admission.jsonl.gz": "33739415cc8a79e5e068a33729252c7bbb7cce1867c576a1ef9b92d1ae3e1cdf",
+    "research/CAPTURE_TIMEOUT.md": "2b9933295db4d94fc924ceaef1944fb567e7e92a49beea46fc5aa89bf7047b74",
+    "research/CAPTURE_TIMEOUT.en.md": "6945bdd456e58038d3ab8787a66213efb0d3c1a7610af49f2cb5b26082ea8719",
+    "research/CAPTURE_STAGES_PROTOCOL.md": "87bb7e5fe24e857378e5f2848232be6cb7edeb4ab8f23efa38a64c0a6f36be1f",
+    "research/CAPTURE_STAGES_PROTOCOL.en.md": "1d95f5f71221bae635f46d5e3e758f634aba94adf5341a0eee6afdd10428f6b6",
 }
 ORDER = "ALVBBVLA"
 BOUND = 256
@@ -91,7 +97,7 @@ def preflight():
         and git_digests(BASE, base) == base
         and git_digests(revision, files) == files
         and set(imported()) <= files.keys(),
-        "unexpected sources for snap03",
+        "unexpected sources for snap04",
     )
     return {
         "name": NAME,

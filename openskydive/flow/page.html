@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><title>OpenSkydive · Flow</title>
+<style>html,body{margin:0;background:#142541}canvas{display:block}</style>
+<canvas width="960" height="576"></canvas>
+<script>
+"use strict";
+const screenCanvas=document.querySelector("canvas");
+const ctx=screenCanvas.getContext("2d",{alpha:false});
+const small=new OffscreenCanvas(480,288);
+const view=small.getContext("2d",{alpha:false,willReadFrequently:true});
+let pictures, mode, track, reader, pump, motion, busy=false, stopped=false;
+const log={paint:[],events:[],drop:0,posted:0,received:0,errors:[]};
+function draw(app) {
+  ctx.drawImage(pictures[app],0,0);
+  // This instrumentation strip is removed before inference in every arm.
+  const id=log.paint.length+1;
+  if(motion) {
+    // A moving 12px square simulates a small cursor. It stays in the image.
+    ctx.fillStyle="#ff00dd";
+    ctx.fillRect((18*id)%948,554,12,12);
+  }
+  for(let i=0;i<16;i++){
+    const bit=i===0 || (i>1 && (id & (1<<(i-2))));
+    ctx.fillStyle=bit?"white":"black";
+    ctx.fillRect(12*i,0,12,16);
+  }
+  log.paint.push(performance.now());
+  if(mode==="canvas") send(screenCanvas,-1);
+  if(track) track.requestFrame();
+}
+async function send(source,pts){
+  if(busy){ log.drop++; return; }
+  busy=true;
+  const start=performance.now();
+  try {
+    view.drawImage(source,0,0,480,288);
+    const pixels=view.getImageData(0,0,480,288).data;
+    const stamp=new Float64Array([pts,start,performance.now()]);
+    const body=new Blob([stamp,pixels],{type:"application/octet-stream"});
+    const res=await fetch(location.pathname+"frame",{method:"POST",body});
+    if(!res.ok) throw Error("frame rejected");
+    log.posted++;
+  } catch(e){log.errors.push(String(e));}
+  finally {busy=false;}
+}
+async function stream(){
+  try{
+    while(!stopped) {
+      const {value:frame,done}=await reader.read();
+      if(done)break;
+      log.received++;
+      try {if(!stopped)send(frame,frame.timestamp);}
+      finally {frame.close();}
+    }
+  } catch(e){log.errors.push(String(e));}
+}
+window.prepare=async config=>{
+  pictures=await Promise.all(config.images.map(async src=>{
+    const image=new Image();image.src=src;await image.decode();return image;
+  }));
+  mode=config.mode;
+  motion=config.motion;
+  if(mode==="video"){
+    track=screenCanvas.captureStream(0).getVideoTracks()[0];
+    const processor=new MediaStreamTrackProcessor({track,maxBufferSize:1});
+    reader=processor.readable.getReader();
+    pump=stream();
+  }
+};
+window.play=async sequence=>{
+  for(const [app,hold] of sequence){
+    const event={first:log.paint.length+1};
+    log.events.push(event);
+    draw(app);
+    const until=log.paint.at(-1)+hold;
+    for(;;){
+      await new Promise(requestAnimationFrame);
+      if(performance.now()>=until)break;
+      draw(app);
+    }
+  }
+  log.end=performance.now();
+  stopped=true;
+  if(reader){await reader.cancel();track.stop();await pump;}
+  while(busy)await new Promise(r=>setTimeout(r,1));
+  return log;
+};
+</script>

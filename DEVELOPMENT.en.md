@@ -8,6 +8,7 @@ For the current release, start with the [Relay and Atlas setup guide](./docs/REP
 
 | Stage | Source Path | Reports & Replays | Summary |
 |---|---|---|---|
+| Chinese navigation · Research | [Four language routes](./openskydive/navigation/) | [Results and replay](./research/NAVIGATION.en.md) | 360 real decodes. On independent items Chinese got 22/27 explicit requests right and accepted 21/37 other requests. Contextual rejected all before decoding. No actions. |
 | Online memory · Research | [Isolated page and verification](./openskydive/online/) | [Live actions and shadow ablations](./research/ONLINE_RECALL.en.md) | 16 CPU sessions with predefined commands. Delta executed 352/352 correct navigations; dictionary replay tied. 52/352 first dispatches under 30 ms. |
 | Flow · Scheduling | [Recurrent policy](./openskydive/flow/multirate.py) · [Interval clock](./openskydive/flow/gap_clock.py) | [Interrupt and resume](./research/FLOW_MULTIRATE.md) · [Observation gaps](./research/FLOW_GAP_CLOCK.md) (Chinese) | Separate synthetic studies of memory updates and extra sampling, with per-frame actions, failures and cost. |
 | 15 · Independent checks | [Offline audit](./openskydive/duplex/device_overlap_audit.py) | [Window attribution](./research/NSYS_OVERLAP.md) · [Shutdown races](./research/shutdown_races.md) · [Negative navigation result](./research/duplex_navigation_blind64_report.md) | Device overlap remains unknown. The navigation candidate admitted 0/27 explicit requests on the spent pilot. |

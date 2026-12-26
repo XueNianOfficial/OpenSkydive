@@ -13,11 +13,13 @@ from ..fastdecode.archive import tokenizer
 from ..navigation.routes import Template
 from ..paired import ROOT
 from ..paired.audit import latency
-from ..paired.evidence import digest, load, require, run_path, write
+from ..paired.evidence import digest, require, run_path, write
 from ..paired.hardware import Board
 from ..paired.record import verify_rgb
 from ..relay import CLASSES, HEIGHT, STRIDE, WIDTH
 from . import DOCS, NSYS_OPTIONS, PHASES, PROTOCOL, SCOPE, SEEDS, SUITE, order
+from .disclosure import fields, fingerprint, public_fields, strict_json
+from .proof import HISTORY, private, snapshot, verify_completion
 from .run import check_inputs, prompt
 
 FORMAT = "openskydive.overlap-host.v1"
@@ -33,6 +35,14 @@ COLLECTOR = {
 WITH_NATIVE_RETURNS = {
     **COLLECTOR,
     "run.py": "11474fc32973649cbc56b429c5bf333535aee118f12108cffeab86a90884c19a",
+}
+SUPERVISED = {
+    "__init__.py": COLLECTOR["__init__.py"],
+    "disclosure.py": "82187f2b05cac9bcba555210eb1594044888ec0a8dfc3c0a5863fdb0a2ab9a55",
+    "launch.py": "f56c45b4bcf4d9440c483402148bb05ab1aa24b9ecc40a8255a908bc7c2a76ec",
+    "proof.py": "8c61df8fc508fe0783061df0b02ac69f6eacc85b757d36796fee1e199ffa5d5c",
+    "run.py": "7e750980ae8a2b3c7999cb026409097cc7f2072045600d2f17a3bbf1db37588e",
+    "supervise.py": "b8296677dfb3db11b5968601fd3a8714bc7b21fc29020081e44c1a11e1926651",
 }
 SOURCES = {
     "atlas/semantic.py": "e03ace17f909a4c1962521943e949d55ebcb5c3ba6712aa943aba42a3120b6e7",
@@ -151,6 +161,11 @@ def check_phase(row, item, tok=None):
 
 def _verify_startup(run, mode, traced, tok, *, earlier_collector=False):
     run_path(run["id"])
+    historical = run["id"] in HISTORY or earlier_collector
+    public_fields(run, historical, earlier_collector)
+    require(earlier_collector or run["id"] != "window02", "incomplete attempt")
+    if run["id"] in HISTORY:
+        require(fingerprint(run) == HISTORY[run["id"]], "changed historical evidence")
     launch = run["startup"]
     m = run["manifest"]
     jobs = order(mode, traced)
@@ -158,13 +173,13 @@ def _verify_startup(run, mode, traced, tok, *, earlier_collector=False):
     idle = m["idle"]
     admitted = datetime.fromisoformat(m["admitted_utc"])
     require(admitted.tzinfo == UTC, "expected UTC time")
-    allowed_collectors = [WITH_NATIVE_RETURNS]
-    if not traced or earlier_collector:
+    allowed_collectors = [WITH_NATIVE_RETURNS] if historical else [SUPERVISED]
+    if historical and (not traced or earlier_collector):
         allowed_collectors.append(COLLECTOR)
     require(
         m["suite"] == SUITE
         and m["scope"] == SCOPE
-        and m["order_seed"] == SEEDS.start
+        and typed_equal(m["order_seed"], SEEDS.start)
         and typed_equal(m["order"], jobs)
         and m["board_fields"]
         == ["ms", "gpu_util_pct", "used_mib", "free_mib", "temp_c", "power_w"]
@@ -277,9 +292,12 @@ def agreement(a, b):
 
 
 def report(data, tok=None):
+    fields(data, {"runs", "format"})
     runs = data["runs"]
     require(
         data["format"] == FORMAT
+        and type(runs) is list
+        and len({r["id"] in HISTORY for r in runs}) == 1
         and len({r["id"] for r in runs}) == len(SEQUENCE) == len(runs)
         and all(
             datetime.fromisoformat(a["manifest"]["admitted_utc"])
@@ -324,25 +342,48 @@ def report(data, tok=None):
     return {"host": samples, "pairs": pairs}
 
 
-def gather(name):
+def _collect(name, *, sealing):
     path = run_path(name)
     logs = run_path("trace-raw-" + name)
-    require(load(logs / "exit.json") == {"status": 0}, "unsuccessful launch")
-    s = load(path / "startup.json")
-    for key in s["rgb"]:
-        verify_rgb(path / "images" / (key + ".png"), key)
-    return {
+    s = private(path / "startup.json")
+    run = {
         "id": name,
         "startup": s,
-        "manifest": load(path / "manifest.json"),
-        "rows": [load(path / (phase + ".json")) for phase in PHASES],
+        "manifest": private(path / "manifest.json"),
+        "rows": [private(path / (phase + ".json")) for phase in PHASES],
     }
+    verify_trial(run, s["mode"], s["trace_requested"])
+    receipt = verify_completion(path, logs, run, sealing=sealing)
+    for key in s["rgb"]:
+        verify_rgb(path / "images" / (key + ".png"), key)
+    if s["trace_requested"]:
+        from .device import inspect
+
+        inspect(
+            snapshot(logs / "report.sqlite"),
+            private(logs / "process.json"),
+            backend=private(logs / "nvtx.json"),
+            mode=s["mode"],
+            steps=len(run["rows"][-1]["qwen_cuda"]),
+        )
+    if sealing:
+        write(logs / "completion.json", receipt)
+    return run
+
+
+def seal(name):
+    """Called once by the launcher, after it observes profiler termination."""
+    _collect(name, sealing=True)
+
+
+def gather(name):
+    return _collect(name, sealing=False)
 
 
 def export(name, names, tok=None):
     run_path(name)
     data = {"format": FORMAT, "runs": [gather(i) for i in names]}
-    summary = report(data, tok)
+    summary = report(data, tok if tok is not None else tokenizer())
     RESULTS.mkdir(exist_ok=True)
     result = RESULTS / (name + ".json")
     path = RESULTS / (name + ".json.gz")
@@ -363,9 +404,9 @@ def export(name, names, tok=None):
 def archived(name, tok=None):
     run_path(name)
     path = RESULTS / (name + ".json.gz")
-    saved = load(RESULTS / (name + ".json"))
+    saved = private(RESULTS / (name + ".json"))
     require(digest(path) == saved["sha256"], "host archive digest")
-    data = json.loads(gzip.decompress(path.read_bytes()))
+    data = strict_json(gzip.decompress(path.read_bytes()))
     actual = report(data, tok)
     require(
         typed_equal({"sha256": saved["sha256"], **actual}, saved),

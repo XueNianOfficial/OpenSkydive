@@ -5,7 +5,7 @@ import os
 import traceback
 from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import nullcontext
-from threading import Barrier, BrokenBarrierError, get_ident
+from threading import Barrier, BrokenBarrierError, get_native_id
 from time import perf_counter as now
 
 import torch
@@ -34,6 +34,7 @@ from . import (
     TEXT,
     order,
 )
+from .proof import bind_cuda, finished
 
 
 def ms(seconds):
@@ -73,7 +74,7 @@ class NsightMarkers:
         self.records = []
 
     def record(self, label, value):
-        self.records.append([get_ident(), label, value])
+        self.records.append([get_native_id(), label, value])
         if type(value) is not int or value < -1:
             raise RuntimeError("unexpected NVTX backend return")
         if (value == -1) != (self.records[0][2] == -1):
@@ -227,7 +228,7 @@ class Clock:
         self.origin = now()
 
     def arrive(self, key):
-        self.threads[key] = get_ident()
+        self.threads[key] = get_native_id()
         self.barrier.wait()
 
     def at(self):
@@ -285,6 +286,8 @@ def collect(name, mode, traced):
     logs = run_path("trace-raw-" + name)
     launch = load(logs / "launcher.json")
     require((launch["version"] is not None) == traced, "launcher mismatch")
+    require(launch["mode"] == mode and launch["traced"] is traced, "wrong workload")
+    physical = bind_cuda(launch, torch.cuda)
     frames = [render(sample(seed))[0] for seed in SEEDS]
     keys = [save_rgb(folder, frame) for frame in frames]
     backend = NsightMarkers(torch.cuda.nvtx) if traced else None
@@ -297,7 +300,11 @@ def collect(name, mode, traced):
             require(torch.cuda.current_device() == 0, "unexpected CUDA ordinal")
             write(
                 logs / "process.json",
-                {"pid": os.getpid(), "device": torch.cuda.current_device()},
+                {
+                    "pid": os.getpid(),
+                    "device": torch.cuda.current_device(),
+                    "uuid": physical,
+                },
             )
             write(
                 folder / "startup.json",
@@ -309,7 +316,15 @@ def collect(name, mode, traced):
                     "collector": {
                         p.name: digest(p)
                         for p in (ROOT / "openskydive" / "overlap").glob("*.py")
-                        if p.name in ("__init__.py", "run.py", "launch.py")
+                        if p.name
+                        in (
+                            "__init__.py",
+                            "run.py",
+                            "launch.py",
+                            "supervise.py",
+                            "proof.py",
+                            "disclosure.py",
+                        )
                     },
                     "nsys_version": launch["version"],
                     "options": list(NSYS_OPTIONS) if traced else [],
@@ -378,6 +393,10 @@ if __name__ == "__main__":
     args = p.parse_args()
     try:
         collect(args.id, args.mode, args.traced_process)
+        write(
+            run_path("trace-raw-" + args.id) / "finished.json",
+            finished(run_path(args.id)),
+        )
     except Exception:
         if args.traced_process:
             with (run_path("trace-raw-" + args.id) / "error.log").open(

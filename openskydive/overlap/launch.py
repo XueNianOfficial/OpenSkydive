@@ -2,13 +2,16 @@
 
 import argparse
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 from ..paired import ROOT
-from ..paired.evidence import new_run, run_path, write
+from ..paired.evidence import new_run, require, run_path, write
 from . import MODES, NSYS_OPTIONS, order
+from .disclosure import VERSION
+from .proof import HISTORY, physical_zero
 
 
 def command(name, mode, nsys=None):
@@ -20,7 +23,7 @@ def command(name, mode, nsys=None):
         "utf8",
         "-B",
         "-m",
-        "openskydive.overlap.run",
+        "openskydive.overlap.supervise",
         name,
         mode,
     ]
@@ -38,21 +41,40 @@ def command(name, mode, nsys=None):
 
 def launch(name, mode, nsys=None):
     argv = command(name, mode, nsys)
+    require(
+        re.fullmatch(r"window[0-9]{2,6}", name)
+        and name not in HISTORY
+        and name != "window02",
+        "use a new windowNN ID",
+    )
     if run_path(name).exists():
         raise FileExistsError("run ID already used")
     logs = new_run("trace-raw-" + name)
+    card = physical_zero()
     env = {
         **os.environ,
         "OMP_NUM_THREADS": "1",
         "MKL_NUM_THREADS": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
+        "CUDA_VISIBLE_DEVICES": card,
+        "HF_HUB_OFFLINE": "1",
     }
     version = None
     if nsys is not None:
         version = subprocess.check_output(
             [str(nsys), "--version"], text=True, timeout=15
         ).strip()
-    write(logs / "launcher.json", {"argv": argv, "version": version})
+        require(version == VERSION, "unreviewed profiler version")
+    write(
+        logs / "launcher.json",
+        {
+            "argv": argv,
+            "version": version,
+            "device": card,
+            "mode": mode,
+            "traced": nsys is not None,
+        },
+    )
     with (logs / "console.log").open("xb") as log:
         proc = subprocess.Popen(
             argv, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
@@ -65,10 +87,9 @@ def launch(name, mode, nsys=None):
     write(logs / "exit.json", {"status": proc.returncode})
     if proc.returncode or not (run_path(name) / "measure.json").exists():
         raise RuntimeError(f"{name}: incomplete run; preserve local logs")
-    if nsys is not None and not all(
-        (logs / ("report." + e)).is_file() for e in ("sqlite", "nsys-rep")
-    ):
-        raise RuntimeError(f"{name}: incomplete profiler export; preserve local logs")
+    from .archive import seal
+
+    seal(name)
 
 
 if __name__ == "__main__":

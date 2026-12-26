@@ -6,13 +6,13 @@ import sqlite3
 from collections import Counter
 from contextlib import closing
 from hashlib import sha256
-from pathlib import Path
 
 from ..duplex import nsys_overlap as bridge
 from ..duplex.nvtx_roles import STAGE_LABELS, WINDOW_LABEL
 from ..paired.evidence import digest, load, require, run_path, write
 from .archive import gather, verify_trial
 from .bins import census
+from .proof import snapshot
 
 
 def check_markers(records, exported, mode, steps):
@@ -90,20 +90,6 @@ def closed_ranges(db, present, strings, coordinates):
         markers.append((a, b, tid & bridge.THREAD_BITS, label))
     require(len(markers) == 1 + sum(map(len, stage.values())), "invalid marker count")
     return markers
-
-
-def snapshot(path):
-    require(
-        not any(Path(str(path) + ext).exists() for ext in ("-wal", "-journal", "-shm")),
-        "open SQLite export or sidecar",
-    )
-    with path.open("rb") as f:
-        raw = f.read(bridge.MAX_SQLITE_BYTES + 1)
-    require(
-        len(raw) <= bridge.MAX_SQLITE_BYTES and raw.startswith(b"SQLite format 3\x00"),
-        "expected a short SQLite export",
-    )
-    return raw
 
 
 def inspect(raw, proc, *, backend=None, mode=None, steps=None):

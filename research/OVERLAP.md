@@ -46,6 +46,14 @@
 
 即使所有已导出记录都能归因，目标进程仍同时报告 `Not all CUDA events might have been collected.` 和 `Not all NVTX events might have been collected.`。硬件追踪开启，部分 API 允许跳过。无法确认丢失数量、调用上限、并发活动覆盖和时钟对齐。`conditions_missing` 中的 `call_cap_hit` 是通用检查对未知上限的保守映射；人工清单值为 `null`，没有确认达到上限。两组最终判定均为 `inconclusive`。
 
+## 后续采集的进程和导出检查
+
+`overlap01` 冻结后另做的检查，尚未用新版启动器采集新追踪。原先仅凭最外层退出码和 `measure.json`，离线收集可能接受缺 SQLite 的尝试；旧追踪缺少独立子进程退出回执。现在仅对四条已冻结的完整主机记录按原记录摘要开放历史复核，两份追踪还要匹配原 SQLite 与 `.nsys-rep` 摘要。不补历史回执。`window02` 仍是单独的失败。
+
+新启动器要求单张物理卡，保留现有可见卡限制，按物理 0 的 UUID 限定子进程。连续空闲准入后、模型加载前，比较 CUDA 逻辑 0 的 UUID；导出后再核对追踪中的设备和工作进程。NVTX 与工作线程改用操作系统原生线程号。独立 Python 父进程等待模型进程退出；模型在排空、清理后记录运行标识、进程号及五份主机文件摘要。收集器同时要求两层退出码均为整数 0、无错误记录、原件与完成回执一致。追踪还必须有有效报告头、无旁文件的 SQLite、完整性检查、目标核与匹配的闭合标记。已有 `measure.json` 无法替代上述任一项。新旧进程不能拼成一组。
+
+公开主机档案按字段和冻结的模型、环境、源码清单核对，拒绝未知字段及重复键；导出时必须以本地分词器核对真实文本。运行标识、进程号、UUID 与原始报告仅保留在本地。`python -B -m pytest -q tests/test_overlap_completion.py` 使用模拟进程和最小 SQLite 验证失败路径。文件检查不能证明追踪无丢失。通用计数 `graph_launches_with_attributed_children` 仅含可归因子核所对应的发射；没有子核记录的 API 调用无法从这个计数还原。
+
 ## 复核与回放
 
 [四组原始输出](overlap/overlap01.json.gz) · [主机统计](overlap/overlap01.json) · [失败进程与预热](overlap/overlap01-incomplete.json.gz) · [设备汇总](overlap/overlap01-device.json) · [逐调用与去除图外核的对照](overlap/overlap01-invocations.json)

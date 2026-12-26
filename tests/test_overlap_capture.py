@@ -2,7 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, nullcontext
-from threading import get_ident, local
+from threading import get_native_id, local
 from types import SimpleNamespace
 
 import pytest
@@ -34,6 +34,7 @@ def test_profile_scope_and_unprofiled_work_are_fixed():
         assert profile[:2] == ["nsys.exe", "profile"]
         assert profile[-len(control) - 1 : -1] == control
         assert profile[-1] == "--traced-process"
+        assert "openskydive.overlap.supervise" in control
         assert all(flag in profile for flag in NSYS_OPTIONS)
         assert "--cuda-graph-trace=node:host-only" in profile
         assert "--cuda-trace-scope=process-tree" in profile
@@ -56,11 +57,11 @@ def fake_stack(events):
         if not hasattr(stack, "ranges"):
             stack.ranges = []
         stack.ranges.append(label)
-        events.append(("push", get_ident(), label))
+        events.append(("push", get_native_id(), label))
         return len(stack.ranges) - 1
 
     def pop():
-        events.append(("pop", get_ident(), stack.ranges.pop()))
+        events.append(("pop", get_native_id(), stack.ranges.pop()))
         return len(stack.ranges)
 
     return RoleMarkers(push, pop)
@@ -81,8 +82,8 @@ def test_nsight_unreported_depth_requires_explicit_injected_sentinel(value):
         pass
     assert markers.balanced_window
     assert backend.records == [
-        [get_ident(), "openskydive.measure", value],
-        [get_ident(), None, value],
+        [get_native_id(), "openskydive.measure", value],
+        [get_native_id(), None, value],
     ]
     with pytest.raises(RuntimeError, match="inconsistent"):
         backend.record("another", 0 if value == -1 else -1)
@@ -93,7 +94,7 @@ def test_real_forward_proxy_tags_only_graph_submission():
     m = fake_stack(events)
 
     def replay():
-        assert events[-1] == ("push", get_ident(), "openskydive.qwen.graph")
+        assert events[-1] == ("push", get_native_id(), "openskydive.qwen.graph")
 
     graph = MeasuredGraph.__new__(MeasuredGraph)
     graph.markers = m
@@ -160,7 +161,7 @@ def test_real_worker_methods_stay_on_dedicated_threads_and_drain(monkeypatch, fa
             yield
 
     def drain():
-        events.append(("drain", get_ident(), None))
+        events.append(("drain", get_native_id(), None))
 
     with ThreadPoolExecutor(1) as r, ThreadPoolExecutor(1) as q:
 
@@ -172,8 +173,8 @@ def test_real_worker_methods_stay_on_dedicated_threads_and_drain(monkeypatch, fa
                 run(window())
             if failure != "enter":
                 assert events[-2:] == [
-                    ("drain", get_ident(), None),
-                    ("pop", get_ident(), "openskydive.measure"),
+                    ("drain", get_native_id(), None),
+                    ("pop", get_native_id(), "openskydive.measure"),
                 ]
             return
         first = run(nullcontext())[0]
@@ -186,9 +187,9 @@ def test_real_worker_methods_stay_on_dedicated_threads_and_drain(monkeypatch, fa
     assert timer.origin <= end
     assert [r["view"] for r in readings] == list(SEEDS)
     assert reply["raw"] == "搜索|邮件"
-    assert events[0] == ("push", get_ident(), "openskydive.measure")
-    assert events[-2] == ("drain", get_ident(), None)
-    assert events[-1] == ("pop", get_ident(), "openskydive.measure")
+    assert events[0] == ("push", get_native_id(), "openskydive.measure")
+    assert events[-2] == ("drain", get_native_id(), None)
+    assert events[-1] == ("pop", get_native_id(), "openskydive.measure")
     for role, n in [("reader", 16), ("qwen", 1)]:
         for key in ["push", "pop"]:
             assert events.count((key, timer.threads[role], "openskydive." + role)) == n

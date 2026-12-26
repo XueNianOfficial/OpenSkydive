@@ -2,6 +2,8 @@
 
 简体中文 · [English](READER_STRIPES.en.md) · [预注册](READER_STRIPES_PROTOCOL.md) · [原页面时延](CAPTURE_VERIFICATION.md) · [逐调用与模型输出](capture/rstripe01.jsonl.gz) · [统计](capture/rstripe01.json) · [复算](../openskydive/stripe_study/archive.py)
 
+后续：[页面实测](READER_PAGE.md)中 P4 首派发配对中位差仅 −0.2157 ms，未通过三项门槛，保留 H。
+
 **P4 将内存 RGB 提交到取回预测的 P50/P95 从 13.35745/16.120975 ms 降至 8.52875/10.25422 ms。** 每图配对差的中位数为 −4.94205 ms，328 张图的网格、分数、位置和下游重放均一致。前向工作线程的周期总量为 H 的 2.133 倍。按原判据，P4 进入另行预注册的自有页面对照。默认调度不变。
 
 本次用真实 CPU 权重重新推理，[18 批在线记忆](ONLINE_READER.md)已经使用过这些图像。未采集新图、接收新命令或执行动作，没有 Qwen、GPU 推理或训练。H 的全部正式调用也低于 30 ms。此前 H 在页面上只有 49/264 次首派发和 0/264 次验证接受低于 30 ms；截图等待、采集、发布、动作与验证均在本次计时之外。不能将离线节省的时间直接从历史查询中扣除。

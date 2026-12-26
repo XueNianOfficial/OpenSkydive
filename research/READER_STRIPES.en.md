@@ -2,6 +2,8 @@
 
 [简体中文](READER_STRIPES.md) · English · [Preregistration](READER_STRIPES_PROTOCOL.en.md) · [Page timing](CAPTURE_VERIFICATION.en.md) · [Calls and model outputs](capture/rstripe01.jsonl.gz) · [Statistics](capture/rstripe01.json) · [Recompute](../openskydive/stripe_study/archive.py)
 
+Follow-up: in the [live page study](READER_PAGE.en.md), P4's median paired difference for first dispatch was only −0.2157 ms. It missed three criteria; H remains the control.
+
 **P4 reduced P50/P95 from 13.35745/16.120975 ms to 8.52875/10.25422 ms, from submission of in-memory RGB until the caller received the prediction.** The median paired difference across images was −4.94205 ms. Grids, scores, cells and downstream replay matched across all 328 images. Total worker cycles for the forwards were 2.133 times H. The registered rule selects P4 for a separately preregistered trial on our page. Default scheduling stays unchanged.
 
 This was fresh inference with real CPU weights on images already used by [18 online memory batches](ONLINE_READER.en.md). No new capture, commands, actions, Qwen, GPU inference or training. Every measured H call also finished below 30 ms. In the earlier page study, only 49/264 first dispatches and 0/264 verified opens took less than 30 ms. Capture waits, acquisition, publication, actions and verification are outside the clock here. Subtracting the offline difference from past queries would not estimate the live effect.

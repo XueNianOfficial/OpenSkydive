@@ -872,3 +872,61 @@ def test_forged_inferred_repeat_node_cannot_have_two_ancestor_paths():
     bad_y = t.ScopeRef(40, "y", (("right", 1), ("shared", 1)))
     forged = remap_old_references(prior, {x: bad_x, y: bad_y})
     blocked(drop_old_scope("opaque v41", trusted(forged), bad_x, 41), "clarify")
+
+def test_forged_repeat_body_relative_order_cannot_swap_only_one_round():
+    source = "Opaque independent body order review."
+    tree = seq("root", [op("prefix", "files", source),
+                        repeat("rep", 2, seq("g", [op("a", "notes", source),
+                                                   op("b", "calc", source)], source), source)], source)
+    prior = proposed(compile_program(program(tree), source, identity(source, 7)),
+                     ["files", "notes", "calc", "notes", "calc"])
+    prefix = t.ScopeRef(7, "prefix")
+    proposed(drop_old_scope("Opaque v8", trusted(prior), prefix, 8), ["notes", "calc", "notes", "calc"])
+    o = prior.occurrences
+    forged = forged_reordered_history(prior, (*o[:3], o[4], o[3]))
+    blocked(drop_old_scope("Opaque v8", trusted(forged), prefix, 8), "clarify")
+
+
+def test_incompatible_partial_repeat_body_precedence_cycle_fails_closed():
+    # Three visible pairs, each internally consistent, but no common ordering
+    # of the normalized body leaves could satisfy A<B, B<C, C<A.
+    source = "Opaque cyclic body precedence review."
+    tree = seq("root", [op("prefix", "files", source),
+                       repeat("rep", 2, seq("g", [op("a", "notes", source),
+                                                  op("b", "calc", source),
+                                                  op("c", "mail", source)], source), source)], source)
+    prior = proposed(compile_program(program(tree), source, identity(source, 7)),
+                     ["files", "notes", "calc", "mail", "notes", "calc", "mail"])
+    prefix = prior.occurrences[0]
+    a1, b1, c1, a2, b2, c2 = prior.occurrences[1:]
+    c3 = replace(c1, ref=t.ScopeRef(7, "c", (("rep", 3),)))
+    a3 = replace(a2, ref=t.ScopeRef(7, "a", (("rep", 3),)))
+    forged_leaves = (prefix, a1, b1, b2, c2, c3, a3)
+    refs = tuple(o.ref for o in forged_leaves)
+    # Group scopes have been revoked; only active leaf and exact Repeat/root
+    # scopes remain. All other checked fields, digest and receipts are coherent.
+    scopes = tuple(t.Scope(ref, (ref,)) for ref in refs) + (
+        t.Scope(t.ScopeRef(7, "rep"), refs[1:]), t.Scope(t.ScopeRef(7, "root"), refs))
+    forged = replace(prior, occurrences=forged_leaves, scopes=scopes)
+    blocked(drop_old_scope("Opaque v8", trusted(forged), prefix.ref, 8), "clarify")
+
+
+def test_genuine_repeat_body_partial_survivors_and_new_origin_insert_stay_ordered():
+    source = "Opaque three leaf repeats."
+    tree = seq("root", [op("prefix", "files", source),
+                       repeat("rep", 2, seq("g", [op("a", "notes", source),
+                                                  op("b", "calc", source),
+                                                  op("c", "mail", source)], source), source)], source)
+    prior = proposed(compile_program(program(tree), source, identity(source, 7)),
+                     ["files", "notes", "calc", "mail", "notes", "calc", "mail"])
+    pfx, a1, b1, c1, a2, b2, c2 = (o.ref for o in prior.occurrences)
+    s8 = "Opaque distinct deletion and insertion."
+    h = trusted(prior)
+    edits = [{"op": "drop", "scope": b1.wire(), "span": span(s8)},
+             {"op": "drop", "scope": a2.wire(), "span": span(s8)},
+             {"op": "insert_after", "scope": a1.wire(), "tree": op("a", "settings", s8), "span": span(s8)}]
+    p8 = proposed(compile_program(external_program(h, edits), s8, identity(s8, 8), history=h),
+                  ["files", "notes", "settings", "mail", "calc", "mail"])
+    p9 = proposed(drop_old_scope("Opaque v9", trusted(p8), pfx, 9),
+                  ["notes", "settings", "mail", "calc", "mail"])
+    assert tuple(o.ref for o in p9.occurrences) == (a1, t.ScopeRef(8, "a"), c1, b2, c2)

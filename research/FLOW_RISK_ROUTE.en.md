@@ -47,6 +47,8 @@ The [paired ledger](../openskydive/flow/risk_accounting.py) joins alternatives b
 
 Of the 155 direct errors, 95 occurred at ages up to 30 ms where both paths act immediately. Another 11 remained errors under either choice. Even a hindsight selector choosing between the complete direct and age paths must retain at least 106 errors. The corresponding floor without the delivery shift is 45 + 35 = 80 out of 141 direct errors. This bound is specific to the two paths and these histories. Other strategies may change the source, localize again or abstain.
 
+The [dispatch window analysis](FLOW_DISPATCH_WINDOW.en.md) separates targets already absent at proposal time from those that disappear before dispatch.
+
 ## Verification
 
 ```sh

@@ -93,5 +93,114 @@
       "After train-01 completes, check exact actual metadata/independent audit and current cleanup/health, stop on any failure/activity/anomaly. Only then root separately authorizes val-01 after fresh guards.",
       "Each run one exact four-scene one-fold passive window, <=14s, no retry, replay, broad capture/input/focus or training. Any failure consumes that run ID and preserves incomplete diagnostic prefix; no subsequent acquisition automatically."
     ]
+  },
+  "actual_train01_followup": {
+    "scope": "Independent actual first train-only schema3 acquisition metadata, controlled owned synthetic witness headers, strict lifecycle/QPC/assignment and postflight security/health. Semantic RGB not accessed or displayed by reviewer; no additional native action.",
+    "actual_train01": {
+      "output_relpath": "artifacts/duplex/native_singlewindow_wgc_p2_whole_run_shards_v1/wgc-whole4-candidate-v1/wgc-whole4-candidate-v1-train-01",
+      "output_created_local": "2026-12-26 09:08:54 +08:00",
+      "final_write_local": "2026-12-26 09:08:56 +08:00",
+      "matching_train01_directory_count": 1,
+      "matching_train01_supervisor_log_count": 1,
+      "ordinary_reserved_log_verified": true,
+      "val01_output_and_log_absent_at_check": true,
+      "schema_version": 3,
+      "domain": "native_singlewindow_wgc_p2_whole_run_passive_v1",
+      "run_id": "wgc-whole4-candidate-v1-train-01-run",
+      "shard_id": "wgc-whole4-candidate-v1-train-01",
+      "whole_run_fold": "train",
+      "registry_sha256": "f0b66211ec85ae88c4d1b4cdbe5c2d22ed84505ee5ae8e888a6c69795777ed59",
+      "source_bundle_sha256": "d47949ef859e0ef6fd5755bccf756e8fe15c489d91427dd6b6049009715e03e7",
+      "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+      "capture_plan_sha256": "1e2cd68d840f29e23ef1049176a94ed686271fe0d6456e4af3b108e0d96269ed",
+      "planned_scenes_sha256": "801d3ffa6a7b87b7c27d6679f4dddab17436145d9affb8960053e4906cd3cc90",
+      "seeds": [
+        660100,
+        660101,
+        660102,
+        660103
+      ],
+      "hashes": {
+        "manifest": "830b71699cddebf9c2239319f0fb20ef6dc0d3fe5d8bb20bf695d4488cb6ddcb",
+        "planned_manifest": "65c539b4f4ee1d9c7f3cd106aedbb560ad616c5235b8dd85298c4bd1761b889d",
+        "stage_trace": "27af26474a8fa56630c1307ce10d4bfed58e9f475500f830912c948347438eb9",
+        "stage_manifest": "d7513cb376ccd8df7c18f0dc0f7daf1846871e13854df2c328f0b9acec90dcdb",
+        "pulse_trace": "fdc1749bb1e3b76d1b23197ac9d518abdf5b7bdf5c1c83a12fa04640cdc2f829",
+        "provider_trace": "433dae458601a82cb6173b074daa5c87834efbc350a5678ad5ad89b15ed7dcc9"
+      },
+      "complete": true,
+      "accepted_count": 4,
+      "frame_file_count": 4,
+      "ack_journal_count": 4,
+      "train_count": 4,
+      "val_count": 0,
+      "all_planned_NPZ_ACK_journal_final_assignment_and_training_false_checks": true,
+      "all_journal_file_hashes_verified": true,
+      "causal_transition_pairs": 0,
+      "receipt_pairs": 0,
+      "training_admissible": false,
+      "diagnostic_only": false,
+      "diagnostic_failed": false,
+      "worker_still_live_at_shutdown": false,
+      "abort_reason": "",
+      "actual_stage_rows": 111,
+      "durable_stage_rows": 111,
+      "stage_rows_by_generation": [
+        25,
+        36,
+        25,
+        25
+      ],
+      "stage_trace_complete_and_drained": true,
+      "same_exact_owner_and_session": true,
+      "strict_QPC_READY_work_absolute_close_emit_and_ACK_checks": true,
+      "all_actual_owned_core_witness_headers_decoded_and_hashed": true,
+      "minimum_timing_margins_ms": {
+        "capture_end_minus_frame": 8.4759,
+        "work_minus_session_close": 2750.9577,
+        "work_minus_emit_begin": 2750.7322,
+        "absolute_minus_emit_end": 2799.9212,
+        "ACK_before_deadline": 2767.1868
+      }
+    },
+    "actual_train_pulse": {
+      "captured_header_ids": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "pulse_requests": 1,
+      "generation": 2,
+      "seed": 660101,
+      "trigger_sequence": 47,
+      "rejected_frame_qpc_100ns": 58523458038,
+      "rejected_capture_end_100ns": 58523457228,
+      "future_delta_ms": 0.081,
+      "pulse_id": 1,
+      "request_qpc_100ns": 58523593221,
+      "request_after_rejected_stamp_ms": 13.5183,
+      "actual_frame_qpc_100ns": 58523821608,
+      "actual_frame_after_request_ms": 22.8387,
+      "actual_capture_end_100ns": 58523917489,
+      "actual_end_margin_ms": 9.5881,
+      "actual_header_hash_and_eight_neutral_cells_verified": true,
+      "post_discard_pulse_correlated": true,
+      "interpretation": "Actual strict qualifying frame contains requested marker pulse after invalid candidate, temporal visual association only."
+    },
+    "actual_train_postflight": {
+      "sample_local": "2026-12-26 09:11:04 +08:00",
+      "boot_local": "2026-12-26 07:31:23 +08:00",
+      "uptime_minutes": 99.7,
+      "relevant_new_critical_error_events_since_boot_except_prior_shutdown_records": 0,
+      "exact_helper_process_count": 0,
+      "exact_train01_worker_count": 0,
+      "GPU_temperature_C": 43.95,
+      "GPU_utilization_percent": 10,
+      "GPU_memory_used_MiB": 1263,
+      "GPU_memory_total_MiB": 32607,
+      "user_input_idle_ms": 5116640
+    },
+    "verdict": "Actual train01 first schema3 whole-run completed 4/4 and independent safety/assignment/marker audit passes. No duplicate attempt or val01 output/log present at review. Candidate-only; no training. Conditional separate val01 safety pass only after explicit root authorization, independent train audit and fresh health, 60s unchanged idle and pin/path checks. Stop on any anomaly; no retry, no additional acquisition by reviewer."
   }
 }

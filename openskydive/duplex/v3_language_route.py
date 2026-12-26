@@ -52,6 +52,15 @@ def decode_symbolic_v3(qwen: Any, text: str, cancelled: Callable[[],bool],
     return _decode_v3(qwen,text,cancelled,max_new_tokens=max_new_tokens,complete_envelope=False)
 
 
+def decode_exact_navigation_v3(qwen: Any, text: str, cancelled: Callable[[], bool],
+                               *, max_new_tokens: int = 96) -> V3RouteResult:
+    """Experimental navigation-only route; not enabled in any runtime mode."""
+    from .exact_navigation_v3 import build_exact_navigation_ledger
+
+    return _decode_v3(qwen, text, cancelled, max_new_tokens=max_new_tokens,
+                      complete_envelope=True, ledger_builder=build_exact_navigation_ledger)
+
+
 def _canonical_body(lines: list[str]) -> str:
     """Canonically separate complete tokens; never infer missing slot IDs or operands.
 
@@ -68,9 +77,9 @@ def _canonical_body(lines: list[str]) -> str:
 
 
 def _decode_v3(qwen:Any,text:str,cancelled:Callable[[],bool],*,max_new_tokens:int,
-               complete_envelope:bool)->V3RouteResult:
+               complete_envelope:bool,ledger_builder=build_slot_ledger)->V3RouteResult:
     if cancelled():return V3RouteResult("cancelled","request expired")
-    try:ledger=build_slot_ledger(text)
+    try:ledger=ledger_builder(text)
     except PlanIRValidationError as exc:
         return V3RouteResult("abstain",str(exc))
     if cancelled():return V3RouteResult("cancelled","request expired")

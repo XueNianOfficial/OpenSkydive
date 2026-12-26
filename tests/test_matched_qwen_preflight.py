@@ -13,6 +13,7 @@ import pytest
 from openskydive.duplex import matched_qwen_preflight as p
 from openskydive.duplex import matched_qwen_preflight_supervise as s
 from openskydive.duplex import matched_qwen_preflight_worker as w
+from openskydive.duplex import matched_qwen_preflight_identity as ident
 
 
 class Renderer:
@@ -38,7 +39,7 @@ def fake_snapshot(root):
     _write(root, b, b"synthetic-shard-2")
     _write(root, "model.safetensors.index.json", {"metadata": {"total_size": 100},
                                                    "weight_map": {"x": a, "y": b}})
-    _write(root, "config.json", {"text_config": {"max_position_embeddings": 65536}})
+    _write(root, "config.json", {"architectures":["Qwen3_5ForConditionalGeneration"],"text_config":{"max_position_embeddings":65536}})
     _write(root, "generation_config.json", {"eos_token_id": [1, 2]})
     _write(root, "tokenizer_config.json", {"model_max_length": 65536})
     _write(root, "tokenizer.json", {"opaque": "fixture"})
@@ -100,20 +101,21 @@ def test_fixed_stress_padding_count_and_resource_measurement_no_semantic_gate():
     long, n, pad = p.stress_prompt(renderer, 4096, long=True)
     assert 0 <= 4096 - n < pad and n == renderer.count(long)
     limits = p.matched.Limits(1024, 4096)
-    rows = [{"name": name, "termination": "eos", "peak_reserved_mib": 9000,
-             "tokens": 512 if name == "stress_long" else 5,
-             "prompt_tokens": n if name == "stress_long" else 50,
-             "padding_step_tokens": pad if name == "stress_long" else None,
-             "first_argmax_ms": 20.0, "checks": [0, 20, 22, 24, 26],
-             "smoke_shadow_status": "rejected"} for name, _, _ in p.CALLS]
+    _, rows = _old_acceptable_resource_rows()
+    rows[3].update({"prompt": long, "prompt_sha256": hashlib.sha256(long.encode()).hexdigest(),
+                    "prompt_tokens": n, "padding_step_tokens": pad})
     ok = p.resource_gate(rows, limits)
     assert ok["resource_pass"] and ok["stress_sufficient"] and ok["no_semantic_gate"]
     assert ok["formal_worst_case_seconds"] > 0
     rows[3]["tokens"] = 1
+    old_checks = rows[3]["checks"]
+    rows[3]["checks"] = old_checks[:3]
     assert not p.resource_gate(rows, limits)["resource_pass"]
     rows[3]["tokens"] = 512
+    rows[3]["checks"] = old_checks
     rows[1]["peak_reserved_mib"] = p.RESERVED_CAP_MIB + 1
-    assert not p.resource_gate(rows, limits)["resource_pass"]
+    with pytest.raises(p.PreflightError):
+        p.resource_gate(rows, limits)
     with pytest.raises(p.PreflightError):
         p.resource_gate(rows[:-1], limits)
 
@@ -130,7 +132,7 @@ def test_slot_context_phase_and_board_gates_are_fail_closed():
     assert not s.cold_ok((0, 16, 100, 20480, 55, 20))
     assert s.pressure((0, 1, 100, 12287, 55, 20)) and s.pressure(None)
     assert s.pressure((0, 1, 100, 15000, 85, 20))
-    phases = [{"session": "synthetic", "pid": 1, "number": i, "phase": name, "cap_seconds": s.phase_budget(name)}
+    phases = [{"session": "synthetic", "pid": 1, "number": i, "phase": name, "cap_seconds": s.phase_budget(name), "utc": (now+timedelta(seconds=i)).isoformat()}
               for i, name in enumerate(s.PHASES, 1)]
     assert s.validate_phases(phases, "synthetic", 1)["phase"] == "postfingerprint"
     with pytest.raises(p.PreflightError):
@@ -142,8 +144,11 @@ def test_cpu_ready_recomputes_budget_and_pins_snapshot():
               "prompt_sha256": "1"*64, "raw_sha256": "2"*64} for name, arm in p.STATIC_CANARY_KEYS]
     files = {n: {"sha256": "0"*64, "bytes": 5} for n in p.REQUIRED_CONFIG}
     files.update({n: {"sha256": h, "bytes": 5} for n, h in {**p.EXPECTED_SHARDS, **p.EXPECTED_TOKENIZER}.items()})
-    record = {"static_canaries": facts, "limits": {"max_prompt_tokens": 4096, "max_new_tokens": 1024},
-              "context_limit": 8192, "cpu_threads": 4, "static_only": True,
+    _, rows = _old_acceptable_resource_rows()
+    planned = [{k: r[k] for k in ("name", "limit", "prompt_tokens", "prompt_sha256", "padding_step_tokens")} for r in rows]
+    record = {"static_canaries": facts, "planned_calls": planned, "limits": {"max_prompt_tokens": 4096, "max_new_tokens": 1024},
+              "context_limit": 8192, "text_context_fields":{"max_position_embeddings":8192}, "tokenizer_context_limit":8192,
+              "cpu_threads": 4, "static_only": True,
               "fingerprint": {"revision": p.EXPECTED_REVISION, "weight_bytes": p.EXPECTED_WEIGHT_BYTES,
                               "files": files, "manifest_sha256": p._json_digest(files)}}
     assert s.cpu_ready_ok(record)
@@ -188,8 +193,9 @@ def test_owned_job_actual_dummy_pid_membership_and_termination_no_gpu(tmp_path):
                 "from openskydive.duplex.matched_qwen_preflight_supervise import join_parent_job; "
                 "join_parent_job(os.environ['DUMMY_JOB']); "
                 "Path(os.environ['DUMMY_READY']).write_text(json.dumps({'pid':os.getpid()}),encoding='utf8'); time.sleep(30)")
-        child = subprocess.Popen([sys.executable, "-B", "-c", code], cwd=s.ROOT,
-                                 env={**os.environ, "DUMMY_JOB": name, "DUMMY_READY": str(ready)},
+        binary, env = ident.direct_interpreter({**os.environ, "DUMMY_JOB": name, "DUMMY_READY": str(ready)})
+        child = subprocess.Popen([binary, "-B", "-c", code], cwd=s.ROOT,
+                                 env=env,
                                  creationflags=s.NO_WINDOW, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         job.add_launcher(child)
         until = time.monotonic() + 5
@@ -197,7 +203,7 @@ def test_owned_job_actual_dummy_pid_membership_and_termination_no_gpu(tmp_path):
             time.sleep(.05)
         assert ready.is_file(), "actual dummy Python worker did not join exact parent job"
         pid = json.loads(ready.read_text(encoding="utf-8"))["pid"]
-        assert job.contains_pid(pid) and pid != os.getpid()
+        assert job.contains_pid(pid) and pid != os.getpid() and pid == child.pid
         job.terminate()
         assert child.wait(timeout=5) != 0
     finally:
@@ -226,3 +232,218 @@ def test_future_acquisition_source_budget_and_external_manifest_before_model():
         with pytest.raises(InputError):
             validate_registered_pairing(pairing, expected_source_manifest_sha256=pairing.source_manifest_sha256,
                                         expected_schedule_sha256=pairing.schedule_sha256)
+
+def _old_acceptable_resource_rows():
+    limits = p.matched.Limits(1024, 4096)
+    rows = []
+    for name, fixed, _ in p.CALLS:
+        n = 512 if name == "stress_long" else 5
+        checks = [0.0, 20.0] + [22.0+2*i for i in range(n)]
+        elapsed = checks[-1]+1
+        prompt, raw = "opaque " + name, "synthetic transport text"
+        rows.append({"name": name, "termination": "eos", "peak_reserved_mib": 9000,
+                     "peak_allocated_mib": 8000, "tokens": n, "prompt": prompt,
+                     "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+                     "raw": raw, "raw_sha256": hashlib.sha256(raw.encode()).hexdigest(),
+                     "prompt_tokens": 4090 if name == "stress_long" else 50,
+                     "padding_step_tokens": 20 if name == "stress_long" else None,
+                     "first_argmax_ms": 20.0, "checks": checks,
+                     "smoke_shadow_status": "rejected" if name.startswith("smoke_") else None,
+                     "smoke_total_ms": elapsed+2 if name.startswith("smoke_") else None,
+                     "smoke_decode_start_ms": 1.0 if name.startswith("smoke_") else None,
+                     "smoke_decode_end_ms": elapsed+1 if name.startswith("smoke_") else None,
+                     "cancel_seen": False, "error_type": None,
+                     "limit": fixed if fixed is not None else limits.max_new_tokens, "elapsed_ms": elapsed})
+    return limits, rows
+
+
+@pytest.mark.parametrize("change", [
+    {"cancel_seen": True}, {"tokens": 99999}, {"peak_reserved_mib": -3},
+    {"peak_allocated_mib": 999999}, {"checks": [0, 20, 22]},
+    {"prompt_tokens": 999999}, {"limit": 999999},
+])
+def test_independent_resource_receipt_cannot_self_claim_pass(change):
+    limits, rows = _old_acceptable_resource_rows()
+    rows[1].update(change)
+    try:
+        out = p.resource_gate(rows, limits)
+    except p.PreflightError:
+        return
+    assert not out["resource_pass"]
+
+
+def test_nonfinite_board_telemetry_is_pressure():
+    assert s.pressure((0, 1, 100, float("nan"), float("nan"), 20))
+
+
+def test_bad_sample_cannot_be_hidden_by_next_healthy_board_sample():
+    gate = s.ContinuousBoardGate()
+    gate.begin_cold()
+    samples = [(i,1,100,21000,55,20) for i in range(31)]
+    gate.consume(samples, 30.1)
+    gate.begin_active()
+    samples += [(30.1,100,20000,11000,87,90), (30.2,1,100,21000,55,20)]
+    with pytest.raises(p.PreflightError, match="pressure"):
+        gate.consume(samples, 30.3)
+
+
+def test_phase_boolean_sequence_number_rejects():
+    row = {"session": "fixture", "pid": 123, "number": True, "phase": "model_load", "cap_seconds": 120, "utc": s.utc().isoformat()}
+    with pytest.raises(p.PreflightError):
+        s.validate_phases([row], "fixture", 123)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows direct CPython proof")
+def test_windows_actual_child_pid_matches_process_handle_direct():
+    binary, env = ident.direct_interpreter(os.environ)
+    proc = subprocess.Popen([binary, "-B", "-c", "import os; print(os.getpid())"], env=env,
+                            cwd=s.ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=s.NO_WINDOW)
+    out, err = proc.communicate(timeout=5)
+    assert proc.returncode == 0 and not err and int(out.strip()) == proc.pid
+
+def test_physical_uuid_mask_and_runtime_device_bind_without_smi():
+    card = "GPU-11111111-2222-3333-4444-555555555555"
+    other = "GPU-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+    assert ident.parse_physical_inventory("0, " + card, None) == card
+    assert ident.parse_physical_inventory("0, " + card, card) == card
+    for text, mask in [("0, " + card, "0"), ("0, " + card, other),
+                       ("0, " + card + "\n1, " + other, None), ("1, " + card, None)]:
+        with pytest.raises(p.PreflightError):
+            ident.parse_physical_inventory(text, mask)
+
+    class Cuda:
+        def __init__(self, value):
+            self.value = value
+        def device_count(self):
+            return 1
+        def current_device(self):
+            return 0
+        def get_device_properties(self, i):
+            assert i == 0
+            return type("Props", (), {"uuid": self.value})()
+
+    assert ident.bind_cuda(card, Cuda(card.removeprefix("GPU-")), card) == card
+    with pytest.raises(p.PreflightError):
+        ident.bind_cuda(card, Cuda(other), card)
+    with pytest.raises(p.PreflightError):
+        ident.bind_cuda(card, Cuda(card), "0")
+
+
+def test_continuous_board_cold_reset_staleness_and_fresh_release_gate():
+    gate = s.ContinuousBoardGate()
+    gate.begin_cold()
+    samples = [(i,1,100,22000,55,20) for i in range(16)]
+    samples += [(16,25,100,22000,55,20)] + [(i,1,100,22000,55,20) for i in range(17,32)]
+    gate.consume(samples, 31.1)
+    assert not gate.cold_ready()  # busy sample resets despite later healthy sample
+    samples += [(i,1,100,22000,55,20) for i in range(32,48)]
+    gate.consume(samples, 47.1)
+    assert gate.cold_ready()
+    gate.begin_active()
+    samples += [(48,70,12000,13000,60,100), (49,10,500,21500,60,40)]
+    gate.consume(samples, 49.1)
+    assert not gate.release_verified(49.1)  # no sample later than release observation
+    samples += [(49.2,1,500,21500,55,20)]
+    gate.consume(samples, 49.3)
+    assert gate.release_verified(49.1)
+    for bad, now in [((53,1,500,21500,55,20),53.1), ((49.1,1,500,21500,55,20),49.3),
+                     ((49.4,1,500,float("inf"),55,20),49.5)]:
+        g = s.ContinuousBoardGate()
+        g.consume([(49.2,1,500,21500,55,20)],49.3)
+        with pytest.raises(p.PreflightError):
+            g.consume([(49.2,1,500,21500,55,20),bad],now)
+    with pytest.raises(p.PreflightError):
+        gate.consume(samples, 53)
+
+
+def terminal_fixture():
+    limits, rows = _old_acceptable_resource_rows()
+    token, runtime, card = "a"*48, "b"*64, "GPU-11111111-2222-3333-4444-555555555555"
+    who = ident.identity(token, 111, 222, 333, runtime)
+    start = s.utc()
+    launch = {"session": token, "parent_pid": 111, "runtime": runtime, "physical_uuid": card,
+              "expected_sources": {"synthetic": "abc"}, "slot_start": start.isoformat(),
+              "slot_end": (start+timedelta(minutes=12)).isoformat()}
+    started, ready = dict(who), {**who, "job_joined": True}
+    facts = [{"name": name, "arm": arm, "prompt_tokens": 1000, "output_tokens": 500,
+              "prompt_sha256": "1"*64, "raw_sha256": "2"*64} for name,arm in p.STATIC_CANARY_KEYS]
+    files = {n: {"sha256": "0"*64, "bytes": 5} for n in p.REQUIRED_CONFIG}
+    files.update({n: {"sha256": h, "bytes": 5} for n,h in {**p.EXPECTED_SHARDS, **p.EXPECTED_TOKENIZER}.items()})
+    planned = [{k:r[k] for k in ("name","limit","prompt_tokens","prompt_sha256","padding_step_tokens")} for r in rows]
+    cpu = {"session": token, "pid":222, "static_canaries":facts, "planned_calls":planned,
+           "context_limit":8192, "text_context_fields":{"max_position_embeddings":8192}, "tokenizer_context_limit":8192,
+           "cpu_threads":4, "static_only":True,
+           "limits":{"max_prompt_tokens":4096,"max_new_tokens":1024},
+           "fingerprint":{"revision":p.EXPECTED_REVISION,"weight_bytes":p.EXPECTED_WEIGHT_BYTES,
+                          "files":files,"manifest_sha256":p._json_digest(files)}}
+    model = {"session":token,"pid":222,"peak_reserved_mib":9000,"peak_allocated_mib":8000,
+             "utc":(start+timedelta(seconds=1.5)).isoformat(),
+             "actual":{"context_limit":8192,"dtype":"bfloat16","attention":"sdpa","training":False,
+                       "greedy":True,"single_cuda_device":True,"eos":[248044,248046],"local_only":True,
+                       "use_kernels":False,"physical_uuid":card}}
+    phases = [{"session":token,"pid":222,"number":i,"phase":name,"cap_seconds":s.phase_budget(name),
+               "utc":(start+timedelta(seconds=i)).isoformat()} for i,name in enumerate(s.PHASES,1)]
+    calls = [{**r,"session":token,"pid":222,"resource_only_no_semantic_score":True,"commit_authorized":False,
+              "completed_utc":(start+timedelta(seconds=i+2.5)).isoformat()} for i,r in enumerate(rows)]
+    released = {"session":token,"pid":222,"physical_uuid":card,"reserved_mib":0,
+                "utc":(start+timedelta(seconds=9.5)).isoformat()}
+    post = {"session":token,"pid":222,"physical_uuid":card,"fingerprint":cpu["fingerprint"],
+            "source_hashes":launch["expected_sources"],"phase_count":len(phases),
+            "utc":(start+timedelta(seconds=10.5)).isoformat()}
+    measured = p.resource_gate(calls, limits, planned)
+    terminal = {**who,**measured,"physical_uuid":card,"post_fingerprint_match":True,"calls":len(calls),
+                "no_semantic_score":True,"no_action":True,"commit_authorized":False}
+    exited = {**who,"status":0}
+    return [launch,started,ready,cpu,model,phases,calls,released,post,terminal,exited,True]
+
+
+def test_parent_independently_recomputes_complete_terminal_not_claimed_pass():
+    from copy import deepcopy
+    args = terminal_fixture()
+    assert s.validate_terminal_evidence(*args)["resource_pass"]
+    variants = [
+        (5, []), (6, []), (11, False), (7, {**args[7], "reserved_mib": 999999}),
+        (8, {**args[8], "source_hashes": {}}), (10, {**args[10], "created": 334}),
+        (9, {**args[9], "formal_worst_case_seconds": 0.0}),
+        (4, {**args[4], "actual": {**args[4]["actual"], "physical_uuid": "GPU-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}}),
+    ]
+    for i, changed in variants:
+        test = deepcopy(args)
+        test[i] = changed
+        with pytest.raises(p.PreflightError):
+            s.validate_terminal_evidence(*test)
+    test = deepcopy(args)
+    test[6][1]["prompt"] += " forged"
+    test[6][1]["prompt_sha256"] = hashlib.sha256(test[6][1]["prompt"].encode()).hexdigest()
+    with pytest.raises(p.PreflightError):
+        s.validate_terminal_evidence(*test)
+    test = deepcopy(args)
+    test[6][1]["checks"] = list(reversed(test[6][1]["checks"]))
+    with pytest.raises(p.PreflightError):
+        s.validate_terminal_evidence(*test)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="actual direct Python identity, no GPU")
+def test_direct_base_parent_child_creation_runtime_match():
+    binary, env = ident.direct_interpreter(os.environ)
+    code = ("import os,json; from openskydive.duplex.matched_qwen_preflight_identity import creation_ticks,runtime_identity; "
+            "print(json.dumps({'pid':os.getpid(),'parent':os.getppid(),'created':creation_ticks(),'runtime':runtime_identity()}))")
+    proc = subprocess.Popen([binary,"-B","-c",code],cwd=s.ROOT,env=env,stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE,creationflags=s.NO_WINDOW)
+    created = ident.creation_ticks(proc)
+    out, err = proc.communicate(timeout=5)
+    got=json.loads(out)
+    assert proc.returncode==0 and not err
+    assert got=={"pid":proc.pid,"parent":os.getpid(),"created":created,"runtime":ident.runtime_identity()}
+
+def test_parent_recomputes_complete_resource_insufficiency_as_negative_not_pass():
+    args = terminal_fixture()
+    long = args[6][3]
+    long["tokens"] = 1
+    long["checks"] = long["checks"][:3]
+    limits = p.matched.Limits(1024,4096)
+    expected = p.resource_gate(args[6], limits, args[3]["planned_calls"])
+    assert expected["resource_pass"] is False
+    args[9].update(expected)
+    args[10]["status"] = 1
+    assert s.validate_terminal_evidence(*args) == expected

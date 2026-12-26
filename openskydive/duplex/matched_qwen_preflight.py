@@ -145,6 +145,8 @@ def fingerprint_model(directory, *, spec=EXPECTED):
         if name not in facts or facts[name]["sha256"] != expected:
             raise PreflightError("pinned local snapshot hash mismatch")
     model_config = load_json(files["config.json"])
+    if type(model_config) is not dict or model_config.get("architectures") != ["Qwen3_5ForConditionalGeneration"]:
+        raise PreflightError("unexpected local model architecture")
     return {"model_id": "Qwen/Qwen3.5-4B", "revision": spec.revision,
             "weight_bytes": spec.total_weight_bytes, "files": facts,
             "text_config": model_config.get("text_config", model_config),
@@ -328,28 +330,124 @@ def stress_prompt(renderer, prompt_cap, *, long=False):
     raise PreflightError("bounded stress padding cannot reach cap")
 
 
-def resource_gate(rows, limits):
-    if tuple(r["name"] for r in rows) != tuple(x[0] for x in CALLS):
-        raise PreflightError("fixed resource call matrix incomplete or reordered")
+def smoke_turn():
+    return matched.source_turn({"episode_id": "resource_smoke", "turn_id": "one",
+                                "caller_id": "fixture", "session_id": "fixture", "epoch": 1,
+                                "text": SMOKE, "link": None})
+
+
+def planned_calls(renderer, limits):
+    """All actual resource prompt hashes/counts frozen before model go."""
+    out = []
+    for name, fixed, _ in CALLS:
+        limit = fixed if fixed is not None else limits.max_new_tokens
+        if name.startswith("smoke_"):
+            arm = name.removeprefix("smoke_")
+            turn = smoke_turn()
+            raw = {"flat": "便签", "ast": _proposal(_open(turn, "a1", "notes")),
+                   "ledger": "PLAN\nOPEN:NOTES\nEND"}[arm]
+            attempt = matched.ArmRunner(arm, limits).run(_SyntaxOnlyBackend(renderer, raw), turn)
+            if not attempt.model_called or attempt.status != "proposed":
+                raise PreflightError("fixed smoke prompt cannot be prepared")
+            sha, n, padding = attempt.prompt_sha256, attempt.prompt_tokens, None
+        else:
+            prompt, n, padding = stress_prompt(renderer, limits.max_prompt_tokens, long=name == "stress_long")
+            sha = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+        out.append({"name": name, "limit": limit, "prompt_tokens": n,
+                    "prompt_sha256": sha, "padding_step_tokens": padding})
+    return out
+
+
+def finite(value, minimum=0, maximum=float("inf")):
+    return type(value) in (int, float) and math.isfinite(value) and minimum <= value <= maximum
+
+
+def plan_receipts_valid(planned, limits):
+    if type(planned) is not list or len(planned) != len(CALLS):
+        return False
+    for item, (name, fixed, _) in zip(planned, CALLS):
+        if (type(item) is not dict or set(item) != {"name", "limit", "prompt_tokens", "prompt_sha256", "padding_step_tokens"}
+                or item["name"] != name or type(item["limit"]) is not int
+                or item["limit"] != (fixed if fixed is not None else limits.max_new_tokens)
+                or type(item["prompt_tokens"]) is not int or not 1 <= item["prompt_tokens"] <= limits.max_prompt_tokens
+                or type(item["prompt_sha256"]) is not str or len(item["prompt_sha256"]) != 64
+                or any(c not in "0123456789abcdef" for c in item["prompt_sha256"])):
+            return False
+        pad = item["padding_step_tokens"]
+        if name == "stress_long":
+            if type(pad) is not int or not 0 <= limits.max_prompt_tokens - item["prompt_tokens"] < pad:
+                return False
+        elif pad is not None:
+            return False
+    return True
+
+
+def call_receipts_valid(rows, limits, planned=None):
+    if type(rows) is not list or len(rows) != len(CALLS):
+        return False
+    if planned is not None and not plan_receipts_valid(planned, limits):
+        return False
+    for i, (row, (name, fixed, cap)) in enumerate(zip(rows, CALLS)):
+        expected_limit = fixed if fixed is not None else limits.max_new_tokens
+        if (type(row) is not dict or row.get("name") != name or type(row.get("limit")) is not int
+                or row["limit"] != expected_limit or type(row.get("prompt_tokens")) is not int
+                or not 1 <= row["prompt_tokens"] <= limits.max_prompt_tokens
+                or type(row.get("tokens")) is not int or not 0 <= row["tokens"] <= expected_limit
+                or row.get("cancel_seen") is not False or row.get("error_type") is not None
+                or row.get("termination") not in ("eos", "length")
+                or not finite(row.get("peak_reserved_mib"), 0, RESERVED_CAP_MIB)
+                or not finite(row.get("peak_allocated_mib"), 0, row["peak_reserved_mib"])
+                or not finite(row.get("elapsed_ms"), 0, cap*1000)
+                or not finite(row.get("first_argmax_ms"), 0, row["elapsed_ms"])):
+            return False
+        n = row["tokens"]
+        eos = row["termination"] == "eos"
+        checks = row.get("checks")
+        if (eos and n >= expected_limit or not eos and n != expected_limit
+                or type(checks) is not list or len(checks) != n + (2 if eos else 1)
+                or not all(finite(x, 0, row["elapsed_ms"]) for x in checks)
+                or checks != sorted(checks) or row["first_argmax_ms"] != checks[1]):
+            return False
+        for field in ("prompt", "raw"):
+            value = row.get(field)
+            if (type(value) is not str or row.get(field+"_sha256") != hashlib.sha256(value.encode("utf-8")).hexdigest()):
+                return False
+        if planned is not None and any(row.get(k) != v for k, v in planned[i].items()):
+            return False
+        pad = row.get("padding_step_tokens")
+        if name == "stress_long":
+            if type(pad) is not int or not 0 <= limits.max_prompt_tokens - row["prompt_tokens"] < pad:
+                return False
+        elif pad is not None:
+            return False
+        if name.startswith("smoke_"):
+            if row.get("smoke_shadow_status") in (None, "error", "cancelled", "input_budget"):
+                return False
+            total, start, end = (row.get("smoke_total_ms"), row.get("smoke_decode_start_ms"), row.get("smoke_decode_end_ms"))
+            if (not finite(total, 0, cap*1000) or not finite(start, 0, total) or not finite(end, start, total)
+                    or row["elapsed_ms"] > end-start+1):
+                return False
+    return True
+
+
+def resource_gate(rows, limits, planned=None):
+    if not call_receipts_valid(rows, limits, planned):
+        raise PreflightError("fixed ordered resource receipt or transport evidence invalid")
     long = next(r for r in rows if r["name"] == "stress_long")
-    acceptable = all(r["termination"] in ("eos", "length") and r["peak_reserved_mib"] <= RESERVED_CAP_MIB
-                     and (not r["name"].startswith("smoke_") or r["smoke_shadow_status"] not in ("error", "cancelled", "input_budget"))
-                     for r in rows)
-    sufficient = (long["tokens"] >= min(512, limits.max_new_tokens // 2)
-                  and 0 <= limits.max_prompt_tokens - long["prompt_tokens"] < long["padding_step_tokens"])
-    intervals = []
-    overheads = []
+    sufficient = long["tokens"] >= min(512, limits.max_new_tokens // 2)
+    intervals, overheads = [], []
     for row in rows[1:]:
-        if row["first_argmax_ms"] is not None:
-            overheads.append(row["first_argmax_ms"])
+        overheads.append(row["first_argmax_ms"])
         check = row["checks"]
-        intervals.extend(y - x for x, y in zip(check[1:], check[2:]))
+        intervals.extend(y-x for x,y in zip(check[1:], check[2:]))
     if not sufficient or not intervals or not overheads:
         return {"resource_pass": False, "stress_sufficient": False, "no_semantic_gate": True,
                 "formal_worst_case_seconds": None}
     ordered = sorted(intervals)
     p95 = ordered[max(0, math.ceil(.95 * len(ordered)) - 1)]
     percall = 1.25 * (max(overheads) + limits.max_new_tokens * p95) / 1000
-    return {"resource_pass": bool(acceptable), "stress_sufficient": True, "no_semantic_gate": True,
+    if not finite(percall):
+        raise PreflightError("unbounded resource timing estimate")
+    return {"resource_pass": True, "stress_sufficient": True, "no_semantic_gate": True,
             "post_first_argmax_p95_ms": p95, "estimated_per_call_seconds": percall,
             "formal_worst_case_seconds": 216 * percall, "extrapolated": True}

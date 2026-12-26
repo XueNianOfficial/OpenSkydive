@@ -250,3 +250,94 @@ modules loads neither torch, transformers, atlas.semantic nor the old
 navigation fixture loader. Exact main checked remained 2d5ffe5.
 This is a CPU executable preparation, not a completed GPU resource
 or language experiment.
+
+## Independent supervisor/resource review amendments (CPU, before launch)
+
+The first executable exact 39d760 never ran SMI, tokenizer, model or
+GPU. Independent reviewers (4)/(6) found finite resource acceptance
+defects before any launch. On unchanged 39d760, eleven opaque red
+controls actually reproduced: seven invalid call receipts still passed
+(cancelled, impossible token count, negative reserved peak, allocated
+above reserved, wrong callback count, overbound prompt, wrong fixed
+limit); NaN board memory/temperature bypassed pressure, a healthy
+latest sample hid an earlier pressure sample, Boolean phase number
+was accepted, and the actual Windows venv Popen launcher PID differed
+from the CPU Python child PID even though launcher exit was zero.
+The candidate reservation was publicly released; no GPU was started.
+
+The correction adapts the project's reviewed direct CPython pattern:
+on Windows venv, launch the actual base interpreter with its private
+__PYVENV_LAUNCHER__ environment, independently bound parent PID,
+direct child Popen PID and Windows GetProcessTimes creation ticks,
+random session and hashed (not exposed paths) runtime identity.
+Child must verify actual parent, own PID/creation/runtime against the
+parent's immutable started receipt, then independently join the
+owned named Job; parent verifies matching direct child identity and
+actual membership before go. Direct handle exit and terminal worker
+receipt must agree. Real CPU dummy probes now demonstrate equal
+parent-observed Popen PID, actual child PID, parent PID, creation ticks
+and runtime digest, plus targeted owned-job termination. No unrelated
+process enumeration or termination.
+
+Selected device identity is now the one physical board's canonical
+GPU UUID, not an assumed logical index. Before approved live launch,
+the parent queries the physical inventory and requires exactly one
+index-0 board with canonical UUID; an existing CUDA_VISIBLE_DEVICES
+mask must be absent or exactly that UUID, otherwise stop rather than
+override. Both the process-only child mask and parent read-only SMI
+monitor use that UUID; every SMI sample includes and matches it. After
+go and before model allocation, the child checks actual CUDA runtime
+device_count/current_device/device-properties UUID against the same
+physical UUID, rechecks before release. UUID is private evidence and
+not public. This was tested with pure mocked inventory/CUDA only;
+actual SMI and CUDA were not queried.
+
+Board samples now validate finite numeric ranges, physical UUID,
+strictly increasing monotonic sample timestamps with <=3 s intersample
+gap, and age 0..3 s. Parent consumes **all** previously unseen samples,
+never just latest. Cold admission accumulates >=30 seconds across
+consecutive qualifying actual samples after CPU ready; a busy sample
+resets that window. Invalid/stale/discontinuous telemetry or any
+pressure sample during the active phase is sticky stop, even if the
+next sample is healthy. The parent independently requires a fresh
+physical board sample after observing the actual worker release
+receipt (own allocator reserved <=512 MiB, board free recovered to
+max(12,288 MiB, admitted free minus 2 GiB), no pressure). A missing
+fresh sample is failure, not inferred release.
+
+CPU-ready evidence includes all 13 exact ordered static canaries and
+full local snapshot artifact manifest, effective context fields and
+tokenizer limit, and every fixed actual resource/smoke planned prompt
+hash/count/limit/padding from the frozen tokenizer renderer before
+model go. Child re-creates the same planned prompt manifest with
+actual model processor and verifies its physical UUID, config,
+context, BF16/SDPA/eval flags. Every actual call records synthetic
+prompt and raw transport hashes, texts, fixed cap, token count,
+EOS/length callback cadence, cancelled/error flags, finite monotonic
+host timing and allocator allocated/reserved peaks. Parent validates
+fixed seven call receipts, n+2 EOS/n+1 cap, n<=limit, prompt<=chosen
+tier, exact planned prompt/count match, finite nonnegative time/peaks,
+allocated<=reserved<=16 GiB, raw/prompt hashes and per-call phase times.
+It independently recomputes the resource gate and estimate (warmup
+excluded), never trusts worker's resource_pass flag alone. Exact ten
+phase receipts, strict integer sequence, fixed cap, UTC slot/order,
+model-ready, direct process exit, GPU release, postfingerprint
+model/source and terminal receipts all required; a complete negative
+resource insufficiency may be independently recomputed as negative,
+never success. Missing/extra/mismatched evidence or hard deadline
+fails closed. No semantic-answer threshold or retry added.
+
+The additional pure CPU controls exercise actual same-process Windows
+CPython identity without CUDA, fake UUID/mask binding, continuous cold
+reset/gap/future/stale/nonfinite board states, complete parent receipt
+positive and invalid/missing/self-repinned resource evidence, plus
+independently recomputed complete negative. Total **25 preflight CPU
+controls (all 11 originally red now green) +270 unchanged matched/
+AST/legacy =295/295 passed** (2.64s pytest, not model latency).
+All four preflight modules still import no torch, transformers,
+atlas.semantic or old fixture loader. No actual SMI/model/tokenizer/
+GPU query or 48 dataset, no new slot approval. Actual main checked
+before this lock e3010fdd214955fed8c33214c94403863e9f309b, unrelated
+Flow paths only between tested base 2d5ffe5 and checked newer main.
+This is the next finite CPU executable freeze for independent review,
+not an actual resource experiment.

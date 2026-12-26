@@ -14,6 +14,7 @@ from pathlib import Path
 from time import monotonic, sleep
 
 from . import matched_qwen_preflight as p
+from . import matched_qwen_preflight_identity as ident
 from . import matched_transaction_shadow as matched
 from . import transaction_ast as ast
 from .matched_transaction_backend import ExistingTokenizerRenderer, ExistingQwenBackend
@@ -90,7 +91,7 @@ def _wait_go(path, token, launch):
             raise p.PreflightError("parent stopped before GPU go")
         go = read_if(path / "go.json")
         if go is not None:
-            if go.get("session") != token or go.get("pid") != os.getpid() or go.get("slot_end") != launch["slot_end"]:
+            if go.get("session") != token or go.get("pid") != os.getpid() or go.get("slot_end") != launch["slot_end"] or go.get("physical_uuid") != launch["physical_uuid"]:
                 raise p.PreflightError("invalid exact parent go receipt")
             return go
         sleep(.1)
@@ -117,8 +118,8 @@ def _verify_actual_model(qwen, torch, config, renderer):
             "eos": sorted(qwen._eos_ids), "local_only": True, "use_kernels": False}
 
 
-def _receipt(name, trace, prompt_count, torch, raw, *, padding=None, smoke=None):
-    return {"name": name, "prompt_sha256": trace.prompt_sha256, "prompt_tokens": prompt_count,
+def _receipt(name, trace, prompt, prompt_count, torch, raw, *, padding=None, smoke=None):
+    return {"name": name, "prompt": prompt, "prompt_sha256": trace.prompt_sha256, "prompt_tokens": prompt_count,
             "tokens": trace.returned_tokens, "termination": trace.termination,
             "limit": trace.limit, "cancel_seen": trace.cancel_seen, "checks": list(trace.checks),
             "first_argmax_ms": trace.first_argmax_ms, "elapsed_ms": trace.elapsed_ms,
@@ -129,10 +130,10 @@ def _receipt(name, trace, prompt_count, torch, raw, *, padding=None, smoke=None)
             "smoke_total_ms": smoke.elapsed_ms if smoke is not None else None,
             "smoke_decode_start_ms": smoke.decode_start_ms if smoke is not None else None,
             "smoke_decode_end_ms": smoke.decode_end_ms if smoke is not None else None,
-            "commit_authorized": False}
+            "commit_authorized": False, "completed_utc": utc().isoformat()}
 
 
-def _run_calls(backend, static_renderer, limits, guard, path, token, torch):
+def _run_calls(backend, static_renderer, limits, planned, guard, path, token, torch):
     rows = []
     for i, (name, fixed, cap) in enumerate(p.CALLS):
         reserve = sum(x[2] for x in p.CALLS[i+1:]) + p.FINALIZATION_SECONDS
@@ -141,9 +142,7 @@ def _run_calls(backend, static_renderer, limits, guard, path, token, torch):
         ntrace = len(backend.traces)
         if name.startswith("smoke_"):
             arm = name.removeprefix("smoke_")
-            t = matched.source_turn({"episode_id": "resource_smoke", "turn_id": "one",
-                                    "caller_id": "fixture", "session_id": "fixture", "epoch": 1,
-                                    "text": p.SMOKE, "link": None})
+            t = p.smoke_turn()
             smoke = matched.ArmRunner(arm, limits).run(backend, t,
                          current=lambda: ast.CurrentStamp(t.identity, guard.cancelled()))
             if len(backend.traces) != ntrace + 1 or not smoke.model_called:
@@ -154,7 +153,7 @@ def _run_calls(backend, static_renderer, limits, guard, path, token, torch):
             raw = smoke.raw
             if raw is None or trace.prompt_sha256 != smoke.prompt_sha256 or trace.returned_tokens != smoke.generated_tokens:
                 raise p.PreflightError("smoke transport receipt mismatch")
-            row = _receipt(name, trace, smoke.prompt_tokens, torch, raw, smoke=smoke)
+            row = _receipt(name, trace, smoke.prompt, smoke.prompt_tokens, torch, raw, smoke=smoke)
         else:
             prompt, n, padding = p.stress_prompt(backend, limits.max_prompt_tokens, long=name == "stress_long")
             # Independent static tokenizer and actual model processor must agree.
@@ -166,7 +165,9 @@ def _run_calls(backend, static_renderer, limits, guard, path, token, torch):
             generated = backend.generate(prompt, limit, guard.cancelled)
             if len(backend.traces) != ntrace + 1:
                 raise p.PreflightError("resource call trace mismatch")
-            row = _receipt(name, backend.traces[-1], n, torch, generated.raw, padding=padding)
+            row = _receipt(name, backend.traces[-1], prompt, n, torch, generated.raw, padding=padding)
+        if any(row.get(k) != v for k, v in planned[i].items()):
+            raise p.PreflightError("actual prompt receipt differs from frozen CPU plan")
         rows.append(row)
         write_new(path / f"call-{i+1:02d}.json", {**row, "session": token, "pid": os.getpid(),
                                                  "resource_only_no_semantic_score": True})
@@ -187,10 +188,22 @@ def run_worker(run_id):
     launch = p.load_json(path / "launch.json")
     if launch.get("session") != token or utc() >= parse_utc(launch["slot_end"]):
         raise SystemExit("invalid parent receipt or expired slot")
+    # A random session string alone does not prove a direct child. The parent
+    # binds its exact Popen handle PID+creation time, we bind our actual OS
+    # parent, own process creation and privately hashed runtime before work.
+    who = ident.identity(token, os.getppid(), os.getpid(), ident.creation_ticks(), ident.runtime_identity())
+    until = monotonic() + 5
+    started = None
+    while started is None and monotonic() < until:
+        started = read_if(path / "started.json")
+        if started is None:
+            sleep(.05)
+    if (not ident.matches_identity(started, who) or launch.get("parent_pid") != who["parent_pid"]
+            or launch.get("runtime") != who["runtime"]):
+        raise SystemExit("direct parent/child process identity mismatch")
     join_parent_job(job)
-    write_new(path / "ready.json", {"session": token, "pid": os.getpid(), "job_joined": True,
-                                    "utc": utc().isoformat()})
-    final = {"session": token, "pid": os.getpid(), "resource_pass": False,
+    write_new(path / "ready.json", {**who, "job_joined": True, "utc": utc().isoformat()})
+    final = {**who, "physical_uuid": launch["physical_uuid"], "resource_pass": False,
              "no_semantic_score": True, "no_action": True, "commit_authorized": False}
     qwen = backend = guard = None
     try:
@@ -214,12 +227,17 @@ def run_worker(run_id):
         static = p.static_canaries(renderer)
         limits = p.choose_tiers(max(x["prompt_tokens"] for x in static),
                                 max(x["output_tokens"] for x in static), context)
+        planned = p.planned_calls(renderer, limits)
+        if not p.plan_receipts_valid(planned, limits):
+            raise p.PreflightError("fixed CPU planned call receipt mismatch")
         # The fingerprint includes safe basenames/digests; do not publish source
         # absolute path or unfiltered model config.
         clean_fingerprint = {k: v for k, v in fingerprint.items() if k != "text_config"}
         write_new(path / "cpu_ready.json", {"session": token, "pid": os.getpid(), "fingerprint": clean_fingerprint,
-                  "text_context_fields": text_config, "context_limit": context, "static_canaries": static,
+                  "text_context_fields": text_config, "tokenizer_context_limit": getattr(renderer.tok, "model_max_length", None),
+                  "context_limit": context, "static_canaries": static,
                   "limits": {"max_new_tokens": limits.max_new_tokens, "max_prompt_tokens": limits.max_prompt_tokens},
+                  "planned_calls": planned,
                   "python": __import__("platform").python_version(), "torch": torch.__version__,
                   "transformers": transformers_version, "cpu_threads": torch.get_num_threads(),
                   "static_only": True})
@@ -228,22 +246,25 @@ def run_worker(run_id):
         guard.start("model_load", remaining_reserve=sum(x[2] for x in p.CALLS) + p.FINALIZATION_SECONDS)
         # Existing frozen Qwen class, local-only native model implementation.
         from ..atlas.semantic import Qwen
+        physical = ident.bind_cuda(launch["physical_uuid"], torch.cuda, os.environ.get("CUDA_VISIBLE_DEVICES"))
         torch.cuda.reset_peak_memory_stats()
         qwen = Qwen()
         guard.gpu_loaded = True
         torch.cuda.synchronize()
         guard.require()
         actual = _verify_actual_model(qwen, torch, text_config, renderer)
+        actual["physical_uuid"] = physical
         backend = ExistingQwenBackend(qwen)
         actual_static = p.static_canaries(backend)
-        if actual_static != static:
+        if actual_static != static or p.planned_calls(backend, limits) != planned:
             raise p.PreflightError("actual model tokenizer/template static fingerprint mismatch")
         write_new(path / "model_ready.json", {"session": token, "pid": os.getpid(), "actual": actual,
-                  "gpu_name": torch.cuda.get_device_name(0), "gpu_backend_cuda": torch.version.cuda,
+                  "gpu_name": torch.cuda.get_device_name(0), "gpu_backend_cuda": torch.version.cuda, "utc": utc().isoformat(),
                   "peak_reserved_mib": torch.cuda.max_memory_reserved() / 2**20,
                   "peak_allocated_mib": torch.cuda.max_memory_allocated() / 2**20})
-        rows = _run_calls(backend, renderer, limits, guard, path, token, torch)
-        measured = p.resource_gate(rows, limits)
+        rows = _run_calls(backend, renderer, limits, planned, guard, path, token, torch)
+        measured = p.resource_gate(rows, limits, planned)
+        ident.bind_cuda(physical, torch.cuda, os.environ.get("CUDA_VISIBLE_DEVICES"))
         guard.start("release", remaining_reserve=30)
         del backend, qwen
         backend = qwen = None
@@ -253,12 +274,16 @@ def run_worker(run_id):
         guard.gpu_loaded = False
         guard.require()
         write_new(path / "gpu_released.json", {"session": token, "pid": os.getpid(),
-                                               "reserved_mib": torch.cuda.memory_reserved() / 2**20})
+                                               "reserved_mib": torch.cuda.memory_reserved() / 2**20, "physical_uuid": physical,
+                                               "utc": utc().isoformat()})
         guard.start("postfingerprint")
         after = p.fingerprint_model(model_directory)
         if after != fingerprint or source_hashes(ROOT) != launch["expected_sources"]:
             raise p.PreflightError("postflight source/model fingerprint changed")
         guard.require()
+        write_new(path / "postflight.json", {"session": token, "pid": os.getpid(), "physical_uuid": physical,
+                  "fingerprint": clean_fingerprint, "source_hashes": launch["expected_sources"],
+                  "phase_count": guard.phase_number, "utc": utc().isoformat()})
         final.update(measured)
         final["post_fingerprint_match"] = True
         final["calls"] = len(rows)

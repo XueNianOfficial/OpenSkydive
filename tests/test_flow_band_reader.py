@@ -8,7 +8,6 @@ from openskydive.flow import source_scene as scene
 from openskydive.flow import source_status_scene as status
 from openskydive.flow.source_memory import Hit
 
-
 ALL = tuple(range(6))
 MODES = ("dense", "frame", "halo", "core")
 
@@ -24,10 +23,7 @@ def expected(mode, changed):
     if mode == "core":
         return tuple(sorted({y // 24 for y in changed}))
     owners = {
-        top // 24
-        for y in changed
-        for top in range(y - 18, y + 2)
-        if 0 <= top < 144
+        top // 24 for y in changed for top in range(y - 18, y + 2) if 0 <= top < 144
     }
     return tuple(sorted(owners))
 
@@ -77,8 +73,14 @@ def test_invalid_input_preserves_last_accepted_image_and_update_record(mode):
     image[143, 0, 0] ^= 1
     reader.read(image)
     for bad in (
-        None, image.tolist(), image[0], image[:-1], image.transpose(1, 0, 2),
-        image[:, :, :2], image.astype(np.int16), image.astype(np.float32),
+        None,
+        image.tolist(),
+        image[0],
+        image[:-1],
+        image.transpose(1, 0, 2),
+        image[:, :, :2],
+        image.astype(np.int16),
+        image.astype(np.float32),
     ):
         with pytest.raises(ValueError):
             reader.read(bad)
@@ -156,12 +158,14 @@ def test_every_legal_top_row_and_extreme_columns_with_an_unknown_glyph():
     for top in range(126):
         y = top + 9
         key = "ABCD"[top % 4]
-        image = scene.render((
-            (key, (230, y), True),
-            ("E", (110, y), True),
-            ("C", (65, y), False),
-            (key, (9, y), True),
-        ))
+        image = scene.render(
+            (
+                (key, (230, y), True),
+                ("E", (110, y), True),
+                ("C", (65, y), False),
+                (key, (9, y), True),
+            )
+        )
         expected_hits = (Hit(key, 9, y), Hit(key, 230, y))
         assert reader.read(image) == reference(image) == expected_hits
         assert reader.updated != ALL
@@ -172,8 +176,12 @@ def test_every_legal_top_row_and_extreme_columns_with_an_unknown_glyph():
 
 def test_partial_replacement_uses_row_major_order_and_preserves_ambiguity():
     tiles = (
-        ("B", (90, 133), True), ("A", (100, 33), True), ("B", (50, 33), True),
-        ("A", (210, 32), True), ("C", (18, 80), True), ("D", (150, 9), True),
+        ("B", (90, 133), True),
+        ("A", (100, 33), True),
+        ("B", (50, 33), True),
+        ("A", (210, 32), True),
+        ("C", (18, 80), True),
+        ("D", (150, 9), True),
     )
     image = scene.render(tiles)
     ordered = sorted(tiles, key=lambda t: (t[1][1], t[1][0]))

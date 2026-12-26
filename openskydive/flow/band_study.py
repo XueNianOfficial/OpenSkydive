@@ -5,7 +5,7 @@ import gzip
 import json
 from collections import Counter, defaultdict
 from hashlib import sha256
-from itertools import pairwise
+from itertools import pairwise, product
 from pathlib import Path
 
 from . import band_stream as inputs
@@ -108,27 +108,74 @@ def cell_name(row):
     return "/".join(row[k] for k in ("split", "link", "background"))
 
 
+def validate_row(row):
+    """Reject internally inconsistent summaries before any group comparison."""
+    dense = row["arms"]["dense"]
+    accepted = [i for _, i, flag in row["gate"] if flag == "read"]
+    if (
+        not accepted
+        or accepted != sorted(set(accepted))
+        or any(v not in ("read", "old", "expired") for _, _, v in row["gate"])
+    ):
+        raise ValueError("invalid source admission")
+    for mode, r in row["arms"].items():
+        masks = bytes.fromhex(r["updated"])
+        if len(masks) != len(accepted) or masks[0] != 63 or any(m > 63 for m in masks):
+            raise ValueError("incomplete refresh record")
+        if mode == "dense" and any(m != 63 for m in masks):
+            raise ValueError("dense reader skipped an observation")
+        if mode == "frame" and any(m not in (0, 63) for m in masks):
+            raise ValueError("invalid whole-frame update")
+        if len(r["windows"]) != 2:
+            raise ValueError("missing return")
+        if bool(r["wrong_reads"]) != (r["hit_sha256"] != dense["hit_sha256"]):
+            raise ValueError("wrong hit differences")
+        if any(i not in accepted or a == b for i, a, b in r["wrong_reads"]):
+            raise ValueError("unsupported hit difference")
+        timeline = r["timeline"] if r["timeline"] is not None else dense["timeline"]
+        if sha256(encode(timeline)).hexdigest() != r["proposal_sha256"] or r[
+            "changed_stream"
+        ] != (timeline != dense["timeline"]):
+            raise ValueError("wrong proposal differences")
+        if r["changed_windows"] != [
+            i for i in range(2) if r["windows"][i] != dense["windows"][i]
+        ]:
+            raise ValueError("wrong return differences")
+
+
 def summarize(rows):
     groups = defaultdict(list)
-    cells = set()
+    missing = set(
+        product(
+            ("old", "new"),
+            range(32),
+            inputs.scenes.SCENES,
+            inputs.LINKS,
+            inputs.BACKGROUNDS,
+        )
+    )
     quiet = {}
     for row in rows:
         key = tuple(row[k] for k in ("split", "index", "scene", "link"))
-        if (*key, row["background"]) in cells:
-            raise ValueError("duplicate trajectory")
-        cells.add((*key, row["background"]))
+        address = (*key, row["background"])
+        if type(row["index"]) is not int or address not in missing:
+            raise ValueError("unknown or duplicate trajectory")
+        missing.remove(address)
         if set(row["arms"]) != set(inputs.MODES):
             raise ValueError("missing arm")
+        validate_row(row)
         dense = row["arms"]["dense"]
         if row["background"] == "quiet":
             quiet[key] = dense
-        elif dense != quiet[key]:
+        elif dense != quiet.get(key):
             raise ValueError("background changed dense reading or decisions")
         prefix = cell_name(row)
         groups[prefix + "/" + row["scene"]].append(row)
         if row["scene"] != CONTROL:
             groups[prefix].append(row)
 
+    if missing:
+        raise ValueError("missing trajectory")
     passed = {mode: True for mode in ("frame", "halo")}
     summary = {}
     for name, grouped in groups.items():

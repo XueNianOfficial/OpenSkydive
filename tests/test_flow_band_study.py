@@ -164,3 +164,32 @@ def test_rebuild_one_episode_and_fail_closed_on_bad_masks(record):
     arms = {**row["arms"], "halo": {**row["arms"]["halo"], "updated": "ff"}}
     with pytest.raises(ValueError):
         study.summarize([dict(row, arms=arms)])
+
+
+@pytest.mark.parametrize(
+    ("patch", "message"),
+    [
+        ({"updated": "00"}, "refresh"),
+        ({"wrong_reads": [[0, [], []]]}, "hit"),
+        ({"hit_sha256": "0" * 64}, "hit"),
+        ({"proposal_sha256": "0" * 64}, "proposal"),
+        ({"changed_windows": [0]}, "return"),
+        ({"windows": []}, "return"),
+    ],
+)
+def test_inconsistent_differences_cannot_appear_as_parity(record, patch, message):
+    row = record["episodes"][0]
+    arms = dict(row["arms"])
+    arms["halo"] = {**arms["halo"], **patch}
+    with pytest.raises(ValueError, match=message):
+        study.validate_row(dict(row, arms=arms))
+
+
+def test_missing_trajectory_or_false_source_type_fails(record):
+    row = record["episodes"][0]
+    with pytest.raises(ValueError, match="missing trajectory"):
+        study.summarize([row])
+    with pytest.raises(ValueError, match="unknown"):
+        study.summarize([dict(row, index=False)])
+    with pytest.raises(ValueError, match="source admission"):
+        study.validate_row(dict(row, gate=row["gate"][:1] * 2))

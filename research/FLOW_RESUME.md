@@ -1,5 +1,7 @@
 # Flow · 多次改口后如何恢复主任务
 
+[下一轮验证遮挡与可操作性](FLOW_EVIDENCE.md)
+
 [English](FLOW_RESUME.en.md) · [上轮同预算对照](FLOW_MULTIRATE_CONTROL.md) · [模型](../openskydive/flow/resume_model.py) · [独立测试生成和计分](../openskydive/flow/resume_cases.py) · [预测](flow/resume.json) · [压力实验](flow/resume_stress.json)
 
 **当指令事件识别正确且目标可见时，显式保存慢状态解决了这一组双改口失败。** 三个训练种子逐个复现了原模型的 0/64。加栈后每个种子均为 64/64。把第一条抢占误判为普通改口，三个种子又都变成 0/64。恢复时遮挡所有目标，模型会在看不见时误选。因此仅保留独立实验入口。

@@ -1,5 +1,7 @@
 # Flow · Restoring a task after repeated revisions
 
+[Next experiment on visual evidence and button availability](FLOW_EVIDENCE.en.md)
+
 [中文报告与复现命令](FLOW_RESUME.md) · [Model](../openskydive/flow/resume_model.py) · [Cases](../openskydive/flow/resume_cases.py) · [Predictions](flow/resume.json) · [Stress tests](flow/resume_stress.json)
 
 The previous event-driven GRU failed all 64 two-revision episodes for each of three seeds. A stack of suspended slow states recovered all 64 for each seed. Both models use 7,853 trainable parameters, the original 56-frame training data, the same initialization per seed and 600 Adam steps. Evaluation uses 32 pairs of 128-frame episodes per suite. Paired histories differ only in the initial focus.

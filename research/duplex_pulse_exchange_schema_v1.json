@@ -1,0 +1,414 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anonymous reported pulse exchange, v1 (complete shape only)",
+  "description": "Normalized export, not unverified raw paired.v1 producer schema. Runtime validates exact pinning, joins, clock, closure, ordering, missing evidence and uncertainty.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "contract",
+    "audit_manifest",
+    "completed",
+    "stop"
+  ],
+  "properties": {
+    "schema": {
+      "const": "openskydive.pulse-exchange.v1"
+    },
+    "contract": {
+      "$ref": "#/$defs/contract"
+    },
+    "audit_manifest": {
+      "$ref": "#/$defs/audit_manifest"
+    },
+    "completed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "stop": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/stop"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nonnegative_integer": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "decimal_ms": {
+      "type": "string",
+      "pattern": "^[0-9]{1,16}(\\.[0-9]{1,12})?$"
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "audit_manifest_sha256",
+        "producer_sha256",
+        "mapping_receipt_sha256",
+        "clock_receipt_sha256",
+        "annotation_receipt_sha256",
+        "source_clock_error_us",
+        "timestamp_unit",
+        "readiness"
+      ],
+      "properties": {
+        "schema": {
+          "const": "openskydive.pulse-exchange-contract.v1"
+        },
+        "audit_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "producer_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mapping_receipt_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "clock_receipt_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "annotation_receipt_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_clock_error_us": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timestamp_unit": {
+          "const": "decimal_ms_text"
+        },
+        "readiness": {
+          "enum": [
+            "explicit",
+            "end_attested"
+          ]
+        }
+      }
+    },
+    "audit_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "evidence_label",
+        "observer_sha256",
+        "clock_sha256",
+        "fixture_sha256",
+        "policies",
+        "exposure_tolerance_us",
+        "timestamp_error_us",
+        "pairs"
+      ],
+      "properties": {
+        "schema": {
+          "const": "openskydive.transient-windows.v1"
+        },
+        "evidence_label": {
+          "enum": [
+            "synthetic",
+            "reported_fixture"
+          ]
+        },
+        "observer_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "clock_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "fixture_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "A",
+            "B"
+          ],
+          "properties": {
+            "A": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "B": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "exposure_tolerance_us": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timestamp_error_us": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pairs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "order",
+              "nominal_us",
+              "goal_sha256"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "order": {
+                "enum": [
+                  "AB",
+                  "BA"
+                ]
+              },
+              "nominal_us": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "goal_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "begin",
+        "ack",
+        "until",
+        "end_kind",
+        "clock_sha256"
+      ],
+      "properties": {
+        "begin": {
+          "type": "string",
+          "pattern": "^[0-9]{1,16}(\\.[0-9]{1,12})?$"
+        },
+        "ack": {
+          "type": "string",
+          "pattern": "^[0-9]{1,16}(\\.[0-9]{1,12})?$"
+        },
+        "until": {
+          "type": "string",
+          "pattern": "^[0-9]{1,16}(\\.[0-9]{1,12})?$"
+        },
+        "end_kind": {
+          "enum": [
+            "next_mutation",
+            "observation_end"
+          ]
+        },
+        "clock_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "start",
+        "end",
+        "clock_sha256"
+      ],
+      "properties": {
+        "source": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "start": {
+          "type": "string",
+          "pattern": "^[0-9]{1,16}(\\.[0-9]{1,12})?$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^[0-9]{1,16}(\\.[0-9]{1,12})?$"
+        },
+        "clock_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "source",
+        "start",
+        "end",
+        "ready",
+        "clock_sha256",
+        "observed_sha256",
+        "annotation_sha256"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "start": {
+          "type": "string",
+          "pattern": "^[0-9]{1,16}(\\.[0-9]{1,12})?$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^[0-9]{1,16}(\\.[0-9]{1,12})?$"
+        },
+        "ready": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]{1,16}(\\.[0-9]{1,12})?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clock_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "observed_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "annotation_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "stop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "next_pair",
+        "next_arm"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "not_started",
+            "interrupted"
+          ]
+        },
+        "next_pair": {
+          "type": "string",
+          "minLength": 1
+        },
+        "next_arm": {
+          "enum": [
+            "A",
+            "B"
+          ]
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pair",
+        "arm",
+        "origin_session_sha256",
+        "episode_sha256",
+        "window_index",
+        "completeness_sha256",
+        "clock_sha256",
+        "windows",
+        "captures",
+        "readings"
+      ],
+      "properties": {
+        "pair": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arm": {
+          "enum": [
+            "A",
+            "B"
+          ]
+        },
+        "origin_session_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "episode_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "window_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completeness_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "clock_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "windows": {
+          "$ref": "#/$defs/window"
+        },
+        "captures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capture"
+          }
+        },
+        "readings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reading"
+          }
+        }
+      }
+    }
+  }
+}

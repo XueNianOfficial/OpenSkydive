@@ -1,6 +1,6 @@
 # Flow · 策略跟得上视频帧吗？
 
-[English](FLOW_BUDGET.en.md) · [首次行动实验](FLOW_DEADLINES.md) · [队列](../openskydive/flow/budget_queue.py) · [时效检查](../openskydive/flow/budget_actions.py) · [回放](../openskydive/flow/budget.py) · [逐步动作和计分](flow/budget.json.gz)
+[English](FLOW_BUDGET.en.md) · [首次行动实验](FLOW_DEADLINES.md) · [队列](../openskydive/flow/budget_queue.py) · [时效检查](../openskydive/flow/budget_actions.py) · [回放](../openskydive/flow/budget.py) · [逐步动作和计分](flow/budget.json.gz) · [指令到达时预计算](FLOW_PRECOMPUTE.md)
 
 **每次循环更新模拟占用 16 ms 时，合并尚未处理的连续画面，把 1,371 次机会中的正确派发从 362 提高到 941。** 遇到命令时清除等待画面能进一步缩短命令排队时间，正确数为 940。三个方案在这个条件下都没有一次达到 30 ms 期限。
 

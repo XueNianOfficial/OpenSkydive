@@ -670,3 +670,98 @@ def test_current_edit_historical_insert_ref_may_be_removed_by_later_edit():
     assert p1.edits[0].inserted == (t.ScopeRef(1, "x"),)
     assert t.ScopeRef(1, "x") not in {o.ref for o in p1.occurrences}
     proposed(drop_old_scope("opaque next version", trusted(p1), t.ScopeRef(1, "b"), 2), ["notes"])
+
+
+@pytest.mark.parametrize("field, value", [
+    ("app", "settings"),
+    ("span", t.Span(0, 2, "op")),
+])
+def test_forged_repeat_leaf_definition_varies_by_round_fails_closed(field, value):
+    prior, (pfx, _, _, a2, _, _, _, _) = trusted_scope_review_fixture()
+    forged = replace(prior, occurrences=tuple(replace(o, **{field: value}) if o.ref == a2 else o
+                                               for o in prior.occurrences))
+    blocked(drop_old_scope("opaque v8", trusted(forged), pfx, 8), "clarify")
+
+
+def test_forged_repeated_node_ancestor_repeat_identity_fails_closed():
+    prior, (pfx, _, _, a2, _, _, _, g2) = trusted_scope_review_fixture()
+    r = t.ScopeRef(7, "a", (("alien", 1),))
+    forged = replace(prior,
+                     occurrences=tuple(replace(o, ref=r) if o.ref == a2 else o for o in prior.occurrences),
+                     scopes=tuple(t.Scope(r if sc.ref == a2 else sc.ref,
+                                          tuple(r if m == a2 else m for m in sc.members))
+                                  for sc in prior.scopes if sc.ref not in (g2, t.ScopeRef(7, "rep"))))
+    blocked(drop_old_scope("opaque v8", trusted(forged), pfx, 8), "clarify")
+
+
+def test_forged_old_scope_crossing_intervals_are_not_tree_scopes():
+    prior, (_, a1, b1, a2, b2, _, _, _) = trusted_scope_review_fixture()
+    cross_a, cross_b = t.ScopeRef(7, "crossA"), t.ScopeRef(7, "crossB")
+    forged = replace(prior, scopes=(*prior.scopes, t.Scope(cross_a, (a1, b1, a2)),
+                                    t.Scope(cross_b, (b1, a2, b2))))
+    blocked(drop_old_scope("opaque v8", trusted(forged), cross_a, 8), "clarify")
+
+
+def test_forged_repeated_leaf_node_id_cannot_be_group_in_other_round():
+    prior, (_, _, _, a2, b2, _, _, _) = trusted_scope_review_fixture()
+    x = t.ScopeRef(7, "x", (("rep", 2),))
+    forged = replace(prior,
+                     occurrences=tuple(replace(o, ref=x) if o.ref == a2 else o for o in prior.occurrences),
+                     scopes=tuple(t.Scope(x if sc.ref == a2 else sc.ref,
+                                          tuple(x if m == a2 else m for m in sc.members)) for sc in prior.scopes)
+                            + (t.Scope(a2, (x, b2)),))
+    blocked(drop_old_scope("opaque v8", trusted(forged), a2, 8), "clarify")
+
+
+def test_forged_container_same_node_id_cannot_change_ancestor_sequence_even_equal_members():
+    prior, (_, a1, b1, _, _, _, _, _) = trusted_scope_review_fixture()
+    alias = t.ScopeRef(7, "g")
+    # Equal membership is normally legal, but 'g' is the same origin node
+    # already expanded under rep. It cannot also have an empty ancestor path.
+    forged = replace(prior, scopes=(*prior.scopes, t.Scope(alias, (a1, b1))))
+    blocked(drop_old_scope("opaque v8", trusted(forged), alias, 8), "clarify")
+
+
+def test_genuine_equal_member_aliases_from_distinct_nodes_stay_legal_history():
+    s = "Opaque equal aliases."
+    ident = identity(s, 7)
+    tree = seq("root", [seq("wrapper", [op("leaf", "notes", s)], s), op("other", "calc", s)], s)
+    prior = proposed(compile_program(program(tree), s, ident), ["notes", "calc"])
+    scopes = {x.ref: x.members for x in prior.scopes}
+    assert scopes[t.ScopeRef(7, "wrapper")] == scopes[t.ScopeRef(7, "leaf")]
+    after = proposed(drop_old_scope("opaque equal history", trusted(prior), t.ScopeRef(7, "other"), 8), ["notes"])
+    s8 = {x.ref: x.members for x in after.scopes}
+    assert s8[t.ScopeRef(7, "wrapper")] == s8[t.ScopeRef(7, "leaf")]
+
+
+def test_genuine_nested_repeat_may_have_skipped_round_numbers_in_later_history():
+    s = "Opaque nested retained round history."
+    prior = proposed(compile_program(program(repeat("outer", 2, repeat("inner", 2,
+                      seq("group", [op("a", "notes", s), op("b", "calc", s)], s), s), s)),
+                     s, identity(s, 7)), ["notes", "calc"] * 4)
+    round12 = t.ScopeRef(7, "group", (("outer", 1), ("inner", 2)))
+    after = proposed(drop_old_scope("opaque v8", trusted(prior), round12, 8), ["notes", "calc"] * 3)
+    assert {o.ref.rounds for o in after.occurrences} == {
+        (("outer", 1), ("inner", 1)), (("outer", 2), ("inner", 1)), (("outer", 2), ("inner", 2))}
+    round21 = t.ScopeRef(7, "group", (("outer", 2), ("inner", 1)))
+    later = proposed(drop_old_scope("opaque v9", trusted(after), round21, 9), ["notes", "calc"] * 2)
+    assert {o.ref.rounds for o in later.occurrences} == {
+        (("outer", 1), ("inner", 1)), (("outer", 2), ("inner", 2))}
+
+
+def test_genuine_cross_epoch_insert_reuse_node_id_and_disjoint_retain_stay_legal():
+    prior, (_, a1, b1, a2, b2, sfx, g1, g2) = trusted_scope_review_fixture()
+    s8 = "Opaque cross epoch insertion."
+    history = trusted(prior)
+    edit = {"op": "insert_after", "scope": a1.wire(), "tree": op("a", "mail", s8), "span": span(s8)}
+    p8 = proposed(compile_program(external_program(history, [edit]), s8, identity(s8, 8), history=history),
+                  ["files", "notes", "mail", "notes", "notes", "notes", "calc"])
+    refs = {sc.ref for sc in p8.scopes}
+    assert g1 not in refs and g2 in refs and t.ScopeRef(8, "a") in refs
+    s9 = "Opaque disjoint mixed origin retain."
+    h8 = trusted(p8)
+    edit = {"op": "retain_only", "scopes": [sfx.wire(), g2.wire(), t.ScopeRef(8, "a").wire()], "span": span(s9)}
+    p9 = proposed(compile_program(external_program(h8, [edit]), s9, identity(s9, 9), history=h8),
+                  ["mail", "notes", "notes", "calc"])
+    assert tuple(o.ref for o in p9.occurrences) == (t.ScopeRef(8, "a"), a2, b2, sfx)
+    proposed(drop_old_scope("Opaque v10", trusted(p9), g2, 10), ["mail", "calc"])

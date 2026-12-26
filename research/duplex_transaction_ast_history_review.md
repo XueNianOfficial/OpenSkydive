@@ -96,3 +96,74 @@ required. Main checked remained
 model/GPU, actual receipt, real action, new blind dataset or default
 integration was performed. All outputs remain shadow-only and
 commit_authorized=False.
+
+
+## Second independent review — bounded tree-shape consistency
+
+The first hardening exact `8bd36d1b5d2fefd7d94babdbe7a6015ca330756f`
+was independently rechecked on its frozen Git blob. The first
+reviewer reported 58/58 independent semantic/old-history structural
+controls passing, including the original three repaired negatives.
+The resource reviewer confirmed the core and additional old-history
+controls but found further contradictory self-consistent old records.
+These are finite consequences of the existing tree representation,
+not additional assumptions about authentic external data.
+
+Five opaque reviewer fixtures were reproduced **red on unchanged
+8bd36d1** before this patch (five failed/29 deselected, each returned
+proposed, still shadow-only):
+
+- A single origin epoch/node ID's second repeat-round leaf changed
+  app while the first round retained the original app.
+- The same repeated leaf definition's second-round source Span was
+  changed while its first-round Span remained unchanged.
+- The same node ID's ancestor repeat-ID sequence was changed in one
+  round, with conflicting scopes removed/reindexed and digests still
+  self-consistent.
+- Two new old-epoch contiguous scopes overlapped each other and
+  existing tree groups without containment; dropping the forged
+  crossing scope erroneously dropped leaves from multiple groups.
+- The same repeated node ID represented an Open in one round but
+  an injected container in another round, with valid-looking
+  nested/equal membership sets.
+
+The patch adds only finite structural consistency checks to the
+trusted-history path. For each (origin epoch, node ID), repeated
+leaf definition (app, Span, source digest, ordered ancestor-repeat
+ID sequence) must be identical. All active scope references to that
+node ID must share the ancestor-repeat ID sequence; round numbers may
+vary or be absent after edits. A known leaf node ID may only index
+an actual leaf occurrence with its own singleton membership, never
+a container in another round. Active old scope member sets must be
+laminar: intersecting sets are nested or equal. Equal membership
+aliases belonging to different node IDs are legitimate. Existing
+origin/round-prefix, exact active-contiguous scope, source-provenance,
+pending receipt, epoch and digest checks remain.
+
+After this patch the five originally red cases block with clarify/no
+plan. Further test rejects a fabricated same container node ID with
+different ancestor sequence despite equal membership. Positive
+controls retain valid distinct-ID singleton wrapper aliases,
+nested repeated groups with deleted-round gaps, and cross-epoch
+insertion reusing an older node ID as a new origin followed by
+disjoint retain and subsequent deletion. Prior inherited-constraint/
+old-receipt legitimate controls stay green. 38 AST tests + existing
+131 pure regressions = **169/169 passed** (0.38 seconds pytest time).
+Independent reviewers of the new exact tip have not yet reported
+their separate runs.
+
+Tested optional compiler base remains 5c06cd8570fce2c2caffc635313a1e23c53962e6;
+main checked before this second-review archive had advanced to
+2d5ffe5e09f2cdaa1424a29ca25df1f8563215ae. Intervening Reader CPU
+scheduling/publication paths did not overlap this module or the
+app vocabulary. No merge/rebase, runtime, model or action work.
+
+These bounded checks cannot authenticate a self-signed history
+digest or prove arbitrary plausible same-round Seq ancestry when
+the true original tree is absent. Rather than continue broad
+heuristic hardening for every conceivable forged record, future
+integration must constrain prior history creation to an internal
+trusted transaction ledger with canonical AST replay/verification
+and authenticated caller/receipt boundary, or explicitly reject
+unavailable/untrusted external history. This pure compiler has
+no such external integration and never authorizes an action.

@@ -195,3 +195,21 @@ origin/inserted epochs and constraints referencing current-epoch scopes
 are checked; inherited constraints may retain older provenance. This
 is structural consistency only, not an authentication/signature or
 proof of arbitrary same-round Seq ancestry from a flat scope map.
+
+
+## Second review: fixed-node definitions and tree scope shape
+
+A repeat unfolds one tree node definition, not separate unrelated
+nodes per iteration. Old active leaf references sharing origin
+epoch and node ID must have the same app, Span, source hash and
+ancestor-repeat identifier sequence; round indices may differ.
+Scope references for the same node must likewise agree on ancestor
+repeat IDs. When the node is an active leaf it cannot be an
+alternate container in another round. Old active scope member
+sets must be laminar (nested, equal or disjoint), with equal
+aliases for distinct node IDs allowed. See the second history review
+for five red-to-green independent fixture cases and legitimate
+nested/retained/alias controls. These constraints remain necessary
+but not sufficient for authentic history; canonical AST replay in
+an internal authenticated ledger or explicit refusal of untrusted
+external history is required in any future integration.

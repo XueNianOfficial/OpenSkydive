@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "implementation_checkpoint": "2829952",
+  "implementation_reported_full_CPU_suite": {"passed": 944, "skipped": 28, "independently_rerun_full": false},
+  "scope": "Independent prospective native passive-localization trainer safety/static and CPU fake supervisor review. No actual training, CUDA probe/device, heldout/validation file access, native desktop capture, or runtime deployment by reviewer.",
+  "protocol": {
+    "path": "research/duplex_native_whole4_training_protocol.json",
+    "sha256": "518cd53f820b4de3b059b36f32d3962bf8c7ce5d0153eb7f102bc29bdb0f687e",
+    "all16_exact_source_hashes_matched": true,
+    "synthetic_checkpoint_sha256": "9bdd7ab3889c16c671e7aafdc8eb7395f7eb55e1ff996b555522c19d7df16db6",
+    "actual_fixed_synthetic_artifact_hash_matched": true,
+    "registry_sha256": "f0b66211ec85ae88c4d1b4cdbe5c2d22ed84505ee5ae8e888a6c69795777ed59",
+    "source_bundle_sha256": "d47949ef859e0ef6fd5755bccf756e8fe15c489d91427dd6b6049009715e03e7",
+    "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+    "group_plan_sha256": "2262f32864da85c79f1538350ecf543b1c3ec9ceeba007ff9a245460cdea9556",
+    "internal_actual_fit_wall_seconds": 180,
+    "outer_worker_supervisor_seconds": 210,
+    "training_authorized_by_file": false
+  },
+  "independent_CPU_tests": {
+    "selected_fake_supervisor_and_training_gate_tests_passed": 17,
+    "other_tests_deselected": 14,
+    "scope": "exact Job-before-START and child exit/timeout/receipt, private worker authority, complete aggregate before optimizer, malformed/heldout provenance rejected before CUDA, actual protocol/group pin checks only"
+  },
+  "reviewed_invariants": [
+    "Parent requires explicit execute flag, exact protocol/source/synthetic pins and complete independent aggregate before spawning worker, no CUDA. Complete aggregate must verify all12 preregistered schema3 runs/48 candidate records, exact distinct sessions/folds/coverage and explicitly not training-admitted by report itself.",
+    "Train-only loader re-audits exactly six train shards and reads only 24 train frames. Validation remains opaque committed hash inventory metadata; no opening/stat/decode of validation-run files by trainer. No causal pairs/receipt labels. Fixed synthetic weights load CPU weights_only with exact scope/hash and frozen trunk.",
+    "Exact directly spawned Windows Python child, private token/parent identity and bounded START pipe. Private noninheritable Job KILL_ON_JOB_CLOSE assigned to exact Popen handle before sending START; assignment failure closes pipe and terminates only exact child. Worker revalidates external pins and complete aggregate, private accidental-call authority required before optimizer/CUDA.",
+    "Actual fit 180s wall clock begins before quiet telemetry or CUDA probe; temperature and recent relevant system/GPU warnings/free-memory telemetry gate and initial quiet GPU threshold before CUDA, deadline around feature cache, dev predictions, loops and final report fsync. Independent exact-child 210s outer bound and Job close. No silent CPU/provider substitute for actual requested local CUDA.",
+    "Fresh scoped output reserved by exclusive supervisor log, no default runtime vision checkpoint overwrite, partial attempt not admissible. Supervisor receipt only on exact process exit status0, no timeout, valid complete frozen paired report with all holdout/selection/causal/refit/runtime/deployment flags false and duration<=180, exact candidate file hashes, Job closed. Missing/invalid success report is failure, no receipt.",
+    "Heldout evaluator is separate CPU-only explicit execution requiring externally pinned supervisor receipt, complete frozen CV01 candidates and durable one-time exclusive reservation before any validation file access. No fit/calibration/selection or runtime release from that evaluator."
+  ],
+  "limitations": [
+    "Current observed collection state before trainer prep was only two whole4 runs (4 train+4 validation candidate); staged next four capture attempts stopped before launching because user input was active. This does not meet complete aggregate or training gate.",
+    "Static/fake CPU tests and hash verification do not establish actual GPU timing, memory stability or model performance. No actual training attempted despite source readiness.",
+    "Future actual fit requires separately approved complete aggregate/report hash and fresh read-only postrepair system health/quiet GPU; do not launch while current user activity or system anomalies make unsafe. Outer worker bound excludes parent CPU metadata/integrity validation, but no GPU work happens there."
+  ],
+  "verdict": {
+    "CPU_prep": "PASS",
+    "actual_training_now": "HOLD",
+    "future_gate": "After all preregistered candidate shards complete and independent aggregate coverage verified with external report SHA, fresh healthy/quiet system and explicit root authorization, one exact bounded research fit; no holdout evaluation until independent frozen complete supervisor receipt and separate explicit approval; no runtime release."
+  }
+}

@@ -8,6 +8,7 @@ from ..atlas.semantic import parse
 from ..paired.evidence import require
 from ..paired.hardware import DeviceSpans
 from ..paired.protocol import verify_legacy, verify_prompt
+from ..relay import APPS
 from ..relay.evaluate import percentiles
 from ..relay.streams import instruction
 from .graph import GraphDecoder
@@ -168,6 +169,25 @@ UNOBSERVED_GATES = {
 }
 
 
+# Run labels repeat across suites and new recordings. Identify the archived
+# session by its admission time, and standalone rows by their decoder span.
+_UNOBSERVED_SESSION = "2026-12-26T09:01:16.555195+00:00"
+_UNOBSERVED_SPANS = {
+    "r02-c107-header_buffer": (0.693, 100.7185),
+    "r03-c107-graph_buffer": (0.5325, 108.8227),
+}
+_LEGACY_RECORDER = "6211ef6d4bdee8daa5bd675b6256d0b3296df27397f87709918ef5a65bdd0bfa"
+
+
+def _require_original(row):
+    original = json.dumps(row, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    require(
+        sha256(original.encode("ascii")).hexdigest()
+        == UNOBSERVED_GATES.get(row["run"]),
+        "unverified partial release after EOS",
+    )
+
+
 def verify_final_checks(meta, rows):
     """Bind prospective post-generation evidence to the run, including warmups."""
     doc = meta["manifest"]
@@ -176,6 +196,16 @@ def verify_final_checks(meta, rows):
         return
     recorded = doc.get("final_checks", False)
     require(type(recorded) is bool, "invalid final check protocol")
+    if not recorded:
+        require(
+            doc.get("sources", {}).get("openskydive/paired/record.py")
+            == _LEGACY_RECORDER,
+            "missing final checks for unrecognized recorder",
+        )
+    if doc.get("admitted_utc") == _UNOBSERVED_SESSION:
+        for row in rows:
+            if row["run"] in UNOBSERVED_GATES:
+                _require_original(row)
     for row in (*meta["warmup_trials"], *rows):
         for trace in row["decoding"]:
             require(
@@ -196,6 +226,20 @@ def release_tail(row, trace):
     """
     v = trace["version"]
     req = row["requests"][v - 1]
+    # A fabricated complete release must not bypass the historical pin.
+    if v == 1 and _UNOBSERVED_SPANS.get(row["run"]) == (trace["start"], trace["end"]):
+        _require_original(row)
+    published = trace["published"]
+    require(
+        all(
+            isinstance(c, str)
+            and len(c) == 1
+            and c in APPS
+            and trace["start"] <= t <= req["language"][1] + 0.000501
+            for t, c in published
+        ),
+        "invalid publication target or language interval",
+    )
     checks = trace.get("final_checks")
     if "final_checks" in trace:
         require(
@@ -234,10 +278,18 @@ def release_tail(row, trace):
     except ValueError:
         require(checks is None or len(checks) == 1, "checks on invalid plan")
         return None
-    published = trace["published"]
     released = "".join(c for _, c in published)
-    tail = [(t, c) for t, c in published if t >= trace["end"]]
     if checks is not None:
+        # plan() publishes delimited targets synchronously inside the prefix
+        # callback. A delayed prefix cannot be counted as another EOS check.
+        raw = trace["prefixes"][-1][1] if trace["prefixes"] else ""
+        prefix = parse(raw.rsplit("|", 1)[0]) if "|" in raw else ""
+        require(
+            released.startswith(prefix)
+            and all(t <= trace["end"] for t, _ in published[: len(prefix)]),
+            "prefix publication after EOS",
+        )
+        tail = published[len(prefix) :]
         eligible = [item for item in checks[1:] if not item[2]]
         require(
             len(tail) == len(eligible)
@@ -247,7 +299,7 @@ def release_tail(row, trace):
             ),
             "release disagrees with final checks",
         )
-        expected = 1 if checks[0][2] else 1 + len(plan) - (len(released) - len(tail))
+        expected = 1 if checks[0][2] else 1 + len(plan) - len(prefix)
         require(len(checks) == expected, "final check count")
     if released == plan:
         return None
@@ -269,14 +321,7 @@ def release_tail(row, trace):
     if checks is not None:
         require(checks[-1][2], "missing cancellation in final checks")
     else:
-        original = json.dumps(
-            row, sort_keys=True, separators=(",", ":"), allow_nan=False
-        )
-        require(
-            sha256(original.encode("ascii")).hexdigest()
-            == UNOBSERVED_GATES.get(row["run"]),
-            "unverified partial release after EOS",
-        )
+        _require_original(row)
     return {
         "run": row["run"],
         "version": v,

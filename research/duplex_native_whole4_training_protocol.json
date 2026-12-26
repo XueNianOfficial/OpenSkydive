@@ -1,0 +1,97 @@
+{
+  "schema": "duplex_wgc_schema3_localizer_research_v1",
+  "registry_sha256": "f0b66211ec85ae88c4d1b4cdbe5c2d22ed84505ee5ae8e888a6c69795777ed59",
+  "source_bundle_sha256": "d47949ef859e0ef6fd5755bccf756e8fe15c489d91427dd6b6049009715e03e7",
+  "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+  "group_plan_sha256": "2262f32864da85c79f1538350ecf543b1c3ec9ceeba007ff9a245460cdea9556",
+  "synthetic_checkpoint_sha256": "9bdd7ab3889c16c671e7aafdc8eb7395f7eb55e1ff996b555522c19d7df16db6",
+  "max_actual_fit_wall_seconds": 180.0,
+  "outer_supervisor_seconds": 210.0,
+  "policy": {
+    "schema": "duplex_wgc_schema3_localizer_research_v1",
+    "arms": [
+      "transfer_heads",
+      "reinit_heads"
+    ],
+    "primary_arm": "transfer_heads",
+    "final_calibration_fold": "cv01",
+    "seed": 151640,
+    "steps_per_arm_fold": 120,
+    "checkpoint_every": 40,
+    "views_per_fit_scene": 2,
+    "fit_schedule": "one sample per fit run per step; fixed identical seed/permutation/photometric views",
+    "fit_scope": "frozen exact synthetic trunk, BatchNorm buffers and affine frozen; only five prediction heads",
+    "comparison_scope": "transfer vs reinitialized heads on identical frozen features, not full-backbone scratch",
+    "selection_scope": "all three grouped OOF folds descriptive only; no model selection on calibration or val; final cv01 fit frozen before its calibration; no refit",
+    "hard_negative_cells_per_class": 16,
+    "weight_clip": [
+      0.5,
+      3.0
+    ],
+    "loss_coefficients": {
+      "positive_focal": 1.0,
+      "hard_negative_focal": 0.7,
+      "offset": 0.45,
+      "roi": 0.25,
+      "foreground": 0.75,
+      "state": 0.75
+    },
+    "optimizer": {
+      "name": "AdamW",
+      "lr": 0.0012,
+      "weight_decay": 0.0001,
+      "cosine_min_lr": 0.0001,
+      "clip_grad_norm": 2.5
+    },
+    "calibration": {
+      "candidate_thresholds": [
+        0.35,
+        0.45,
+        0.55,
+        0.65,
+        0.75,
+        0.85,
+        0.9,
+        0.95,
+        0.98
+      ],
+      "disabled_threshold": 1.01,
+      "target_margin": 0.05,
+      "context_margin": 0.1,
+      "min_visible": 3,
+      "min_absent": 3,
+      "min_correct_target_accept": 3,
+      "min_context_class_examples": 2,
+      "min_context_correct_accept": 2,
+      "min_positive_negative_and_accepted_run_groups": 2,
+      "min_recall": 0.5,
+      "false_accepts_allowed": 0,
+      "localization_correct": "present AND in box AND center error <= min(24,max(8,.25*min(w,h))); slider<=8px",
+      "training_release": false,
+      "runtime_release": false
+    },
+    "holdout_scope": "trainer never loads val pixels/labels; freeze both candidate heads and calibration thresholds before independent one-time val evaluator",
+    "causal_verifier_trained": false,
+    "runtime_default_promoted": false
+  },
+  "source_sha256": {
+    "openskydive/duplex/native_whole4_train.py": "16767a5e728a34fce861176da368d2700e0bc420661084f317045c94e4a3ca2e",
+    "openskydive/duplex/model.py": "0c943e2e236c3bb3b0c08225feb9c05f6f0d8e952403d3f5596f1115ba1200f7",
+    "openskydive/duplex/__init__.py": "c1553fa2869daa3388c45776b9caa48a09879041f24389a4a9f2df2904fa7f5f",
+    "tools/duplex_native_train.py": "c4c910a149703435667f16684435fd1f9f025e2a7d08243e54e9535a2e97cde6",
+    "tools/duplex_native_train_data.py": "db0c5bbb28317910214244713ae1b4d758be5995761095a5e1382be0cdb6cc7f",
+    "tools/duplex_shard_audit.py": "7738c5d86515b74a8248caba29fc218dc708a8a1634de3a702570e57bfb5c7bc",
+    "tools/duplex_wgc_p2_acquisition_audit.py": "08c3af3cc0cfd9e8343a7affdf03d7da7fd1d085fff4476c949dd80e5b653110",
+    "tools/duplex_wgc_header_pulse_audit.py": "6c76d5a2ab87039732dd7d0d18d44f30d289d529de71d11da1f67536987937ce",
+    "tools/duplex_wgc_stage_trace_audit.py": "4cebe84cdc5cec8f2db4d6b8f29ef05894bc9241b939a9a4d24e44bb11666590",
+    "tools/duplex_wgc_passive_audit.py": "8ca39f7567137f566c734a9f75d1abf2213742cdcb650244e3ae630ff809084b",
+    "tools/duplex_passive_audit.py": "60ed3ff258e05a18cae8d3b1191795a40046e51d1155e6d6945428e8d400664a",
+    "tools/duplex_p2_shard_bind.py": "eb1ad41f206e9ae0d96a5f339b908d8cb859338d1d8501aa984fe3dd2d050eab",
+    "tools/duplex_shard_plan.py": "d01ad7248d6163479274ed900e7e694043655eb2f6fa242b78bafa8c730d5a20",
+    "tools/duplex_passive_synthetic_train.py": "beb1620958a1efcdbe03e8a13bd45c347d0a7533846877cf2c179ff86556d291",
+    "openskydive/duplex/wgc_owned_provider.py": "8b0d885499ac9c145b086ed3976a488bc26e24b1793471237c04a25d3ec5fc5b",
+    "openskydive/duplex/passive_scene_tk.py": "6e889a64d2283f0c4f384f1e6a842c6e62307cc9086a6b88400cf6a3cb135d54"
+  },
+  "training_authorized_by_file": false,
+  "heldout_read_by_trainer": false
+}

@@ -1,0 +1,180 @@
+{
+  "scope": "CPU-only prospective localizer training protocol and mocks, after fresh native acquisition held due recent user activity. No actual fit, no heldout pixels, no native collection/UI/GPU.",
+  "protocol_path": "research/duplex_native_whole4_training_protocol.json",
+  "protocol_sha256": "518cd53f820b4de3b059b36f32d3962bf8c7ce5d0153eb7f102bc29bdb0f687e",
+  "training_source_pin_count": 16,
+  "registry_sha256": "f0b66211ec85ae88c4d1b4cdbe5c2d22ed84505ee5ae8e888a6c69795777ed59",
+  "acquisition_source_bundle_sha256": "d47949ef859e0ef6fd5755bccf756e8fe15c489d91427dd6b6049009715e03e7",
+  "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+  "group_plan_sha256": "2262f32864da85c79f1538350ecf543b1c3ec9ceeba007ff9a245460cdea9556",
+  "fixed_synthetic_checkpoint_sha256": "9bdd7ab3889c16c671e7aafdc8eb7395f7eb55e1ff996b555522c19d7df16db6",
+  "checkpoint_compatibility_cpu_only": {
+    "state_dict_keys": 109,
+    "frozen_trunk_model_parameters": 1209442,
+    "model_frozen": true,
+    "trainable_parameters_per_arm": 159802,
+    "head_parameters_per_arm": 160122,
+    "batchnorm_buffers_and_affine_frozen": true
+  },
+  "arms": [
+    "transfer_heads",
+    "reinit_heads"
+  ],
+  "primary_arm": "transfer_heads",
+  "final_calibration_fold": "cv01",
+  "policy": {
+    "schema": "duplex_wgc_schema3_localizer_research_v1",
+    "arms": [
+      "transfer_heads",
+      "reinit_heads"
+    ],
+    "primary_arm": "transfer_heads",
+    "final_calibration_fold": "cv01",
+    "seed": 151640,
+    "steps_per_arm_fold": 120,
+    "checkpoint_every": 40,
+    "views_per_fit_scene": 2,
+    "fit_schedule": "one sample per fit run per step; fixed identical seed/permutation/photometric views",
+    "fit_scope": "frozen exact synthetic trunk, BatchNorm buffers and affine frozen; only five prediction heads",
+    "comparison_scope": "transfer vs reinitialized heads on identical frozen features, not full-backbone scratch",
+    "selection_scope": "all three grouped OOF folds descriptive only; no model selection on calibration or val; final cv01 fit frozen before its calibration; no refit",
+    "hard_negative_cells_per_class": 16,
+    "weight_clip": [
+      0.5,
+      3.0
+    ],
+    "loss_coefficients": {
+      "positive_focal": 1.0,
+      "hard_negative_focal": 0.7,
+      "offset": 0.45,
+      "roi": 0.25,
+      "foreground": 0.75,
+      "state": 0.75
+    },
+    "optimizer": {
+      "name": "AdamW",
+      "lr": 0.0012,
+      "weight_decay": 0.0001,
+      "cosine_min_lr": 0.0001,
+      "clip_grad_norm": 2.5
+    },
+    "calibration": {
+      "candidate_thresholds": [
+        0.35,
+        0.45,
+        0.55,
+        0.65,
+        0.75,
+        0.85,
+        0.9,
+        0.95,
+        0.98
+      ],
+      "disabled_threshold": 1.01,
+      "target_margin": 0.05,
+      "context_margin": 0.1,
+      "min_visible": 3,
+      "min_absent": 3,
+      "min_correct_target_accept": 3,
+      "min_context_class_examples": 2,
+      "min_context_correct_accept": 2,
+      "min_positive_negative_and_accepted_run_groups": 2,
+      "min_recall": 0.5,
+      "false_accepts_allowed": 0,
+      "localization_correct": "present AND in box AND center error <= min(24,max(8,.25*min(w,h))); slider<=8px",
+      "training_release": false,
+      "runtime_release": false
+    },
+    "holdout_scope": "trainer never loads val pixels/labels; freeze both candidate heads and calibration thresholds before independent one-time val evaluator",
+    "causal_verifier_trained": false,
+    "runtime_default_promoted": false
+  },
+  "calibration_predeclared_feasibility_from_registry_not_model_outputs": {
+    "fit_runs": [
+      "wgc-whole4-candidate-v1-train-03-run",
+      "wgc-whole4-candidate-v1-train-04-run",
+      "wgc-whole4-candidate-v1-train-05-run",
+      "wgc-whole4-candidate-v1-train-06-run"
+    ],
+    "calibration_runs": [
+      "wgc-whole4-candidate-v1-train-01-run",
+      "wgc-whole4-candidate-v1-train-02-run"
+    ],
+    "potential_target_classes": [
+      "app_notepad",
+      "app_notes",
+      "app_calc",
+      "app_settings",
+      "app_files",
+      "app_calendar",
+      "app_mail",
+      "app_terminal"
+    ],
+    "potential_foreground_classes": [],
+    "potential_state_classes": [
+      "ready"
+    ],
+    "foreground_counts": {
+      "none": 1,
+      "notepad": 1,
+      "notes": 1,
+      "calc": 1,
+      "settings": 1,
+      "files": 1,
+      "calendar": 1,
+      "mail": 1,
+      "terminal": 0
+    },
+    "foreground_run_counts": {
+      "none": 1,
+      "notepad": 1,
+      "notes": 1,
+      "calc": 1,
+      "settings": 1,
+      "files": 1,
+      "calendar": 1,
+      "mail": 1,
+      "terminal": 0
+    },
+    "state_counts": {
+      "ready": 4,
+      "busy": 1,
+      "modal": 1,
+      "saved": 1,
+      "unfocused": 1
+    },
+    "state_run_counts": {
+      "ready": 2,
+      "busy": 1,
+      "modal": 1,
+      "saved": 1,
+      "unfocused": 1
+    },
+    "joint_acceptance_structurally_zero_with_current_support": true,
+    "limitation": "No foreground class has at least two independent run groups in the isolated calibration pair. Preserve strict abstention. Additional separately preregistered calibration-only evidence is needed before meaningful joint/autonomous execution qualification; do not use heldout validation or diagnostic frames to tune."
+  },
+  "supervisor": "External exact Windows child Job kill-on-close, private stdin START only after Job assignment. Worker revalidates protocol/complete aggregate, private internal grant required, quiet health and 180s clock before any CUDA probe/manual seed through report fsync, exact outer210s cleanup. Parent receipt only after exact child return code 0, no timeout, all fixed fit/heldout/noncausal/refit flags and seconds<=180 verified, both frozen candidate hashes, exact Job close. Missing/invalid/late report or mismatch is failure with no receipt, even if checkpoint exists. An OS/driver hang may still outlive process-level control.",
+  "tests": {
+    "focused_producer_and_loader_cpu": 52,
+    "mock_optimizer_and_orchestrator_only": true,
+    "mock_job_supervisor_only": true,
+    "full_repository_cpu": {
+      "passed": 944,
+      "skipped": 28,
+      "seconds": 63.57
+    },
+    "independent_heldout_cpu": 37,
+    "independent_safety_subset_cpu": 17
+  },
+  "precondition": "Complete all12 independent audited schema3 runs, 48 unique candidate index, train-only loader re-audits exact24 and never opens heldout files. Separate explicit actual training authorization plus clean protocol/report pin required.",
+  "heldout_policy": "Both final arms frozen before independently authorized one-time validation; primary transfer predetermined without validation selection. No post-calibration refit, no heldout tuning, no causal or model release.",
+  "acquisition_pins_unchanged": true,
+  "current_actual_complete_runs": 2,
+  "current_candidate_index_records": 0,
+  "actual_training": false,
+  "heldout_accessed": false,
+  "runtime_default_promoted": false,
+  "independent_heldout_evaluator": "Separate prospective CPU-only D tool, external exact fit/receipt/aggregate/registry/source/candidate pins, one-time global heldout reservation; no actual validation file opened or inference performed in this stage.",
+  "independent_heldout_evaluator_commit": "5713708",
+  "train_only_loader_commit": "3cfaa15"
+}

@@ -1,5 +1,7 @@
 # Flow · 首帧目标记忆何时有用？
 
+[下一轮验证亮度修正和丢帧恢复](FLOW_RECONFIRM.md)
+
 [English](FLOW_AFFORDANCE.en.md) · [前一轮](FLOW_EVIDENCE.md) · [模型](../openskydive/flow/affordance_model.py) · [实验](../openskydive/flow/affordance.py) · [视觉输出](flow/shift.json) · [逐帧提议与观测位](flow/affordance.json.gz)
 
 **固定布局下，首帧参照将 25% 浅色禁用的全程成功从 2/64 提高到 64/64。简单的像素相等判断也能做到。** 全屏亮度变化后，两者都降到 0/64。若启动时按钮已禁用，配对头在 64 条轨迹首帧全部误动。默认执行策略未变。

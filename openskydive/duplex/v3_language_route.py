@@ -61,6 +61,16 @@ def decode_exact_navigation_v3(qwen: Any, text: str, cancelled: Callable[[], boo
                       complete_envelope=True, ledger_builder=build_exact_navigation_ledger)
 
 
+
+
+def decode_revision_navigation_v3(qwen: Any, text: str, cancelled: Callable[[], bool],
+                                  *, max_new_tokens: int = 96) -> V3RouteResult:
+    """Opt-in revision-language experiment; no default runtime integration."""
+    from .revision_navigation_v3 import build_revision_navigation_ledger
+    return _decode_v3(qwen, text, cancelled, max_new_tokens=max_new_tokens,
+                      complete_envelope=True, ledger_builder=build_revision_navigation_ledger)
+
+
 def _canonical_body(lines: list[str]) -> str:
     """Canonically separate complete tokens; never infer missing slot IDs or operands.
 

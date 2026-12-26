@@ -1,0 +1,95 @@
+{
+  "train": {
+    "split": "train",
+    "sources": 834,
+    "formal_mothers_used": 375,
+    "templates_eligible": 80,
+    "templates_used": 80,
+    "unused_compatible_templates": [],
+    "unrendered_template_ids": [],
+    "missing_family_role_mothers": {
+      "A:OUTSIDE:content": 13,
+      "B:OUTSIDE:content": 13,
+      "A:OUTSIDE:unknown_app": 12,
+      "B:OUTSIDE:unknown_app": 12
+    },
+    "duplicate_rows_removed": 0,
+    "cross_split_text_collision_rows_removed": 0,
+    "source_labels": {
+      "explicit": 480,
+      "unresolved_context": 104,
+      "ambiguous": 200,
+      "outside": 50
+    },
+    "paired_invalid_context_rows": 84,
+    "candidate_lists": 1314,
+    "candidate_plan_memberships": 10512,
+    "unique_source_plan_pairs": 7152,
+    "mother_counts_by_family": {
+      "SEQ2": 22,
+      "SEQ3": 22,
+      "LOCAL_REPEAT_AB": 22,
+      "LOCAL_REPEAT_BA": 22,
+      "GROUP_REPEAT": 22,
+      "EXCLUDE": 22,
+      "TEMPORAL_NEG": 22,
+      "LOCAL_FULL_RESET": 22,
+      "LOCAL_PARTIAL": 22,
+      "EXTERNAL_FULL": 21,
+      "EXTERNAL_PARTIAL": 21,
+      "AMB_ORDER": 12,
+      "AMB_COUNT": 24,
+      "AMB_CHOICE": 32,
+      "AMB_SCOPE": 32,
+      "OUTSIDE": 25,
+      "UNRESOLVED_OLD": 10
+    },
+    "source_data_sha256": "ca41644ba516b899e4ebc3956b3cce4713ddbe672e13770a65026b79244ee43f"
+  },
+  "development": {
+    "split": "development",
+    "sources": 161,
+    "formal_mothers_used": 145,
+    "templates_eligible": 32,
+    "templates_used": 32,
+    "unused_compatible_templates": [],
+    "unrendered_template_ids": [],
+    "missing_family_role_mothers": {
+      "C:OUTSIDE:content": 5,
+      "C:OUTSIDE:visual_state": 5,
+      "C:OUTSIDE:unknown_app": 5
+    },
+    "duplicate_rows_removed": 0,
+    "cross_split_text_collision_rows_removed": 0,
+    "source_labels": {
+      "explicit": 96,
+      "unresolved_context": 21,
+      "ambiguous": 39,
+      "outside": 5
+    },
+    "paired_invalid_context_rows": 16,
+    "candidate_lists": 257,
+    "candidate_plan_memberships": 2056,
+    "unique_source_plan_pairs": 1384,
+    "mother_counts_by_family": {
+      "SEQ2": 9,
+      "SEQ3": 9,
+      "LOCAL_REPEAT_AB": 9,
+      "LOCAL_REPEAT_BA": 9,
+      "GROUP_REPEAT": 9,
+      "EXCLUDE": 9,
+      "TEMPORAL_NEG": 9,
+      "LOCAL_FULL_RESET": 9,
+      "LOCAL_PARTIAL": 8,
+      "EXTERNAL_FULL": 8,
+      "EXTERNAL_PARTIAL": 8,
+      "AMB_ORDER": 5,
+      "AMB_COUNT": 10,
+      "AMB_CHOICE": 12,
+      "AMB_SCOPE": 12,
+      "OUTSIDE": 5,
+      "UNRESOLVED_OLD": 5
+    },
+    "source_data_sha256": "9ceb53dcbf211df2dffa5bbc33a896db4e919099cc50a92e12fe87136973b011"
+  }
+}

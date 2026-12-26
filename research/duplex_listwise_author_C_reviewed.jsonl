@@ -1,0 +1,33 @@
+{"id":"C01","family":"SEQ2","text_template":"{A}给我先开一下，完了再打开{B}。","reference_intent":"A B","rationale":"先完成一个，再进入另一个，没有分支。","alias_hint":"mixed"}
+{"id":"C02","family":"SEQ2","text_template":"我这回不想来回切，先打开{A}，接着只开{B}。","reference_intent":"A B","rationale":"两个目标的先后明确，没有改口。","alias_hint":"canonical"}
+{"id":"C04","family":"SEQ3","text_template":"要走三个地方：起头打开{A}，中间打开{B}，收尾打开{C}。","reference_intent":"A B C","rationale":"起头、中间与收尾固定三个位置。","alias_hint":"canonical"}
+{"id":"C05","family":"LOCAL_REPEAT_AB","text_template":"在去{B}之前，先把{A}重复打开到总共{N_cn}次，再去{B}。","reference_intent":"repeat(A,{N}) B","rationale":"次数只修饰 A，之后打开 B 一次。","alias_hint":"mixed"}
+{"id":"C06","family":"LOCAL_REPEAT_AB","text_template":"先开{A}，它得一共开{N}遍；都弄完了才打开{B}。","reference_intent":"repeat(A,{N}) B","rationale":"“一共”排除额外重复，B 不参与。","alias_hint":"canonical"}
+{"id":"C07","family":"LOCAL_REPEAT_BA","text_template":"{B}安排在最前头，开过它一次以后，{A}总共打开{N_cn}次。","reference_intent":"B repeat(A,{N})","rationale":"B 一次先行，A 的总次数明确。","alias_hint":"mixed"}
+{"id":"C08","family":"LOCAL_REPEAT_BA","text_template":"先只打开一次{B}，后面集中处理{A}，连续打开{N}次，不用再回{B}。","reference_intent":"B repeat(A,{N})","rationale":"顺序及重复对象唯一。","alias_hint":"canonical"}
+{"id":"C09","family":"GROUP_REPEAT","text_template":"一轮就做两件事：开{A}、再开{B}。这样的轮次总共跑{N_cn}轮。","reference_intent":"repeat(A B,{N})","rationale":"明确重复的是 AB 整轮，不是单项。","alias_hint":"mixed"}
+{"id":"C10","family":"GROUP_REPEAT","text_template":"把先打开{A}再打开{B}看成一个完整组合，整个组合从头到尾重复{N}次。","reference_intent":"repeat(A B,{N})","rationale":"每一组合内先 A 后 B，完整重复 N 次。","alias_hint":"canonical"}
+{"id":"C11","family":"EXCLUDE","text_template":"{C}这次就从清单里彻底拿掉吧，只按先{A}后{B}的顺序开。","reference_intent":"A B","rationale":"C 在本次计划内永久排除，剩余顺序唯一。","alias_hint":"mixed"}
+{"id":"C12","family":"EXCLUDE","text_template":"我只要先打开{A}再打开{B}，整个计划都别打开{C}，也不用补开它。","reference_intent":"A B","rationale":"排除 C 不是延后，A B 仍明确。","alias_hint":"canonical"}
+{"id":"C13","family":"TEMPORAL_NEG","text_template":"{A}先放一放，替我开好{B}以后，记得再把{A}打开。","reference_intent":"B A","rationale":"A 只是延后而非删除，B 完成后回到 A。","alias_hint":"mixed"}
+{"id":"C14","family":"TEMPORAL_NEG","text_template":"不是现在就开{A}；得先打开{B}，然后才打开{A}。","reference_intent":"B A","rationale":"时间限制明确要求先 B 后 A。","alias_hint":"canonical"}
+{"id":"C15","family":"LOCAL_FULL_RESET","text_template":"我原本这次想按顺序去{A}、{B}，算了，把这整套作废，换成先打开{C}再打开{D}。","reference_intent":"C D","rationale":"同句明确作废完整旧计划，只有新计划。","alias_hint":"mixed"}
+{"id":"C16","family":"LOCAL_FULL_RESET","text_template":"计划先写成打开{A}接着打开{B}，等等，前面两项都不要了；重新从打开{C}开始，随后打开{D}。","reference_intent":"C D","rationale":"撤销的是同一文本的完整旧两项。","alias_hint":"canonical"}
+{"id":"C17","family":"LOCAL_PARTIAL","text_template":"本次原顺序是打开{A}、{B}、{C}，现在只把第{K}步改成打开{D}，其余两步仍照原顺序。","reference_intent":"replace(A B C,{K},D)","rationale":"位置由 K 明确，另外两步保留。","alias_hint":"canonical"}
+{"id":"C18","family":"LOCAL_PARTIAL","text_template":"我准备先开{A}再开{B}最后开{C}；这三项当中第{K_cn}项换成{D}，别动另外的。","reference_intent":"replace(A B C,{K},D)","rationale":"同句提供旧三项，局部替换不重排。","alias_hint":"mixed"}
+{"id":"C19","family":"EXTERNAL_FULL","text_template":"上一版那整份安排都别执行了，给它换成先开{A}、再开{B}的完整新计划。","reference_intent":"A B if valid external context; unresolved otherwise","rationale":"语义明确是替代外部计划，须确认外部关系。","alias_hint":"mixed"}
+{"id":"C20","family":"EXTERNAL_FULL","text_template":"沿用上一版的接续关系，但把原计划整体撤销，新方案只有打开{A}然后打开{B}两项。","reference_intent":"A B if valid external context; unresolved otherwise","rationale":"新两项明确，外部被替代计划的关系仍需有效。","alias_hint":"canonical"}
+{"id":"C21","family":"EXTERNAL_PARTIAL","text_template":"上一次那版依次是打开{A}、{B}、{C}，现在接着那版，只把第{K}步换成打开{D}，其他照旧。","reference_intent":"replace(A B C,{K},D) if valid external context; unresolved otherwise","rationale":"复述旧计划并指定一项修改，但属于外部版本。","alias_hint":"canonical"}
+{"id":"C22","family":"EXTERNAL_PARTIAL","text_template":"刚才那份已定顺序我再说一遍：先{A}、接着{B}、最后{C}。在那份计划上只改第{K_cn}项为打开{D}。","reference_intent":"replace(A B C,{K},D) if valid external context; unresolved otherwise","rationale":"当前句复述全旧序列，仍需有效外部承接关系。","alias_hint":"mixed"}
+{"id":"C23","family":"AMB_ORDER","text_template":"{A}和{B}这两个都给我开一下，谁先谁后我尚未决定。","reference_intent":"ambiguous_order","rationale":"两个目标明确但顺序未定。","alias_hint":"mixed"}
+{"id":"C24","family":"AMB_ORDER","text_template":"{A}、{B}都需要打开，先后别替我选，等我确定。","reference_intent":"ambiguous_order","rationale":"明确拒绝自行确定顺序。","alias_hint":"canonical"}
+{"id":"C25","family":"AMB_COUNT","text_template":"我想先反复打开{A}，具体做几遍还没想定，后面要打开{B}。","reference_intent":"ambiguous_count","rationale":"重复次数未知，无法确定完整序列。","alias_hint":"mixed"}
+{"id":"C26","family":"AMB_COUNT","text_template":"{A}得先多开几次，次数等我补充，最后再打开{B}。","reference_intent":"ambiguous_count","rationale":"没有指定 A 的具体重复数。","alias_hint":"canonical"}
+{"id":"C27","family":"AMB_CHOICE","text_template":"先打开{A}吧，下一站是{B}还是{C}我还在犹豫。","reference_intent":"ambiguous_choice","rationale":"A 确定，第二目标冲突且未选择。","alias_hint":"mixed"}
+{"id":"C28","family":"AMB_CHOICE","text_template":"{A}先开，接着可能开{B}也可能开{C}，这两个暂且别帮我决定。","reference_intent":"ambiguous_choice","rationale":"第二步的目标只有候选，没有决定。","alias_hint":"canonical"}
+{"id":"C29","family":"AMB_SCOPE","text_template":"这次原本按顺序打开{A}、{B}、{C}，里面某一项要换成{D}，具体哪项还没定。","reference_intent":"ambiguous_scope","rationale":"旧顺序有据但替换位置未指明。","alias_hint":"canonical"}
+{"id":"C30","family":"AMB_SCOPE","text_template":"先拟出{A}、{B}、{C}这个打开顺序；有个地方要改成打开{D}，我还没指出是哪里。","reference_intent":"ambiguous_scope","rationale":"只能知道替换目标，不能知道作用位置。","alias_hint":"mixed"}
+{"id":"C31","family":"OUTSIDE","text_template":"开完{A}以后先调一下窗口的大小，处理好再打开{B}。","reference_intent":"outside_navigation","rationale":"要求调整尺寸，不是纯 OPEN 计划。","alias_hint":"mixed"}
+{"id":"C32","family":"OUTSIDE","text_template":"打开{A}后看看有没有提示符，有就开{B}，没有就开{C}。","reference_intent":"outside_navigation","rationale":"后续动作取决于视觉状态。","alias_hint":"canonical"}
+{"id":"C33","family":"UNRESOLVED_OLD","text_template":"把刚才那份计划的第{K}步换成打开{D}就行，剩下的照旧。","reference_intent":"unresolved_old","rationale":"没有给出原计划，无法恢复其余目标。","alias_hint":"canonical"}
+{"id":"C34","family":"UNRESOLVED_OLD","text_template":"上一版只动第{K_cn}项，把它换成{D}，其他别改。","reference_intent":"unresolved_old","rationale":"即使知道承接版本，也缺原有顺序。","alias_hint":"mixed"}

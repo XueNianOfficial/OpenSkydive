@@ -33,6 +33,8 @@ The one and four main clocks each cover three renewal rates, reusing historical 
 
 The primary actual_retry arm retained at least 99% of correct dispatches, preserved timely hits, strictly reduced errors and improved utility relative to direct. However, fixed_retry prevented two more errors and scored eight points higher. Always_retry had the highest utility but lost 21 correct dispatches, exceeding the 1% limit. This simulation cannot establish device throughput, completion latency or real-world retry safety.
 
+The [on-demand follow-up](FLOW_TARGET_PROBE.en.md) traces all 157 empty dispatches and compares earlier delivery with new on-demand samples.
+
 ## Verification
 
 ```sh

@@ -30,19 +30,27 @@ def accelerate(tracks):
     ]
 
 
-def decide(frames, proposal, stop, read=None):
+def decide(frames, proposal, stop, read=None, *, first=FIRST, delays=(SERVICE,) * 4):
     """Issue, cancel or retry once. read(draw, action) returns a predicted bit.
 
-    The simulator calls read only at message delivery. Never schedule a retry
-    from the scene timeline or use the subsequent command to start a request.
+    The simulator calls read only at message delivery. The fixed first offset
+    is independent of the four hypothetical service times. A scheduled reply
+    is private to the simulator until delivery and requires an issued request.
     """
     _, start, now, source, action = proposal
     if not start <= source <= now < stop or not 1 <= action <= 4:
         raise ValueError("invalid proposal")
+    if (
+        type(first) is not int
+        or not 0 <= first < LAG - TAIL
+        or len(delays) != 1 + len(RECHECKS)
+        or any(type(d) is not int or d <= 0 for d in delays)
+    ):
+        raise ValueError("invalid probe timing")
     due = now + LAG
     cutoff = due - TAIL
     draws = []
-    pending = set()
+    pending = defaultdict(list)
     evidence = defaultdict(list)
     latest = (source, now, True)
     check = candidate = None
@@ -53,11 +61,17 @@ def decide(frames, proposal, stop, read=None):
             evidence[frame.delivered].append(frame)
     ticks = {cutoff, due, due + WAIT, *evidence}
     if read is not None:
-        slots = {now + FIRST, *(due + offset for offset in RECHECKS)}
+        slots = dict(
+            zip(
+                (now + first, *(due + offset for offset in RECHECKS)),
+                delays,
+                strict=True,
+            )
+        )
         ticks.update(slots)
-        ticks.update(t + SERVICE for t in slots)
+        ticks.update(t + delay for t, delay in slots.items())
     else:
-        slots = set()
+        slots = {}
 
     def end(kind, at=None):
         return Decision(
@@ -74,8 +88,7 @@ def decide(frames, proposal, stop, read=None):
         incoming = [
             (r.drawn, t, bool(r.visible[action - 1])) for r in evidence.get(t, ())
         ]
-        if t in pending:
-            draw = t - SERVICE
+        for draw in pending.get(t, ()):
             incoming.append((draw, t, bool(read(draw, action))))
         for obs in incoming:
             if obs[0] > t:
@@ -91,7 +104,7 @@ def decide(frames, proposal, stop, read=None):
             retry_due = t + LAG
         if t in slots and candidate is None:
             draws.append(t)
-            pending.add(t + SERVICE)
+            pending[t + slots[t]].append(t)
         if t == due + WAIT and candidate is None:
             return end("timeout")
     if retry_due is None or retry_due >= stop:

@@ -41,6 +41,8 @@ Of the 152 original errors, ask converted 33 to correct actions, timed out on 62
 
 Only one window crossed the 30 ms threshold, in 12 ms / four, zero-based row 54, resume at 961362 µs. The target first appeared at 978688 µs. The on-demand draw at 1001644 µs correctly reported absence. The target returned around 1002789 µs, before delivery. The retry still hit but took 40.956 ms instead of 28.956 ms. The primary arm exceeded both controls in utility and met the 99% retention, lower error and higher utility requirements. Timely hits declined.
 
+The [timing follow-up](FLOW_PROBE_TIMING.en.md) tests late replies and separately measures a single-target check on resident RGB.
+
 ## Verification and scope
 
 ```sh

@@ -68,6 +68,12 @@ class Observation:
 class Eyes:
     def __init__(self, feed, vision, continuous):
         self.feed = feed
+        # Existing get-only feeds remain usable. The production Latest source
+        # also supplies this terminal-notification contract.
+        self._source_health = feed if all(
+            callable(getattr(feed, name, None))
+            for name in ("check_live", "watch_terminal", "unwatch_terminal")
+        ) else None
         self.vision = vision
         self.continuous = continuous
         self.latest = None
@@ -79,14 +85,21 @@ class Eyes:
 
     async def __aenter__(self):
         if self.continuous:
+            if self._source_health is not None:
+                self._source_health.watch_terminal(self.signal)
             self.worker = asyncio.create_task(self.produce())
         return self
 
     async def __aexit__(self, *args):
         if self.worker is not None:
             self.closing = True
+            self.signal.set()
             # Drain inference before another episode reuses the model.
-            await self.worker
+            try:
+                await self.worker
+            finally:
+                if self._source_health is not None:
+                    self._source_health.unwatch_terminal(self.signal)
 
     async def encode(self, frame):
         t = now()
@@ -100,8 +113,14 @@ class Eyes:
             while not self.closing:
                 frame = await self.feed.get(seq=self.seq)
                 self.seq = frame.seq
-                self.latest = await self.encode(frame)
-                self.signal.set()
+                obs = await self.encode(frame)
+                # A live Reader is not evidence that its capture source is live.
+                # Discard the in-flight output if capture failed during encode.
+                if self._source_health is not None:
+                    self._source_health.check_live()
+                if not self.closing:
+                    self.latest = obs
+                    self.signal.set()
         finally:
             self.signal.set()
 
@@ -115,6 +134,10 @@ class Eyes:
             while True:
                 if self.worker.done():
                     self.worker.result()
+                    raise EOFError("vision stopped")
+                if self._source_health is not None:
+                    self._source_health.check_live()
+                if self.closing:
                     raise EOFError("vision stopped")
                 x = self.latest
                 if x and x.frame.start >= after and x.frame.seq > seq:

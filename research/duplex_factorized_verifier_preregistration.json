@@ -1,0 +1,88 @@
+{
+  "schema": "factorized-navigation-preregister-v1",
+  "base": "3423c85a4379222215d382ef21e7a382ded106b0",
+  "inputs": {
+    "prereg": "3f525e978708f808ab46106f10235986e01971db",
+    "data": "1bcdcefb15f111a7b5590eae8564593634bc0b59",
+    "train_sha256": "ca41644ba516b899e4ebc3956b3cce4713ddbe672e13770a65026b79244ee43f",
+    "development_sha256": "9ceb53dcbf211df2dffa5bbc33a896db4e919099cc50a92e12fe87136973b011"
+  },
+  "heads": {
+    "support": {
+      "separate_encoder": true,
+      "labels": [
+        "explicit",
+        "ambiguous",
+        "outside",
+        "unresolved_context"
+      ],
+      "loss": "mother/source-weighted class-balanced CE"
+    },
+    "conditional_rank": {
+      "source_subset": "explicit faithful lists only",
+      "null": false,
+      "loss": "8-way CE + 0.5 hard/remaining balanced hinge margin1"
+    },
+    "absolute_validity": {
+      "source_subset": "explicit unique source-plan pairs faithful+withheld",
+      "loss": "gold0.5 wrong0.5; hard/remaining weighted BCE",
+      "candidate_set_features": false
+    }
+  },
+  "training": {
+    "cpu_threads": 4,
+    "epochs_each": 8,
+    "support_batch": 32,
+    "candidate_batch": 16,
+    "lr": 0.0015,
+    "weight_decay": 0.01,
+    "gradient_clip": 1,
+    "dropout": 0.15,
+    "support_seed": 621181,
+    "candidate_seed": 621182,
+    "max_seconds": 300
+  },
+  "temperature_grid": [
+    0.5,
+    0.75,
+    1,
+    1.25,
+    1.5,
+    2,
+    3
+  ],
+  "support_grid": [
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+  ],
+  "validity_grid": [
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+  ],
+  "dev_gates": {
+    "conditional_gold_top1_min": [
+      36,
+      96
+    ],
+    "same_bag_wins_min": [
+      89,
+      148
+    ],
+    "min_positive_faithful_coverage": 1,
+    "max_wrong_singleton_source": 0
+  },
+  "dev_gate_is_independent_calibration": false,
+  "D_unread": true,
+  "formal_blind_unconsumed": true,
+  "commit_authorized": false
+}

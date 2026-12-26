@@ -1,0 +1,284 @@
+{
+  "schema": "duplex_wgc_p2_whole_run_registry_extension_design_draft_v1",
+  "status": "metadata_only_experimental_not_preregistered_not_executable",
+  "parent": {
+    "registry_id": "wgc-whole4-candidate-v1",
+    "registry_canonical_sha256": "f0b66211ec85ae88c4d1b4cdbe5c2d22ed84505ee5ae8e888a6c69795777ed59",
+    "registry_raw_sha256": "dc6f771262fe94886649fc1c2f270117ae85866fec04b3a13a5f6083ded49a67",
+    "source_canonical_sha256": "d47949ef859e0ef6fd5755bccf756e8fe15c489d91427dd6b6049009715e03e7",
+    "source_raw_sha256": "fd2a6e60988c56ff7b044c4b54d5585ed3f415c19d5e1b24e49804de5dd27c7e",
+    "binding_raw_sha256": "08b2bd1b20e8b809f2875d432f596316c4777a3b7008acbabd6014e64b47d0ff",
+    "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+    "v1_aggregate_must_remain_failed": true
+  },
+  "attempt_snapshot": [
+    {
+      "shard_id": "wgc-whole4-candidate-v1-train-01",
+      "result": "complete_independent_candidate",
+      "accepted": 4,
+      "manifest_sha256": "830b71699cddebf9c2239319f0fb20ef6dc0d3fe5d8bb20bf695d4488cb6ddcb",
+      "supervisor_sha256": "24ea685fe7393408a27ad3390e0846e609d3110eece18575fee59d7a92ec7707"
+    },
+    {
+      "shard_id": "wgc-whole4-candidate-v1-val-01",
+      "result": "complete_independent_candidate",
+      "accepted": 4,
+      "manifest_sha256": "feecb261db48e56b0e82132af4e4ad32ed281700aab3d227c7e6ff8914d83f51",
+      "supervisor_sha256": "d00f32a5baaf3a8d2a3542d77084cf6d26ebeef6ae69a365eb841e656c09e017"
+    },
+    {
+      "shard_id": "wgc-whole4-candidate-v1-train-02",
+      "result": "terminal_consumed_zero_rejected",
+      "accepted": 0,
+      "manifest_sha256": "68f665dce136482b4587ef0dbfb39b468481c49a1425ddc8febd3fb38081190c",
+      "supervisor_sha256": "d1d8ef76fa510b9967384cd49c54b15d359bacbe891926ed65b2fcbe16438148",
+      "exact_rejection": "SafetyViolationError: Window is not an exact registered workbench identity",
+      "native_stage_records_present": false,
+      "frame_files": 0,
+      "ack_files": 0,
+      "all_existing_evidence_raw_sha256": {
+        "gui_trace.jsonl": "8765384a914b9caf29325cb4b9b409435a0d3f5248ee6116946ed9e697fe3740",
+        "header_pulse_trace.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "manifest.json": "68f665dce136482b4587ef0dbfb39b468481c49a1425ddc8febd3fb38081190c",
+        "planned_manifest.json": "f03e08c29f0f56e0dd4cfb436799f78a32f6b0236f205bfa071a2695923a8157",
+        "provider_trace.jsonl": "74aaf84e9511a65b9daed409dec1756d5f2a1a6ffdab76aac368095101fff5bc"
+      }
+    }
+  ],
+  "failed_slot": "wgc-whole4-candidate-v1-train-02",
+  "immutable_logical_slots": [
+    {
+      "logical_slot": "wgc-whole4-candidate-v1-train-01",
+      "actual_shard_id": "wgc-whole4-candidate-v1-train-01",
+      "fold": "train",
+      "lineage": "v1_immutable"
+    },
+    {
+      "logical_slot": "wgc-whole4-candidate-v1-train-02",
+      "actual_shard_id": "wgc-whole4-extension-v1-train-07",
+      "fold": "train",
+      "lineage": "future_extension_unbound"
+    },
+    {
+      "logical_slot": "wgc-whole4-candidate-v1-train-03",
+      "actual_shard_id": "wgc-whole4-candidate-v1-train-03",
+      "fold": "train",
+      "lineage": "v1_immutable"
+    },
+    {
+      "logical_slot": "wgc-whole4-candidate-v1-train-04",
+      "actual_shard_id": "wgc-whole4-candidate-v1-train-04",
+      "fold": "train",
+      "lineage": "v1_immutable"
+    },
+    {
+      "logical_slot": "wgc-whole4-candidate-v1-train-05",
+      "actual_shard_id": "wgc-whole4-candidate-v1-train-05",
+      "fold": "train",
+      "lineage": "v1_immutable"
+    },
+    {
+      "logical_slot": "wgc-whole4-candidate-v1-train-06",
+      "actual_shard_id": "wgc-whole4-candidate-v1-train-06",
+      "fold": "train",
+      "lineage": "v1_immutable"
+    },
+    {
+      "logical_slot": "wgc-whole4-candidate-v1-val-01",
+      "actual_shard_id": "wgc-whole4-candidate-v1-val-01",
+      "fold": "val",
+      "lineage": "v1_immutable"
+    },
+    {
+      "logical_slot": "wgc-whole4-candidate-v1-val-02",
+      "actual_shard_id": "wgc-whole4-candidate-v1-val-02",
+      "fold": "val",
+      "lineage": "v1_immutable"
+    },
+    {
+      "logical_slot": "wgc-whole4-candidate-v1-val-03",
+      "actual_shard_id": "wgc-whole4-candidate-v1-val-03",
+      "fold": "val",
+      "lineage": "v1_immutable"
+    },
+    {
+      "logical_slot": "wgc-whole4-candidate-v1-val-04",
+      "actual_shard_id": "wgc-whole4-candidate-v1-val-04",
+      "fold": "val",
+      "lineage": "v1_immutable"
+    },
+    {
+      "logical_slot": "wgc-whole4-candidate-v1-val-05",
+      "actual_shard_id": "wgc-whole4-candidate-v1-val-05",
+      "fold": "val",
+      "lineage": "v1_immutable"
+    },
+    {
+      "logical_slot": "wgc-whole4-candidate-v1-val-06",
+      "actual_shard_id": "wgc-whole4-candidate-v1-val-06",
+      "fold": "val",
+      "lineage": "v1_immutable"
+    }
+  ],
+  "single_replacement_spec": {
+    "shard_id": "wgc-whole4-extension-v1-train-07",
+    "run_id": "wgc-whole4-extension-v1-train-07-run",
+    "fold": "train",
+    "scenes": [
+      {
+        "scene_id": "wgc-whole4-extension-v1-train-07-s960100",
+        "seed": 960100,
+        "split": "train",
+        "app": "settings",
+        "state": "ready",
+        "page": 0,
+        "layout_family": "left_narrow",
+        "font_family": "Segoe UI",
+        "theme": 2,
+        "slider_value": 15,
+        "toggles": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "scene_id": "wgc-whole4-extension-v1-train-07-s960101",
+        "seed": 960101,
+        "split": "train",
+        "app": "files",
+        "state": "modal",
+        "page": 1,
+        "layout_family": "left_narrow",
+        "font_family": "Segoe UI",
+        "theme": 0,
+        "slider_value": 47,
+        "toggles": [
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "scene_id": "wgc-whole4-extension-v1-train-07-s960102",
+        "seed": 960102,
+        "split": "train",
+        "app": "calendar",
+        "state": "busy",
+        "page": 0,
+        "layout_family": "left_wide",
+        "font_family": "Segoe UI",
+        "theme": 1,
+        "slider_value": 47,
+        "toggles": [
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "scene_id": "wgc-whole4-extension-v1-train-07-s960103",
+        "seed": 960103,
+        "split": "train",
+        "app": "mail",
+        "state": "unfocused",
+        "page": 1,
+        "layout_family": "left_wide",
+        "font_family": "Tahoma",
+        "theme": 0,
+        "slider_value": 47,
+        "toggles": [
+          false,
+          true,
+          false
+        ]
+      }
+    ]
+  },
+  "replacement_spec_canonical_sha256": "df9a68a7ae28fa40c611d343dbfe70d61fa78206157ebcef6cd9b82f5e72c917",
+  "proposed_future_attempt_order": [
+    "wgc-whole4-extension-v1-train-07",
+    "wgc-whole4-candidate-v1-val-02",
+    "wgc-whole4-candidate-v1-train-03",
+    "wgc-whole4-candidate-v1-val-03",
+    "wgc-whole4-candidate-v1-train-04",
+    "wgc-whole4-candidate-v1-val-04",
+    "wgc-whole4-candidate-v1-train-05",
+    "wgc-whole4-candidate-v1-val-05",
+    "wgc-whole4-candidate-v1-train-06",
+    "wgc-whole4-candidate-v1-val-06"
+  ],
+  "replacement_policy": {
+    "maximum_new_replacements": 1,
+    "alternatives": [],
+    "no_original_slot_retry": true,
+    "any_further_failure_or_duplicate_terminal": true,
+    "conditional_on_separate_review": true
+  },
+  "history_exclusion": {
+    "all_v1_planned_48_even_unexecuted_or_failed": true,
+    "all_historical_plans_and_rgb_including_diagnostics_and_partial_nonmembers": true,
+    "v1_train_seed_range": [
+      660100,
+      660123
+    ],
+    "v1_val_seed_range": [
+      760100,
+      760123
+    ],
+    "calibration_only_seed_range": [
+      860100,
+      860135
+    ],
+    "calibration_only_run_designs_sha256": "73310b92153b191a1ef1d51fdee5e20cd2e8b51ef7ba454e509e86fc51259511",
+    "new_replacement_seed_range": [
+      960100,
+      960103
+    ],
+    "projected_render_signatures": [
+      "6c3bc8c83e4c6493f0b5d4c82266e5e79d20dbd32877ec5a629bebeadc27f231",
+      "dc16de26304b17b9496e2392c20606fe9914942d5667a0bda8b5306a1d90cba0",
+      "93e6f2a58a258b3d834f058fe5b4a85d7ba3b8265c9d6104226ba89cb82b4186",
+      "cd39d4f3d268b8f1460d087b7a217c8f34bea4a32037b1bd2e9b1e548810ecad"
+    ]
+  },
+  "future_aggregate_requirements": {
+    "complete_independent_pass_runs": 12,
+    "train_runs": 6,
+    "val_runs": 6,
+    "train_unique_frames": 24,
+    "val_unique_frames": 24,
+    "expected_targets": 36,
+    "all_36_coverage_policy": {
+      "min_app_examples_per_fold": 2,
+      "min_font_families_per_fold": 2,
+      "min_layout_families_per_fold": 2,
+      "min_runs_per_fold": 2,
+      "min_state_examples_per_fold": 2,
+      "min_target_negatives_per_fold": 3,
+      "min_target_positives_per_fold": 3,
+      "min_unique_frames_per_fold": 24
+    },
+    "whole_run_no_salvage": true,
+    "all_original_records_keep_original_registry_and_source": true
+  },
+  "compatibility": {
+    "status": "pending_not_proven",
+    "new_acquisition_registry_sha256": null,
+    "new_source_bundle_sha256": null,
+    "new_helper_sha256": null,
+    "external_preregistration_sha256": null,
+    "original_source_snapshot_required": true,
+    "per_lineage_independent_audit_required": true
+  },
+  "actual_qualified_v1_candidate_frames": 8,
+  "replacement_actual_rgb_records": 0,
+  "candidate_index_records": 0,
+  "training_admitted": false,
+  "training_eligible_records": 0,
+  "native_acquisition_authorized": false,
+  "training_authorized": false,
+  "runtime_release": false,
+  "causal_action_pairs": 0,
+  "causal_receipt_pairs": 0
+}

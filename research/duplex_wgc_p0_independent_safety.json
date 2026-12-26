@@ -74,5 +74,135 @@
       "After run independently verify full stage trace completeness, hashes, strict timestamps, no residual helper/worker and relevant system health."
     ],
     "no_current_health_claim": "No additional health query performed under this P0 offline review; user active earlier."
+  },
+  "actual_p0_followup": {
+    "scope": "Independent metadata-only P0 actual run safety/cleanup verification and prospective scale-stage option review. Reviewer opened no images, native window, D3D device, WGC capture session, or GPU workload.",
+    "actual_p0": {
+      "artifact_relpath": "artifacts/duplex/native_singlewindow_wgc_stage_p0_diagnostic_20261226_v1",
+      "run_id": "693afe05883f4f10b7c3ea1aaefcf769",
+      "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+      "plan_sha256": "000cc83b0ecd1fafbeec07e190c25c46ffb74630c8dd78a59a3433fb7c19001c",
+      "hashes": {
+        "manifest": "3218618826032aae725e0cb05ee713dca82cd6e6248a282dd362d9834d7ff532",
+        "planned_manifest": "f7beb6f635091f54516352c64e48902c7b2a103b79725e41024a4811f99a8c06",
+        "stage_trace": "5968a38a2848b530ae7e1d528cadc526e078d474ea023239d147e4a09eebbe45",
+        "stage_manifest": "ecdbb7a65d5d95532c2d05a142a9e7540ce0ff3284b0157d85e8d57e45aa0187",
+        "provider_trace": "8dd6396c6c75cf810a61e4692acf01afb3159ebb883f9160fceecbea37524be9"
+      },
+      "complete": true,
+      "accepted_count": 4,
+      "file_count": 4,
+      "ack_journal_count": 4,
+      "all_ack_journal_hashes_verified": true,
+      "same_attested_owner_all_frames": true,
+      "worker_still_live_at_shutdown": false,
+      "training_admissible": false,
+      "diagnostic_failed": false,
+      "stage_trace": {
+        "actual_rows": 100,
+        "durable_rows": 100,
+        "records_per_generation": [
+          25,
+          25,
+          25,
+          25
+        ],
+        "terminal_emit_sequences": [
+          25,
+          50,
+          75,
+          100
+        ],
+        "drained": true,
+        "complete": true,
+        "overflow": false,
+        "error": "",
+        "future_discard_count": 0,
+        "failure_stage_count": 0,
+        "strict_order_and_same_run_session_helper_binding_verified": true
+      },
+      "timing_checks": {
+        "all_READY_QPC_work_and_absolute_stage_limits_verified": true,
+        "all_frame_QPC_causality_and_ACK_deadlines_verified": true,
+        "all_frame_close_before_session_close_before_emit_verified": true,
+        "end_minus_frame_ms": [
+          10.2005,
+          13.0845,
+          9.2102,
+          7.8298
+        ],
+        "work_minus_capture_end_ms": [
+          2746.1439,
+          2808.1689,
+          2808.7561,
+          2808.2216
+        ],
+        "work_minus_session_close_END_ms": [
+          2719.8377,
+          2781.5429,
+          2770.7069,
+          2792.3184
+        ],
+        "work_minus_emit_BEGIN_ms": [
+          2719.617,
+          2781.324,
+          2770.4941,
+          2792.0888
+        ],
+        "absolute_minus_emit_END_ms": [
+          2768.8126,
+          2830.577,
+          2819.7611,
+          2841.1467
+        ],
+        "ack_margin_ms": [
+          2735.6072,
+          2798.0248,
+          2797.4749,
+          2813.27
+        ]
+      }
+    },
+    "actual_postflight": {
+      "sample_local": "2026-12-26 08:23:32 +08:00",
+      "boot_local": "2026-12-26 07:31:23 +08:00",
+      "uptime_minutes": 52.1,
+      "relevant_new_critical_error_events_since_boot_except_prior_shutdown_records": 0,
+      "exact_helper_process_count": 0,
+      "exact_output_matching_Python_worker_count": 0,
+      "GPU_temperature_C": 53.32,
+      "GPU_utilization_percent": 3,
+      "GPU_memory_used_MiB": 1262,
+      "GPU_memory_total_MiB": 32607,
+      "user_input_idle_ms": 2264250,
+      "limitations": "Point-in-time read-only health check; not proof of indefinite stability."
+    },
+    "prospective_scale_diagnostic": {
+      "historical_source_plan_sha256": "0f5d4507b8d94baee28969e84ae861655c161de7e63cb5beec380e6633a066b4",
+      "historical_runtime_plan_sha256": "583e3e076379e35e7e943ef41e069b53038893fd7bfd7cea2056749853a3e437",
+      "historical_runtime_final_sha256": "67192457eaadfd416c951d664e7185a5e055b88e35157ff25c9171bf12e98650",
+      "historical_observation": "f43 strict 10/6 run accepted first seven, generation8 ACK deadline, no helper FRAME/validation/disk/ACK for gen8. Unknown native phase.",
+      "target_generation": 8,
+      "target_seed": 83007,
+      "target_scene": "wgc-balanced-train-83007 (mail/unfocused)",
+      "lowest_exposure_option": "Freeze original first ten indices (seeds 83000–83009, preserves previous seven before gen8, two controls if successful); requires explicit new CPU-only exact-prefix selector, source pins and review; not implemented by reviewer.",
+      "existing_no_code_change_option": {
+        "plan_relpath": "research/duplex_wgc_p0_strict16_replay_plan.json",
+        "sha256": "ca347466e5c522ca7ce64c67e47001a5e0e19bf30b45a7d1efaa8560e996c2b8",
+        "all_16_source_pins_matched": true,
+        "all_historical_metadata_hashes_matched": true,
+        "offline_generated_selector_exactly_matches_historical_and_selected_specs": true,
+        "scene_count": 16,
+        "normal_stage_rows": 400,
+        "stage_row_cap": 1024,
+        "max_seconds": 14,
+        "parent_READY_seconds": 3,
+        "work_reserve_100ns": 500000,
+        "diagnostic_only": true,
+        "training_admissible": false,
+        "executed": false
+      },
+      "recommendation": "Choose one option only. First10 minimizes exposure for gen8 evidence; exact whole16 uses existing reviewed selector without code changes and preserves identical original workload, defensible if root prefers. Conditional one run only <=14s, fresh healthy system/idle and explicit separate root authorization, all pins reverified, no retry/recovery expansion, immediate stop on first failure/activity/anomaly. Completion means only non-reproduction of prior timeout under P0, not reliability; missing/late/truncated trace remains UNKNOWN. No training or claim of proven native call cause."
+    }
   }
 }

@@ -423,38 +423,39 @@ def audit_batch(batch,p):
 
 
 
-def audit_actual_run(batch,p,review_manifest,supervisor_receipt):
-    """Formal provenance gate separate from the purely synthetic fixture scorer."""
-    ex=batch.get("execution")
-    receipt=supervisor_receipt
-    need(type(ex) is dict and set(ex)=={"reviewed_commit","review_manifest_sha256","edge_sha256",
-                                        "owned_job_membership_verified"}
-         and review_manifest.get("schema")=="openskydive.c1-exact-review.v1"
-         and ex["owned_job_membership_verified"] is True
-         and ex["reviewed_commit"]==review_manifest.get("commit")
-         and ex["review_manifest_sha256"]==digest(review_manifest)
-         and ex["edge_sha256"]==review_manifest.get("edge_sha256"),"missing formal exact review/job membership")
-    need(receipt["status"]=="clean_exit" and type(receipt["child_exit_code"]) is int and receipt["child_exit_code"]==0
-         and receipt["forced_cleanup"] is False and receipt["owned_job_empty"] is True
-         and type(receipt["owned_processes_remaining"]) is int and receipt["owned_processes_remaining"]==0
-         and receipt["deadline_seconds"]==360 and receipt["cleanup_reserve_seconds"]==5,
-         "supervisor did not certify normal owned cleanup")
+def audit_actual_run(artifact_bytes,p,review_manifest,supervisor_receipt,*,checkpoint_bytes=None):
+    """Formal provenance requires the original raw gzip, not a decoded copy.
+
+    An exact artifact+receipt identifies the same run, never a second
+    independent run. Parent binding is local integrity evidence, not external
+    cryptographic attestation.
+    """
+    from .causal_headless_supervisor import verify_bound_artifact
+    try:
+        batch,binding=verify_bound_artifact(artifact_bytes,review_manifest,supervisor_receipt,
+                                            [i["run"] for i in plan(p)],checkpoint_bytes)
+    except Exception as exc:
+        raise Unknown(str(exc)) from exc
     result=audit_batch(batch,p)
-    result["formal_provenance"]={"reviewed_commit":ex["reviewed_commit"],"supervisor_clean_exit":True}
+    result["formal_provenance"]={"reviewed_commit":binding["reviewed_commit"],"supervisor_clean_exit":True,
+                                 "run_nonce":binding["run_nonce"],"artifact_sha256":binding["artifact_sha256"],
+                                 "batch_sha256":binding["batch_sha256"]}
     return result
 
 
 def main():
-    import argparse,gzip
+    import argparse
+    from .causal_headless_supervisor import bounded_read,MAX_GZIP,MAX_JSON,strict_json
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input",type=Path,required=True)
     parser.add_argument("--review-manifest",type=Path,required=True)
     parser.add_argument("--supervisor-receipt",type=Path,required=True)
+    parser.add_argument("--checkpoint",type=Path)
     args=parser.parse_args()
-    raw=args.input.read_bytes()
-    if args.input.suffix==".gz":raw=gzip.decompress(raw)
-    score=audit_actual_run(json.loads(raw),protocol(),json.loads(args.review_manifest.read_bytes()),
-                           json.loads(args.supervisor_receipt.read_bytes()))
+    raw=bounded_read(args.input,MAX_GZIP)
+    checkpoint=bounded_read(args.checkpoint,MAX_JSON) if args.checkpoint else None
+    score=audit_actual_run(raw,protocol(),strict_json(args.review_manifest.read_bytes()),
+                           strict_json(args.supervisor_receipt.read_bytes()),checkpoint_bytes=checkpoint)
     print(json.dumps(score,sort_keys=True,allow_nan=False))
 
 

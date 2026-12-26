@@ -390,30 +390,104 @@ def test_review_online_schema_and_real_recorded_vision_receipt(mutation):
     assert audit_trace(fixture(),ITEMS["stable-l0"],P)["status"]=="verified_correct"
 
 
+def review_fixture(commit="a"):
+    from openskydive.duplex import causal_headless_supervisor as sup
+    return {"schema":sup.REVIEW_SCHEMA,"commit":commit*40,"branch":"research/gpt62-05-causal-dispatch-headless-x",
+            "base_main":"b"*40,"files":{p:"c"*64 for p in sup.REVIEW_PATHS},"edge_sha256":"d"*64,"edge_size":10}
+
+
+def cleanup_fixture():
+    return {"status":"clean_exit","reason":"child_exit","child_exit_code":0,"forced_cleanup":False,
+            "owned_job_empty":True,"owned_processes_before_cleanup":0,"owned_processes_remaining":0,
+            "deadline_seconds":360,"cleanup_reserve_seconds":5}
+
+
+def raw_fixture(review,nonce,rows=None,mtime=0):
+    import gzip
+    from openskydive.duplex import causal_headless_supervisor as sup
+    rows=[fixture()] if rows is None else rows
+    batch={"schema":SCHEMA,"protocol_sha256":PROTOCOL_SHA,"rows":rows,
+           "execution":sup.expected_execution(review,nonce)}
+    raw=gzip.compress(json.dumps(batch,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode(),mtime=mtime)
+    checkpoint="".join(json.dumps(row,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)+chr(10)
+                       for row in rows).encode()
+    return batch,raw,checkpoint
+
+
 def test_supervisor_requires_exact_review_and_clean_exit_for_formal_provenance(monkeypatch,tmp_path):
     from openskydive.duplex import causal_headless_supervisor as sup
     from openskydive.duplex.causal_headless_evidence import audit_actual_run
-    manifest={"schema":sup.REVIEW_SCHEMA,"commit":"a"*40,"branch":"research/gpt62-05-causal-dispatch-headless-x",
-              "base_main":"b"*40,"files":{p:"c"*64 for p in sup.REVIEW_PATHS},"edge_sha256":"d"*64,"edge_size":10}
+    manifest=review_fixture()
     monkeypatch.setattr(sup,"review_descriptor",lambda *args:copy.deepcopy(manifest))
     path=tmp_path/"independent-review.json";path.write_text(json.dumps(manifest))
     assert sup.verify_manifest(path)==manifest
     changed=copy.deepcopy(manifest);changed["files"]["openskydive/duplex/causal_headless_board.html"]="e"*64
     path.write_text(json.dumps(changed))
     with pytest.raises(ValueError,match="mismatch"):sup.verify_manifest(path)
-    batch={"schema":SCHEMA,"protocol_sha256":PROTOCOL_SHA,"rows":[fixture()]}
-    receipt={"status":"clean_exit","child_exit_code":0,"forced_cleanup":False,"owned_job_empty":True,
-             "owned_processes_remaining":0,"deadline_seconds":360,"cleanup_reserve_seconds":5}
-    with pytest.raises(Unknown,match="formal"):audit_actual_run(batch,P,manifest,receipt)
-    batch["execution"]={"reviewed_commit":manifest["commit"],"review_manifest_sha256":digest(manifest),
-                        "edge_sha256":manifest["edge_sha256"],"owned_job_membership_verified":True}
-    score=audit_actual_run(batch,P,manifest,receipt)
+    nonce="1"*32;batch,raw,checkpoint=raw_fixture(manifest,nonce)
+    cleanup=cleanup_fixture();ids=list(ITEMS)
+    with pytest.raises(Unknown,match="binding"):audit_actual_run(raw,P,manifest,cleanup)
+    receipt=sup.bind_clean_exit(cleanup,raw,checkpoint,manifest,nonce,ids)
+    score=audit_actual_run(raw,P,manifest,receipt,checkpoint_bytes=checkpoint)
     assert score["planned"]==16 and score["received"]==1 and score["formal_provenance"]["supervisor_clean_exit"]
+    assert score["formal_provenance"]["run_nonce"]==nonce and score["formal_provenance"]["batch_sha256"]==digest(batch)
+    assert audit_actual_run(raw,P,manifest,receipt)==score
+    with pytest.raises(Unknown,match="raw gzip"):audit_actual_run(batch,P,manifest,receipt)
     receipt["forced_cleanup"]=True
-    with pytest.raises(Unknown,match="cleanup"):audit_actual_run(batch,P,manifest,receipt)
+    with pytest.raises(Unknown,match="cleanup"):audit_actual_run(raw,P,manifest,receipt)
     assert not sup.job_member("unowned")
     with pytest.raises(ValueError,match="deadline"):sup.supervise(lambda j:[],tmp_path,deadline_seconds=361)
 
+
+@pytest.mark.parametrize("change",["raw_recompression","other_batch","other_manifest","other_nonce",
+                                   "receipt_raw_only","receipt_missing_binding","checkpoint_changed"])
+def test_review_parent_receipt_cannot_replay_another_artifact_or_identity(change):
+    from openskydive.duplex import causal_headless_supervisor as sup
+    from openskydive.duplex.causal_headless_evidence import audit_actual_run
+    review=review_fixture();nonce="1"*32
+    batch,raw,checkpoint=raw_fixture(review,nonce)
+    receipt=sup.bind_clean_exit(cleanup_fixture(),raw,checkpoint,review,nonce,list(ITEMS))
+    assert audit_actual_run(raw,P,review,receipt)["status_counts"]["verified_correct"]==1
+    if change=="raw_recompression":
+        _,raw,_=raw_fixture(review,nonce,mtime=7)
+    elif change in ("other_batch","receipt_raw_only"):
+        t=fixture();t["actor"]["owned_workers_end"]=24.8
+        _,raw,_=raw_fixture(review,nonce,[repin(t)])
+        if change=="receipt_raw_only":
+            import hashlib
+            receipt["binding"]["artifact_sha256"]=hashlib.sha256(raw).hexdigest()
+            receipt["binding"]["artifact_bytes"]=len(raw)
+    elif change=="other_manifest":
+        review=review_fixture("e")
+        # Original 4693 independent red used this different review and a
+        # preissue_stop-only batch with the very same unbound clean receipt.
+        _,raw,_=raw_fixture(review,nonce,[fixture("preissue_stop")])
+    elif change=="other_nonce":
+        _,raw,_=raw_fixture(review,"2"*32)
+    elif change=="receipt_missing_binding":
+        del receipt["binding"]
+    else:
+        checkpoint+=b" "
+        with pytest.raises(Unknown):audit_actual_run(raw,P,review,receipt,checkpoint_bytes=checkpoint)
+        return
+    with pytest.raises(Unknown):audit_actual_run(raw,P,review,receipt)
+
+
+def test_review_parent_only_binds_exact_final_ordered_owned_checkpoint():
+    from openskydive.duplex import causal_headless_supervisor as sup
+    review=review_fixture();nonce="1"*32;_,raw,checkpoint=raw_fixture(review,nonce)
+    ids=list(ITEMS)
+    with pytest.raises(ValueError,match="nonce"):sup.bind_clean_exit(cleanup_fixture(),raw,checkpoint,review,"2"*32,ids)
+    with pytest.raises(ValueError,match="review/nonce"):sup.bind_clean_exit(cleanup_fixture(),raw,checkpoint,review_fixture("e"),nonce,ids)
+    with pytest.raises(ValueError,match="checkpoint"):
+        sup.bind_clean_exit(cleanup_fixture(),raw,checkpoint+checkpoint,review,nonce,ids)
+    with pytest.raises(ValueError,match="checkpoint"):
+        sup.bind_clean_exit(cleanup_fixture(),raw,None,review,nonce,ids)
+    _,other,other_rows=raw_fixture(review,nonce,[fixture("preissue_stop")])
+    with pytest.raises(ValueError,match="ordered planned prefix"):
+        sup.bind_clean_exit(cleanup_fixture(),other,other_rows,review,nonce,ids)
+    bad=cleanup_fixture();bad["owned_processes_remaining"]=1
+    with pytest.raises(ValueError,match="normal owned exit"):sup.bind_clean_exit(bad,raw,checkpoint,review,nonce,ids)
 
 def test_exact_git_blob_and_edge_identity_review(tmp_path):
     import subprocess

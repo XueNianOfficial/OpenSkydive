@@ -8,7 +8,9 @@ breakaway flags. Never enumerate/kill a browser by name or touch another job.
 
 import argparse
 import ctypes
+import gzip
 import hashlib
+import io
 import json
 import os
 import re
@@ -22,6 +24,10 @@ from ctypes import wintypes as W
 ROOT=Path(__file__).resolve().parents[2]
 PROTOCOL_SHA="d78294ed77816d4c7e5bc8103b0a312a8a0a2ab675404d8fdfdd09148eea6726"
 REVIEW_SCHEMA="openskydive.c1-exact-review.v1"
+BATCH_SCHEMA="openskydive.causal-headless-qualification-batch.v1"
+BINDING_SCHEMA="openskydive.c1-owned-artifact-binding.v1"
+MAX_GZIP=8*1024*1024
+MAX_JSON=64*1024*1024
 REVIEW_PATHS={
     "openskydive/duplex/causal_headless_board.html",
     "openskydive/duplex/causal_headless_controls.py",
@@ -55,6 +61,129 @@ def _sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def canonical_digest(obj):
+    return _sha(json.dumps(obj,sort_keys=True,separators=(",",":"),
+                           ensure_ascii=False,allow_nan=False).encode("utf-8"))
+
+
+def strict_json(data):
+    def object_pairs(pairs):
+        out={}
+        for key,value in pairs:
+            if key in out:raise ValueError("duplicate JSON field")
+            out[key]=value
+        return out
+    def bad(_):
+        raise ValueError("nonfinite JSON")
+    return json.loads(data,object_pairs_hook=object_pairs,parse_constant=bad)
+
+
+def hex_identity(value,length):
+    return type(value) is str and len(value)==length and all(c in "0123456789abcdef" for c in value)
+
+
+def validate_review_identity(reviewed):
+    if not (type(reviewed) is dict and set(reviewed)=={"schema","commit","branch","base_main","files","edge_sha256","edge_size"}
+            and reviewed["schema"]==REVIEW_SCHEMA and hex_identity(reviewed["commit"],40)
+            and hex_identity(reviewed["base_main"],40) and type(reviewed["branch"]) is str
+            and reviewed["branch"].startswith("research/gpt62-05-causal-dispatch-headless-")
+            and type(reviewed["files"]) is dict and set(reviewed["files"])==REVIEW_PATHS
+            and all(hex_identity(v,64) for v in reviewed["files"].values())
+            and hex_identity(reviewed["edge_sha256"],64)
+            and type(reviewed["edge_size"]) is int and reviewed["edge_size"]>0):
+        raise ValueError("invalid exact review identity")
+
+
+def expected_execution(reviewed,nonce):
+    validate_review_identity(reviewed)
+    if not hex_identity(nonce,32):raise ValueError("invalid parent run nonce")
+    return {"reviewed_commit":reviewed["commit"],"review_manifest_sha256":canonical_digest(reviewed),
+            "edge_sha256":reviewed["edge_sha256"],"owned_job_membership_verified":True,"run_nonce":nonce}
+
+
+def decode_final_artifact(raw):
+    if type(raw) is not bytes or not 0<len(raw)<=MAX_GZIP or raw[:2]!=bytes((31,139)):
+        raise ValueError("formal replay requires bounded raw gzip artifact")
+    with gzip.GzipFile(fileobj=io.BytesIO(raw),mode="rb") as gz:
+        payload=gz.read(MAX_JSON+1)
+    if len(payload)>MAX_JSON:raise ValueError("oversize qualification artifact")
+    return strict_json(payload)
+
+
+def artifact_binding(raw,reviewed,nonce,planned_runs,checkpoint=None):
+    """Exact final child bytes and canonical batch; checkpoint admitted by parent."""
+    batch=decode_final_artifact(raw)
+    if not (type(batch) is dict and set(batch)=={"schema","protocol_sha256","rows","execution"}
+            and batch["schema"]==BATCH_SCHEMA and batch["protocol_sha256"]==PROTOCOL_SHA
+            and batch["execution"]==expected_execution(reviewed,nonce)
+            and batch["execution"].get("owned_job_membership_verified") is True
+            and type(batch["rows"]) is list and 0<len(batch["rows"])<=len(planned_runs)):
+        raise ValueError("artifact does not match parent review/nonce")
+    rows=batch["rows"]
+    if not all(type(row) is dict and row.get("protocol_sha256")==PROTOCOL_SHA for row in rows):
+        raise ValueError("invalid final row identity")
+    if [row.get("run") for row in rows]!=list(planned_runs[:len(rows)]):
+        raise ValueError("final owned run must be an ordered planned prefix")
+    binding={"schema":BINDING_SCHEMA,"run_nonce":nonce,"protocol_sha256":PROTOCOL_SHA,
+             "reviewed_commit":reviewed["commit"],"review_manifest_sha256":canonical_digest(reviewed),
+             "edge_sha256":reviewed["edge_sha256"],"artifact_sha256":_sha(raw),
+             "artifact_bytes":len(raw),"batch_sha256":canonical_digest(batch),"rows":len(rows)}
+    if checkpoint is not None:
+        if type(checkpoint) is not bytes or not 0<len(checkpoint)<=MAX_JSON:
+            raise ValueError("missing/bounded append-only checkpoint")
+        lines=checkpoint.splitlines()
+        if len(lines)!=len(rows) or canonical_digest([strict_json(line) for line in lines])!=canonical_digest(rows):
+            raise ValueError("final artifact differs from append-only owned checkpoint rows")
+        binding.update(checkpoint_sha256=_sha(checkpoint),checkpoint_bytes=len(checkpoint))
+    return batch,binding
+
+
+def normal_owned_cleanup(receipt):
+    return (type(receipt) is dict and receipt.get("status")=="clean_exit" and receipt.get("reason")=="child_exit"
+            and type(receipt.get("child_exit_code")) is int and receipt["child_exit_code"]==0
+            and receipt.get("forced_cleanup") is False and receipt.get("owned_job_empty") is True
+            and type(receipt.get("owned_processes_before_cleanup")) is int and receipt["owned_processes_before_cleanup"]==0
+            and type(receipt.get("owned_processes_remaining")) is int and receipt["owned_processes_remaining"]==0
+            and receipt.get("deadline_seconds")==360 and receipt.get("cleanup_reserve_seconds")==5)
+
+
+def bind_clean_exit(receipt,raw,checkpoint,reviewed,nonce,planned_runs):
+    if not normal_owned_cleanup(receipt) or "binding" in receipt:
+        raise ValueError("parent did not certify normal owned exit")
+    if type(checkpoint) is not bytes:
+        raise ValueError("missing append-only owned checkpoint")
+    _,binding=artifact_binding(raw,reviewed,nonce,planned_runs,checkpoint)
+    return {**receipt,"binding":binding}
+
+
+def verify_bound_artifact(raw,reviewed,receipt,planned_runs,checkpoint=None):
+    if not normal_owned_cleanup(receipt):raise ValueError("supervisor did not certify normal owned cleanup")
+    binding=receipt.get("binding")
+    if not (type(binding) is dict and set(binding)=={"schema","run_nonce","protocol_sha256","reviewed_commit",
+            "review_manifest_sha256","edge_sha256","artifact_sha256","artifact_bytes","batch_sha256","rows",
+            "checkpoint_sha256","checkpoint_bytes"} and hex_identity(binding["checkpoint_sha256"],64)
+            and type(binding["checkpoint_bytes"]) is int and 0<binding["checkpoint_bytes"]<=MAX_JSON):
+        raise ValueError("missing parent-owned artifact binding")
+    batch,expected=artifact_binding(raw,reviewed,binding["run_nonce"],planned_runs,checkpoint)
+    if any(binding.get(k)!=v for k,v in expected.items()) or type(binding["artifact_bytes"]) is not int or type(binding["rows"]) is not int:
+        raise ValueError("parent receipt does not bind these exact artifact bytes/batch")
+    return batch,binding
+
+
+def frozen_runs():
+    path=ROOT/"research/duplex_causal_headless_protocol_v1.json"
+    raw=path.read_text(encoding="utf8").encode()
+    if _sha(raw)!=PROTOCOL_SHA:raise ValueError("frozen protocol changed")
+    p=strict_json(raw)
+    return [f"{phase['phase']}-l{layout}" for phase in p["phases"] for layout in sorted(p["layouts"])]
+
+
+def bounded_read(path,limit):
+    with path.open("rb") as f:data=f.read(limit+1)
+    if len(data)>limit:raise ValueError("oversize owned artifact")
+    return data
+
+
 def review_descriptor(repo,base_main,*,edge=None):
     repo=Path(repo).resolve()
     if Path(_git(repo,"rev-parse","--show-toplevel").decode().strip()).resolve()!=repo:
@@ -85,9 +214,8 @@ def review_descriptor(repo,base_main,*,edge=None):
 def verify_manifest(path,repo=ROOT):
     # The manifest is supplied by the reviewing parent, never generated and
     # silently approved by the execution entrypoint.
-    manifest=json.loads(Path(path).read_bytes())
-    if type(manifest) is not dict or manifest.get("schema")!=REVIEW_SCHEMA:
-        raise ValueError("missing independent exact review manifest")
+    manifest=strict_json(Path(path).read_bytes())
+    validate_review_identity(manifest)
     actual=review_descriptor(repo,manifest["base_main"])
     if manifest!=actual:raise ValueError("reviewed code/HTML/commit/Edge identity mismatch")
     return actual
@@ -251,7 +379,7 @@ def main():
     if args.describe_base_main:parser.error("description and actual launch are mutually exclusive")
     if args.review_manifest is None or args.output is None:parser.error("independent review manifest and new output required")
     if os.environ.get("CUDA_VISIBLE_DEVICES")!="-1":raise ValueError("CUDA disabled before supervisor")
-    verify_manifest(args.review_manifest)
+    reviewed=verify_manifest(args.review_manifest)
     output=args.output.resolve();manifest=args.review_manifest.resolve()
     if output.is_relative_to(ROOT) or manifest.is_relative_to(ROOT):
         raise ValueError("review manifest and output must remain outside clean Git tree")
@@ -259,14 +387,25 @@ def main():
     receipt=output.with_name(output.name+".supervisor.json")
     partial=output.with_name(output.name+".partial.jsonl")
     if any(x.exists() for x in (output,receipt,partial)):raise FileExistsError("preserve previous attempt")
+    # Fresh independent nonce ties this particular parent-owned Job run,
+    # not merely a reviewed source tree, to the child's final artifact.
+    nonce=uuid.uuid4().hex
     def command(job):
         return [sys.executable,"-B","-m","openskydive.duplex.causal_headless_controls",
                 "--run-isolated-headless","--reviewed-protocol-sha",PROTOCOL_SHA,
-                "--review-manifest",str(manifest),"--owned-job-name",job,"--output",str(output)]
+                "--review-manifest",str(manifest),"--owned-job-name",job,"--run-nonce",nonce,"--output",str(output)]
     result=supervise(command,ROOT)
-    if result["status"]=="clean_exit" and not output.is_file():
-        result.update(status="failed_closed",reason="missing final child artifact")
-    with receipt.open("x",encoding="utf8") as f:json.dump(result,f,sort_keys=True)
+    if result["status"]=="clean_exit":
+        try:
+            # Read only after the exact child exited and its Job was empty.
+            result=bind_clean_exit(result,bounded_read(output,MAX_GZIP),bounded_read(partial,MAX_JSON),
+                                   reviewed,nonce,frozen_runs())
+        except Exception:
+            result.update(status="failed_closed",reason="final_artifact_binding_failed")
+    with receipt.open("x",encoding="utf8") as f:
+        json.dump(result,f,sort_keys=True)
+        f.flush()
+        os.fsync(f.fileno())
     print(json.dumps(result,sort_keys=True))
     if result["status"]!="clean_exit":raise SystemExit(1)
 

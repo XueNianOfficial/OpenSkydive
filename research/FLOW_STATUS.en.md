@@ -59,6 +59,8 @@ The independent forecast used grey 128 because the protocol left the precise gre
 
 The record covers 9,216 trajectories and 18,432 returns including hidden controls. The design stores commands, source clocks, RGB digests per scenario, hit lists per digest and delivery plans by transport. Each proposal stream hashes ordered arrival time, target, coordinates, supporting source and its start. Uncompressed SHA-256 is `2fd79d968398105dc83dabffd7103fb2bcf059e50a951012c3f8c09c8a2975b9`. Verification regenerates the entire record byte for byte.
 
+**Follow-up correction.** The first pre-dispatch diagnostic checked a simulator replay flag. Removing all such flags changed none of 14,560 audited intervals, but a forged flag could hide a constructed conflict. Rechecks now deduplicate by observable source and channel, treating inconsistent repeats as a conflict. Full regeneration gives the same bytes. In a separate sensitivity check, changing grey 100 to grey 160 made the green-only slow channel yield 16 wrong dispatches instead of zero in each stratum's 64 ordinary masked windows.
+
 ```sh
 python -B -m openskydive.flow.source_status --verify research/flow/source_status.json.gz
 python -B -S -m openskydive.flow.source_status_review

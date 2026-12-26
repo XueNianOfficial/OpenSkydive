@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>OpenSkydive · 语言解码逐步复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#192a42;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1220px;margin:auto;padding:30px 4vw}header,.row,.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:18px}small,.hint{color:#4a6178;font-size:13px}
+select,button{border:1px solid #b5c1d0;background:white;color:inherit;font:inherit;border-radius:6px;max-width:100%;padding:5px 10px}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:auto}button:hover:enabled,button:focus-visible{color:#03459d;border-color:#2265ad}
+.controls{margin:22px 0 12px}.controls label{display:flex;align-items:center;gap:7px}#prompt{flex:1;min-width:200px}
+section,details{background:white;padding:18px 22px;margin:14px 0;border:1px solid #d9dfe8;border-radius:10px;overflow:auto}
+.row{justify-content:space-between}.tag{color:#076457;font-weight:600}.tag.diff,.diff{color:#9f441a}
+input{flex:1;min-width:120px;accent-color:#215d99}
+.track{height:26px;position:relative;background:repeating-linear-gradient(90deg,#f0f4f9,#f0f4f9 calc(10% - 1px),#dae1eb calc(10% - 1px),#dae1eb 10%);margin:10px 0}
+.bar{position:absolute;height:100%;border-right:1px solid white;background:#6b92bc;overflow:hidden;color:white;min-width:1px;padding:0;border-radius:0;border-width:0 1px 0 0}
+.bar.chosen{background:#073e7e;outline:2px solid #073e7e;z-index:3}.bar.first{background:#008575}.bar.last{background:#586379}.bar.differ{background:#b64e1d}
+.steps{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline;margin:6px 0}.steps button{font:13px/1.4 Consolas,monospace;padding:3px 7px}
+.selected{outline:2px solid #2c669e}.stats,output,code{font-variant-numeric:tabular-nums}code{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.7 Consolas,monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}#slices{margin-top:16px}footer{padding:10px 0;color:#4a6178}
+@media(max-width:650px){main{padding:20px 3vw}section{padding:14px}.row{gap:6px}#prompt{flex-basis:100%}}
+</style>
+<main>
+<header><h1>语言解码逐步复核</h1><strong id="run"></strong></header>
+<p class="hint">冻结 Qwen3.5-4B · 纯语言实验 · 无页面操作。时间为毫秒。</p>
+<div class="controls">
+<label>筛选 <select id="mode"><option value="all">全部输入</option><option value="diff">Token 不同</option><option value="plan">计划不同</option><option value="cancel">取消与恢复</option></select></label>
+<select aria-label="选择输入" id="prompt"></select>
+</div>
+<section>
+<h2 id="request"></h2><p id="match"></p>
+<div class="row" id="slices"><button id="prev">上一步</button><input type="range" min="0" id="scrub" aria-label="解码步"><button id="next">下一步</button><output id="step"></output></div>
+<p class="hint" id="scale"></p>
+</section>
+<div id="arms"></div>
+<details><summary>输入模板、原始输出、时间戳与整卡样本</summary><pre id="raw"></pre></details>
+<details><summary>预热和全量统计</summary><pre id="summary"></pre></details>
+<footer>条形位置为主机侧提交起点至本步文本就绪（末步至传输结束）。设备耗时单列，CUDA 事件可能包含提交空隙。· 代表空格。</footer>
+</main>
+<script>
+"use strict";
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),put=(id,s)=>$(id).textContent=s;
+const create=(tag,cls,text)=>{const node=document.createElement(tag);node.className=cls;if(text!=null)node.textContent=text;return node};
+const labels={native:"原始 Qwen",static:"静态缓存",step:"单步图",graph:"双图",aligned:"等长无填充",header:"系统前缀复用"};
+const byCase=new Map;for(const r of data.rows){if(!byCase.has(r.case))byCase.set(r.case,[]);byCase.get(r.case).push(r)}
+const arms=Object.keys(data.arms),cases=[...byCase.keys()].sort((a,b)=>a-b);
+const differs=(key,id)=>arms.some(arm=>data.arms[arm][key].includes(id));
+let group=[],idx=0,size=0,limit=1;
+put("run",`${data.name} · ${cases.length} 条输入 · ${data.rows.length} 次解码`);
+put("summary",JSON.stringify({startup:data.startup,arms:data.arms},null,2));
+function filter(){
+ const el=$("prompt"), mode=$("mode").value;el.replaceChildren();
+ if(mode==="cancel")data.interrupts.forEach((r,i)=>el.add(new Option(`${i+1} · ${r.cancel_at==null?"恢复解码":`取消于 ${r.cancel_at} 步`} · ${r.text}`,i)));
+ else cases.forEach(id=>{const diff=differs("different_ids",id);if(mode==="diff"&&!diff||mode==="plan"&&!differs("different_plans",id))return;
+ el.add(new Option(`${diff?"! ":""}${String(id).padStart(3,"0")} · ${byCase.get(id)[0].text}`,id))});
+ load()
+}
+function load(){
+ const id=Number($("prompt").value), interrupted=$("mode").value==="cancel";
+ group=interrupted?[data.interrupts[id]]:[...byCase.get(id)].sort((a,b)=>arms.indexOf(a.mode)-arms.indexOf(b.mode));
+ const ref=group[0],different=group.some(r=>r.ids.join()!==ref.ids.join());
+ size=Math.max(...group.map(r=>r.ids.length));limit=Math.max(1,...group.map(r=>r.wall_ms));
+ put("request",ref.text);put("match",interrupted?(ref.cancel_at==null?"取消后恢复":`停止点 ${ref.cancel_at} · 实际输出 ${ref.tokens} token`):
+  `${ref.input_tokens} 个输入 token · ${different?"生成 ID 不同":"生成 ID 一致"} · ${group.every(r=>r.parsed===ref.parsed)?"解析计划相同":"解析计划不同"}`);
+ $("match").className=different?"diff":"tag";$("scrub").max=Math.max(0,size-1);$("scrub").disabled=!size;
+ put("scale",`共用时间轴 0 至 ${limit.toFixed(2)} ms · 绿色为预填充，橙色为与原始 ID 不同的步骤。`);
+ put("raw",JSON.stringify(group,null,2));show(different?Array.from({length:size},(_,i)=>i).find(i=>group.some(r=>r.ids[i]!==ref.ids[i])):0)
+}
+function show(i){
+ idx=Math.max(0,Math.min(i,size-1));$("scrub").value=idx;put("step",`${size?idx+1:0} / ${size}`);
+ $("prev").disabled=idx===0;$("next").disabled=idx>=size-1;
+ $("arms").replaceChildren();
+ for(const r of group){
+  const card=create("section",""),head=create("div","row"),bars=create("div","track"),steps=create("div","steps");
+  const parsed=r.cancel_at!=null?"已取消":r.parsed==null?"无效":r.parsed||"停止";
+  head.append(create("h2","",labels[r.mode]),create("span","stats",`${r.wall_ms.toFixed(2)} ms · ${r.tokens} token · ${parsed}`));
+  r.ids.forEach((id,j)=>{
+   const u=r.cuda[j],end=r.prefixes[j]?.[0]??r.wall_ms,changed=group[0].ids[j]!==id;
+   const bar=create("button",`bar ${j===0?"first":j===r.tokens?"last":""} ${changed?"differ":""} ${j===idx?"chosen":""}`,null);
+   bar.style.left=`${100*u.start/limit}%`;bar.style.width=`${100*(end-u.start)/limit}%`;
+   const b=create("button",`${j===idx?"selected":""} ${changed?"diff":""}`,j===r.tokens?`EOS ${id}`:String(id));
+   b.title=bar.title=`第 ${j+1} 步 · ID ${id} · CUDA ${u.cuda_ms.toFixed(3)} ms`;
+   bar.setAttribute("aria-label",bar.title);b.onclick=bar.onclick=()=>show(j);bars.append(bar);steps.append(b)
+  });
+  const ev=r.cuda[idx], out=idx<r.tokens?r.prefixes[idx][1]:r.raw;
+  card.append(head,bars,steps,create("code","",out.replaceAll(" ","·")||"无输出"),
+   create("p","hint",ev?`主机提交 ${ev.start.toFixed(3)} 至 ${ev.submitted.toFixed(3)} · CUDA ${ev.cuda_ms.toFixed(3)} · ${idx===r.tokens?"传输结束":`文本就绪 ${r.prefixes[idx][0].toFixed(3)}`}`:size?"该组已结束":"未执行前向计算"));
+  $("arms").append(card)
+ }
+}
+$("prompt").onchange=load;$("mode").onchange=filter;$("scrub").oninput=()=>show(+$("scrub").value);
+$("prev").onclick=()=>show(idx-1);$("next").onclick=()=>show(idx+1);
+for(const [n,k] of [[1,"different_ids"],[2,"different_plans"]])$("mode").options[n].disabled=!cases.some(id=>differs(k,id));
+if(!$("mode").options[1].disabled)$("mode").value="diff";filter()
+</script>
+</html>

@@ -1,0 +1,83 @@
+{
+  "arms": {
+    "native": {
+      "first_parseable_ms": {
+        "n": 5,
+        "p50_p95": [
+          114.125,
+          118.266
+        ],
+        "under_30_ms": 0
+      },
+      "same_ids_as_graph": 5,
+      "first_token_minus_graph_ms": [
+        51.372,
+        54.005
+      ],
+      "wall_minus_graph_ms": [
+        172.499,
+        501.1
+      ]
+    },
+    "static": {
+      "first_parseable_ms": {
+        "n": 5,
+        "p50_p95": [
+          108.57,
+          122.489
+        ],
+        "under_30_ms": 0
+      },
+      "same_ids_as_graph": 5,
+      "first_token_minus_graph_ms": [
+        38.873,
+        51.303
+      ],
+      "wall_minus_graph_ms": [
+        162.886,
+        472.992
+      ]
+    },
+    "step": {
+      "first_parseable_ms": {
+        "n": 5,
+        "p50_p95": [
+          75.168,
+          94.553
+        ],
+        "under_30_ms": 0
+      },
+      "same_ids_as_graph": 5,
+      "first_token_minus_graph_ms": [
+        41.962,
+        60.467
+      ],
+      "wall_minus_graph_ms": [
+        42.216,
+        60.159
+      ]
+    },
+    "graph": {
+      "first_parseable_ms": {
+        "n": 5,
+        "p50_p95": [
+          33.687,
+          35.07
+        ],
+        "under_30_ms": 0
+      },
+      "same_ids_as_graph": 5,
+      "first_token_minus_graph_ms": [
+        0.0,
+        0.0
+      ],
+      "wall_minus_graph_ms": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "shape_count": 0,
+  "extra_capture_setup_ms": 0,
+  "board_min_free_mib": 19230.0
+}

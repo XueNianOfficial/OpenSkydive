@@ -1,0 +1,83 @@
+{
+  "arms": {
+    "native": {
+      "first_parseable_ms": {
+        "n": 82,
+        "p50_p95": [
+          228.961,
+          320.46
+        ],
+        "under_30_ms": 0
+      },
+      "same_ids_as_graph": 79,
+      "first_token_minus_graph_ms": [
+        116.412,
+        129.072
+      ],
+      "wall_minus_graph_ms": [
+        506.014,
+        1241.471
+      ]
+    },
+    "graph": {
+      "first_parseable_ms": {
+        "n": 82,
+        "p50_p95": [
+          34.224,
+          45.259
+        ],
+        "under_30_ms": 0
+      },
+      "same_ids_as_graph": 82,
+      "first_token_minus_graph_ms": [
+        0.0,
+        0.0
+      ],
+      "wall_minus_graph_ms": [
+        0.0,
+        0.0
+      ]
+    },
+    "aligned": {
+      "first_parseable_ms": {
+        "n": 82,
+        "p50_p95": [
+          34.04,
+          45.135
+        ],
+        "under_30_ms": 0
+      },
+      "same_ids_as_graph": 80,
+      "first_token_minus_graph_ms": [
+        -0.471,
+        1.137
+      ],
+      "wall_minus_graph_ms": [
+        -0.395,
+        4.861
+      ]
+    },
+    "header": {
+      "first_parseable_ms": {
+        "n": 82,
+        "p50_p95": [
+          25.316,
+          36.165
+        ],
+        "under_30_ms": 69
+      },
+      "same_ids_as_graph": 79,
+      "first_token_minus_graph_ms": [
+        -8.972,
+        -7.425
+      ],
+      "wall_minus_graph_ms": [
+        -8.78,
+        -6.53
+      ]
+    }
+  },
+  "shape_count": 38,
+  "extra_capture_setup_ms": 9481.916,
+  "board_min_free_mib": 16364.0
+}

@@ -1,0 +1,92 @@
+{
+  "eager_stream": {
+    "trials": 4,
+    "first_open_ms": {
+      "n": 4,
+      "p50_p95": [
+        146.72,
+        241.37
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 2,
+      "p50_p95": [
+        234.157,
+        242.926
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 2,
+    "open_during_own_decode": 2,
+    "only_non_open_before_end": []
+  },
+  "eager_buffer": {
+    "trials": 4,
+    "first_open_ms": {
+      "n": 4,
+      "p50_p95": [
+        237.075,
+        294.547
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 2,
+      "p50_p95": [
+        262.685,
+        282.339
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 0,
+    "open_during_own_decode": 0,
+    "only_non_open_before_end": []
+  },
+  "graph_stream": {
+    "trials": 4,
+    "first_open_ms": {
+      "n": 4,
+      "p50_p95": [
+        57.608,
+        101.957
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 2,
+      "p50_p95": [
+        78.393,
+        81.33
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 2,
+    "open_during_own_decode": 1,
+    "only_non_open_before_end": [
+      "r01-c014-graph_stream"
+    ]
+  },
+  "graph_buffer": {
+    "trials": 4,
+    "first_open_ms": {
+      "n": 4,
+      "p50_p95": [
+        77.945,
+        104.095
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 2,
+      "p50_p95": [
+        87.737,
+        100.374
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 0,
+    "open_during_own_decode": 0,
+    "only_non_open_before_end": []
+  }
+}

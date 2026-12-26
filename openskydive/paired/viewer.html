@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>OpenSkydive · 调度回放</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172c43;--muted:#5c7186;--paper:#fff;--edge:#d6dfe7;--blue:#174ebe;--green:#00695d;--orange:#a84115}
+body{margin:0;color:var(--ink);background:#f0f4f7;font:14px/1.58 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1520px;margin:auto;padding:22px clamp(12px,3vw,46px) 32px}
+header,.flex,.controls,.tools,.values,.caption{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.flex,.values,.caption{justify-content:space-between}
+header{margin-bottom:18px}h1{font-size:22px;letter-spacing:-.3px;margin:0}h2{font-size:15px;margin:0}
+small,.label,summary{color:var(--muted);font-size:13px}
+.brand{color:var(--blue);font-size:13px;letter-spacing:1.5px;font-weight:750}
+section,aside,article{background:var(--paper);border:1px solid var(--edge);border-radius:15px;padding:16px;min-width:0}
+article{margin-bottom:14px}.layout{display:grid;grid-template-columns:minmax(0,2.12fr) minmax(300px,1fr);gap:14px}
+.tools{gap:7px;margin-bottom:14px}label{display:flex;align-items:center;gap:6px;color:var(--muted);min-width:0}
+select,button{font:inherit;color:var(--ink);border:1px solid #bccbd8;background:#fff;padding:7px 11px;border-radius:8px;max-width:100%;cursor:pointer}
+button:hover,select:hover{background:#f3f7ff}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e99d20;outline-offset:3px}
+#trial{flex:1;min-width:min(100%,270px)}#play{background:var(--blue);color:#fff;border-color:var(--blue);min-width:66px}
+#status{border-radius:20px;padding:4px 11px;background:#dff5ed;color:var(--green);font-weight:700}
+#status.warn{background:#fff0dc;color:var(--orange)}#status.bad{background:#ffe0e1;color:#9e2730}
+#prompt{font-size:17px;font-weight:650;flex:1;min-width:210px}#revision{color:var(--orange);margin:4px 0}
+#screen{background:#e9eff5;position:relative;aspect-ratio:5/3;overflow:hidden;border-radius:9px}img{display:block;width:100%;height:100%;object-fit:contain}
+#mark{position:absolute;transform:translate(-50%,-50%);border:3px solid #f34524;border-radius:100%;width:4.2%;aspect-ratio:1;box-shadow:0 0 0 3px #ffffffcb}
+#empty{position:absolute;inset:40% 10% auto;text-align:center;font-size:17px;color:var(--muted)}
+.controls{margin-top:12px;gap:7px}.controls input{accent-color:var(--blue);flex:1;min-width:75px}
+.caption{margin:12px 0 0;font-size:13px;color:var(--muted)}#clock{font:13px Consolas,monospace}
+#event{background:#eef4ff;border-left:3px solid var(--blue);padding:10px 12px;border-radius:6px;margin:10px 0;font-weight:650}
+#plan{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 14px;color:var(--blue);font-family:Consolas,"Microsoft YaHei",monospace}
+.values{border-bottom:1px solid #e7ecf1;padding:5px 0;gap:4px}.values span{color:var(--muted)}
+#log{overflow:auto;max-height:222px;margin:12px 0 0}
+.step{display:flex;width:100%;justify-content:space-between;border:0;margin:2px 0;text-align:left;font-size:13px}
+.step.active{background:#e5efff;color:var(--blue);font-weight:bold}.step.warn{color:var(--orange)}.step small{white-space:nowrap}
+summary{cursor:pointer;padding:10px 0;color:var(--blue)}
+pre{margin:0;padding:12px;background:#14283e;color:#d3eee8;font:12px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;border-radius:8px}
+#lanes{margin:9px 0}.lane{display:grid;grid-template-columns:80px minmax(20px,1fr);gap:5px;align-items:center;color:var(--muted);font-size:12px;margin:5px 0}
+.track{position:relative;background:#edf2f6;height:19px;border-radius:4px;overflow:hidden}
+.band,.pin{position:absolute;top:3px;bottom:3px;min-width:1px;border-radius:2px}.pin{top:0;bottom:0;background:#e14426;width:2px;z-index:1}
+footer{font-size:12px;color:var(--muted);padding-top:15px}#counts{font-weight:600}
+@media(max-width:890px){.layout{grid-template-columns:1fr}main{padding-top:12px}section,aside,article{padding:12px}.controls button{padding:6px 8px}#trial{flex-basis:100%}.brand{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand">OPENSKYDIVE &nbsp; / &nbsp; RELAY + DUPLEX</div>
+<h1 id="title">视觉调度回放</h1></div><div><div id="counts"></div><small id="scope"></small></div></header>
+<div class="tools">
+<label>筛选<select id="filter"><option value="all">全部</option><option value="failed">失败或漏检</option><option value="recovered">纠正后完成</option><option value="revised">改口或停止</option></select></label>
+<select id="trial" aria-label="回放轨迹"></select>
+<label>配对条件<select id="arm"></select></label>
+<label>帧序列<select id="granularity"><option value="steps">关键事件</option><option value="all">全部采集帧</option></select></label>
+</div>
+<article><div class="flex"><div id="prompt"></div><div id="status"></div></div>
+<div id="revision"></div><small id="context"></small></article>
+<div class="layout">
+<section>
+<div id="screen"><img id="image" alt="自有 Edge 页面原始图像"><i id="mark" hidden></i><div id="empty" hidden>此窗口内没有符合条件的截图</div></div>
+<div class="controls"><button id="prev">上一帧</button><button id="play">播放</button><button id="next">下一帧</button><input id="scrub" type="range" min="0" aria-label="画面进度"><span id="position"></span></div>
+<div class="caption"><span id="frame"></span><span id="clock"></span></div>
+<div id="lanes"></div>
+<small>主机时间线，红线标出当前位置。播放按帧推进，设备事件耗时见原始记录。</small>
+</section>
+<aside>
+<div class="flex"><h2>动作与证据</h2><small id="order"></small></div>
+<div id="event"></div><div class="label">Qwen 原始输出</div><div id="plan"></div>
+<small id="binding"></small>
+<div id="metrics"></div>
+<div id="log" aria-label="事件列表"></div>
+<details><summary>查看本帧的预测、回执与耗时</summary><pre id="raw"></pre></details>
+<details><summary>查看完整解码轨迹与 GPU 样本</summary><pre id="decode"></pre></details>
+</aside>
+</div>
+<footer>仅自有隔离浏览器 · 真模型推理 · 所有时间单位为毫秒。图标变动实验不派发输入。整卡样本列：时间、利用率、已用与空闲显存（MiB）、温度、功率。</footer>
+</main>
+<script>
+"use strict";
+const {id,suite,rows}=/*TRIALS*/;
+const pulse=suite==="passive-pulse", $=id=>document.getElementById(id), txt=(id,text)=>$(id).textContent=text;
+const fmt=x=>x==null?"—":x.toFixed(2)+" ms";
+const names=[..."ABCDEFGHIJKL"].reduce((m,k,i)=>(m[k]=["搜索","主页","收藏","邮件","日历","相机","播放","下载","云盘","锁定","喜欢","回收站"][i],m),{});
+const labels={serial:"串行",parallel:"并行",paced:"常规限频",priority:"优先视觉",open:"打开",page:"翻页",save:"保存",
+prefix:"中文流式",buffered:"中文整段",symbolic:"V3 符号",complete:"V3 完整",
+eager_stream:"原始流式",eager_buffer:"原始整段",graph_stream:"图回放流式",graph_buffer:"图回放整段",
+ready:"校验通过",invalid:"拒绝",abstain:"弃答",cancelled:"已取消",stop:"停止",
+accept:"通过",retry:"重试",wait:"等待",normal:"常规编码",cache:"复用",watchdog:"超时刷新",target_roi:"目标区域",
+no_capture:"无合格截图",not_encoded:"合格帧未编码",late:"预测迟到",wrong_prediction:"定位错误",
+wrong:"转到错误窗口",delay:"延迟",silent:"静默忽略",refuse:"拒绝",corrupt:"截断末字",">":"翻页"};
+let r,events,shots,reads,device,idx,timer,span;
+const choose=(el,t,v)=>el.add(new Option(t,v));
+const failed=x=>pulse?x.windows.some(w=>w.miss):!x.success;
+const group=x=>pulse?`${x.seed}-${x.duration_ms}-${Math.floor((parseInt(x.run.slice(1),10)-1)/2)}`:`${x.round}-${x.case}`;
+const desc=x=>pulse?`${x.duration_ms} ms · 布局 ${x.seed}`:`第 ${x.round} 轮 · 任务 ${x.case} · ${x.requests[0].text.slice(0,18)}`;
+const arrows=s=>[...s].map(k=>names[k]||k).join(" → ")||"无";
+txt("title",pulse?"图标变化与漏检":suite==="protocol"?"计划发布与操作验证":"任务与操作验证");
+txt("counts",`${id} · ${rows.length} 条轨迹 · ${pulse?rows.flatMap(x=>x.windows).length+" 次变化":rows.filter(x=>x.success).length+" 条完成"}`);
+txt("scope",pulse?"真实解码期间的被动观察":"冻结 Qwen3.5-4B 与 GPU Reader");
+if(pulse)$("filter").options.length=2;
+for(const [i,ok] of [true,rows.some(failed),rows.some(x=>x.success&&!x.strict),rows.some(x=>x.revision)].entries())
+  if(!ok&&$("filter").options[i])$("filter").options[i].disabled=true;
+function stop(){clearInterval(timer);timer=null;txt("play","播放")}
+function filter(prefer){
+  stop();const el=$("trial"),f=$("filter").value;el.replaceChildren();
+  rows.forEach((x,i)=>{
+    if(f==="failed"&&!failed(x)||f==="recovered"&&(!x.success||x.strict)||f==="revised"&&!x.revision)return;
+    choose(el,`${failed(x)?"! ":""}${desc(x)} · ${labels[x.mode]||x.mode}`,i);
+  });
+  if(!el.options.length){$("filter").value="all";filter(prefer);return}
+  if([...el.options].some(o=>o.value===String(prefer)))el.value=prefer;
+  load();
+}
+function lane(label,bands,color){
+  const a=document.createElement("div"),b=document.createElement("div");a.className="lane";a.textContent=label;b.className="track";
+  for(const [x,y,c] of bands){const i=document.createElement("i");i.className="band";i.style.left=100*x/span+"%";i.style.width=100*(y-x)/span+"%";i.style.background=c||color;i.title=fmt(x)+" — "+fmt(y);b.append(i)}
+  const pin=document.createElement("i");pin.className="pin";b.append(pin);a.append(b);$("lanes").append(a);
+}
+function load(){
+  stop();r=rows[+$("trial").value];shots=new Map(r.captures.map(c=>[c.seq,c]));reads=new Map(r.readings.map(o=>[o.seq,o]));
+  device=new Map(r.readings.filter(o=>o.reason!=="cache").map((o,i)=>[o.seq,r.timings.reader[i]]));
+  $("arm").replaceChildren();
+  rows.forEach((x,i)=>{if(group(x)===group(r))choose($("arm"),labels[x.mode]||x.mode,i)});$("arm").value=$("trial").value;
+  txt("prompt",pulse?r.command:r.requests[0].text);
+  txt("revision",r.revision?`↳ ${r.requests[1]?fmt(r.requests[1].start):"未触发"}　${r.revision}`:"");
+  txt("order",r.run);
+  const count=r.windows?.filter(w=>w.matched!=null).length;
+  txt("status",pulse?`严格检出 ${count}/${r.windows.length}`:!r.success?"未完成":r.strict?"严格完成":"纠正后完成");
+  $("status").className=failed(r)?"bad":!pulse&&!r.strict?"warn":"";
+  txt("context",pulse?`名义 ${r.duration_ms} ms · ${r.timer==="wall"?"工作线程":"事件循环"}计时 · 布局 ${r.seed} · 目标区域 ${r.producer.target_roi} 次 · 超时刷新 ${r.producer.watchdog} 次`:
+    `布局 ${r.seed}　预期 ${arrows(r.task.visits)}　实际 ${arrows(r.opened)}　${r.faults.map(x=>x.map(k=>labels[k]||k).join("：")).join(" / ")}　${r.requests.map(q=>q.error).filter(Boolean).join(" / ")}`);
+  events=[];
+  if($("granularity").value==="all"){
+    for(const f of r.captures)events.push({seq:f.seq,at:f.end,label:`帧 ${f.seq} · ${labels[reads.get(f.seq)?.reason]||"未编码"}`})
+  }else if(pulse){
+    r.windows.forEach((w,i)=>{
+      const e=r.review[i],seq=w.matched??e.visible??w.encoded[0]??w.captured[0]??null;
+      const o=reads.get(seq),cell=o?.cells?.[0];
+      events.push({seq,at:w.matched?o.end:w.until,label:`变化 ${i+1} · ${w.miss?labels[w.miss]:"正确定位"}${e.crossing_only?"（仅跨界可见）":""}`,
+        warn:!!w.miss,point:cell!=null?[32*(cell%30)+16,32*Math.floor(cell/30)+16]:null,window:w,review:e})
+    })
+  }else{
+    r.actions.forEach((a,i)=>{
+      const prefix=`${i+1} · ${labels[a.kind]} ${names[a.goal]}`;
+      events.push({seq:a.seq,at:a.issue,label:prefix+(a.interrupted?" · 中断":""),action:a,point:a.kind==="save"?null:a.input});
+      if(a.draft_seq!=null)events.push({seq:a.draft_seq,at:a.draft_at,label:`${i+1} · 提交前草稿`,action:a});
+      a.checks.forEach(c=>events.push({seq:c.seq,at:c.at,label:`${prefix} · ${labels[c.verdict]}`,warn:c.verdict==="retry",action:a,check:c}))
+    });
+    events.push({rgb:r.final_rgb,at:r.e2e_ms,label:"结束后回看 · 不参与判分",final:true});
+  }
+  if(!events.length)events.push({at:0,label:"未采集到画面"});
+  $("log").replaceChildren();events.forEach((e,i)=>{
+    const b=document.createElement("button");b.className="step"+(e.warn?" warn":"");b.textContent=e.label;
+    const stamp=document.createElement("small");stamp.textContent=fmt(e.at);b.append(stamp);b.onclick=()=>{stop();show(i)};$("log").append(b)
+  });
+  span=Math.max(1,r.observed_ms||r.e2e_ms,...events.map(e=>e.at));
+  $("lanes").replaceChildren();
+  lane("语言解码",r.decoding.map(o=>[o.start,o.end]),"#3568ce");
+  lane("截图",r.captures.map(f=>[f.start,f.end]),"#9db2c9");
+  lane("视觉编码",r.readings.filter(o=>o.reason!=="cache").map(o=>[o.start,o.end,o.reason==="target_roi"?"#d78115":null]),"#008475");
+  if(pulse)lane("变化窗口",r.windows.map(w=>[w.ack,w.until,w.miss?"#d46b4a":"#008475"]));
+  else{
+    lane("动作派发",r.actions.map(a=>[a.issue,a.sent]),"#8464c8");
+    lane("回执验证",[...r.effects,...r.receipts].map(e=>[e.start,e.end]),"#ad5312");
+    if(r.requests.length>1)lane("请求版本",r.requests.map((q,i)=>[q.start,r.requests[i+1]?.start??q.end,i===0?"#6c8198":"#cc4f38"]));
+  }
+  txt("decode",JSON.stringify({requests:r.requests,bindings:r.bindings,decoding:r.decoding,ids:r.timings.ids,qwen:r.timings.qwen,board:r.timings.board},null,2));
+  $("scrub").max=events.length-1;show(0)
+}
+function show(n){
+  idx=Math.min(events.length-1,Math.max(0,n));const e=events[idx],f=shots.get(e.seq),o=reads.get(e.seq),source=reads.get(o?.source);
+  const src=e.rgb||f?.rgb;
+  $("empty").hidden=!!src;$("image").hidden=!src;$("image").style.visibility=src?"visible":"hidden";
+  if(src)$("image").src="images/"+src+".png";
+  $("mark").hidden=!e.point;if(e.point){$("mark").style.left=e.point[0]/9.6+"%";$("mark").style.top=e.point[1]/5.76+"%"}
+  txt("frame",e.final?"结束后独立截图":!f?"无截图":`帧 ${e.seq} · ${labels[o?.reason]||"未编码"} · 编码来源 ${o?.source??"—"} · 代次 ${o?.generation??"—"}`);
+  txt("clock",`${fmt(e.at)} / ${fmt(r.observed_ms||r.e2e_ms)}`);
+  txt("position",`${idx+1} / ${events.length}`);$("prev").disabled=!idx;$("next").disabled=idx===events.length-1;
+  $("scrub").value=idx;txt("event",e.label);
+  txt("plan",r.decoding.map(d=>`v${d.version}　${d.raw||d.prefixes.at(-1)?.[1]||"无输出"}${d.cancelled?"（中断）":""}`).join("\n")||"未开始解码");
+  txt("binding",(r.bindings||[]).map(b=>`v${b.version} · ${labels[b.status]||b.status} · ${fmt(b.at)}`).join("　"));
+  const fields=pulse?[["实际窗口",fmt(e.review?.duration)],["仅跨界截图可见",e.review?.crossing_only?"是":"否"]]:
+    [["首动作",fmt(r.first_action_ms)],["端到端",fmt(r.e2e_ms)]];
+  if(suite==="protocol"||suite.startsWith("speed-")){
+    const v=e.action?.version||r.requests.at(-1).version,q=r.decoding.find(x=>x.version===v);
+    fields.push([`v${v} 首次发布`,fmt(q?.published[0]?.[0])],[`v${v} 解码结束`,fmt(q?.end)]);
+    if(e.action&&q)fields.push(["解码完成前已派发",e.action.issue<q.end?"是":"否"]);
+  }
+  if(r.revision)fields.push([r.revision_to_new_action_ms!=null?"改口至新动作":"改口至结束",fmt(r.revision_to_new_action_ms??r.revision_to_end_ms)]);
+  if(f)fields.push(["采集",fmt(f.end-f.start)]);
+  if(e.window)fields.push(["严格窗口",`${fmt(e.window.ack)} 至 ${fmt(e.window.until)}`],["当时解码中",e.window.busy?"是":"否"]);
+  if(source)fields.push(["编码源至预测",fmt(source.end-source.source_start)],["Reader CUDA",fmt(device.get(o.source)?.cuda_ms)]);
+  if(e.action&&source)fields.push(["动作时编码源帧龄",fmt(e.action.issue-reads.get(e.action.seq).source_start)]);
+  if(e.action)fields.push(["动作派发",fmt(e.action.sent-e.action.issue)]);
+  if(e.check?.mismatch!=null)fields.push(["内容差异概率",(100*e.check.mismatch).toFixed(3)+"%"]);
+  fields.push(["Reader 调用 / 采集帧",`${r.timings.reader.length} / ${r.captures.length}`]);
+  $("metrics").replaceChildren();for(const [key,value] of fields){const d=document.createElement("div");d.className="values";const k=document.createElement("span"),v=document.createElement("b");k.textContent=key;v.textContent=value;d.append(k,v);$("metrics").append(d)}
+  $("log").querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",i===idx));
+  const box=$("log"),active=box.children[idx],top=active.getBoundingClientRect().top-box.getBoundingClientRect().top;
+  if(top<0||top+active.offsetHeight>box.clientHeight)box.scrollTop+=top-12;
+  document.querySelectorAll(".pin").forEach(pin=>pin.style.left=Math.min(99.8,100*e.at/span)+"%");
+  txt("raw",JSON.stringify({event:e,capture:f,observation:o,encoded:source!==o?source:undefined,reader:device.get(o?.source),reads:r.reads.filter(x=>x.seq===e.seq),blocked:r.rejects.filter(x=>x.seq===e.seq),effects:r.effects.filter(x=>x.start>=o?.end&&x.end<=e.check?.at+.001),receipts:r.receipts.filter(x=>x.start>=o?.end&&x.end<=e.check?.at+.001),received:r.received},null,2));
+  if(idx===events.length-1)stop()
+}
+$("trial").onchange=$("granularity").onchange=load;
+$("filter").onchange=()=>filter();
+$("arm").onchange=()=>{$("filter").value="all";filter($("arm").value)};
+$("prev").onclick=()=>{stop();show(idx-1)};$("next").onclick=()=>{stop();show(idx+1)};
+$("scrub").oninput=()=>{stop();show(+$("scrub").value)};
+$("play").onclick=()=>{if(timer)return stop();if(idx===events.length-1)show(0);txt("play","暂停");timer=setInterval(()=>show(idx+1),$("granularity").value==="all"?160:700)};
+document.addEventListener("keydown",e=>{if(/SELECT|INPUT/.test(e.target.tagName))return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){stop();show(idx+(e.key==="ArrowRight"?1:-1));e.preventDefault()}});
+filter(rows.findIndex(x=>pulse?x.mode==="priority":!x.success||x.case===22&&x.mode==="priority"));
+</script>
+</body></html>

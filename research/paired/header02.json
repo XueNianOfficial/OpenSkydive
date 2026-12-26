@@ -1,0 +1,139 @@
+{
+  "archive_sha256": "aeff6373fcab17d3d1bd30738abecace84fb7290a9a2e4aac664886b477443a1",
+  "arms": {
+    "native": {
+      "n": 82,
+      "different_ids": [],
+      "different_raw": [],
+      "different_plans": [],
+      "invalid": 0,
+      "first_token_ms": [
+        139.621,
+        151.723
+      ],
+      "first_token_under_30_ms": 0,
+      "prefill_cuda": [
+        138.839,
+        151.09
+      ],
+      "step_cuda": [
+        85.667,
+        94.132
+      ],
+      "step_n": 501,
+      "step_under_30_ms": 0,
+      "wall_ms": [
+        566.37,
+        1411.241
+      ],
+      "whole_under_30_ms": 0,
+      "median_speedup_same_ids": 1.0,
+      "peak_alloc_mib": 8961.466
+    },
+    "graph": {
+      "n": 82,
+      "different_ids": [
+        59,
+        1,
+        75
+      ],
+      "different_raw": [
+        59,
+        1,
+        75
+      ],
+      "different_plans": [],
+      "invalid": 0,
+      "first_token_ms": [
+        23.756,
+        24.817
+      ],
+      "first_token_under_30_ms": 82,
+      "prefill_cuda": [
+        22.991,
+        23.903
+      ],
+      "step_cuda": [
+        10.288,
+        10.783
+      ],
+      "step_n": 506,
+      "step_under_30_ms": 506,
+      "wall_ms": [
+        76.513,
+        177.794
+      ],
+      "whole_under_30_ms": 0,
+      "median_speedup_same_ids": 7.521,
+      "peak_alloc_mib": 8844.513
+    },
+    "aligned": {
+      "n": 82,
+      "different_ids": [
+        1
+      ],
+      "different_raw": [
+        1
+      ],
+      "different_plans": [],
+      "invalid": 0,
+      "first_token_ms": [
+        23.398,
+        24.447
+      ],
+      "first_token_under_30_ms": 82,
+      "prefill_cuda": [
+        22.609,
+        23.848
+      ],
+      "step_cuda": [
+        10.277,
+        10.856
+      ],
+      "step_n": 502,
+      "step_under_30_ms": 502,
+      "wall_ms": [
+        75.486,
+        178.618
+      ],
+      "whole_under_30_ms": 0,
+      "median_speedup_same_ids": 7.58,
+      "peak_alloc_mib": 8844.513
+    },
+    "header": {
+      "n": 82,
+      "different_ids": [
+        47,
+        1
+      ],
+      "different_raw": [
+        47,
+        1
+      ],
+      "different_plans": [],
+      "invalid": 0,
+      "first_token_ms": [
+        14.652,
+        15.624
+      ],
+      "first_token_under_30_ms": 82,
+      "prefill_cuda": [
+        13.928,
+        14.936
+      ],
+      "step_cuda": [
+        10.249,
+        10.7
+      ],
+      "step_n": 500,
+      "step_under_30_ms": 500,
+      "wall_ms": [
+        66.884,
+        166.4
+      ],
+      "whole_under_30_ms": 15,
+      "median_speedup_same_ids": 8.549,
+      "peak_alloc_mib": 8844.513
+    }
+  }
+}

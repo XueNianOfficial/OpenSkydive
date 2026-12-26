@@ -1,0 +1,396 @@
+{
+  "arms": {
+    "eager_stream": {
+      "counts": {
+        "cancelled_decodes": 40,
+        "discarded_non_eos": 39,
+        "discarded_eos": 1,
+        "replaced_or_stopped": 40,
+        "with_earlier_input": 32,
+        "early_timer": 8,
+        "expired_issues": 0
+      },
+      "early_prior_input": [],
+      "ms": {
+        "submit_to_publication": {
+          "n": 136,
+          "p50_p95": [
+            149.337,
+            219.632
+          ],
+          "under_30_ms": 0
+        },
+        "publication_to_issue": {
+          "n": 136,
+          "p50_p95": [
+            0.232,
+            0.846
+          ],
+          "under_30_ms": 136
+        },
+        "submit_to_issue": {
+          "n": 136,
+          "p50_p95": [
+            149.542,
+            219.874
+          ],
+          "under_30_ms": 0
+        },
+        "direct_first_open": {
+          "n": 48,
+          "p50_p95": [
+            145.421,
+            213.577
+          ],
+          "under_30_ms": 0
+        },
+        "first_open_accepted": {
+          "n": 104,
+          "p50_p95": [
+            300.065,
+            478.608
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_decode_end": {
+          "n": 40,
+          "p50_p95": [
+            52.002,
+            81.036
+          ],
+          "under_30_ms": 17
+        },
+        "cancel_to_replacement_decode": {
+          "n": 32,
+          "p50_p95": [
+            57.293,
+            81.839
+          ],
+          "under_30_ms": 12
+        },
+        "cancel_to_old_writer_end": {
+          "n": 40,
+          "p50_p95": [
+            52.131,
+            81.236
+          ],
+          "under_30_ms": 17
+        }
+      }
+    },
+    "eager_buffer": {
+      "counts": {
+        "replaced_or_stopped": 40,
+        "with_earlier_input": 32,
+        "early_timer": 8,
+        "expired_issues": 0,
+        "cancelled_decodes": 8,
+        "discarded_non_eos": 8,
+        "discarded_eos": 0
+      },
+      "early_prior_input": [],
+      "ms": {
+        "submit_to_publication": {
+          "n": 136,
+          "p50_p95": [
+            276.679,
+            452.727
+          ],
+          "under_30_ms": 0
+        },
+        "publication_to_issue": {
+          "n": 136,
+          "p50_p95": [
+            0.215,
+            0.465
+          ],
+          "under_30_ms": 136
+        },
+        "submit_to_issue": {
+          "n": 136,
+          "p50_p95": [
+            276.87,
+            453.009
+          ],
+          "under_30_ms": 0
+        },
+        "direct_first_open": {
+          "n": 48,
+          "p50_p95": [
+            306.162,
+            486.766
+          ],
+          "under_30_ms": 0
+        },
+        "first_open_accepted": {
+          "n": 104,
+          "p50_p95": [
+            413.212,
+            748.707
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_decode_end": {
+          "n": 8,
+          "p50_p95": [
+            56.919,
+            111.878
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_replacement_decode": {
+          "n": 32,
+          "p50_p95": [
+            0.236,
+            75.35
+          ],
+          "under_30_ms": 24
+        },
+        "cancel_to_old_writer_end": {
+          "n": 40,
+          "p50_p95": [
+            19.668,
+            69.136
+          ],
+          "under_30_ms": 30
+        }
+      }
+    },
+    "graph_stream": {
+      "counts": {
+        "cancelled_decodes": 29,
+        "discarded_non_eos": 24,
+        "discarded_eos": 5,
+        "replaced_or_stopped": 40,
+        "with_earlier_input": 32,
+        "early_timer": 8,
+        "expired_issues": 0
+      },
+      "early_prior_input": [],
+      "ms": {
+        "submit_to_publication": {
+          "n": 136,
+          "p50_p95": [
+            36.229,
+            47.013
+          ],
+          "under_30_ms": 0
+        },
+        "publication_to_issue": {
+          "n": 136,
+          "p50_p95": [
+            0.3,
+            9.189
+          ],
+          "under_30_ms": 135
+        },
+        "submit_to_issue": {
+          "n": 136,
+          "p50_p95": [
+            36.746,
+            51.097
+          ],
+          "under_30_ms": 0
+        },
+        "direct_first_open": {
+          "n": 48,
+          "p50_p95": [
+            36.455,
+            47.463
+          ],
+          "under_30_ms": 0
+        },
+        "first_open_accepted": {
+          "n": 104,
+          "p50_p95": [
+            155.97,
+            283.644
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_decode_end": {
+          "n": 29,
+          "p50_p95": [
+            7.821,
+            10.259
+          ],
+          "under_30_ms": 29
+        },
+        "cancel_to_replacement_decode": {
+          "n": 32,
+          "p50_p95": [
+            6.081,
+            10.698
+          ],
+          "under_30_ms": 32
+        },
+        "cancel_to_old_writer_end": {
+          "n": 40,
+          "p50_p95": [
+            16.818,
+            21.465
+          ],
+          "under_30_ms": 40
+        }
+      }
+    },
+    "graph_buffer": {
+      "counts": {
+        "replaced_or_stopped": 40,
+        "with_earlier_input": 32,
+        "early_timer": 8,
+        "expired_issues": 0,
+        "cancelled_decodes": 8,
+        "discarded_non_eos": 8,
+        "discarded_eos": 0
+      },
+      "early_prior_input": [],
+      "ms": {
+        "submit_to_publication": {
+          "n": 136,
+          "p50_p95": [
+            65.93,
+            101.571
+          ],
+          "under_30_ms": 0
+        },
+        "publication_to_issue": {
+          "n": 136,
+          "p50_p95": [
+            0.255,
+            13.828
+          ],
+          "under_30_ms": 136
+        },
+        "submit_to_issue": {
+          "n": 136,
+          "p50_p95": [
+            66.133,
+            101.856
+          ],
+          "under_30_ms": 0
+        },
+        "direct_first_open": {
+          "n": 48,
+          "p50_p95": [
+            68.488,
+            101.55
+          ],
+          "under_30_ms": 0
+        },
+        "first_open_accepted": {
+          "n": 104,
+          "p50_p95": [
+            183.159,
+            328.458
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_decode_end": {
+          "n": 8,
+          "p50_p95": [
+            5.429,
+            6.354
+          ],
+          "under_30_ms": 8
+        },
+        "cancel_to_replacement_decode": {
+          "n": 32,
+          "p50_p95": [
+            0.293,
+            6.351
+          ],
+          "under_30_ms": 32
+        },
+        "cancel_to_old_writer_end": {
+          "n": 40,
+          "p50_p95": [
+            16.579,
+            22.845
+          ],
+          "under_30_ms": 40
+        }
+      }
+    }
+  },
+  "paired": {
+    "graph_stream_vs_eager_stream": {
+      "counts": {
+        "completed": 104,
+        "same_ids": 100,
+        "same_raw": 100,
+        "same_valid_plan": 104,
+        "cancelled_either": 40
+      },
+      "different_ids_or_invalid_plans": [
+        [
+          "r01-c001-eager_stream",
+          "r01-c001-graph_stream",
+          1,
+          "DC",
+          "DC"
+        ],
+        [
+          "r02-c001-eager_stream",
+          "r02-c001-graph_stream",
+          1,
+          "DC",
+          "DC"
+        ],
+        [
+          "r03-c001-eager_stream",
+          "r03-c001-graph_stream",
+          1,
+          "DC",
+          "DC"
+        ],
+        [
+          "r04-c001-eager_stream",
+          "r04-c001-graph_stream",
+          1,
+          "DC",
+          "DC"
+        ]
+      ]
+    },
+    "graph_buffer_vs_eager_buffer": {
+      "counts": {
+        "completed": 136,
+        "same_ids": 132,
+        "same_raw": 132,
+        "same_valid_plan": 136,
+        "cancelled_either": 8
+      },
+      "different_ids_or_invalid_plans": [
+        [
+          "r01-c001-eager_buffer",
+          "r01-c001-graph_buffer",
+          1,
+          "DC",
+          "DC"
+        ],
+        [
+          "r02-c001-eager_buffer",
+          "r02-c001-graph_buffer",
+          1,
+          "DC",
+          "DC"
+        ],
+        [
+          "r03-c001-eager_buffer",
+          "r03-c001-graph_buffer",
+          1,
+          "DC",
+          "DC"
+        ],
+        [
+          "r04-c001-eager_buffer",
+          "r04-c001-graph_buffer",
+          1,
+          "DC",
+          "DC"
+        ]
+      ]
+    }
+  }
+}

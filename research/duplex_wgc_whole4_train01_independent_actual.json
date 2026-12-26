@@ -1,0 +1,644 @@
+{
+  "artifact": "artifacts/duplex/native_singlewindow_wgc_p2_whole_run_shards_v1/wgc-whole4-candidate-v1/wgc-whole4-candidate-v1-train-01",
+  "auditor_commit": "f18857a",
+  "manifest_sha256": "830b71699cddebf9c2239319f0fb20ef6dc0d3fe5d8bb20bf695d4488cb6ddcb",
+  "stage_trace_sha256": "27af26474a8fa56630c1307ce10d4bfed58e9f475500f830912c948347438eb9",
+  "stage_manifest_sha256": "d7513cb376ccd8df7c18f0dc0f7daf1846871e13854df2c328f0b9acec90dcdb",
+  "pulse_trace_sha256": "fdc1749bb1e3b76d1b23197ac9d518abdf5b7bdf5c1c83a12fa04640cdc2f829",
+  "supervisor_log_sha256": "24ea685fe7393408a27ad3390e0846e609d3110eece18575fee59d7a92ec7707",
+  "supervisor_clean_result": {
+    "domain": "native_singlewindow_wgc_p2_whole_run_passive_v1",
+    "complete": true,
+    "accepted_count": 4,
+    "train_frames": 4,
+    "val_frames": 0,
+    "abort_reason": "",
+    "training_admissible": false,
+    "worker_still_live_at_shutdown": false
+  },
+  "supervisor_log_exists": true,
+  "actual_stage_durable_count": 111,
+  "actual_frame_files": 4,
+  "actual_ACK_journals": 4,
+  "worker_still_live_at_shutdown": false,
+  "diagnostic_failed": false,
+  "actual_capture_complete": true,
+  "candidate_audit": {
+    "schema": "duplex_wgc_p2_acquisition_independent_audit_v1",
+    "domain": "native_singlewindow_wgc_p2_whole_run_passive_v1",
+    "artifact": "wgc-whole4-candidate-v1-train-01",
+    "candidate_run_valid": true,
+    "verified_rows": [
+      {
+        "shard_id": "wgc-whole4-candidate-v1-train-01",
+        "run_id": "wgc-whole4-candidate-v1-train-01-run",
+        "session_id": "953b94b01c8348819fb2c883af13d9b3",
+        "owner_process": [
+          11200,
+          134427209344204740
+        ],
+        "fold": "train",
+        "generation": 1,
+        "spec": {
+          "scene_id": "wgc-whole4-candidate-v1-train-s660100",
+          "split": "train",
+          "seed": 660100,
+          "layout_family": "left_narrow",
+          "font_family": "Segoe UI",
+          "app": "none",
+          "state": "ready",
+          "page": 0,
+          "theme": 1,
+          "slider_value": 47,
+          "toggles": [
+            false,
+            true,
+            false
+          ]
+        },
+        "visible_targets": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip"
+        ],
+        "valid_boxes": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip"
+        ],
+        "rgb_sha256": "d2bb3de1e9ec1c44da2078bc5daa92467cdaab8f42b0c7f9aace7f403f860010",
+        "file_sha256": "d75229c066c71f166ec1a916849dcd6870d147599c8bf1947ce4c23b28a97b3a",
+        "ack_journal_sha256": "2ef9c701ddd43bf60e6ba6810fb01e438d8172a41c2ed4571b70497c63d5b2a4",
+        "scene_digest": "8df6bfa171baa5d1e71e9ffe97df84fdca993c598ca7e3815e0ffc9fe86fa514",
+        "frame_ref": "frames/generation-00001.npz",
+        "ack_journal_ref": "ack_journal/generation-00001.json"
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-train-01",
+        "run_id": "wgc-whole4-candidate-v1-train-01-run",
+        "session_id": "953b94b01c8348819fb2c883af13d9b3",
+        "owner_process": [
+          11200,
+          134427209344204740
+        ],
+        "fold": "train",
+        "generation": 2,
+        "spec": {
+          "scene_id": "wgc-whole4-candidate-v1-train-s660101",
+          "split": "train",
+          "seed": 660101,
+          "layout_family": "left_narrow",
+          "font_family": "Tahoma",
+          "app": "notepad",
+          "state": "ready",
+          "page": 1,
+          "theme": 1,
+          "slider_value": 47,
+          "toggles": [
+            false,
+            true,
+            false
+          ]
+        },
+        "visible_targets": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip",
+          "notepad_editor"
+        ],
+        "valid_boxes": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip",
+          "notepad_editor"
+        ],
+        "rgb_sha256": "507c6a6a28c71221b55fac4d6e50991087e58f16322d14250aad73fdcf3e36a3",
+        "file_sha256": "2caa1ff7b930c3e705544d27478e54e3ae6ab77ff740a190857d10735a65a219",
+        "ack_journal_sha256": "3a65c7fe2884b1a4796082eab0d3e18b2b99de520861aa6136846db7ebaef56d",
+        "scene_digest": "478a24f584fad428922be8ddd1c6fa593feab882274b7b2080f163f1d962a5b0",
+        "frame_ref": "frames/generation-00002.npz",
+        "ack_journal_ref": "ack_journal/generation-00002.json"
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-train-01",
+        "run_id": "wgc-whole4-candidate-v1-train-01-run",
+        "session_id": "953b94b01c8348819fb2c883af13d9b3",
+        "owner_process": [
+          11200,
+          134427209344204740
+        ],
+        "fold": "train",
+        "generation": 3,
+        "spec": {
+          "scene_id": "wgc-whole4-candidate-v1-train-s660102",
+          "split": "train",
+          "seed": 660102,
+          "layout_family": "left_wide",
+          "font_family": "Segoe UI",
+          "app": "notes",
+          "state": "saved",
+          "page": 0,
+          "theme": 2,
+          "slider_value": 47,
+          "toggles": [
+            false,
+            true,
+            false
+          ]
+        },
+        "visible_targets": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip",
+          "notes_input",
+          "notes_save",
+          "notes_clear"
+        ],
+        "valid_boxes": [
+          "app_notepad",
+          "app_notes",
+          "app_calc",
+          "app_settings",
+          "page_flip",
+          "notes_input",
+          "notes_save",
+          "notes_clear"
+        ],
+        "rgb_sha256": "87cf68b120affa9d70c354ac58f94a5289f1e80b6307657b7c800ac7de70163d",
+        "file_sha256": "bb8907c13d79b83c6189bfdd9aa089418ac63662ee468e3250442f1aec69930e",
+        "ack_journal_sha256": "bc6f1a56e3c7d218d9e83a079eb83ca84ba26fc3550997bbcd7d0da566c9689c",
+        "scene_digest": "58b873cdbf68e89c2ca046f7a73eab05ca5e3e2ea614b0b93dcff0ca2da710c6",
+        "frame_ref": "frames/generation-00003.npz",
+        "ack_journal_ref": "ack_journal/generation-00003.json"
+      },
+      {
+        "shard_id": "wgc-whole4-candidate-v1-train-01",
+        "run_id": "wgc-whole4-candidate-v1-train-01-run",
+        "session_id": "953b94b01c8348819fb2c883af13d9b3",
+        "owner_process": [
+          11200,
+          134427209344204740
+        ],
+        "fold": "train",
+        "generation": 4,
+        "spec": {
+          "scene_id": "wgc-whole4-candidate-v1-train-s660103",
+          "split": "train",
+          "seed": 660103,
+          "layout_family": "left_wide",
+          "font_family": "Tahoma",
+          "app": "calc",
+          "state": "ready",
+          "page": 1,
+          "theme": 0,
+          "slider_value": 15,
+          "toggles": [
+            false,
+            true,
+            false
+          ]
+        },
+        "visible_targets": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip",
+          "calc_0",
+          "calc_1",
+          "calc_2",
+          "calc_3",
+          "calc_4",
+          "calc_5",
+          "calc_6",
+          "calc_7",
+          "calc_8",
+          "calc_9",
+          "calc_plus",
+          "calc_minus",
+          "calc_mul",
+          "calc_eq",
+          "calc_clear",
+          "slider_start",
+          "slider_end",
+          "slider_knob"
+        ],
+        "valid_boxes": [
+          "app_files",
+          "app_calendar",
+          "app_mail",
+          "app_terminal",
+          "page_flip",
+          "calc_0",
+          "calc_1",
+          "calc_2",
+          "calc_3",
+          "calc_4",
+          "calc_5",
+          "calc_6",
+          "calc_7",
+          "calc_8",
+          "calc_9",
+          "calc_plus",
+          "calc_minus",
+          "calc_mul",
+          "calc_eq",
+          "calc_clear",
+          "slider_start",
+          "slider_end",
+          "slider_knob"
+        ],
+        "rgb_sha256": "06b79a866b4dbc5e9a50d8635089b5e9b0b247f54bf4d033f777783669a03b87",
+        "file_sha256": "7a2399d22ab56b24b4ff8ad7c4a95dda9b447b07e8b53bb3e61a48f7f65c959b",
+        "ack_journal_sha256": "b7dc86f0c44d11dee15bdba7818f0ade94fdf765b81590b5bf10896a8e430ee5",
+        "scene_digest": "472b800230251d194e7ad258c3fa74ab1ca25962c94c28c22480e5ca0128e664",
+        "frame_ref": "frames/generation-00004.npz",
+        "ack_journal_ref": "ack_journal/generation-00004.json"
+      }
+    ],
+    "training_admitted": false,
+    "training_eligible_records": 0,
+    "causal_transition_pairs": 0,
+    "receipt_pairs": 0,
+    "scope": "Offline per-run candidate provenance only; aggregate admission separate.",
+    "declared_accepted_records": 4,
+    "verified_acknowledged_records": 4,
+    "unique_RGB_records": 4,
+    "orphan_frames": 0,
+    "orphan_journals": 0,
+    "faults": {},
+    "shard_assignment": {
+      "schema": "duplex_wgc_p2_whole_run_fold_assignment_v2",
+      "registry_id": "wgc-whole4-candidate-v1",
+      "registry_sha256": "f0b66211ec85ae88c4d1b4cdbe5c2d22ed84505ee5ae8e888a6c69795777ed59",
+      "shard_id": "wgc-whole4-candidate-v1-train-01",
+      "run_id": "wgc-whole4-candidate-v1-train-01-run",
+      "whole_run_fold": "train",
+      "purpose": "passive_localization_candidate_noncausal",
+      "diagnostic_only": false,
+      "helper_sha256": "75093dea61bd0bb98ec5b0a2471de065e7d8eebec42eb3c97a51585145982029",
+      "source_bundle_sha256": "d47949ef859e0ef6fd5755bccf756e8fe15c489d91427dd6b6049009715e03e7",
+      "planned_scenes_sha256": "801d3ffa6a7b87b7c27d6679f4dddab17436145d9affb8960053e4906cd3cc90"
+    },
+    "source_pins_verified": 24,
+    "reviewed_draft_raw_sha256": "7a5e0f341010125a4ba32423f4810d7e87314b1c52fb469ccde84d40bbb1e0a3",
+    "reviewed_draft_template_sha256": "d61a0af76c09b47b9ba8f3d0f492b7eb79cf4670da1b1eb94a211524004b7bf5",
+    "helper_binary_hash_reverified": true,
+    "external_capture_plan_sha256": "1e2cd68d840f29e23ef1049176a94ed686271fe0d6456e4af3b108e0d96269ed",
+    "manifest_complete": true,
+    "manifest_sha256": "830b71699cddebf9c2239319f0fb20ef6dc0d3fe5d8bb20bf695d4488cb6ddcb",
+    "telemetry": {
+      "stage_trace_verified": true,
+      "stage_record_count": 111,
+      "stage_durable_count": 111,
+      "all_four_terminal_EMITs": true,
+      "stage_summary": {
+        "trace_stream_drained": true,
+        "trace_all_expected_generations_terminal": true,
+        "expected_generation_count": 4,
+        "terminal_generation_count": 4,
+        "source_plan_sha256": "1e2cd68d840f29e23ef1049176a94ed686271fe0d6456e4af3b108e0d96269ed",
+        "parent_stage_manifest_binding_verified": true
+      },
+      "pulse_trace_verified": true,
+      "pulse_request_count": 1,
+      "pulse_statistics": {
+        "request_count": 1,
+        "requested_generations": [
+          2
+        ],
+        "request_count_per_generation": {
+          "2": 1
+        },
+        "native_future_discard_generations": [
+          2
+        ],
+        "triggered_generations_without_request": [],
+        "request_only_scope": "Request timestamp precedes paint API; no unstamped paint completion/presentation claim.",
+        "failed_generation_READY_digest_scope": "Recomputed frozen SceneSpec + recorded immutable oracle digest, not proof of uncaptured pixels."
+      },
+      "pulse_observations": [
+        {
+          "pulse_id": 0,
+          "immutable_marker_verified": true,
+          "nonpulse_header_pixel_count": 22784,
+          "nonpulse_header_pixels_over24": 0,
+          "nonpulse_header_pixels_nonexact": 0,
+          "declared_pulse_mask_pixels": 256,
+          "pulse_mask_outside_crop": true,
+          "requested_qpc_100ns": null,
+          "trigger_sequence": null,
+          "frame_qpc_100ns": 58519943519,
+          "post_discard_pulse_correlated": false,
+          "generation": 1,
+          "scope": "Captured baseline 0; no positive pulse recovery evidence."
+        },
+        {
+          "pulse_id": 1,
+          "immutable_marker_verified": true,
+          "nonpulse_header_pixel_count": 22784,
+          "nonpulse_header_pixels_over24": 0,
+          "nonpulse_header_pixels_nonexact": 0,
+          "declared_pulse_mask_pixels": 256,
+          "pulse_mask_outside_crop": true,
+          "requested_qpc_100ns": 58523593221,
+          "trigger_sequence": 47,
+          "frame_qpc_100ns": 58523821608,
+          "post_discard_pulse_correlated": true,
+          "generation": 2,
+          "scope": "A captured positive post-request strict frame is recovery evidence, not causal proof that pulse caused delivery."
+        },
+        {
+          "pulse_id": 0,
+          "immutable_marker_verified": true,
+          "nonpulse_header_pixel_count": 22784,
+          "nonpulse_header_pixels_over24": 0,
+          "nonpulse_header_pixels_nonexact": 0,
+          "declared_pulse_mask_pixels": 256,
+          "pulse_mask_outside_crop": true,
+          "requested_qpc_100ns": null,
+          "trigger_sequence": null,
+          "frame_qpc_100ns": 58527215113,
+          "post_discard_pulse_correlated": false,
+          "generation": 3,
+          "scope": "Captured baseline 0; no positive pulse recovery evidence."
+        },
+        {
+          "pulse_id": 0,
+          "immutable_marker_verified": true,
+          "nonpulse_header_pixel_count": 22784,
+          "nonpulse_header_pixels_over24": 0,
+          "nonpulse_header_pixels_nonexact": 0,
+          "declared_pulse_mask_pixels": 256,
+          "pulse_mask_outside_crop": true,
+          "requested_qpc_100ns": null,
+          "trigger_sequence": null,
+          "frame_qpc_100ns": 58530608836,
+          "post_discard_pulse_correlated": false,
+          "generation": 4,
+          "scope": "Captured baseline 0; no positive pulse recovery evidence."
+        }
+      ],
+      "positive_post_discard_correlated_count": 1,
+      "scope": "Strict stage/ACK and actual cropped-header proof; positive pulse is observational, not required for localization or causal proof."
+    }
+  },
+  "frames": [
+    {
+      "generation": 1,
+      "scene_id": "wgc-whole4-candidate-v1-train-s660100",
+      "seed": 660100,
+      "split": "train",
+      "layout": "left_narrow",
+      "font": "Segoe UI",
+      "app": "none",
+      "state": "ready",
+      "rgb_sha256": "d2bb3de1e9ec1c44da2078bc5daa92467cdaab8f42b0c7f9aace7f403f860010",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "pulse_id": 0,
+      "outside_mask_nonexact_pixels": 0,
+      "strict_end_minus_frame_ms": 8.4759,
+      "READY_to_ACK_ms": 232.81320000023698,
+      "deadline_margin_ms": 2767.186799999763,
+      "stage_records": 25,
+      "targets": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip"
+      ],
+      "prior_matches": []
+    },
+    {
+      "generation": 2,
+      "scene_id": "wgc-whole4-candidate-v1-train-s660101",
+      "seed": 660101,
+      "split": "train",
+      "layout": "left_narrow",
+      "font": "Tahoma",
+      "app": "notepad",
+      "state": "ready",
+      "rgb_sha256": "507c6a6a28c71221b55fac4d6e50991087e58f16322d14250aad73fdcf3e36a3",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "pulse_id": 1,
+      "outside_mask_nonexact_pixels": 0,
+      "strict_end_minus_frame_ms": 9.5881,
+      "READY_to_ACK_ms": 218.38170000046375,
+      "deadline_margin_ms": 2781.6182999995362,
+      "stage_records": 36,
+      "targets": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip",
+        "notepad_editor"
+      ],
+      "prior_matches": []
+    },
+    {
+      "generation": 3,
+      "scene_id": "wgc-whole4-candidate-v1-train-s660102",
+      "seed": 660102,
+      "split": "train",
+      "layout": "left_wide",
+      "font": "Segoe UI",
+      "app": "notes",
+      "state": "saved",
+      "rgb_sha256": "87cf68b120affa9d70c354ac58f94a5289f1e80b6307657b7c800ac7de70163d",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "pulse_id": 0,
+      "outside_mask_nonexact_pixels": 0,
+      "strict_end_minus_frame_ms": 11.9859,
+      "READY_to_ACK_ms": 184.75589999980002,
+      "deadline_margin_ms": 2815.2441000002,
+      "stage_records": 25,
+      "targets": [
+        "app_notepad",
+        "app_notes",
+        "app_calc",
+        "app_settings",
+        "page_flip",
+        "notes_input",
+        "notes_save",
+        "notes_clear"
+      ],
+      "prior_matches": []
+    },
+    {
+      "generation": 4,
+      "scene_id": "wgc-whole4-candidate-v1-train-s660103",
+      "seed": 660103,
+      "split": "train",
+      "layout": "left_wide",
+      "font": "Tahoma",
+      "app": "calc",
+      "state": "ready",
+      "rgb_sha256": "06b79a866b4dbc5e9a50d8635089b5e9b0b247f54bf4d033f777783669a03b87",
+      "content_shape": [
+        600,
+        960,
+        3
+      ],
+      "header_shape": [
+        24,
+        960,
+        3
+      ],
+      "pulse_id": 0,
+      "outside_mask_nonexact_pixels": 0,
+      "strict_end_minus_frame_ms": 14.3309,
+      "READY_to_ACK_ms": 186.1442999997962,
+      "deadline_margin_ms": 2813.855700000204,
+      "stage_records": 25,
+      "targets": [
+        "app_files",
+        "app_calendar",
+        "app_mail",
+        "app_terminal",
+        "page_flip",
+        "calc_0",
+        "calc_1",
+        "calc_2",
+        "calc_3",
+        "calc_4",
+        "calc_5",
+        "calc_6",
+        "calc_7",
+        "calc_8",
+        "calc_9",
+        "calc_plus",
+        "calc_minus",
+        "calc_mul",
+        "calc_eq",
+        "calc_clear",
+        "slider_start",
+        "slider_end",
+        "slider_knob"
+      ],
+      "prior_matches": []
+    }
+  ],
+  "pulse_correlation": {
+    "generation": 2,
+    "seed": 660101,
+    "sequence": 47,
+    "discarded_stamp": 58523458038,
+    "discarded_end": 58523457228,
+    "discard_future_margin_ms": 0.081,
+    "requested_qpc": 58523593221,
+    "captured_frame_qpc": 58523821608,
+    "strict_frame_after_request_ms": 22.8387,
+    "request_after_trigger_parent_receipt_ms": 13.5641,
+    "new_strict_frame_after_discard_stamp_ms": 36.357,
+    "strict_end_minus_positive_stamp_ms": 9.5881,
+    "repeat_wait_ms": 43.867,
+    "request_to_ACK_ms": 76.8624
+  },
+  "timing": {
+    "strict_end_minus_frame_ms": {
+      "min": 8.4759,
+      "median": 10.787,
+      "max": 14.3309
+    },
+    "READY_to_ACK_ms": {
+      "min": 184.7559,
+      "median": 202.263,
+      "max": 232.8132
+    },
+    "deadline_margin_ms": {
+      "min": 2767.1868,
+      "median": 2797.737,
+      "max": 2815.2441
+    }
+  },
+  "prior_accepted_records_scanned": 41,
+  "historical_exact_RGB_replay_count": 0,
+  "unique_new_RGB_vs_history_count": 4,
+  "ROI_count": 42,
+  "ROI_nonuniform_over12_count": 42,
+  "ROI_ring_distinct_over10percent_count": 42,
+  "ROI_min_channel_range": 99,
+  "ROI_min_ring_distinct_fraction": 0.8559027777777778,
+  "target_instances": {
+    "app_notepad": 2,
+    "app_notes": 2,
+    "app_calc": 2,
+    "app_settings": 2,
+    "page_flip": 4,
+    "app_files": 2,
+    "app_calendar": 2,
+    "app_mail": 2,
+    "app_terminal": 2,
+    "notepad_editor": 1,
+    "notes_input": 1,
+    "notes_save": 1,
+    "notes_clear": 1,
+    "calc_0": 1,
+    "calc_1": 1,
+    "calc_2": 1,
+    "calc_3": 1,
+    "calc_4": 1,
+    "calc_5": 1,
+    "calc_6": 1,
+    "calc_7": 1,
+    "calc_8": 1,
+    "calc_9": 1,
+    "calc_plus": 1,
+    "calc_minus": 1,
+    "calc_mul": 1,
+    "calc_eq": 1,
+    "calc_clear": 1,
+    "slider_start": 1,
+    "slider_end": 1,
+    "slider_knob": 1
+  },
+  "training": {
+    "admitted": false,
+    "eligible_records": 0,
+    "aggregate_coverage_qualified": false
+  },
+  "scope": "Actual train01 exact4 candidate run validated offline only. Positive captured pulse following discard is temporal correlation not causal proof. Four newly observed RGB records do not constitute sufficient aggregate coverage or training permission.",
+  "supervisor_log_note": "The reserved child stdout log contains exactly the WGC_WHOLE_RUN_RESULT line. Parent supervisor exit marker is not persisted in that child log; implementation reported exit0.",
+  "implementation_reported_exit_code": 0,
+  "independent_candidate_audit_pass": true,
+  "val01_output_and_log_absent_at_audit": true
+}

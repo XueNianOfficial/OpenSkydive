@@ -1,5 +1,7 @@
 # Flow · 亮度变化与视频中断后如何重新确认目标？
 
+[下一轮比较延迟、乱序与源时间](FLOW_DELIVERY.md)
+
 [English](FLOW_RECONFIRM.en.md) · [上一轮](FLOW_AFFORDANCE.md) · [实验](../openskydive/flow/reconfirm.py) · [缺帧](../openskydive/flow/reconfirm_gap.py) · [观测](flow/reconfirm_bank.json) · [逐帧提议](flow/reconfirm.json.gz)
 
 **在同一组合成布局上，按检测位置附近的亮度范围修正对比度，使全屏和半屏变暗后的全程成功从 0/64 提高到 64/64。** 位移和错误首帧仍会造成失败。仅作离线研究。

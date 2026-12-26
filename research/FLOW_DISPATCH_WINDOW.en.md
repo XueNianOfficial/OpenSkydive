@@ -46,6 +46,8 @@ A separate hypothetical intervention adds one independent observation per propos
 
 No timely hits were blocked but every condition lost other correct dispatches. **The high count with a 2 ms budget depends on the simulator.** Of 146 blocked errors in the primary condition, 142 share a 16 ms state slot with dispatch. Within that slot, the environment cannot change. Further work needs independently timed continuous changes and measurements of actual acquisition and processing delays. Defaults remain unchanged.
 
+The [continuous monitor study](FLOW_CONTINUOUS_MONITOR.en.md) removes fixed 16 ms environment slots and measures veto costs across two replay clocks.
+
 ## Reproduction
 
 ```sh

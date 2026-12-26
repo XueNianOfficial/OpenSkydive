@@ -164,3 +164,89 @@ for the exact 48 inputs.
 This plan is not an instruction to start GPU now. No control strings
 above are evaluation data, all preflight results remain local
 synthetic/resource evidence, no action/UI/accuracy or deployment claim.
+
+## Executable preparation lock (CPU only; no actual preflight yet)
+
+The resource-only harness has independent pure helper, supervisor and
+actual gated child modules:
+
+- openskydive/duplex/matched_qwen_preflight.py: production fixed local
+  snapshot index/shard/tokenizer hashes, exact required/known auxiliary
+  configuration inventory (unknown executable/aux config fails), no
+  symlink escape from approved snapshot, model effective text context
+  and tier formulas, 13 static syntax canaries with real compiler/
+  native binder but injected known synthetic bytes, and resource-only
+  gate. The depth-six nested size canary uses one outer full Slong
+  wrapper, exact first 32-codepoint inner wrapper spans and a 16-codepoint
+  leaf span; dense eight leaves use disjoint 16-codepoint spans and
+  full root. The two linked syntax canaries are fixed group replacement
+  and drop-first-leaf/insert after the next actual leaf. This is a
+  representative static format envelope, not theoretical coverage of
+  every legal 16K-char body. No real tokenizer sizing has occurred.
+- matched_qwen_preflight_supervise.py: explicit approved-run flag,
+  new ignored output directory, exact clean Git expected head and
+  relevant source fingerprints, UTC slot and monotonic <=720s hard
+  deadline with two-second exit guard if slot endpoint is earlier.
+  Independent direct Python launcher receipt, own random session token,
+  named Windows owned Job with kill-on-close. The actual Python child
+  must self-join and write session/PID receipt before any go; the parent
+  independently verifies that PID's process handle belongs to its job
+  (not just a possible Windows venv redirector PID). The parent never
+  enumerates or kills other processes. It may terminate only its owned
+  Job on deadline/pressure after issuing sticky stop. Parent owns the
+  read-only 200ms GPU board monitor, requires 30s continuous idle,
+  CPU ready static manifest and exact tiers, validates phase receipts,
+  records exit independently from worker terminal, and closes the
+  owned Job. Partial/error results preserved; pass requires real
+  child terminal, GPU release and post-fingerprint/source equality.
+- matched_qwen_preflight_worker.py: actual future child joins own Job
+  first, fingerprints local checkpoint and loads only CPU tokenizer
+  for static sizing after approved launch, sends CPU ready receipt,
+  waits for matching parent go; no actual CUDA/Qwen before go. After
+  go, one unchanged local-only Qwen, BF16/SDPA/eval/greedy verified,
+  static tokenizer counts/hashes repeated with actual processor and
+  same selected limits, actual model text context checked. Calls use
+  identical existing backend EOS cadence and a sticky parent/deadline/
+  allocator guard. The final resource estimator excludes warmup.
+  Smoke malformed/clarify/abstain/unsupported results are not semantic
+  gates; actual resource transport/runner technical error, cancellation,
+  missing actual decode or over-budget fails interface preparation.
+  No retries, no prompt changes, no natural-language score.
+
+Fixed per-phase budgets (seconds), each below or equal to prior
+120-second maximum: model load 120; warm 30; stress-short 45;
+stress-medium 75; stress-long 120; each of three fixed smoke controls
+60; release 30; post-fingerprint 30. Before go require load+450
+fixed calls+60 finalization seconds remain, before each later phase
+reserve the remaining fixed phases. Cold admission wait <=90 and
+CPU fingerprint/syntax prep <=90 separately; if they leave insufficient
+slot, fail closed rather than rush. Parent absolute slot and 12-minute
+total cap take precedence over these sums. Postflight rehash is CPU
+only after releasing own model allocation. Root must still coordinate
+GPU slot and separately approve actual start; model directory path
+provided locally, private logs only. The worker module has no direct
+model constructor at import; running without exact parent receipt,
+job membership and go cannot start GPU.
+
+Future registered acquisition now has a separate source-only
+validate_registered_pairing gate (48..72 exact source turns, all
+three arms, separately pinned source/schedule hashes; <=216 actual
+scheduled calls), to invoke before any formal model loading. The
+formal score still independently verifies complete source-only replay,
+distinct 48 target mothers, target roles/label distribution and
+gold link facts. No formal source has been created.
+
+The CPU tests actually exercised a **dummy sleep-only Python worker**
+on this Windows machine: it self-joined our unique named job, parent
+verified its actual PID inside that job, and targeted owned-job
+termination caused its process exit. No model, tokenizer, nvidia-smi,
+GPU or other process was started in that test. Other tests use tiny
+fake local snapshot bytes, static syntax renderer, resource/phase
+thresholds, receipt exclusivity and explicit opaque count bounds.
+Nine new preflight CPU tests passed. Combined 9 preflight +
+73 matched fake +55 AST +131 legacy pure +11 native V3 = **279/279**
+(2.44 s pytest, not model latency). Import of all three preflight
+modules loads neither torch, transformers, atlas.semantic nor the old
+navigation fixture loader. Exact main checked remained 2d5ffe5.
+This is a CPU executable preparation, not a completed GPU resource
+or language experiment.

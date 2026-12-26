@@ -69,6 +69,18 @@ def pair_source_only(rows, *, seed=ORDER_SEED):
     return Pairing(manifest_sha, _sha([entry.key() for entry in entries]), seed, tuple(turns), entries)
 
 
+def validate_registered_pairing(pairing, *, expected_source_manifest_sha256, expected_schedule_sha256):
+    """Pre-acquisition bound for a future registered pilot; no gold/labels."""
+    if type(pairing) is not Pairing:
+        raise InputError("registered acquisition requires frozen source pairing")
+    expected = pair_source_only((turn.wire() for turn in pairing.sources), seed=pairing.seed)
+    if (expected != pairing or pairing.source_manifest_sha256 != expected_source_manifest_sha256
+            or pairing.schedule_sha256 != expected_schedule_sha256):
+        raise InputError("registered acquisition source/schedule manifest mismatch")
+    if not 48 <= len(pairing.sources) <= 72 or len(pairing.entries) != len(pairing.sources) * len(ARMS):
+        raise InputError("registered acquisition source count outside frozen 48..72 budget")
+    return pairing
+
 def run_source_only(pairing, backend, limits, *, current_factory=None):
     """Inject a backend (fake in CPU preparation), never adjudication.
 

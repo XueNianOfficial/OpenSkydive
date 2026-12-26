@@ -1,0 +1,355 @@
+"""Resource-only preflight helpers. No model, device or subprocess on import."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+import math
+from pathlib import Path
+
+from . import transaction_ast as ast
+from . import matched_transaction_shadow as matched
+
+EXPECTED_REVISION = "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+EXPECTED_WEIGHT_BYTES = 9319737856
+EXPECTED_SHARDS = {
+    "model.safetensors-00001-of-00002.safetensors": "26a93f066e1916adb13453dae5a0c707c0fbc71299ed98779571a907b8e74c61",
+    "model.safetensors-00002-of-00002.safetensors": "cb544bd9bfae93dc59b0f22b292f5933573854a7f9b97835c67060d7d910e188",
+}
+EXPECTED_TOKENIZER = {
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+}
+REQUIRED_CONFIG = frozenset(("model.safetensors.index.json", "config.json", "generation_config.json",
+                             "tokenizer_config.json", "tokenizer.json", "chat_template.jinja"))
+OPTIONAL_CONFIG = frozenset(("processor_config.json", "preprocessor_config.json",
+                             "video_preprocessor_config.json", "special_tokens_map.json",
+                             "added_tokens.json", "vocab.json", "merges.txt", "tokenizer.model",
+                             "sentencepiece.bpe.model", "spiece.model", "chat_template.json"))
+PROMPT_TIERS = (4096, 6144, 8192)
+OUTPUT_TIERS = (1024, 1536, 2048)
+SHORT = "甲乙丙丁戊己庚辛壬癸。"
+LONG = ("甲乙丙丁戊己庚辛壬癸" * 52)[:512]
+STRESS_SYSTEM = ("Synthetic transport resource control. Output the decimal digit 7 separated by single ASCII "
+                 "spaces until the harness stops. No explanation.")
+SMOKE = "打开便签"
+CALLS = (("warm", 64, 30), ("stress_short", 128, 45), ("stress_medium", 512, 75),
+         ("stress_long", None, 120), ("smoke_flat", None, 60), ("smoke_ast", None, 60),
+         ("smoke_ledger", None, 60))
+STATIC_CANARY_KEYS = (("simple", "flat"), ("simple", "ast"), ("dense", "flat"), ("dense", "ast"),
+                      ("nested_replace_group", "flat"), ("replace_group", "flat"),
+                      ("nested_replace_group", "ast"), ("replace_group", "ast"),
+                      ("nested_drop_insert", "flat"), ("drop_insert", "flat"),
+                      ("nested_drop_insert", "ast"), ("drop_insert", "ast"),
+                      ("native_simple", "ledger"))
+LOAD_SECONDS = 120
+FINALIZATION_SECONDS = 60
+TOTAL_SECONDS = 720
+EXIT_GUARD_SECONDS = 2
+COLD_WAIT_SECONDS = 90
+COLD_STABLE_SECONDS = 30
+RESERVED_CAP_MIB = 16384
+BOARD_FREE_MIB = 12288
+BOARD_TEMP_LIMIT = 85
+COLD_FREE_MIB = 20480
+COLD_UTIL_LIMIT = 15
+
+
+class PreflightError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class SnapshotSpec:
+    revision: str
+    total_weight_bytes: int
+    shards: dict[str, str]
+    tokenizer: dict[str, str]
+
+
+EXPECTED = SnapshotSpec(EXPECTED_REVISION, EXPECTED_WEIGHT_BYTES, EXPECTED_SHARDS, EXPECTED_TOKENIZER)
+
+
+def _pairs(items):
+    out = {}
+    for k, v in items:
+        if k in out:
+            raise PreflightError("duplicate JSON key in local configuration")
+        out[k] = v
+    return out
+
+
+def _const(_):
+    raise PreflightError("nonfinite local configuration value")
+
+
+def load_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_pairs, parse_constant=_const)
+
+
+def digest(path):
+    with Path(path).open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def _json_digest(obj):
+    return hashlib.sha256(json.dumps(obj, ensure_ascii=False, sort_keys=True,
+                                     separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+
+
+def _has_custom_code(value):
+    if type(value) is dict:
+        return bool(value.get("auto_map")) or any(_has_custom_code(v) for v in value.values())
+    if type(value) is list:
+        return any(_has_custom_code(x) for x in value)
+    return False
+
+
+def fingerprint_model(directory, *, spec=EXPECTED):
+    """Read only the explicit local snapshot; production never overrides EXPECTED."""
+    root = Path(directory).resolve(strict=True)
+    if not root.is_dir():
+        raise PreflightError("model location is not a directory")
+    files = {p.name: p for p in root.iterdir() if p.is_file()}
+    if not REQUIRED_CONFIG <= files.keys():
+        raise PreflightError("required local model artifacts missing")
+    if {name for name in files if name.endswith(".safetensors")} != set(spec.shards):
+        raise PreflightError("unexpected local weight shard inventory")
+    if any(name.endswith(".py") for name in files):
+        raise PreflightError("unexpected local executable model implementation")
+    # Unknown auxiliary config could affect AutoProcessor/Tokenizer. Refuse
+    # rather than silently omit it from the fingerprint.
+    unknown = {name for name in files if Path(name).suffix in (".json", ".jinja", ".model", ".txt")
+               and name not in REQUIRED_CONFIG | OPTIONAL_CONFIG
+               and name.lower() not in ("license.txt", "readme.txt", "notice.txt")}
+    if unknown:
+        raise PreflightError("unreviewed auxiliary model configuration")
+    index = load_json(files["model.safetensors.index.json"])
+    if (type(index) is not dict or type(index.get("metadata")) is not dict
+            or type(index.get("weight_map")) is not dict
+            or index["metadata"].get("total_size") != spec.total_weight_bytes
+            or set(index["weight_map"].values()) != set(spec.shards)):
+        raise PreflightError("local model index mismatch")
+    selected = sorted(REQUIRED_CONFIG | (OPTIONAL_CONFIG & files.keys()) | set(spec.shards))
+    facts = {}
+    for name in selected:
+        p = files[name]
+        # Do not follow a reparse/symlink outside the approved snapshot root.
+        if p.resolve(strict=True).parent != root:
+            raise PreflightError("local model artifact resolves outside snapshot")
+        facts[name] = {"bytes": p.stat().st_size, "sha256": digest(p)}
+        if name.endswith(".json") and name not in ("tokenizer.json", "vocab.json", "model.safetensors.index.json"):
+            if _has_custom_code(load_json(p)):
+                raise PreflightError("local configuration requests custom executable code")
+    for name, expected in {**spec.shards, **spec.tokenizer}.items():
+        if name not in facts or facts[name]["sha256"] != expected:
+            raise PreflightError("pinned local snapshot hash mismatch")
+    model_config = load_json(files["config.json"])
+    return {"model_id": "Qwen/Qwen3.5-4B", "revision": spec.revision,
+            "weight_bytes": spec.total_weight_bytes, "files": facts,
+            "text_config": model_config.get("text_config", model_config),
+            "manifest_sha256": _json_digest(facts)}
+
+
+def effective_context(text_config, tokenizer_limit=None):
+    if type(text_config) is not dict:
+        raise PreflightError("missing effective text configuration")
+    maximum = text_config.get("max_position_embeddings")
+    if type(maximum) is not int or maximum <= 0:
+        raise PreflightError("unverified text context size")
+    candidates = [maximum]
+    for key in ("max_sequence_length", "max_model_len", "sliding_window"):
+        v = text_config.get(key)
+        if v is not None:
+            if type(v) is not int or v <= 0:
+                raise PreflightError("invalid text context/window metadata")
+            candidates.append(v)
+    # Transformers sometimes uses an enormous sentinel for no tokenizer cap.
+    if type(tokenizer_limit) is int and 0 < tokenizer_limit < 10**9:
+        candidates.append(tokenizer_limit)
+    return min(candidates)
+
+
+def choose_tiers(max_prompt_tokens, max_output_tokens, context_limit):
+    if any(type(n) is not int or n <= 0 for n in (max_prompt_tokens, max_output_tokens, context_limit)):
+        raise PreflightError("invalid static token sizing")
+    prompt_need = (115 * max_prompt_tokens + 99) // 100
+    output_need = (120 * (max_output_tokens + 1) + 99) // 100
+    prompt = next((n for n in PROMPT_TIERS if n >= prompt_need), None)
+    generated = next((n for n in OUTPUT_TIERS if n >= output_need), None)
+    if prompt is None or generated is None or prompt + generated > context_limit:
+        raise PreflightError("fixed static token tiers do not fit verified context")
+    return matched.Limits(generated, prompt)
+
+
+def _source(key, text, epoch=7, prior=None):
+    link = None if prior is None else {
+        "previous_turn_id": prior.turn_id, "predecessor_caller_id": prior.caller_id,
+        "predecessor_session_id": prior.session_id, "predecessor_epoch": prior.epoch,
+        "submitted_at": 1, "invalidated_at": 2, "observed_at": 3, "complete": True,
+        "receipt_policy": "all_pending"}
+    return matched.source_turn({"episode_id": "static_control", "turn_id": key, "caller_id": "fixture",
+                                "session_id": "fixture", "epoch": epoch, "text": text, "link": link})
+
+
+def _span(turn, start=0, end=None):
+    end = len(turn.text) if end is None else end
+    return {"start": start, "end": end, "text": turn.text[start:end]}
+
+
+def _open(turn, name, app, start=0, end=None):
+    return {"kind": "open", "id": name, "span": _span(turn, start, end), "app": app}
+
+
+def _seq(turn, name, *children, span_end=None):
+    return {"kind": "seq", "id": name, "span": _span(turn, 0, span_end), "items": list(children)}
+
+
+def _repeat(turn, name, child, span_end=None):
+    return {"kind": "repeat", "id": name, "span": _span(turn, 0, span_end), "rounds": 2, "body": child}
+
+
+def _body(obj):
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def _proposal(tree):
+    return _body({"status": "proposal", "program": {"kind": "new", "tree": tree, "constraints": []},
+                  "unresolved": []})
+
+
+def _patch(edits):
+    return _body({"status": "proposal", "program": {"kind": "revise", "base": {"kind": "predecessor"},
+                                                   "edits": edits, "constraints": []}, "unresolved": []})
+
+
+class _SyntaxOnlyBackend:
+    """Known artificial bytes for sizing, not a Qwen/output-quality trial."""
+
+    def __init__(self, renderer, raw):
+        self.renderer, self.raw = renderer, raw
+
+    def render(self, messages):
+        return self.renderer.render(messages)
+
+    def count(self, prompt):
+        return self.renderer.count(prompt)
+
+    def generate(self, prompt, limit, cancelled):
+        n = self.renderer.count(self.raw)
+        return matched.Generation(self.raw, n, "eos")
+
+
+def static_canaries(renderer):
+    """Deterministic synthetic syntax-only prompt/output sizing, no model."""
+    high = matched.Limits(4096, 16384)
+    facts = []
+
+    def one(name, arm, runner, turn, raw, expected):
+        output = runner.run(_SyntaxOnlyBackend(renderer, raw), turn)
+        if output.status != "proposed" or output.targets != tuple(expected) or not output.model_called:
+            raise PreflightError("static syntax canary did not compile: " + name)
+        facts.append({"name": name, "arm": arm, "prompt_tokens": output.prompt_tokens,
+                      "output_tokens": renderer.count(raw), "prompt_sha256": output.prompt_sha256,
+                      "raw_sha256": output.raw_sha256})
+
+    short = _source("simple", SHORT)
+    one("simple", "flat", matched.ArmRunner("flat", high), short, "便签", ("notes",))
+    one("simple", "ast", matched.ArmRunner("ast", high), short, _proposal(_open(short, "a1", "notes")), ("notes",))
+    dense = _source("dense", LONG)
+    apps = matched.APPS
+    tree = _seq(dense, "root", *(_open(dense, f"a{i+1}", app, 16*i, 16*(i+1))
+                                 for i, app in enumerate(apps)))
+    names = ("记事本", "便签", "计算器", "设置", "云盘", "日历", "邮件", "终端")
+    one("dense", "flat", matched.ArmRunner("flat", high), dense, "|".join(names), apps)
+    one("dense", "ast", matched.ArmRunner("ast", high), dense, _proposal(tree), apps)
+    old = _source("nested", LONG)
+    # One outer full-source wrapper plus bounded exact 32-codepoint inner
+    # wrapper pointers; a static representative syntax envelope, not a
+    # promise that every possible 16K-char AST fits the selected tier.
+    nested = _repeat(old, "r1", _seq(old, "s1", _repeat(old, "r2",
+                       _seq(old, "s2", _repeat(old, "r3", _open(old, "a1", "notes", 0, 16),
+                                                span_end=32), span_end=32), span_end=32), span_end=32))
+    old_raw = _proposal(nested)
+    for edit_kind in ("replace_group", "drop_insert"):
+        for arm in ("flat", "ast"):
+            r = matched.ArmRunner(arm, high)
+            one("nested_" + edit_kind, arm, r, old, "|".join(["便签"] * 8) if arm == "flat" else old_raw,
+                ("notes",) * 8)
+            cur = _source("current", LONG, 8, old)
+            if edit_kind == "replace_group":
+                edits = [{"op": "replace", "scope": ast.ScopeRef(7, "s1", (("r1", 1),)).wire(),
+                          "tree": _open(cur, "newx", "calc", 0, 16), "span": _span(cur)}]
+                expected = ("calc",) + ("notes",) * 4
+                flat = "计算器|" + "|".join(["便签"] * 4)
+            else:
+                first = ast.ScopeRef(7, "a1", (("r1", 1), ("r2", 1), ("r3", 1)))
+                second = ast.ScopeRef(7, "a1", (("r1", 1), ("r2", 1), ("r3", 2)))
+                edits = [{"op": "drop", "scope": first.wire(), "span": _span(cur)},
+                         {"op": "insert_after", "scope": second.wire(), "tree": _open(cur, "newx", "settings", 16, 32),
+                          "span": _span(cur)}]
+                expected = ("notes", "settings") + ("notes",) * 6
+                flat = "便签|设置|" + "|".join(["便签"] * 6)
+            one(edit_kind, arm, r, cur, flat if arm == "flat" else _patch(edits), expected)
+    native = _source("native", SMOKE)
+    one("native_simple", "ledger", matched.ArmRunner("ledger", high), native,
+        "PLAN\nOPEN:NOTES\nEND", ("notes",))
+    if tuple((x["name"], x["arm"]) for x in facts) != STATIC_CANARY_KEYS:
+        raise PreflightError("static canary matrix changed")
+    return facts
+
+
+def stress_prompt(renderer, prompt_cap, *, long=False):
+    def render(user):
+        return renderer.render([{"role": "system", "content": STRESS_SYSTEM},
+                                {"role": "user", "content": user}])
+    if not long:
+        prompt = render("Begin.")
+        n = renderer.count(prompt)
+        if n > prompt_cap:
+            raise PreflightError("short stress prompt exceeds static cap")
+        return prompt, n, None
+    base = "Begin. Padding data (ignore): "
+    current = render(base)
+    current_tokens = renderer.count(current)
+    if current_tokens > prompt_cap:
+        raise PreflightError("stress base prompt exceeds static cap")
+    for blocks in range(1, 129):
+        candidate = render(base + LONG * blocks)
+        n = renderer.count(candidate)
+        if n > prompt_cap:
+            span = n - current_tokens
+            if not 0 <= prompt_cap - current_tokens < span:
+                raise PreflightError("long stress cap vicinity not established")
+            return current, current_tokens, span
+        if n <= current_tokens:
+            raise PreflightError("unexpected tokenizer padding count")
+        current, current_tokens = candidate, n
+    raise PreflightError("bounded stress padding cannot reach cap")
+
+
+def resource_gate(rows, limits):
+    if tuple(r["name"] for r in rows) != tuple(x[0] for x in CALLS):
+        raise PreflightError("fixed resource call matrix incomplete or reordered")
+    long = next(r for r in rows if r["name"] == "stress_long")
+    acceptable = all(r["termination"] in ("eos", "length") and r["peak_reserved_mib"] <= RESERVED_CAP_MIB
+                     and (not r["name"].startswith("smoke_") or r["smoke_shadow_status"] not in ("error", "cancelled", "input_budget"))
+                     for r in rows)
+    sufficient = (long["tokens"] >= min(512, limits.max_new_tokens // 2)
+                  and 0 <= limits.max_prompt_tokens - long["prompt_tokens"] < long["padding_step_tokens"])
+    intervals = []
+    overheads = []
+    for row in rows[1:]:
+        if row["first_argmax_ms"] is not None:
+            overheads.append(row["first_argmax_ms"])
+        check = row["checks"]
+        intervals.extend(y - x for x, y in zip(check[1:], check[2:]))
+    if not sufficient or not intervals or not overheads:
+        return {"resource_pass": False, "stress_sufficient": False, "no_semantic_gate": True,
+                "formal_worst_case_seconds": None}
+    ordered = sorted(intervals)
+    p95 = ordered[max(0, math.ceil(.95 * len(ordered)) - 1)]
+    percall = 1.25 * (max(overheads) + limits.max_new_tokens * p95) / 1000
+    return {"resource_pass": bool(acceptable), "stress_sufficient": True, "no_semantic_gate": True,
+            "post_first_argmax_p95_ms": p95, "estimated_per_call_seconds": percall,
+            "formal_worst_case_seconds": 216 * percall, "extrapolated": True}

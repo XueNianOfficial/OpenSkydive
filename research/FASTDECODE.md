@@ -91,11 +91,14 @@
 |---|---|---|
 | [固定 448](./paired/prefixfixed01.json) | [原始](./paired/prefixfixed01.jsonl.gz) · [改口前派发](./paired/prefixfixed01-replacement.json) · [版本](./paired/prefixfixed01-revisions.json) | [决策](./paired/prefixfixed01-decisions.json) · [打开](./paired/prefixfixed01-opens.json) · [帧龄](./paired/prefixfixed01-profile.json) · [压力](./paired/prefixfixed01-pressure.json) |
 | [新题 192](./paired/prefixheldout01.json) | [原始](./paired/prefixheldout01.jsonl.gz) · [改口前派发](./paired/prefixheldout01-replacement.json) · [版本](./paired/prefixheldout01-revisions.json) | [决策](./paired/prefixheldout01-decisions.json) · [打开](./paired/prefixheldout01-opens.json) · [帧龄](./paired/prefixheldout01-profile.json) · [压力](./paired/prefixheldout01-pressure.json) |
+| [检查插桩冒烟 16](./paired/prefix02.json) | [原始](./paired/prefix02.jsonl.gz) · [改口前派发](./paired/prefix02-replacement.json) · [版本](./paired/prefix02-revisions.json) | [决策](./paired/prefix02-decisions.json) · [打开](./paired/prefix02-opens.json) · [帧龄](./paired/prefix02-profile.json) · [压力](./paired/prefix02-pressure.json) |
+
+**新检查实测 `prefix02`。** 合入 `75c6ea2` 后重跑四道代表题。四臂各最终 4/4、严格 2/4；8、22 题的故障仍保留。含 4 条预热，共 28 次真实解码、60 次生成后检查。第 25 题各臂初版在解码中取消，4 次返回后检查均拦截，实际只打开 F。其余 56 次检查放行，未出现完整生成后只发布部分尾项。分词器、原始输出和检查时序全部复算通过。这轮验证插桩，无法解释旧档的两次尾项缺失，也未消除正式批的提前访问风险。
 
 ```powershell
 $py = '.\.venv\Scripts\python.exe'
-& $py -B -m openskydive.paired.archive --verify prefix01 prefixfixed01 prefixheldout01
-& $py -B -m openskydive.fastdecode.archive --browser prefix01 prefixfixed01 prefixheldout01
+& $py -B -m openskydive.paired.archive --verify prefix01 prefix02 prefixfixed01 prefixheldout01
+& $py -B -m openskydive.fastdecode.archive --browser prefix01 prefix02 prefixfixed01 prefixheldout01
 & $py -B -m openskydive.fastdecode.decisions prefixfixed01 prefixheldout01
 & $py -B -m openskydive.fastdecode.decisions --revisions prefixfixed01 prefixheldout01
 & $py -B -m openskydive.fastdecode.replacement prefixfixed01 prefixheldout01

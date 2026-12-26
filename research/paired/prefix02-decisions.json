@@ -1,0 +1,338 @@
+{
+  "arms": {
+    "graph_stream": {
+      "counts": {
+        "replaced_or_stopped": 2,
+        "with_earlier_input": 1,
+        "early_timer": 1,
+        "expired_issues": 0,
+        "cancelled_decodes": 1,
+        "discarded_non_eos": 1,
+        "discarded_eos": 0
+      },
+      "early_prior_input": [],
+      "ms": {
+        "submit_to_publication": {
+          "n": 5,
+          "p50_p95": [
+            33.409,
+            41.15
+          ],
+          "under_30_ms": 0
+        },
+        "publication_to_issue": {
+          "n": 5,
+          "p50_p95": [
+            0.336,
+            9.597
+          ],
+          "under_30_ms": 5
+        },
+        "submit_to_issue": {
+          "n": 5,
+          "p50_p95": [
+            33.71,
+            50.727
+          ],
+          "under_30_ms": 0
+        },
+        "direct_first_open": {
+          "n": 2,
+          "p50_p95": [
+            33.551,
+            33.694
+          ],
+          "under_30_ms": 0
+        },
+        "first_open_accepted": {
+          "n": 4,
+          "p50_p95": [
+            166.464,
+            250.118
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_decode_end": {
+          "n": 1,
+          "p50_p95": [
+            1.632,
+            1.632
+          ],
+          "under_30_ms": 1
+        },
+        "cancel_to_replacement_decode": {
+          "n": 2,
+          "p50_p95": [
+            1.345,
+            2.121
+          ],
+          "under_30_ms": 2
+        },
+        "cancel_to_old_writer_end": {
+          "n": 2,
+          "p50_p95": [
+            16.276,
+            29.302
+          ],
+          "under_30_ms": 1
+        }
+      }
+    },
+    "graph_buffer": {
+      "counts": {
+        "replaced_or_stopped": 2,
+        "with_earlier_input": 1,
+        "early_timer": 1,
+        "expired_issues": 0,
+        "cancelled_decodes": 1,
+        "discarded_non_eos": 1,
+        "discarded_eos": 0
+      },
+      "early_prior_input": [],
+      "ms": {
+        "submit_to_publication": {
+          "n": 5,
+          "p50_p95": [
+            60.579,
+            66.386
+          ],
+          "under_30_ms": 0
+        },
+        "publication_to_issue": {
+          "n": 5,
+          "p50_p95": [
+            0.352,
+            10.591
+          ],
+          "under_30_ms": 5
+        },
+        "submit_to_issue": {
+          "n": 5,
+          "p50_p95": [
+            60.921,
+            66.668
+          ],
+          "under_30_ms": 0
+        },
+        "direct_first_open": {
+          "n": 2,
+          "p50_p95": [
+            49.968,
+            51.702
+          ],
+          "under_30_ms": 0
+        },
+        "first_open_accepted": {
+          "n": 4,
+          "p50_p95": [
+            193.896,
+            297.266
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_decode_end": {
+          "n": 1,
+          "p50_p95": [
+            13.701,
+            13.701
+          ],
+          "under_30_ms": 1
+        },
+        "cancel_to_replacement_decode": {
+          "n": 2,
+          "p50_p95": [
+            7.325,
+            13.602
+          ],
+          "under_30_ms": 2
+        },
+        "cancel_to_old_writer_end": {
+          "n": 2,
+          "p50_p95": [
+            22.197,
+            29.606
+          ],
+          "under_30_ms": 1
+        }
+      }
+    },
+    "header_stream": {
+      "counts": {
+        "replaced_or_stopped": 2,
+        "with_earlier_input": 1,
+        "early_timer": 1,
+        "expired_issues": 0,
+        "cancelled_decodes": 1,
+        "discarded_non_eos": 1,
+        "discarded_eos": 0
+      },
+      "early_prior_input": [],
+      "ms": {
+        "submit_to_publication": {
+          "n": 5,
+          "p50_p95": [
+            27.728,
+            41.963
+          ],
+          "under_30_ms": 3
+        },
+        "publication_to_issue": {
+          "n": 5,
+          "p50_p95": [
+            0.977,
+            19.233
+          ],
+          "under_30_ms": 5
+        },
+        "submit_to_issue": {
+          "n": 5,
+          "p50_p95": [
+            41.988,
+            52.467
+          ],
+          "under_30_ms": 2
+        },
+        "direct_first_open": {
+          "n": 2,
+          "p50_p95": [
+            33.398,
+            41.129
+          ],
+          "under_30_ms": 1
+        },
+        "first_open_accepted": {
+          "n": 4,
+          "p50_p95": [
+            168.796,
+            244.908
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_decode_end": {
+          "n": 1,
+          "p50_p95": [
+            6.929,
+            6.929
+          ],
+          "under_30_ms": 1
+        },
+        "cancel_to_replacement_decode": {
+          "n": 2,
+          "p50_p95": [
+            4.652,
+            8.505
+          ],
+          "under_30_ms": 2
+        },
+        "cancel_to_old_writer_end": {
+          "n": 2,
+          "p50_p95": [
+            18.517,
+            27.426
+          ],
+          "under_30_ms": 2
+        }
+      }
+    },
+    "header_buffer": {
+      "counts": {
+        "replaced_or_stopped": 2,
+        "with_earlier_input": 1,
+        "early_timer": 1,
+        "expired_issues": 0,
+        "cancelled_decodes": 1,
+        "discarded_non_eos": 1,
+        "discarded_eos": 0
+      },
+      "early_prior_input": [],
+      "ms": {
+        "submit_to_publication": {
+          "n": 5,
+          "p50_p95": [
+            43.969,
+            60.684
+          ],
+          "under_30_ms": 2
+        },
+        "publication_to_issue": {
+          "n": 5,
+          "p50_p95": [
+            0.275,
+            1.058
+          ],
+          "under_30_ms": 5
+        },
+        "submit_to_issue": {
+          "n": 5,
+          "p50_p95": [
+            44.406,
+            61.132
+          ],
+          "under_30_ms": 2
+        },
+        "direct_first_open": {
+          "n": 2,
+          "p50_p95": [
+            34.512,
+            43.417
+          ],
+          "under_30_ms": 1
+        },
+        "first_open_accepted": {
+          "n": 4,
+          "p50_p95": [
+            153.287,
+            300.151
+          ],
+          "under_30_ms": 0
+        },
+        "cancel_to_decode_end": {
+          "n": 1,
+          "p50_p95": [
+            3.833,
+            3.833
+          ],
+          "under_30_ms": 1
+        },
+        "cancel_to_replacement_decode": {
+          "n": 2,
+          "p50_p95": [
+            2.352,
+            4.122
+          ],
+          "under_30_ms": 2
+        },
+        "cancel_to_old_writer_end": {
+          "n": 2,
+          "p50_p95": [
+            18.234,
+            31.024
+          ],
+          "under_30_ms": 1
+        }
+      }
+    }
+  },
+  "paired": {
+    "header_stream_vs_graph_stream": {
+      "counts": {
+        "completed": 5,
+        "same_ids": 5,
+        "same_raw": 5,
+        "same_valid_plan": 5,
+        "cancelled_either": 1
+      },
+      "different_ids_or_invalid_plans": []
+    },
+    "header_buffer_vs_graph_buffer": {
+      "counts": {
+        "completed": 5,
+        "same_ids": 5,
+        "same_raw": 5,
+        "same_valid_plan": 5,
+        "cancelled_either": 1
+      },
+      "different_ids_or_invalid_plans": []
+    }
+  }
+}

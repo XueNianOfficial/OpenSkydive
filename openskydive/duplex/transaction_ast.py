@@ -563,6 +563,37 @@ def _trusted_history(history, identity, digest):
             raise _Clarify("predecessor node ancestor repeat identity mismatch")
         if key in leaf_definitions and (ref not in leaf_refs or scope.members != (ref,)):
             raise _Clarify("predecessor leaf node cannot be a container scope")
+    # Ref paths also prove the role and ancestor IDs of their Repeat
+    # nodes, even if the corresponding old scope has been revoked.
+    repeat_paths = {}
+    for ref in (*leaf_refs, *(scope.ref for scope in old.scopes)):
+        for depth, (repeat_id, _) in enumerate(ref.rounds):
+            key = (ref.origin_epoch, repeat_id)
+            path_ids = tuple(ancestor_id for ancestor_id, _ in ref.rounds[:depth])
+            if (key in leaf_definitions or node_paths.get(key, path_ids) != path_ids
+                    or repeat_paths.setdefault(key, path_ids) != path_ids):
+                raise _Clarify("predecessor inferred repeat role/path mismatch")
+    for scope in old.scopes:
+        ref = scope.ref
+        if (ref.origin_epoch, ref.node_id) in repeat_paths:
+            depth = len(ref.rounds)
+            descendants = tuple(o.ref for o in old.occurrences
+                                if o.ref.origin_epoch == ref.origin_epoch
+                                and o.ref.rounds[:depth] == ref.rounds
+                                and len(o.ref.rounds) > depth
+                                and o.ref.rounds[depth][0] == ref.node_id)
+            if scope.members != descendants:
+                raise _Clarify("predecessor repeat scope descendants mismatch")
+    # Edits may delete rounds or interpose newer origin leaves. They
+    # cannot reverse the retained rounds of the same Repeat instance.
+    latest_rounds = {}
+    for occurrence in old.occurrences:
+        ref = occurrence.ref
+        for depth, (repeat_id, number) in enumerate(ref.rounds):
+            instance = (ref.origin_epoch, ref.rounds[:depth], repeat_id)
+            if number < latest_rounds.get(instance, 0):
+                raise _Clarify("predecessor repeat round order mismatch")
+            latest_rounds[instance] = number
     # True tree scopes are disjoint or nested/equal. Valid retained scopes
     # never grow to include a different newly inserted subtree.
     memberships = [frozenset(scope.members) for scope in old.scopes]

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from time import perf_counter as now
 
 from ..atlas.semantic import SYSTEM, parse
-from ..studio.capture import Frame
+from ..studio.capture import Frame, drain_worker
 from . import APPS
 
 
@@ -99,28 +99,8 @@ class Eyes:
             # Cancel only the pending capture coroutine, never the Reader.
             if self._pending_capture is not None:
                 self._pending_capture.cancel()
-            cancelled = None
             try:
-                # asyncio.to_thread cancellation does not stop native inference.
-                # Even cancellation of the owner during teardown must drain it
-                # before a later episode can reuse the model.
-                while not self.worker.done():
-                    try:
-                        await asyncio.shield(self.worker)
-                    except asyncio.CancelledError as exc:
-                        if self.worker.cancelled():
-                            break
-                        cancelled = exc
-                    except Exception:
-                        break  # Retrieve the worker's original error below.
-                try:
-                    self.worker.result()
-                except BaseException as exc:
-                    if cancelled is not None:
-                        raise cancelled from exc
-                    raise
-                if cancelled is not None:
-                    raise cancelled
+                await drain_worker(self.worker)
             finally:
                 if self._source_health is not None:
                     self._source_health.unwatch_terminal(self.signal)

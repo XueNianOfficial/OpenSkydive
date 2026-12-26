@@ -23,6 +23,33 @@ class Frame:
         return (self.end - self.start) * 1000
 
 
+async def drain_worker(worker):
+    """Wait for a physical worker even if the owner is cancelled during close.
+
+    Cancelling a to_thread await does not end its native work. Keep ownership
+    until completion, then propagate cancellation (with any worker fault).
+    """
+    cancelled = None
+    while not worker.done():
+        try:
+            await asyncio.shield(worker)
+        except asyncio.CancelledError as exc:
+            if worker.cancelled():
+                break
+            cancelled = exc
+        except Exception:
+            break  # Retrieve the worker's original error below.
+    try:
+        result = worker.result()
+    except BaseException as exc:
+        if cancelled is not None:
+            raise cancelled from exc
+        raise
+    if cancelled is not None:
+        raise cancelled
+    return result
+
+
 class Latest:
     def __init__(self, acquire, interval=0):
         self.acquire = acquire

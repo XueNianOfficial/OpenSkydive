@@ -19,7 +19,7 @@ from typing import Any, Self
 import numpy as np
 
 from ..atlas.actions import FastInterrupt
-from ..studio.capture import Frame
+from ..studio.capture import Frame, drain_worker
 from . import (
     APP_CODES,
     APP_SYNONYMS,
@@ -629,6 +629,10 @@ class DuplexEyes:
         llm_active: threading.Event | None = None,
     ) -> None:
         self.feed = feed
+        self._terminal_feed = feed if all(
+            callable(getattr(feed, name, None))
+            for name in ("watch_terminal", "unwatch_terminal")
+        ) else None
         self.vision = vision
         self.mode = mode
         self.llm_active = llm_active if llm_active is not None else threading.Event()
@@ -663,6 +667,9 @@ class DuplexEyes:
 
     async def __aenter__(self) -> Self:
         if self.mode.continuous:
+            if self._terminal_feed is not None:
+                self._terminal_feed.watch_terminal(self.signal)
+                self._terminal_feed.watch_terminal(self._wake_event)
             self.worker = asyncio.create_task(self.produce())
         return self
 
@@ -674,7 +681,12 @@ class DuplexEyes:
         if self._feed_wait is not None:
             self._feed_wait.cancel()
         if self.worker is not None:
-            await self.worker
+            try:
+                await drain_worker(self.worker)
+            finally:
+                if self._terminal_feed is not None:
+                    self._terminal_feed.unwatch_terminal(self.signal)
+                    self._terminal_feed.unwatch_terminal(self._wake_event)
 
     def set_llm_active(self, active: bool) -> None:
         """Toggle LLM decode state; clearing immediately wakes paced vision back to full FPS."""
@@ -750,9 +762,14 @@ class DuplexEyes:
         pace wake can cancel its passive waiter before that waiter raises.
         This check does not replace the capture guard or native dispatch gate.
         """
-        if not (
-            self.mode.continuous and getattr(self.feed, "continuous", False) is True
-        ):
+        if not self.mode.continuous:
+            return
+        # Studio Latest can also be used without a passive pacing wrapper.
+        # Wrappers keep their existing public error/cause contract below.
+        check_live = getattr(self.feed, "check_live", None)
+        if callable(check_live):
+            check_live()
+        if getattr(self.feed, "continuous", False) is not True:
             return
         fault = getattr(self.feed, "_error", None)  # Existing MssArenaFeed latch.
         if fault is not None:
@@ -1030,9 +1047,13 @@ class DuplexEyes:
                     break
                 self.seq = frame.seq
                 try:
-                    self.latest = await self.encode(frame, allow_cache=True)
+                    obs = await self.encode(frame, allow_cache=True)
                 except _PriorityFeedEOF:
                     break
+                if self.closing:
+                    break
+                self._check_passive_feed(require_latest=True)
+                self.latest = obs
                 self.signal.set()
         finally:
             self.signal.set()

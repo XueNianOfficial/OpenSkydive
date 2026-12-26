@@ -1,0 +1,398 @@
+{
+  "pull": {
+    "changes": 192,
+    "hit": 182,
+    "within30": 50,
+    "unseen": 1,
+    "wrong_only": 0,
+    "late": 9,
+    "duration_ms": [
+      84.8,
+      163.7
+    ],
+    "first_correct_ms": [
+      32.854,
+      48.769
+    ],
+    "by_hold": {
+      "40": {
+        "changes": 64,
+        "hit": 55,
+        "within30": 18,
+        "unseen": 0,
+        "wrong_only": 0,
+        "late": 9,
+        "duration_ms": [
+          42.4,
+          42.6
+        ],
+        "first_correct_ms": [
+          33.024,
+          50.055
+        ]
+      },
+      "80": {
+        "changes": 64,
+        "hit": 63,
+        "within30": 15,
+        "unseen": 1,
+        "wrong_only": 0,
+        "late": 0,
+        "duration_ms": [
+          84.8,
+          85.0
+        ],
+        "first_correct_ms": [
+          33.609,
+          45.301
+        ]
+      },
+      "160": {
+        "changes": 64,
+        "hit": 64,
+        "within30": 17,
+        "unseen": 0,
+        "wrong_only": 0,
+        "late": 0,
+        "duration_ms": [
+          163.6,
+          163.8
+        ],
+        "first_correct_ms": [
+          32.576,
+          49.001
+        ]
+      }
+    },
+    "within30_by_seed": {
+      "27501": 17,
+      "27502": 7,
+      "27503": 5,
+      "27504": 0,
+      "27505": 0,
+      "27506": 10,
+      "27507": 5,
+      "27508": 6
+    },
+    "clock_error_max_ms": 0.5268,
+    "rows": 954,
+    "all_rows": 1152,
+    "all_skipped": 0,
+    "correct": 954,
+    "age_ms": [
+      15.451,
+      21.845
+    ],
+    "queue_ms": [
+      0.294,
+      0.338
+    ],
+    "read_ms": [
+      10.035,
+      14.242
+    ],
+    "all_overwritten": 0,
+    "all_unknown": 0,
+    "all_repeated": 0,
+    "all_posted": 0,
+    "all_drop": 0,
+    "all_received": 0
+  },
+  "cast": {
+    "changes": 192,
+    "hit": 181,
+    "within30": 14,
+    "unseen": 0,
+    "wrong_only": 0,
+    "late": 11,
+    "duration_ms": [
+      84.9,
+      163.7
+    ],
+    "first_correct_ms": [
+      35.943,
+      47.948
+    ],
+    "by_hold": {
+      "40": {
+        "changes": 64,
+        "hit": 53,
+        "within30": 3,
+        "unseen": 0,
+        "wrong_only": 0,
+        "late": 11,
+        "duration_ms": [
+          42.4,
+          42.585
+        ],
+        "first_correct_ms": [
+          35.335,
+          56.395
+        ]
+      },
+      "80": {
+        "changes": 64,
+        "hit": 64,
+        "within30": 6,
+        "unseen": 0,
+        "wrong_only": 0,
+        "late": 0,
+        "duration_ms": [
+          84.9,
+          85.085
+        ],
+        "first_correct_ms": [
+          35.912,
+          47.261
+        ]
+      },
+      "160": {
+        "changes": 64,
+        "hit": 64,
+        "within30": 5,
+        "unseen": 0,
+        "wrong_only": 0,
+        "late": 0,
+        "duration_ms": [
+          163.6,
+          163.7
+        ],
+        "first_correct_ms": [
+          36.331,
+          47.013
+        ]
+      }
+    },
+    "within30_by_seed": {
+      "27501": 2,
+      "27502": 4,
+      "27503": 2,
+      "27504": 0,
+      "27505": 0,
+      "27506": 4,
+      "27507": 0,
+      "27508": 2
+    },
+    "clock_error_max_ms": 0.5233,
+    "rows": 1592,
+    "all_rows": 1960,
+    "all_skipped": 0,
+    "correct": 1592,
+    "age_ms": [
+      17.533,
+      22.341
+    ],
+    "queue_ms": [
+      3.505,
+      9.608
+    ],
+    "read_ms": [
+      10.87,
+      15.253
+    ],
+    "all_overwritten": 295,
+    "all_unknown": 8,
+    "all_repeated": 1,
+    "all_posted": 0,
+    "all_drop": 0,
+    "all_received": 0
+  },
+  "canvas": {
+    "changes": 192,
+    "hit": 192,
+    "within30": 165,
+    "unseen": 0,
+    "wrong_only": 0,
+    "late": 0,
+    "duration_ms": [
+      84.9,
+      163.7
+    ],
+    "first_correct_ms": [
+      23.28,
+      33.183
+    ],
+    "by_hold": {
+      "40": {
+        "changes": 64,
+        "hit": 64,
+        "within30": 56,
+        "unseen": 0,
+        "wrong_only": 0,
+        "late": 0,
+        "duration_ms": [
+          42.4,
+          42.585
+        ],
+        "first_correct_ms": [
+          23.744,
+          32.557
+        ]
+      },
+      "80": {
+        "changes": 64,
+        "hit": 64,
+        "within30": 55,
+        "unseen": 0,
+        "wrong_only": 0,
+        "late": 0,
+        "duration_ms": [
+          84.9,
+          85.0
+        ],
+        "first_correct_ms": [
+          23.115,
+          32.424
+        ]
+      },
+      "160": {
+        "changes": 64,
+        "hit": 64,
+        "within30": 54,
+        "unseen": 0,
+        "wrong_only": 0,
+        "late": 0,
+        "duration_ms": [
+          163.6,
+          163.8
+        ],
+        "first_correct_ms": [
+          22.901,
+          34.617
+        ]
+      }
+    },
+    "within30_by_seed": {
+      "27501": 24,
+      "27502": 24,
+      "27503": 23,
+      "27504": 24,
+      "27505": 23,
+      "27506": 15,
+      "27507": 13,
+      "27508": 19
+    },
+    "clock_error_max_ms": 0.516,
+    "rows": 1600,
+    "all_rows": 1965,
+    "all_skipped": 0,
+    "correct": 1600,
+    "age_ms": [
+      4.784,
+      7.36
+    ],
+    "queue_ms": [
+      3.286,
+      8.173
+    ],
+    "read_ms": [
+      10.942,
+      15.19
+    ],
+    "all_overwritten": 1153,
+    "all_unknown": 0,
+    "all_repeated": 0,
+    "all_posted": 3118,
+    "all_drop": 644,
+    "all_received": 0
+  },
+  "video": {
+    "changes": 192,
+    "hit": 192,
+    "within30": 162,
+    "unseen": 0,
+    "wrong_only": 0,
+    "late": 0,
+    "duration_ms": [
+      84.8,
+      163.7
+    ],
+    "first_correct_ms": [
+      24.558,
+      36.969
+    ],
+    "by_hold": {
+      "40": {
+        "changes": 64,
+        "hit": 64,
+        "within30": 55,
+        "unseen": 0,
+        "wrong_only": 0,
+        "late": 0,
+        "duration_ms": [
+          42.4,
+          43.125
+        ],
+        "first_correct_ms": [
+          24.061,
+          37.895
+        ]
+      },
+      "80": {
+        "changes": 64,
+        "hit": 64,
+        "within30": 53,
+        "unseen": 0,
+        "wrong_only": 0,
+        "late": 0,
+        "duration_ms": [
+          84.8,
+          85.355
+        ],
+        "first_correct_ms": [
+          25.495,
+          37.133
+        ]
+      },
+      "160": {
+        "changes": 64,
+        "hit": 64,
+        "within30": 54,
+        "unseen": 0,
+        "wrong_only": 0,
+        "late": 0,
+        "duration_ms": [
+          163.65,
+          163.97
+        ],
+        "first_correct_ms": [
+          23.999,
+          32.728
+        ]
+      }
+    },
+    "within30_by_seed": {
+      "27501": 24,
+      "27502": 22,
+      "27503": 24,
+      "27504": 22,
+      "27505": 22,
+      "27506": 17,
+      "27507": 15,
+      "27508": 16
+    },
+    "clock_error_max_ms": 0.5411,
+    "rows": 1574,
+    "all_rows": 1930,
+    "all_skipped": 0,
+    "correct": 1574,
+    "age_ms": [
+      6.109,
+      9.99
+    ],
+    "queue_ms": [
+      3.215,
+      7.413
+    ],
+    "read_ms": [
+      11.075,
+      16.011
+    ],
+    "all_overwritten": 1255,
+    "all_unknown": 0,
+    "all_repeated": 0,
+    "all_posted": 3185,
+    "all_drop": 537,
+    "all_received": 3722
+  }
+}

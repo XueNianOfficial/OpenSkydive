@@ -21,14 +21,23 @@ def inspect_newer(events, row, proposal, deadline):
     No scene state, command outcome or future delivery is an input.
     """
     hit = Hit(proposal.target, proposal.x, proposal.y)
+    # Packet identity is observable. A simulator's replay bit is not needed.
+    # Ignore identical repeats, including a packet already seen before lock.
+    seen = {(e.frame.source, e.frame.channel): e.frame for e in events[: row + 1]}
     votes = set()
     for i in range(row + 1, len(events)):
         event = events[i]
         if event.at > deadline:
             break
         f = event.frame
-        if event.replay or f.source <= proposal.source or f.start <= proposal.start:
+        if f.source <= proposal.source or f.start <= proposal.start:
             continue
+        key = (f.source, f.channel)
+        if key in seen:
+            if f != seen[key]:
+                return "conflict"
+            continue
+        seen[key] = f
         if f.unique(hit.target) != hit:
             return "conflict"
         votes.add(f.source)

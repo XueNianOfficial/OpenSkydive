@@ -212,6 +212,11 @@ def review(row, summary):
             }
         )
     frames = {}
+    scopes = (
+        dict(zip(forwards, row["reader_affinity"], strict=True))
+        if "reader_affinity" in row
+        else {}
+    )
     for seq, rd in reads.items():
         source = rd["source"]
         frames[seq] = {
@@ -224,6 +229,8 @@ def review(row, summary):
             "reader_forward": forwards[source],
             "read": rd,
         }
+        if scopes:
+            frames[seq]["reader_affinity"] = scopes[source]
     shutdown = None
     if "producer_end" in row:
         end = row["producer_end"]
@@ -255,6 +262,8 @@ def export(name, package=False):
             "receipt_publication_schema"
         ),
     }
+    if "reader_affinity" in meta["manifest"]:
+        payload["reader_affinity"] = meta["manifest"]["reader_affinity"]
     data = json.dumps(
         payload, allow_nan=False, ensure_ascii=False, separators=(",", ":")
     )

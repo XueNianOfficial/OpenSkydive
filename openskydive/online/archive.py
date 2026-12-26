@@ -14,6 +14,7 @@ from ..paired.publication import verify_publications
 from ..paired.record import verify_rgb
 from ..recall.verified import ONLINE_PUBLICATION
 from . import SEED
+from .affinity import verify_affinity
 from .audit import check_trace
 from .models import cpu_models
 from .placement import verify_placement
@@ -52,6 +53,7 @@ def check(meta, rows, models=None):
     schema = contract["format"] if contract is not None else None
     for row, item in zip(rows, m["order"], strict=True):
         verify_placement(m, row["timings"]["cpu_reader"])
+        verify_affinity(m, row)
         check_trace(
             row,
             item,

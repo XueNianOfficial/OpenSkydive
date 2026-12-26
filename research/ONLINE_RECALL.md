@@ -72,6 +72,10 @@
 
 默认消费路径保持不变。[后续配对方案](ONLINE_PUBLICATION_PROTOCOL.md) 在两个消费条件下都记录真实发布和关闭。仅指定 `--verify-publication` 时，适配器才向消费者传入 `ONLINE_PUBLICATION`，在实时证据中显式附上格式与两个启用标志，并逐票记录所选模式。候选返回前保留事件循环实际维护的预测、读取、动作与请求列表。排空后使用实际终态做第二次离线复核。独立选项 `--cpu-placement` 仅在 Windows 记录 Reader 前向两个端点的效率类别和逻辑处理器是否相同，不改变线程调度。历史日志不补字段。
 
+### Reader 线程实验
+
+[调度对照方案](ONLINE_READER_PROTOCOL.md) 将掩码干预单独放在 `--reader-schedule A/H/L`，仅支持单组、两类各 16 个逻辑处理器的 Windows 实验机。`python -B -m openskydive.online.reader_plan` 只核对 Git、权重、六份次序并在专用工作线程实测设置、正常恢复和异常恢复，不打开页面。`--collect` 额外触发整组排他采集，不能用于重演。A 只读；H、L 在 `observe` 缩放之后、池化之前临时限制当前工作线程，分别允许类别 1 或 0，返回或抛错时恢复。清单保留类别计数，回放按实际编码来源显示前向两端与掩码检查开销。
+
 ## 档案和本地复演
 
 | 批次 | 用途 | 实际导航 | 数据 |

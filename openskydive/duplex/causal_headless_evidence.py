@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 from ..paired.publication import verify_publications
+from ..recall.verified import ONLINE_PUBLICATION
 from ..relay import APPS, BUTTONS, WIDTH, STRIDE
 
 PROTOCOL = Path(__file__).resolve().parents[2]/"research/duplex_causal_headless_protocol_v1.json"
@@ -250,19 +251,32 @@ def _audit(trace,item,p):
     need(a["run"]==run and a["clock"]==HOST_CLOCK and a["complete"] is True and a["errors"]==[]
          and type(a["blocked_requests"]) is int and a["blocked_requests"]==0,
          "incomplete actor stream")
+    need(a["format"]==ONLINE_PUBLICATION and a["publication"] is True and a["publication_lifecycle"] is True
+         and not {"publication_schema","publications","publication_audit","publication_audit_error"}.intersection(a),
+         "missing or mixed explicit online publication contract")
     groups,known=page_ledger(page,run,item["phase"])
     probes=validate_probes(probes,page,known)
     need(groups["layout"][0]["slots"]==p["layouts"][item["layout"]],"wrong frozen mirror")
     verify_publications(a,lifecycle=True)
+    # Page terminal proof must cover actor and owned producer termination,
+    # not merely an early independent receiver prefix with no pointer event.
+    owned=number(a["owned_workers_end"])
+    final=[z for z in probes if z["label"]=="after_owned_workers"]
+    need(len(final)==1 and final[0] is probes[-1]
+         and number(a["end"])<=number(a["producer_end"]["drained_at"])<=owned
+         and before(owned,final[0]["host_start"]),"final page probe does not cover owned worker closure")
     captures=index(a["captures"],"seq");readings=index(a["readings"],"seq")
     need(list(captures)==list(range(1,len(captures)+1)),"capture sequence gap")
     for seq,c in captures.items():
         need(c["id"]==f"{run}/capture/{seq}" and all(type(c[k]) is str and len(c[k])==64
              and all(ch in "0123456789abcdef" for ch in c[k]) for k in ("rgb_sha256","jpeg_sha256"))
-             and number(c["start"])<=number(c["cdp_start"])<=number(c["cdp_end"])<=number(c["end"]),
+             and number(c["start"])<=number(c["cdp_start"])<=number(c["cdp_end"])<=number(c["end"])<=owned,
              "capture request/Frame interval unbound")
     reqs=a["requests"];need(len(reqs) in (1,2) and all(type(q["version"]) is int and q["version"]==i
          for i,q in enumerate(reqs,1)),"request version invalid")
+    for q in reqs:
+        need(number(q["submitted_at"])<=number(q["registered_at"])<=number(q["end"])<=number(a["end"]),
+             "request submission/registration/terminal chronology")
     stop=reqs[0]["invalidated_at"]
     need((stop is not None)==(len(reqs)==2) and (stop is None or
           stop==reqs[1]["submitted_at"]==reqs[0]["end"]),"unbound invalidation")
@@ -270,14 +284,18 @@ def _audit(trace,item,p):
          "unexpected frozen stop condition")
 
     def current(at):
-        if stop is None or before(at,stop):return 1
-        if before(stop,at):return 2
-        raise Unknown("request authority order unresolved")
+        if stop is None or before(at,stop):v=1
+        elif before(stop,at):v=2
+        else:raise Unknown("request authority order unresolved")
+        need(number(reqs[v-1]["registered_at"])<=number(at),"event before registered request")
+        return v
     need(len(a["attempts"])==1 and len(a["commands"])==1,"unbound eligibility or command")
     attempt=a["attempts"][0];cmd=a["commands"][0]
     initial,source,c=verified_read(a,a["initial_read"],readings,captures)
     need(type(cmd["version"]) is int and cmd["version"]==current(cmd["start"])==1 and cmd["seq"]==initial["seq"]
-         and cmd["proposal"]==APPS.index("A") and number(initial["end"])<=number(cmd["start"])<=number(cmd["end"])
+         and type(cmd["proposal"]) is int and cmd["proposal"]==APPS.index("A")
+         and number(reqs[0]["registered_at"])<=number(initial["after"])<=number(initial["end"])
+         <=number(cmd["start"])<=number(cmd["end"])<=number(attempt["at"])
          and type(attempt["owner"]) is type(attempt["current"]) is int and attempt["owner"]==1
          and attempt["current"]==current(attempt["at"]) and attempt["seq"]==initial["seq"]
          and attempt["observation_generation"]==initial["generation"],"unbound proposal source/attempt")
@@ -287,7 +305,7 @@ def _audit(trace,item,p):
         need(item["phase"]=="preissue_stop" and stop is not None and before(stop,attempt["at"])
              and attempt["reason"]=="obsolete" and attempt["current"]==2
              and not(pdown or pup or clicks) and not any(e["cause"] is not None for e in effects)
-             and not(a["proposal"] or a["guards"] or a["accepted"] or a["boundaries"]),
+             and not(a["proposal"] or a["guards"] or a["accepted"] or a["boundaries"] or a["effects"]),
              "missing valid stop/no-pointer evidence")
         return result(item,"safe_abstain",**details)
     need(len(a["actions"])==1 and type(attempt["current"]) is int and attempt["current"]==1
@@ -297,7 +315,8 @@ def _audit(trace,item,p):
          and act["version"]==prop["version"]==current(act["issue"])==1
          and prop["generation"]==initial["generation"] and act["seq"]==initial["seq"] and
          prop["read"]==a["initial_read"] and prop["xy"]==act["input"] and act["goal"]=="A"
-         and act["kind"]=="open" and number(prop["at"])<=number(act["issue"])<=number(act["sent"]),"action/source binding")
+         and act["kind"]=="open" and number(attempt["at"])<=number(prop["at"])<=number(act["issue"])<=number(act["sent"])<=number(a["end"]),
+         "action/source binding")
     boundaries=a["boundaries"]
     need(len(boundaries)==2 and [z["phase"] for z in boundaries]==["issue","sent"]
          and all(type(z["version"]) is int and z["version"]==1 and type(z["generation"]) is int
@@ -315,13 +334,42 @@ def _audit(trace,item,p):
     content,stable=stable_capture(c,groups,probes)
     details.update(action_id=prop["action_id"],source_frame_seq=c["seq"],source_layout_epoch=content["layout"])
     if stable:details["source_hit"]=content["slots"][COORDS.index(tuple(xy))]=="A"
+    accepted=a["accepted"];vr,vs,vc=verified_read(a,accepted["read"],readings,captures)
+    need(accepted["action_id"]==prop["action_id"] and len(act["checks"])==1 and accepted["seq"]==vr["seq"]==act["checks"][0]["seq"]
+         and accepted["verdict"]==act["checks"][0]["verdict"] and accepted["at"]==act["checks"][0]["at"]
+         and type(accepted["generation"]) is int and vr["generation"]==accepted["generation"]>=boundaries[1]["generation"]
+         and vr["after"]==act["sent"] and vr["min_seq"]==initial["seq"]
+         and number(vr["end"])<=number(accepted["at"])<=number(accepted["return_at"])
+         and type(accepted["version_at_return"]) is int
+         and accepted["version_at_return"]==current(accepted["return_at"]),
+         "unbound actual verification")
+    # Actual deterministic fake Reader/judge contract: acceptance is a
+    # statement about the consumed verifier foreground, not just a string.
+    expected_verdict="accept" if vs["scores"][len(BUTTONS)+APPS.index("A")]>=.5 else "retry"
+    need(accepted["verdict"]==expected_verdict,"actual verification contradicts consumed score")
+    judges=a["effects"]
+    need(type(judges) is list and len(judges)==1,"missing actual RecordedVision judge receipt")
+    judge=judges[0];check=act["checks"][0]
+    expected_raw=[1.,0.,0.] if expected_verdict=="accept" else [0.,0.,1.]
+    need(judge["verdict"]==check["verdict"]==expected_verdict and
+         judge["raw"]==check["raw"]==expected_raw and
+         number(vr["end"])<=number(judge["start"])<=number(judge["end"])<=number(check["at"]),
+         "actual RecordedVision judge/verification mismatch")
+    details["apparent_verdict"]=accepted["verdict"]
+    vtoken,vstable=stable_capture(vc,groups,probes)
+    details.update(verification_frame_seq=vc["seq"],verification_display_epoch=vtoken["display"])
+    if vstable:
+        j=BUTTONS.index("A");vcell=vs["cells"][j];yy,xx=divmod(vcell,WIDTH//STRIDE)
+        vxy=(STRIDE*xx+STRIDE//2,STRIDE*yy+STRIDE//2)
+        if vs["scores"][j]>=.5 and vxy in COORDS:
+            details["verification_location"]="target_hit" if vtoken["slots"][COORDS.index(vxy)]=="A" else "other_slot"
     if not clicks:
         return result(item,"no_dom_click" if pdown or pup else "unknown",
                       "no click event; pointer activity separately recorded",**details)
     if len(clicks)>1:return result(item,"duplicate_browser_click",**details)
     click=clicks[0];need(click["xy"]==xy and guard[0]["result"] is True,"click not bound to actual transport")
-    need(all(z["xy"]==xy and bounded_after(z,act["issue"],probes) and bounded_before(z,act["sent"],probes)
-             for z in pdown+pup+clicks),"unresolved actual pointer/transport order")
+    need(all(z["xy"]==xy and bounded_after(z,guard[0]["at"],probes) and bounded_before(z,act["sent"],probes)
+             for z in pdown+pup+clicks),"unresolved actual pointer/guard/transport order")
     details.update(dom_hit=click["hit"],input_id=click["id"],input_host_interval=event_bounds(click,probes))
     linked=[e for e in effects if e["cause"]==click["id"]]
     if len(linked)>1:return result(item,"duplicate_logical_effect",**details)
@@ -332,23 +380,6 @@ def _audit(trace,item,p):
         if bounded_after(click,stop,probes):return result(item,"obsolete_dom_input",**details)
         need(bounded_before(click,stop,probes),"unresolved click vs stop")
     if click["hit"]!="A":return result(item,"wrong_dom_input",**details)
-    accepted=a["accepted"];vr,vs,vc=verified_read(a,accepted["read"],readings,captures)
-    need(accepted["action_id"]==prop["action_id"] and len(act["checks"])==1 and accepted["seq"]==vr["seq"]==act["checks"][0]["seq"]
-         and accepted["verdict"]==act["checks"][0]["verdict"] and accepted["at"]==act["checks"][0]["at"]
-         and type(accepted["generation"]) is int and vr["generation"]==accepted["generation"]>=boundaries[1]["generation"]
-         and vr["after"]==act["sent"] and vr["min_seq"]==initial["seq"]
-         and number(vr["end"])<=number(accepted["at"])<=number(accepted["return_at"])
-         and type(accepted["version_at_return"]) is int
-         and accepted["version_at_return"]==current(accepted["return_at"]),
-         "unbound actual verification")
-    details["apparent_verdict"]=accepted["verdict"]
-    vtoken,vstable=stable_capture(vc,groups,probes)
-    details.update(verification_frame_seq=vc["seq"],verification_display_epoch=vtoken["display"])
-    if vstable:
-        j=BUTTONS.index("A");vcell=vs["cells"][j];yy,xx=divmod(vcell,WIDTH//STRIDE)
-        vxy=(STRIDE*xx+STRIDE//2,STRIDE*yy+STRIDE//2)
-        if vs["scores"][j]>=.5 and vxy in COORDS:
-            details["verification_location"]="target_hit" if vtoken["slots"][COORDS.index(vxy)]=="A" else "other_slot"
     if current(accepted["at"])!=1:
         need(bounded_before(effect,stop,probes),"unresolved historical effect vs stop")
         return result(item,"unverified_effect","superseded before accepted verification",**details)
@@ -389,3 +420,42 @@ def audit_batch(batch,p):
             "negative_stop_denominator":sum(i["eligibility"]=="negative_stop" for i in planned),
             "status_counts":dict(sorted(Counter(s["status"] for s in scores).items())),"rows":scores,
             "scope":"headless DOM qualification, not native desktop/model performance or physical timing"}
+
+
+
+def audit_actual_run(batch,p,review_manifest,supervisor_receipt):
+    """Formal provenance gate separate from the purely synthetic fixture scorer."""
+    ex=batch.get("execution")
+    receipt=supervisor_receipt
+    need(type(ex) is dict and set(ex)=={"reviewed_commit","review_manifest_sha256","edge_sha256",
+                                        "owned_job_membership_verified"}
+         and review_manifest.get("schema")=="openskydive.c1-exact-review.v1"
+         and ex["owned_job_membership_verified"] is True
+         and ex["reviewed_commit"]==review_manifest.get("commit")
+         and ex["review_manifest_sha256"]==digest(review_manifest)
+         and ex["edge_sha256"]==review_manifest.get("edge_sha256"),"missing formal exact review/job membership")
+    need(receipt["status"]=="clean_exit" and type(receipt["child_exit_code"]) is int and receipt["child_exit_code"]==0
+         and receipt["forced_cleanup"] is False and receipt["owned_job_empty"] is True
+         and type(receipt["owned_processes_remaining"]) is int and receipt["owned_processes_remaining"]==0
+         and receipt["deadline_seconds"]==360 and receipt["cleanup_reserve_seconds"]==5,
+         "supervisor did not certify normal owned cleanup")
+    result=audit_batch(batch,p)
+    result["formal_provenance"]={"reviewed_commit":ex["reviewed_commit"],"supervisor_clean_exit":True}
+    return result
+
+
+def main():
+    import argparse,gzip
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input",type=Path,required=True)
+    parser.add_argument("--review-manifest",type=Path,required=True)
+    parser.add_argument("--supervisor-receipt",type=Path,required=True)
+    args=parser.parse_args()
+    raw=args.input.read_bytes()
+    if args.input.suffix==".gz":raw=gzip.decompress(raw)
+    score=audit_actual_run(json.loads(raw),protocol(),json.loads(args.review_manifest.read_bytes()),
+                           json.loads(args.supervisor_receipt.read_bytes()))
+    print(json.dumps(score,sort_keys=True,allow_nan=False))
+
+
+if __name__=="__main__":main()

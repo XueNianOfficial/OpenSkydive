@@ -107,6 +107,9 @@ def fixture(phase="stable"):
     verdict="accept" if shown=="A" else "retry"
     a={"run":run,"clock":HOST_CLOCK,"complete":True,"errors":[],"blocked_requests":0,
        "captures":cap,"readings":readings,"reads":reads,"rejects":[],
+       "format":"openskydive.online.v1","publication":True,"publication_lifecycle":True,
+       "effects":[],
+       "owned_workers_end":24.7,
        "producer_end":{"closing_at":24.1,"drained_at":24.5,"generation":1 if pre else 3,
                        "latest":1 if pre else 2,"unpublished":[]},"end":24.,"requests":q,
        "initial_read":0,"commands":[{"version":1,"seq":1,"proposal":0,"start":6.1,"end":6.2}],
@@ -115,7 +118,10 @@ def fixture(phase="stable"):
        "actions":[],"boundaries":[],"guards":[],"proposal":None,"accepted":None}
     if not pre:
         a["actions"]=[{"kind":"open","goal":"A","input":[80,80],"seq":1,"version":1,"issue":10.,"sent":13.5,
-                       "checks":[{"seq":2,"at":20.5,"verdict":verdict}]}]
+                       "checks":[{"seq":2,"at":20.5,"verdict":verdict,
+                                  "raw":[1.,0.,0.] if verdict=="accept" else [0.,0.,1.]}]}]
+        a["effects"]=[{"start":20.1,"end":20.3,"verdict":verdict,
+                       "raw":[1.,0.,0.] if verdict=="accept" else [0.,0.,1.]}]
         a["proposal"]={"action_id":run+"/action/0","at":6.5,"version":1,"generation":1,"read":0,"xy":[80,80]}
         a["boundaries"]=[{"phase":"issue","at":10.,"version":1,"generation":2},
                          {"phase":"sent","at":13.5,"version":1,"generation":3}]
@@ -347,3 +353,83 @@ def test_owned_capture_guard_and_failed_context_produce_no_external_attempt():
         assert t["actor"]["errors"]==["owned_context_create_failure"]
         assert audit_trace(t,item,P)["status"]=="unknown"
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("mutation",["late_guard","late_registration","command_after_attempt","accepted_wrong_score"])
+def test_review_chronological_and_verification_red_copies(mutation):
+    t=fixture();a=t["actor"]
+    if mutation=="late_guard":a["guards"][0]["at"]=13.2
+    elif mutation=="late_registration":a["requests"][0].update(submitted_at=22.,registered_at=22.1)
+    elif mutation=="command_after_attempt":a["commands"][0]["end"]=9.9
+    else:a["readings"][1]["scores"][13]=0.
+    r=audit_trace(repin(t),ITEMS[t["run"]],P)
+    assert r["status"]=="unknown",r
+    assert audit_trace(fixture(),ITEMS["stable-l0"],P)["status"]=="verified_correct"
+
+
+def test_review_stop_no_pointer_needs_final_owned_terminal_probe():
+    t=fixture("preissue_stop")
+    assert audit_trace(t,ITEMS[t["run"]],P)["status"]=="safe_abstain"
+    t["probes"][-1].update(host_start=6.21,host_end=6.22)
+    r=audit_trace(repin(t),ITEMS[t["run"]],P)
+    assert r["status"]=="unknown" and r["no_browser_pointer_proven"] is None
+
+
+@pytest.mark.parametrize("mutation",["missing_online","mixed_pulse","missing_judge","contradictory_judge","judge_after_accept"])
+def test_review_online_schema_and_real_recorded_vision_receipt(mutation):
+    t=fixture();a=t["actor"]
+    if mutation=="missing_online":
+        for key in ("format","publication","publication_lifecycle"):del a[key]
+    elif mutation=="mixed_pulse":a["publication_schema"]="openskydive.paired.v2"
+    elif mutation=="missing_judge":a["effects"].clear()
+    elif mutation=="contradictory_judge":
+        a["effects"][0].update(raw=[0,0,1],verdict="retry")
+        a["actions"][0]["checks"][0]["raw"]=[0,0,1]
+    else:a["effects"][0]["end"]=20.7
+    assert audit_trace(repin(t),ITEMS[t["run"]],P)["status"]=="unknown"
+    assert audit_trace(fixture(),ITEMS["stable-l0"],P)["status"]=="verified_correct"
+
+
+def test_supervisor_requires_exact_review_and_clean_exit_for_formal_provenance(monkeypatch,tmp_path):
+    from openskydive.duplex import causal_headless_supervisor as sup
+    from openskydive.duplex.causal_headless_evidence import audit_actual_run
+    manifest={"schema":sup.REVIEW_SCHEMA,"commit":"a"*40,"branch":"research/gpt62-05-causal-dispatch-headless-x",
+              "base_main":"b"*40,"files":{p:"c"*64 for p in sup.REVIEW_PATHS},"edge_sha256":"d"*64,"edge_size":10}
+    monkeypatch.setattr(sup,"review_descriptor",lambda *args:copy.deepcopy(manifest))
+    path=tmp_path/"independent-review.json";path.write_text(json.dumps(manifest))
+    assert sup.verify_manifest(path)==manifest
+    changed=copy.deepcopy(manifest);changed["files"]["openskydive/duplex/causal_headless_board.html"]="e"*64
+    path.write_text(json.dumps(changed))
+    with pytest.raises(ValueError,match="mismatch"):sup.verify_manifest(path)
+    batch={"schema":SCHEMA,"protocol_sha256":PROTOCOL_SHA,"rows":[fixture()]}
+    receipt={"status":"clean_exit","child_exit_code":0,"forced_cleanup":False,"owned_job_empty":True,
+             "owned_processes_remaining":0,"deadline_seconds":360,"cleanup_reserve_seconds":5}
+    with pytest.raises(Unknown,match="formal"):audit_actual_run(batch,P,manifest,receipt)
+    batch["execution"]={"reviewed_commit":manifest["commit"],"review_manifest_sha256":digest(manifest),
+                        "edge_sha256":manifest["edge_sha256"],"owned_job_membership_verified":True}
+    score=audit_actual_run(batch,P,manifest,receipt)
+    assert score["planned"]==16 and score["received"]==1 and score["formal_provenance"]["supervisor_clean_exit"]
+    receipt["forced_cleanup"]=True
+    with pytest.raises(Unknown,match="cleanup"):audit_actual_run(batch,P,manifest,receipt)
+    assert not sup.job_member("unowned")
+    with pytest.raises(ValueError,match="deadline"):sup.supervise(lambda j:[],tmp_path,deadline_seconds=361)
+
+
+def test_exact_git_blob_and_edge_identity_review(tmp_path):
+    import subprocess
+    from openskydive.duplex import causal_headless_supervisor as sup
+    repo=tmp_path/"dummy-review-repo";repo.mkdir();edge=tmp_path/"fake-msedge.exe";edge.write_bytes(b"fake binary")
+    def git(*args):return subprocess.check_output(["git","-C",str(repo),*args],stderr=subprocess.STDOUT)
+    git("init","-b","main");git("config","user.name","Synthetic Review");git("config","user.email","review@example.invalid")
+    (repo/"base.txt").write_text("base\n");git("add",".");git("commit","-m","base")
+    base=git("rev-parse","HEAD").decode().strip()
+    git("switch","-c","research/gpt62-05-causal-dispatch-headless-test")
+    for rel in sup.REVIEW_PATHS:
+        p=repo/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_text("fixture\n")
+    git("add",".");git("commit","-m","reviewed")
+    d=sup.review_descriptor(repo,base,edge=edge)
+    assert set(d["files"])==sup.REVIEW_PATHS and len(d["edge_sha256"])==64
+    edge.write_bytes(b"different")
+    assert sup.review_descriptor(repo,base,edge=edge)["edge_sha256"]!=d["edge_sha256"]
+    (repo/"openskydive/duplex/causal_headless_board.html").write_text("tampered\n")
+    with pytest.raises(ValueError,match="clean"):sup.review_descriptor(repo,base,edge=edge)

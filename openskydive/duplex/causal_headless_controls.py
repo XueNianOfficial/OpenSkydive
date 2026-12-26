@@ -28,7 +28,8 @@ from ..relay import APPS, BUTTONS, WIDTH, HEIGHT, STRIDE
 from ..relay.model import View
 from ..studio.capture import browser_feed
 from .causal_headless_evidence import (COORDS, FOREGROUND, HOST_CLOCK, PROTOCOL_SHA, SCHEMA,
-    Unknown, digest, plan, protocol, rgb_color, audit_batch)
+    Unknown, digest, plan, protocol, rgb_color)
+from .causal_headless_supervisor import installed_edge, job_member, verify_manifest
 
 BOARD = Path(__file__).with_name("causal_headless_board.html")
 
@@ -41,17 +42,6 @@ def launch_options(executable=None):
                   "--no-first-run","--host-resolver-rules=MAP * ~NOTFOUND"]}
     if executable is not None:opts["executable_path"]=str(executable)
     return opts
-
-
-def installed_edge():
-    # Windows system installation only; no browser download, PATH search,
-    # user-profile probing or connection to an already-running browser.
-    for key in ("ProgramFiles(x86)","ProgramFiles"):
-        root=os.environ.get(key)
-        if root:
-            p=Path(root)/"Microsoft"/"Edge"/"Application"/"msedge.exe"
-            if p.is_file():return p
-    raise FileNotFoundError("existing system Microsoft Edge required; no download")
 
 
 def context_options():
@@ -214,7 +204,7 @@ def capture_rows(j,camera,run):
 async def collect_case(browser,item,layout,text):
     run=item["run"];phase=item["phase"];j=Journal()
     errors=[];tasks=[];blocks=[];oracle=None;camera=None;page_log=None
-    details={"initial_read":None,"proposal":None,"guards":[],"accepted":None}
+    details={"initial_read":None,"proposal":None,"guards":[],"accepted":None,"owned_workers_end":None}
     context=None
     def task(coro):
         t=asyncio.create_task(coro);tasks.append(t);return t
@@ -302,6 +292,7 @@ async def collect_case(browser,item,layout,text):
             for t in tasks:
                 if not t.done():t.cancel()
             if tasks:await asyncio.gather(*tasks,return_exceptions=True)
+        details["owned_workers_end"]=j.at()
         try:
             await oracle.probe("after_owned_workers")
             page_log=await oracle.call("finish")
@@ -334,12 +325,14 @@ def incomplete_row(item,why):
             "page":page,"page_sha256":digest(page),"probes":probes,"probes_sha256":digest(probes)}
 
 
-async def run_isolated(cfg,text,executable,on_row=None,*,reviewed_sha=None):
+async def run_isolated(cfg,text,executable,on_row=None,*,reviewed_sha=None,review_manifest=None,owned_job_name=None):
     # The CLI flag enforces deliberate invocation, not user authorization.
     if (reviewed_sha!=PROTOCOL_SHA or cfg!=protocol() or text!=BOARD.read_text(encoding="utf-8-sig")
             or Path(executable).resolve()!=installed_edge().resolve()
-            or os.environ.get("CUDA_VISIBLE_DEVICES")!="-1" or torch.cuda.is_initialized()):
+            or os.environ.get("CUDA_VISIBLE_DEVICES")!="-1" or torch.cuda.is_initialized()
+            or not job_member(owned_job_name) or review_manifest is None):
         raise ValueError("isolated headless launch precondition failed")
+    reviewed=verify_manifest(review_manifest)
     # Import and launch happen only here. Do not execute during code review.
     from playwright.async_api import async_playwright
     rows=[]
@@ -365,19 +358,33 @@ async def run_isolated(cfg,text,executable,on_row=None,*,reviewed_sha=None):
             # Never kill user browser/system processes or launch replacements.
             await asyncio.wait_for(browser.close(),timeout=6)
     if torch.cuda.is_initialized():raise RuntimeError("unexpected CUDA")
-    return {"schema":SCHEMA,"protocol_sha256":PROTOCOL_SHA,"rows":rows}
+    return {"schema":SCHEMA,"protocol_sha256":PROTOCOL_SHA,"rows":rows,
+            "execution":{"reviewed_commit":reviewed["commit"],"review_manifest_sha256":digest(reviewed),
+                         "edge_sha256":reviewed["edge_sha256"],"owned_job_membership_verified":True}}
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-isolated-headless",action="store_true")
     parser.add_argument("--reviewed-protocol-sha")
+    parser.add_argument("--review-manifest",type=Path)
+    parser.add_argument("--owned-job-name")
     parser.add_argument("--output",type=Path)
     args=parser.parse_args()
     if not args.run_isolated_headless:
         print(json.dumps({"protocol":protocol(),"launch":launch_options(),"context":context_options(),
                           "browser_started":False},sort_keys=True));return
-    if args.output is None:parser.error("new artifact path required")
+    if args.output is None or args.review_manifest is None:
+        parser.error("new artifact and independent exact review manifest required")
+    if not job_member(args.owned_job_name):
+        parser.error("only the parent-owned Job supervisor may launch")
+    # Keep actual output/checkpoint and review manifest outside the Git tree
+    # so both preflight identity checks see the exact clean review commit.
+    repo=BOARD.resolve().parents[2]
+    args.output=args.output.resolve()
+    if args.output.is_relative_to(repo) or args.review_manifest.resolve().is_relative_to(repo):
+        parser.error("review manifest and run artifact must be outside the clean review tree")
+    verify_manifest(args.review_manifest)
     cfg,text=preflight(args.reviewed_protocol_sha,args.output)
     executable=installed_edge()
     # Create a new append-only row checkpoint before the authorized launch;
@@ -388,10 +395,12 @@ def main():
             journal.write(json.dumps(row,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)+chr(10))
             journal.flush()
             os.fsync(journal.fileno())
-        data=asyncio.run(run_isolated(cfg,text,executable,save,reviewed_sha=args.reviewed_protocol_sha))
+        data=asyncio.run(run_isolated(cfg,text,executable,save,reviewed_sha=args.reviewed_protocol_sha,
+                                      review_manifest=args.review_manifest,owned_job_name=args.owned_job_name))
     raw=json.dumps(data,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()
     with args.output.open("xb") as f:f.write(gzip.compress(raw,mtime=0))
-    print(json.dumps(audit_batch(data,cfg),sort_keys=True,allow_nan=False))
+    # The supervisor owns final success/cleanup reporting. This child need
+    # not have inherited a console or stdout handle.
 
 
 if __name__=="__main__":main()

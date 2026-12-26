@@ -8,6 +8,7 @@
 
 | 阶段 | 模块路径 | 报告与回放入口 | 说明 |
 |---|---|---|---|
+| 15 · Duplex | [调度器](./openskydive/duplex/) · [隔离评测](./openskydive/paired/) | [主线复现](./research/DUPLEX.md) · [配对实验](./research/PAIRED.md) | CPU 模拟与本地模型浏览器证据分开记录；保留 Relay 默认入口 |
 | 14 · Relay | [openskydive/relay](./openskydive/relay/) | [RELAY.md](./research/RELAY.md) · [回放](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip) | 持续视觉感知、计划抢占和可学习的操作验证 |
 | 13 · Atlas | [openskydive/atlas](./openskydive/atlas/) | [ATLAS.md](./research/ATLAS.md) · [INTERNALS.md](./docs/INTERNALS.md) | 语言条件全屏视觉定位与可学习记忆更新 |
 | 12 · Studio | [openskydive/studio](./openskydive/studio/) | [STUDIO.md](./research/STUDIO.md) | 异步桌面采集、动态对象发现与长程延迟回忆 |

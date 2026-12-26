@@ -8,6 +8,7 @@ For the current release, start with the [Relay and Atlas setup guide](./docs/REP
 
 | Stage | Source Path | Reports & Replays | Summary |
 |---|---|---|---|
+| 15 · Duplex | [Scheduler](./openskydive/duplex/) · [Browser evaluation](./openskydive/paired/) | [Review](./research/DUPLEX.en.md) · [Paired trials](./research/PAIRED.en.md) | Separate synthetic CPU probes and local-model browser trials; original Relay entry point retained |
 | 14 · Relay | [openskydive/relay](./openskydive/relay/) | [RELAY.en.md](./research/RELAY.en.md) · [Replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip) | Concurrent visual processing, plan updates and learned action verification |
 | 13 · Atlas | [openskydive/atlas](./openskydive/atlas/) | [ATLAS.en.md](./research/ATLAS.en.md) · [INTERNALS.en.md](./docs/INTERNALS.en.md) | Language-conditioned full-screen grounding and learnable memory updates |
 | 12 · Studio | [openskydive/studio](./openskydive/studio/) | [STUDIO.en.md](./research/STUDIO.en.md) | Async desktop capture, open object discovery, and long-horizon recall |

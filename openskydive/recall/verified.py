@@ -235,6 +235,11 @@ class VerifiedMemory:
 
     Register each save at dispatch. Register each newer request, including
     stops, immediately. Use a monotonic clock relative to this run in ms.
+    Latest-only staging is deliberately lossy for concurrent receipt arrivals.
+    If saves are independent and must accumulate, await their consume result
+    before dispatching the next action (and before a dependent query). A newer
+    action/command can invalidate a valid but uncommitted receipt even when
+    the newer action later fails. Never defer genuine user cancellation for this.
     """
 
     def __init__(self, run, model, gate, clock: Callable[[], float], *, latest_only=False):
@@ -257,7 +262,10 @@ class VerifiedMemory:
     async def close_staging(self):
         """Stop opt-in receipt writes, invalidate queued work and wait for a running job.
 
-        Does not preempt a noncooperative model thread or close the default memory.
+        This is an abort fence, not a flush of a valid pending receipt. If a final
+        accepted save must publish, await its consume result first, provided that
+        it has not been cancelled or superseded. Does not preempt a noncooperative
+        model thread or close the default memory.
         """
         if self._lane is not None:
             self._bump()

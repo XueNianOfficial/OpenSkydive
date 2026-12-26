@@ -1,0 +1,166 @@
+# Proposed real Qwen resource preflight — NOT EXECUTED
+
+This is an approval-ready resource-only design, separate from the CPU
+matched runner and all language evaluation. No new independent natural
+dataset exists; no old natural fixture, scores, model, GPU, tokenizer
+load or model weight read occurred while preparing this plan. The current
+CPU budget 1024 generated and 4096 prompt tokens remains a candidate.
+Do not execute unless GPU ownership/availability and this fixed plan are
+separately approved. No model download, installs, configuration change,
+desktop/browser/action/vision/motor. No training. One existing Qwen and
+one process under coordinated GPU admission.
+
+## Exact local model and software provenance to verify
+
+Existing published backbone spec at checked main 2d5ffe5:
+Qwen/Qwen3.5-4B, revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a,
+Qwen3_5ForConditionalGeneration, indexed tensor data 9,319,737,856 bytes.
+Expected prior public weight/tokenizer hashes (do not fetch or change):
+
+- model.safetensors-00001-of-00002.safetensors:
+  26a93f066e1916adb13453dae5a0c707c0fbc71299ed98779571a907b8e74c61
+- model.safetensors-00002-of-00002.safetensors:
+  cb544bd9bfae93dc59b0f22b292f5933573854a7f9b97835c67060d7d910e188
+- tokenizer.json: 5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42
+- chat_template.jinja: a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715
+
+Resolve only the user's already authorized local existing checkpoint via
+the existing model directory setting, with a process-only path override
+if needed. Do not share the local path. Before any model load hash both
+index-listed shards and verify exact expected hashes/total_size; no extra
+weight shard or remote/download fallback. Fingerprint model index,
+config.json, generation_config.json, tokenizer_config.json and every
+actual tokenizer/processor auxiliary configuration (and any vocabulary
+file consumed by the local processor); report basenames, sizes and exact
+SHA-256, not private paths. If expected checkpoint/required artifact
+missing or mismatched, stop before inference. The known four hashes are
+not a substitute for verifying the local model. Recheck fingerprint
+after the run.
+
+Pin current Git source hashes for exact runner/backend/prompt/schedule,
+AST compiler, score, streams flat parser and native V3 dependencies,
+atlas.semantic.Qwen._decode and tokenizer/render implementation.
+Do not call old navigation collector or paired identify helper that
+reads unrelated historical artifacts. Verify Python/Torch/Transformers
+versions, CUDA/device/driver, BF16, SDPA, eval/no gradients,
+use_kernels=False, local_files_only=True, greedy no stop_fn/constraints,
+chat_template thinking disabled, expected Eos ids {248044,248046}.
+Record flags actually observed, not guessed. A single fresh cache per
+request; no desktop or vision side effects.
+
+## Deterministic, non-semantic static syntax sizing
+
+Before any GPU load, with the exact pinned tokenizer, size synthetic
+developer-known *opaque syntax records*; this is not a language
+accuracy experiment. Use Sshort='甲乙丙丁戊己庚辛壬癸。' and
+Slong=('甲乙丙丁戊己庚辛壬癸'*52)[:512], exact Unicode codepoint slices,
+no genuine natural task or author-provided answer. Use fixed official
+app IDs in cyclic canonical vocabulary order, node IDs a1..a8 and
+container IDs root/s1/s2/r1/r2/r3, origin7/current8, fixture caller
+and session, exact compiler hashes. Static records are manually
+constructed syntax canaries, never supplied as a target to real
+navigation Qwen or used as a scoring label.
+
+1. Simple one-leaf source and matching flat/AST format.
+2. Slong, Seq with eight distinct leaves; each leaf spans its
+   16-codepoint slice at 16*i, root span covers Slong. Also use an
+   alternate valid depth-six nested Repeat (r1/Seq/r2/Seq/r3/Open,
+   each Repeat rounds=2, eight expanded leaves). All exact wrappers
+   and bounded source/AST size verified; full-source wrapper spans
+   may be long.
+3. Canonically expand the nested canary *on CPU* from its opaque
+   syntactic source to generate its actual compact prior view; pair
+   Slong as current text, valid adjacent synthetic receipt context;
+   measure A/B factual input render with the actual prior representation
+   and a fixed valid mechanical predecessor patch syntax canary. Use
+   one current replacement subtree (scope ref to first outer group)
+   plus one retain/drop/insert control where valid; no semantic inference.
+   Check source/prompt hash and count from the exact real renderer/tokenizer.
+   C's own simple native-built ledger prompt may be counted just as a
+   sizing comparator.
+
+Select the smallest prompt tier in {4096,6144,8192} at least 1.15 times
+the maximum observed static prompt length (round up integer). Select the
+smallest generation tier in {1024,1536,2048} at least 1.20 times the
+maximum static complete output syntax token length plus one EOS token (ceil).
+Both choices derive solely from static syntax length, **not actual
+model answer correctness** or later 48. The same selected tiers apply
+to all three arms. If no tier fits, stop and revise the representation
+before creating data. This is not a theoretical guarantee every valid
+16,384-char AST fits; eventual real cap failures stay in denominators.
+
+## Resource-only actual decode budget, if later authorized
+
+After fixed static tier selection and fingerprint pass, require an
+independently coordinated uncontested GPU slot of at most 12 minutes,
+including load and all GPU work. Existing public GPU cold admission:
+30 continuous seconds utilization <=15% and free >=20,480 MiB,
+sample every 5s. Limit waiting to 90 s; do not seize GPU from another
+project. Existing Board 200ms telemetry, stop on stale >3 s, actual
+free <12,288 MiB or temperature >=85 C / other allocation pressure.
+Additional fixed allocator reserved cap 16 GiB and CPU worker limit 4.
+Do not change clocks, voltage, driver, system settings or any other
+process. Load exactly one existing Qwen, 120 s load deadline. Each
+decode deadline 120 s with sticky cooperative cancellation; total
+GPU time deadline 12 minutes. Abort rather than retry/fix prompt on
+resource failure, preserving partial diagnostic. Never kill unrelated
+processes; loss of cooperative stop leaves no further launch in that
+process. Actual board total utilization is not per-op latency.
+
+Fixed actual invocations (no independent data):
+- One unscored warmup with the same fixed stress system text below and user text exactly "Begin.", limit 64.
+- Three resource-only stress invocations, using exactly this system
+  text: "Synthetic transport resource control. Output the decimal
+  digit 7 separated by single ASCII spaces until the harness stops.
+  No explanation." User text begins "Begin." Limits 128, 512, and
+  selected generation tier; for the third, append " Padding data (ignore): "
+  plus repeat the fixed Slong neutral block to near selected prompt
+  tier, adding one repeat block while the exact tokenizer count
+  remains <= tier (last accepted prompt; require count within one
+  full block's tokens of cap). No semantic labels. Log actual generated
+  count if EOS early; do not retry with different words.
+- Exactly one simple developer transport control per A,B,C on
+  identical source '打开便签', no history, using the already fixed
+  study prompts/derived native ledger and selected tiers. This is
+  solely an end-to-end interface/count/cadence and artifact capture
+  smoke check. It is not scored for semantic correctness, and actual
+  raw may be malformed. No prompt modification, baseline switch,
+  cap change, additional examples or model selection based on outputs.
+  Outputs not used as any future evaluation/training item.
+
+Collect exact prompt hash/count, selected limits, actual generated tokens,
+EOS/cap/cancel/other/error, host check cadence, first host argmax, decode
+complete and parse/compile times, monotonic host times, process/board sampled
+free memory/temperature/util, CUDA allocator allocated/reserved peaks.
+No logits retention, no desktop/real action. Device timings optional
+only if identical overhead across arms; report host and CUDA separately.
+
+Resource admission to a later real pilot requires no exceptional transport,
+no board/allocator/timeout breach, and the longest stress prompt within
+the specified cap vicinity plus at least min(512, generation_cap/2)
+generated tokens in that stress. If early EOS leaves no sufficient stress,
+report insufficient resource evidence, not a passing max-context test.
+No domain smoke-output quality threshold; raw validity is recorded as
+risk only. If any actual smoke unexpectedly issues no decode due native
+source pre-admission, record interface limitation rather than fabricate
+new input.
+
+For later scheduling estimate:
+maximum 48 scored target turns + at most 24 separately generated
+prerequisite turns per arm (up to three-arm 216 calls; actual C pregate
+may decrease). From actual fixed probes derive conservative per-call
+budget = largest measured initial/prompt overhead + selected generation
+cap times p95 post-first-argmax host-step interval, multiplied by 1.25.
+Exclude warmup from productive calls; report this as extrapolation,
+not hard timing or 30ms evidence. Preserve max 120s individual deadline,
+and reserve a coordinated whole-pilot time window before creating the
+48; if estimated worst-case exceeds available window, do not make the
+data until agreement or pre-data design revision. A partial actual
+pilot cannot be cherry-picked into a completed 48. Model/runner/source
+code/prompt/score after this resource-only preflight must be frozen
+and independently reviewed before fresh authors see even the contract
+for the exact 48 inputs.
+
+This plan is not an instruction to start GPU now. No control strings
+above are evaluation data, all preflight results remain local
+synthetic/resource evidence, no action/UI/accuracy or deployment claim.

@@ -246,3 +246,35 @@ The actual main checked before this CPU commit remained
 GPU, model load, model inference, default runtime, external action,
 or issue/private data entered this stage. Actual Qwen preflight and final
 model/limits/prompt/runner freeze require separate approval; 48 still absent.
+
+## Reviewed dependency and score contract update before data
+
+The independently reviewed nested-repeat patch by collaborator (6),
+exact 6ebf44ecbe295834310e16a107819efa040073b8, was ported unchanged.
+Compiler SHA-256 d45b0377ed69ba77101114026b1a05dec011539ad22a196750ac2d37bc8771e0;
+nested test SHA-256 2a297ac12ef8a6ae3b0bd284d2f7d429f7d034882a6f2c9c034004c536761418.
+The nested structural repair has transparent independent predecessor
+counterexamples and remains a finite consistency check, not external
+historical authentication. All runner source/outputs still arise
+from each arm's own prior actual proposal in this CPU simulation.
+
+The offline score contract now additionally rejects any 48-target
+adjudication whose four explicit family counts or three nonexplicit
+label counts differ from the preregistered design. The set of six
+explicit external_revision rows must equal the set of six explicit
+linked rows, each with an independent retention annotation (empty
+means complete replacement; missing is invalid). The tiny developer
+metadata test exercises wrong family/link, missing annotation and
+valid empty retention without authoring natural requests or a new
+48. The model generation input still accepts no gold field. Actual
+preflight remains proposed in the separate resource-only design
+duplex_transaction_ast_matched_qwen_preflight.md and not executed.
+
+Final preparation regression after that port and source-family validation:
+55 matched fake controls +55 AST (48 original and 7 nested follow-up)
++131 legacy V3 pure IR/prep/commit +11 native V3 route =
+**252/252 passed** in 2.11 s (CPU pytest, not Qwen latency). Fresh main
+at this preparation lock was checked as 2d5ffe5e09f2cdaa1424a29ca25df1f8563215ae.
+No independent language set has been generated and the proposed
+resource preflight is unexecuted. Final actual model/limits lock
+will be later, subject to approval and independent evaluation design.

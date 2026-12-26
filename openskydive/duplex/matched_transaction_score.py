@@ -171,6 +171,26 @@ def _retained(row, prior_row):
     return tuple((i, current_pos[ref]) for i, ref in enumerate(prior, 1) if ref in current_pos)
 
 
+def validate_external_design(explicit):
+    """External family and actual linked explicit rows must be exactly the same set."""
+    family = {g.key for g in explicit if g.family == "external_revision"}
+    linked = {g.key for g in explicit if g.prior_turn_id is not None}
+    if family != linked or any(g.expected_retained is None for g in explicit if g.key in family):
+        raise ScoreError("external family/link mismatch or missing independent retention annotation")
+
+
+def _pilot_design(targets):
+    if len(targets) != 48:
+        return False
+    explicit = [g for g in targets if g.label == "explicit"]
+    validate_external_design(explicit)
+    if (Counter(g.family for g in explicit) != {"local_revision": 6, "repeat_occurrence": 6,
+                                               "long_order": 6, "external_revision": 6}
+            or Counter(g.label for g in targets if g.label != "explicit") != {
+                "ambiguous": 8, "outside": 8, "unresolved_context": 8}):
+        raise ScoreError("48-target pre-registered pilot stratum mismatch")
+    return True
+
 def score(attempts, adjudicated):
     """All source keys/arms must be complete. No generation, model or dataset access.
 
@@ -216,6 +236,7 @@ def score(attempts, adjudicated):
     targets = [g for g in gold.values() if g.role == "target"]
     if not targets:
         raise ScoreError("no predefined target turns")
+    eligible = _pilot_design(targets)
     # The same key must be the same exact source in all arms. A source hash
     # mismatch is a stopped experiment, not merely a model miss.
     for k in gold:
@@ -307,9 +328,7 @@ def score(attempts, adjudicated):
     b = count_by_arm["ast"]["counts"]
     explicit_families = Counter(g.family for g in explicit)
     nonexplicit_labels = Counter(g.label for g in targets if g.label != "explicit")
-    eligible = (len(targets) == 48 and len(explicit) == 24 and b.get("linked_explicit", 0) == 6
-                and explicit_families == {"local_revision": 6, "repeat_occurrence": 6, "long_order": 6, "external_revision": 6}
-                and nonexplicit_labels == {"ambiguous": 8, "outside": 8, "unresolved_context": 8})
+
     numeric_gate = None if not eligible else {
         "b_explicit_episode_exact_at_least_12": b.get("episode_exact", 0) >= 12,
         "b_net_wins_at_least_3": paired["net_ast"] >= 3,

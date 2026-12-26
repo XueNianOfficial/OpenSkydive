@@ -548,3 +548,19 @@ def test_existing_qwen_adapter_fake_integrates_with_runner_and_cancel():
     check = iter([False, True, False, False])
     result = fake.generate("opaque", 4, lambda: next(check))
     assert result.termination == "cancelled" and fake.traces[0].cancel_seen
+
+def test_external_family_matches_linked_ids_and_retention_is_not_optional():
+    from openskydive.duplex.matched_transaction_score import gold_turn, validate_external_design, ScoreError
+    p = turn()
+    t = turn("two", epoch=8, link=relation(p))
+    standalone = turn("three", epoch=9)
+    external = {**gold_row(t, "explicit", ["notes"], prior=p, retained=[]), "family": "external_revision"}
+    local = {**gold_row(standalone, "explicit", ["notes"]), "family": "local_revision"}
+    validate_external_design([gold_turn(external), gold_turn(local)])  # explicit no retention is valid
+    for bad in ({**external, "prior_turn_id": None, "expected_retained": None},
+                {**external, "expected_retained": None},
+                {**external, "family": "local_revision"}):
+        with pytest.raises(ScoreError):
+            validate_external_design([gold_turn(bad), gold_turn(local)])
+    with pytest.raises(ScoreError):
+        validate_external_design([gold_turn(external), gold_turn({**local, "family": "external_revision"})])

@@ -1,6 +1,7 @@
 """Separate strictly post-change evidence from pixels in a crossing capture."""
 
 import argparse
+import math
 import re
 from collections import Counter
 
@@ -12,6 +13,9 @@ from ..relay.evaluate import percentiles
 from .audit import require, verify_observations
 from .evidence import load, run_path, write
 from .pulse import COMMAND, materials, pulse_order, summary
+from .publication_audit import (
+    PUBLICATION_SCHEMA, published_before, verify_publications, verify_reading_entries,
+)
 from .record import verify_rgb
 
 
@@ -31,6 +35,17 @@ def recheck(row, states):
     """Return a second, descriptive endpoint. Never use it to authorize an action."""
     records = []
     verify_observations(row)
+    publications = verify_publications(row)
+    # Legacy no-audit paths can still validate native entry IDs if supplied.
+    if publications is None:
+        verify_reading_entries(row)
+    v2 = row.get("publication_schema") == PUBLICATION_SCHEMA
+    if v2 or "observed_ms" in row:
+        observed = row.get("observed_ms")
+        require(type(observed) in (int, float) and math.isfinite(observed) and observed >= 0,
+                "missing/invalid observation measurement cutoff")
+        require(all(type(w["until"]) in (int, float) and 0 <= w["until"] <= observed
+                    for w in row["windows"]), "window exceeds observation measurement cutoff")
     require(row["goal"] == "A" and not row["language_error"], "wrong Qwen target")
     decode = row["decoding"][0]
     require(
@@ -96,29 +111,48 @@ def recheck(row, states):
             w["latency_ms"] == (round(valid[0]["end"] - left, 3) if valid else None),
             "incorrect change latency",
         )
-        records.append(
-            {
-                "run": row["run"],
-                "index": i,
-                "duration": round(right - left, 3),
-                "strict": w["matched"],
-                "visible": good[0]["seq"] if good else None,
-                "crossing_only": bool(good and not valid),
-                "busy": w["busy"],
-                "strict_miss": w["miss"],
-            }
-        )
+        event = {
+            "run": row["run"],
+            "index": i,
+            "duration": round(right - left, 3),
+            "strict": w["matched"],
+            "visible": good[0]["seq"] if good else None,
+            "crossing_only": bool(good and not valid),
+            "busy": w["busy"],
+            "strict_miss": w["miss"],
+        }
+        if publications is not None:
+            event["strict_published"] = published_before(valid, publications, right)
+            event["visible_published"] = published_before(good, publications, right)
+        records.append(event)
     return records
 
 
 def verify_pulse_design(manifest):
     require(manifest["suite"] == "passive-pulse", "expected a passive pulse recording")
     order = manifest["order"]
+    require(type(order) is list and order, "empty pulse design")
+    enabled = order[0].get("publication_audit", False)
     require(
-        order and order == pulse_order(order[0].get("timer")),
+        type(enabled) is bool
+        and all(type(item.get("publication_audit", False)) is bool for item in order)
+        and order == pulse_order(
+            order[0].get("timer"), publication_audit=enabled,
+            publication_schema=order[0].get("publication_schema")
+        ),
         "incomplete, mixed or reordered pulse suite",
     )
     return order
+
+
+def verify_publication_design_row(row, item):
+    for key in ("publication_audit", "publication_schema"):
+        require(
+            (key in row) == (key in item)
+            and type(row.get(key)) is type(item.get(key))
+            and row.get(key) == item.get(key),
+            "publication evidence differs from manifest",
+        )
 
 
 def read_pulses(folder):
@@ -133,6 +167,7 @@ def read_pulses(folder):
         require(re.fullmatch(r"p\d+-(paced|priority)", item["run"]), "bad run id")
         row = load(folder / (item["run"] + ".json"))
         require(all(row[k] == v for k, v in item.items()), "wrong pulse record")
+        verify_publication_design_row(row, item)
         centers, _, tile, templates = materials(row["seed"])
         require([list(c) for c in centers] == row["expected_centers"], "wrong stimulus")
         states = {}
@@ -177,6 +212,23 @@ def per_arm(rows, details):
                 Counter(e["strict_miss"] for e in entries if not e["visible"])
             ),
         }
+        if any("strict_published" in e for e in entries):
+            require(
+                all("strict_published" in e and "visible_published" in e for e in entries),
+                "mixed publication evidence",
+            )
+            data[label]["strict_published"] = sum(e["strict_published"] is not None for e in entries)
+            data[label]["visible_published"] = sum(e["visible_published"] is not None for e in entries)
+        if any(r.get("publication_schema") == PUBLICATION_SCHEMA for r in selected):
+            require(all(r.get("publication_schema") == PUBLICATION_SCHEMA for r in selected),
+                    "mixed publication disposition schemas")
+            dispositions = [p for r in selected for p in r["publications"]]
+            terminal = [p for p in dispositions if p["status"] == "terminal_unpublished"]
+            data[label]["reading_dispositions"] = {
+                "published": len(dispositions) - len(terminal),
+                "terminal_unpublished": len(terminal),
+                "terminal_reasons": dict(Counter(p["terminal_reason"] for p in terminal)),
+            }
     return data
 
 

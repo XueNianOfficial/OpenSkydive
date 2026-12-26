@@ -144,7 +144,7 @@ def summarize(rows, events, pixels):
 
 
 @torch.inference_mode()
-def rerun(images, expected):
+def rerun(images, expected, *, name=NAME):
     """One fresh CPU call per distinct input; store all outputs for exact comparison."""
     require(digest(OUT / "observer.pt") == expected, "different Reader weights")
     torch.set_num_threads(1)
@@ -152,7 +152,7 @@ def rerun(images, expected):
     values = {}
     for key in sorted(images):
         frame = cv2.imread(
-            str(run_path(NAME) / "images" / (key + ".png")), cv2.IMREAD_COLOR
+            str(run_path(name) / "images" / (key + ".png")), cv2.IMREAD_COLOR
         )
         require(frame is not None, "missing local RGB")
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)

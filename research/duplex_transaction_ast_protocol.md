@@ -103,7 +103,7 @@ Drop/replace operates on an exact currently active contiguous scope;
 retain_only uses nonempty distinct mutually disjoint scopes and keeps
 original sequence order; insert_after inserts immediately after the
 specified active scope. Model cannot refer to a planned future scope
-before it exists. Repeated patch target or overlapping retain scopes
+before it exists. Repeated patch target (including different scope IDs with identical active members) or overlapping retain scopes
 are invalid. Removal invalidates any old scope containing a removed
 member (including an ancestor with other retained leaves); insertion
 does not silently add descendants to an old scope. Old scope with
@@ -128,6 +128,10 @@ silently allowed to drop them and may require clarification.
 
 ## Trusted cross-version history, never model-created
 
+A supplied TrustedPredecessor marks a caller-linked revision; the
+proposal cannot escape its receipt gate by selecting a new or local-only
+base. Independently unrelated new requests omit that link; raw-text
+recognition of an omitted link is outside the structural compiler.
 Only a caller-provided independent TrustedPredecessor may supply a
 prior plan for predecessor base. It contains complete immutable
 CompiledPlan, expected plan digest, submitted/invalidated/observed

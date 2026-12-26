@@ -1,9 +1,10 @@
-"""Supervised pulse04 workload on the isolated headless Relay page."""
+"""Directly supervised pulse05 workload on the isolated headless Relay page."""
 
 import argparse
 import asyncio
 import os
 import re
+import sys
 from datetime import UTC, datetime
 from time import perf_counter as now
 
@@ -27,14 +28,17 @@ from .consumption_plan import (
     ARGS,
     NAME,
     PROTOCOL,
+    RETRY,
     SCOPE,
     SUITE,
     TOKEN,
     design,
+    evidence_names,
     imported,
     inventory,
     warmups,
 )
+from .process import authenticate, creation_ticks, runtime_identity
 
 
 def scheduled(item, source, vision, j):
@@ -190,11 +194,23 @@ def run():
         and session == launch["session"]
         and launch["args"] == ARGS
         and not (logs / "exit.json").exists()
+        and not (logs / "started.json").exists()
         and pre["protocol"] == PROTOCOL
+        and pre["retry"] == RETRY
+        and pre["direct_process_test"] is True
         and pre["head"] == head()
         and pre["sources"] == fingerprint(inventory())
         and not torch.cuda.is_initialized(),
         "use the frozen parent supervisor",
+    )
+    identity = authenticate(launch, sys.stdin.buffer)
+    write(
+        logs / "started.json",
+        {
+            **identity,
+            "runtime": runtime_identity(),
+            "verified_utc": datetime.now(UTC).isoformat(),
+        },
     )
     admission_in_slot(launch["start"], datetime.now(UTC))
     folder = prepare(NAME, SUITE, design(), scope=SCOPE)
@@ -250,12 +266,18 @@ def run():
             "before_request": checks,
         },
     )
+    completed = {p.name: digest(p) for p in sorted(folder.glob("*.json"))}
+    require(completed.keys() == evidence_names(), "incomplete supervised batch")
     write(
         logs / "child.json",
         {
             "session": session,
             "pid": os.getpid(),
+            "parent_pid": os.getppid(),
+            "created": creation_ticks(),
+            "runtime": runtime_identity(),
             "device": device,
+            "files": completed,
             "postflight": digest(folder / "postflight.json"),
         },
     )

@@ -1,6 +1,9 @@
 """Synthetic fault paths and process receipts. No CUDA, browser or model loader."""
 
 import asyncio
+import io
+import os
+from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from time import perf_counter
@@ -13,6 +16,7 @@ from openskydive.paired.evidence import digest, load, write
 from openskydive.paired.record import Prediction
 from openskydive.transient import consumption_plan as plan
 from openskydive.transient import consumption_run as run
+from openskydive.transient import process
 from openskydive.transient.consumption_audit import check_subscription
 
 
@@ -28,7 +32,24 @@ def test_admission_ceiling(seconds):
 
 
 @pytest.mark.parametrize(
-    "fault", ["", "status", "launch", "pid", "uuid", "session", "postflight", "head"]
+    "fault",
+    [
+        "",
+        "status",
+        "launch",
+        "pid",
+        "parent",
+        "uuid",
+        "session",
+        "postflight",
+        "head",
+        "started",
+        "runtime",
+        "created",
+        "file_change",
+        "extra",
+        "missing",
+    ],
 )
 def test_supervision_checks_returned_process_and_preserves_failures(
     tmp_path, monkeypatch, fault
@@ -41,12 +62,13 @@ def test_supervision_checks_returned_process_and_preserves_failures(
     revision = pre["head"]
 
     class Process:
-        pid = 42
+        pid = os.getpid() + 1
 
         def __init__(self, args, **opts):
             if fault == "launch":
                 raise OSError("fake launch")
             assert args[1:] == plan.ARGS
+            assert opts["stdin"] == plan.subprocess.PIPE
             assert opts["env"]["CUDA_VISIBLE_DEVICES"] == card
             self.session = opts["env"][plan.TOKEN]
             assert (
@@ -61,12 +83,28 @@ def test_supervision_checks_returned_process_and_preserves_failures(
         def __exit__(self, *args):
             pass
 
-        def wait(self):
+        def communicate(self, msg):
             nonlocal revision
+            assert msg == process.handshake(self.session, os.getpid(), self.pid, 8374)
             run_dir.mkdir()
-            write(run_dir / "example.json", {"fixture": True})
+            if fault != "missing":
+                write(run_dir / "example.json", {"fixture": True})
+            if fault == "extra":
+                write(run_dir / "extra.json", {"fixture": True})
+            runtime = process.runtime_identity()
+            who = process.request(self.session, os.getpid(), self.pid, 8374)
+            write(
+                logs / "started.json",
+                {
+                    **who,
+                    "pid": self.pid if fault != "started" else self.pid + 1,
+                    "runtime": runtime,
+                    "verified_utc": datetime.now(UTC).isoformat(),
+                },
+            )
             if fault == "status":
-                return 19
+                self.returncode = 19
+                return
             write(run_dir / "postflight.json", {"fixture": True})
             write(
                 logs / "child.json",
@@ -75,6 +113,10 @@ def test_supervision_checks_returned_process_and_preserves_failures(
                     if fault != "session"
                     else self.session + "a",
                     "pid": self.pid if fault != "pid" else self.pid + 1,
+                    "parent_pid": os.getpid() if fault != "parent" else os.getpid() + 2,
+                    "created": 8375 if fault == "created" else 8374,
+                    "files": {p.name: digest(p) for p in run_dir.glob("*.json")},
+                    "runtime": runtime if fault != "runtime" else "0" * 64,
                     "device": card if fault != "uuid" else card + "1",
                     "postflight": digest(run_dir / "postflight.json")
                     if fault != "postflight"
@@ -83,11 +125,17 @@ def test_supervision_checks_returned_process_and_preserves_failures(
             )
             if fault == "head":
                 revision = "new-head"
-            return 0
+            if fault == "file_change":
+                (run_dir / "example.json").write_bytes(b"{}")
+            self.returncode = 0
 
     monkeypatch.setattr(plan, "run_path", lambda name: tmp_path / name)
     monkeypatch.setattr(plan, "head", lambda: revision)
     monkeypatch.setattr(plan, "physical_zero", lambda: card)
+    monkeypatch.setattr(plan, "creation_ticks", lambda proc: 8374)
+    monkeypatch.setattr(
+        plan, "evidence_names", lambda: {"example.json", "postflight.json"}
+    )
     monkeypatch.setattr(plan.subprocess, "Popen", Process)
     monkeypatch.setattr(plan.subprocess, "check_output", lambda *args, **opts: revision)
     if fault:
@@ -100,6 +148,7 @@ def test_supervision_checks_returned_process_and_preserves_failures(
     assert record["status"] == {"status": 19, "launch": None}.get(fault, 0)
     assert record["pid"] == (None if fault == "launch" else Process.pid)
     assert record["files"] == {p.name: digest(p) for p in run_dir.glob("*.json")}
+    assert (logs / "accepted.json").exists() == (fault == "")
     with pytest.raises(ValueError, match="unoccupied"):
         plan.supervise({"head": revision})
 
@@ -117,6 +166,89 @@ def test_no_child_without_fresh_parent(monkeypatch, tmp_path):
     monkeypatch.delenv(plan.TOKEN, raising=False)
     with pytest.raises(ValueError, match="supervisor"):
         run.run()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows process handle and venv launcher")
+@pytest.mark.parametrize(
+    "fault", [None, "pid", "parent", "session", "short", "runtime", "created"]
+)
+def test_real_direct_interpreter_without_cuda(fault):
+    assert process.probe(fault) is (fault is None)
+
+
+@pytest.mark.parametrize(
+    "key", ["session", "supervisor_pid", "runtime", "message", "pid", "tail"]
+)
+def test_worker_rejects_wrong_private_handshake(monkeypatch, key):
+    session = "a" * 32
+    monkeypatch.setenv(process.TOKEN, session)
+    monkeypatch.setattr(process, "creation_ticks", lambda: 1234)
+    live = {
+        "session": session,
+        "supervisor_pid": os.getppid(),
+        "runtime": process.runtime_identity(),
+    }
+    incoming = process.handshake(session, os.getppid(), os.getpid(), 1234)
+    assert process.authenticate(live, io.BytesIO(incoming)) == process.request(
+        session, os.getppid(), os.getpid(), 1234
+    )
+    forged = live.copy()
+    if key in forged:
+        del forged[key]
+    elif key == "message":
+        incoming = incoming[:-1]
+    elif key == "tail":
+        incoming += b"x"
+    else:
+        incoming = process.handshake(session, os.getppid(), os.getpid() + 1000, 1234)
+    with pytest.raises(ValueError):
+        process.authenticate(forged, io.BytesIO(incoming))
+
+
+@pytest.mark.parametrize(
+    "section,keys",
+    [
+        (0, ("session", "supervisor_pid", "runtime")),
+        (1, ("session", "parent_pid", "pid", "runtime", "created")),
+        (2, ("session", "parent_pid", "pid", "runtime", "created")),
+        (3, ("session", "supervisor_pid", "pid", "status", "created")),
+    ],
+)
+def test_supervisor_rejects_missing_crossed_and_boolean_process_records(section, keys):
+    nonce = "1" * 32
+    launch = {"session": nonce, "supervisor_pid": 1, "runtime": "a" * 64}
+    child = {**process.request(nonce, 1, 2, 1234), "runtime": "a" * 64}
+    exit_record = {
+        "session": nonce,
+        "pid": 2,
+        "supervisor_pid": 1,
+        "status": 0,
+        "created": 1234,
+    }
+    records = [launch, child, child.copy(), exit_record]
+    process.verify_direct(*records)
+    for k in keys:
+        for value in (None, True, False, "2" * 32, 333):
+            copy = deepcopy(records)
+            if value is None:
+                copy[section].pop(k)
+            else:
+                copy[section][k] = value
+            with pytest.raises(ValueError):
+                process.verify_direct(*copy)
+
+
+@pytest.mark.parametrize(
+    "parent,worker", [(1, 1), (True, 2), (1, 2.0), (0, 1), (2, -1)]
+)
+def test_no_intermediate_pid_exception(parent, worker):
+    with pytest.raises(ValueError):
+        process.request("b" * 32, parent, worker, 1234)
+
+
+def test_no_nested_launcher_override():
+    with pytest.raises(ValueError):
+        process.interpreter({process.LAUNCHER: "another-environment"})
 
 
 class SimDesk:

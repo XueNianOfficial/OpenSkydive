@@ -1,6 +1,7 @@
-"""Immutable design, CPU preflight and independent supervision for pulse04."""
+"""Frozen pulse04 design with direct CPython supervision for pulse05."""
 
 import argparse
+import ast
 import os
 import re
 import subprocess
@@ -13,22 +14,37 @@ import torch
 from ..online.reader_plan import git_digests
 from ..online.supervise import head
 from ..overlap.disclosure import STATIC, fingerprint
-from ..overlap.proof import physical_zero
+from ..overlap.proof import physical_zero, private
 from ..paired import ROOT
 from ..paired.evidence import digest, identify, require, run_path, write
 from ..paired.publication_audit import PUBLICATION_SCHEMA
 from ..paired.run import sources as paired_sources
 from .consumer import ROLES
+from .process import (
+    TOKEN,
+    creation_ticks,
+    handshake,
+    interpreter,
+    probe,
+    runtime_identity,
+    verify_direct,
+)
 
-NAME = "pulse04"
+NAME = "pulse05"
 SUITE = "pulse-consumption"
 SCOPE = "isolated_headless_edge_live_qwen_cuda_reader_localization_only"
 PROTOCOL = "42b8e6d52bdf35fd0916d41af3eb76d5cb6f06b2"
+RETRY = "e691cd91d301772005e2e5fef7a9b0d04bb2c2ad"
+PREVIOUS = "ce66405ce8e1946cfbcd774c195b3b1ecfa06b48"
 BASE = "44201291cbc89530898bf2aae4c3c9dc24382f56"
 ORDER = "876fbf123b1500f2fdfbd62d468424a7d7e534efd1d55afc12489048392c2c01"
 DOCS = {
     "research/PULSE_CONSUMPTION_PROTOCOL.md": "e1087232a316520584170967d73d0b30dc1bb889f0a4b186b93cf9e0fd541da7",
     "research/PULSE_CONSUMPTION_PROTOCOL.en.md": "4f4b2a04a0fcb638b2d7929051a0652d1b32e1c27b829d53eed340af44f8e96b",
+}
+RETRY_DOCS = {
+    "research/PULSE_CONSUMPTION_RETRY.md": "28f47ddfdf2536a1a05520a1d056428f17b16ed7dcaade7d7b09549f49cf2787",
+    "research/PULSE_CONSUMPTION_RETRY.en.md": "3aaebda6230d566fd17455aca36759050220e3fd4ca425e99195dca53ebab602",
 }
 LOCKED = (
     "paired/pulse",
@@ -53,7 +69,6 @@ LAYOUTS = (
     (7658, 40, "CPO", "OPC"),
     (7658, 75, "COP", "OCP"),
 )
-TOKEN = "OPENSKYDIVE_PULSE_SESSION"
 ARGS = ["-X", "utf8", "-B", "-m", "openskydive.transient.consumption_run", NAME]
 
 
@@ -113,9 +128,54 @@ def check_revision(revision, files):
         files == git_digests(revision, files)
         and git_digests(BASE, [f"openskydive/{s}.py" for s in LOCKED]).items()
         <= files.items()
-        and git_digests(PROTOCOL, DOCS) == git_digests(revision, DOCS) == DOCS,
+        and git_digests(PROTOCOL, DOCS) == git_digests(revision, DOCS) == DOCS
+        and git_digests(RETRY, RETRY_DOCS)
+        == git_digests(revision, RETRY_DOCS)
+        == RETRY_DOCS,
         "wrong Git bytes or frozen inputs",
     )
+    changed = {
+        "openskydive/transient/consumption_plan.py": (
+            "design",
+            "warmups",
+            "inventory",
+            "imported",
+            "child_environment",
+        ),
+        "openskydive/transient/consumption_run.py": (
+            "scheduled",
+            "stimulate",
+            "observe",
+            "collect",
+            "settings",
+            "admission_in_slot",
+        ),
+    }
+    same = {
+        k: v
+        for k, v in files.items()
+        if k not in changed and k != "openskydive/transient/process.py"
+    }
+    require(
+        len(same) == 321 and same == git_digests(PREVIOUS, same),
+        "frozen collector changed",
+    )
+    for path, names in changed.items():
+
+        def parts(commit, path=path, names=names):
+            src = subprocess.check_output(
+                ["git", "show", f"{commit}:{path}"], cwd=ROOT
+            ).decode("utf8")
+            segments = [
+                ast.get_source_segment(src, f)
+                for f in ast.parse(src).body
+                if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))
+                and f.name in names
+            ]
+            require(len(segments) == len(names), "incomplete measurement code")
+            return segments
+
+        require(parts(PREVIOUS) == parts(revision), "measurement code changed")
 
 
 def preflight():
@@ -123,8 +183,19 @@ def preflight():
     files = inventory()
     check_revision(revision, files)
     require(
-        all(digest(ROOT / doc) == expected for doc, expected in DOCS.items()),
+        all(
+            digest(ROOT / doc) == expected
+            for doc, expected in {**DOCS, **RETRY_DOCS}.items()
+        ),
         "changed preregistration",
+    )
+    require(
+        probe()
+        and all(
+            not probe(f)
+            for f in ("pid", "parent", "session", "short", "runtime", "created")
+        ),
+        "interpreter probe failed",
     )
     meta = identify()
     require(
@@ -136,6 +207,8 @@ def preflight():
     return {
         "head": revision,
         "protocol": PROTOCOL,
+        "retry": RETRY,
+        "direct_process_test": True,
         "sources": fingerprint(files),
         "source_count": len(files),
         "paired_sources": fingerprint(paired_sources()),
@@ -159,6 +232,15 @@ def child_environment(device, token):
     }
 
 
+def evidence_names():
+    return {
+        "manifest.json",
+        "warmup.json",
+        "postflight.json",
+        *(r["run"] + ".json" for r in warmups() + design()),
+    }
+
+
 def supervise(pre):
     folder = run_path(NAME)
     logs = run_path("trace-raw-" + NAME)
@@ -168,6 +250,8 @@ def supervise(pre):
     )
     card = physical_zero()
     session = os.urandom(16).hex()
+    parent = os.getpid()
+    binary, env = interpreter(child_environment(card, session))
     logs.mkdir(parents=True, exist_ok=False)
     write(
         logs / "launch.json",
@@ -177,28 +261,35 @@ def supervise(pre):
             "args": ARGS,
             "device": card,
             "session": session,
+            "supervisor_pid": parent,
+            "runtime": runtime_identity(),
         },
     )
-    status = pid = None
+    status = pid = created = None
     try:
         with (
             (logs / "console.log").open("xb") as out,
             subprocess.Popen(
-                [sys.executable, *ARGS],
+                [binary, *ARGS],
                 cwd=ROOT,
-                env=child_environment(card, session),
+                env=env,
+                stdin=subprocess.PIPE,
                 stdout=out,
                 stderr=subprocess.STDOUT,
             ) as proc,
         ):
             pid = proc.pid
-            status = proc.wait()
+            created = creation_ticks(proc)
+            proc.communicate(handshake(session, parent, pid, created))
+            status = proc.returncode
     finally:
         write(
             logs / "exit.json",
             {
                 "session": session,
+                "supervisor_pid": parent,
                 "pid": pid,
+                "created": created,
                 "status": status,
                 "end": datetime.now(UTC).isoformat(),
                 "head": subprocess.check_output(
@@ -207,20 +298,43 @@ def supervise(pre):
                 "files": {p.name: digest(p) for p in sorted(folder.glob("*.json"))},
             },
         )
-    require(type(status) is int and status == 0, "pulse04 failed; retain local logs")
+    require(type(status) is int and status == 0, "pulse05 failed; retain local logs")
     require(head() == pre["head"], "changed collector")
-    from ..overlap.proof import private
-
+    launch = private(logs / "launch.json")
+    started = private(logs / "started.json")
     child = private(logs / "child.json")
+    exited = private(logs / "exit.json")
+    verify_direct(launch, started, child, exited)
     require(
         child["session"] == session
-        and child["device"] == card
+        and child["device"] == launch["device"] == card
+        and launch["supervisor_pid"] == parent
+        and launch["runtime"] == runtime_identity()
+        and launch["preflight"] == pre
+        and launch["args"] == ARGS
         and type(child["pid"]) is int
         and child["pid"] == pid
         and pid > 0
+        and child["created"] == created
         and re.fullmatch("[a-f0-9]{64}", child["postflight"])
-        and child["postflight"] == digest(folder / "postflight.json"),
+        and child["postflight"] == digest(folder / "postflight.json")
+        and exited["files"].keys() == evidence_names()
+        and child["files"] == exited["files"],
         "missing child completion",
+    )
+    write(
+        logs / "accepted.json",
+        {
+            "session": session,
+            "supervisor_pid": parent,
+            "pid": pid,
+            "created": created,
+            "accepted_utc": datetime.now(UTC).isoformat(),
+            "receipts": {
+                n: digest(logs / (n + ".json"))
+                for n in ("launch", "started", "child", "exit")
+            },
+        },
     )
 
 

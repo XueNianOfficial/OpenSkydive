@@ -1,7 +1,10 @@
 """Compare full-size and graph execution with the same Relay motor and verifier."""
 
+import json
 from collections import Counter
+from hashlib import sha256
 
+from ..atlas.semantic import parse
 from ..paired.evidence import require
 from ..paired.hardware import DeviceSpans
 from ..paired.protocol import verify_legacy, verify_prompt
@@ -156,6 +159,137 @@ def verify_seed(meta, rows, tokenizer=None):
                 require(n == len(tokens), "prefill length mismatch")
 
 
+# These two pre-instrumentation rows in prefixheldout01 lack the final check
+# times. Freeze the entire original rows, including failures/scores, so that
+# dropping a publication from any other cancelled request cannot qualify.
+UNOBSERVED_GATES = {
+    "r02-c107-header_buffer": "8c06071089afe062cbddab2351910e0831a3bf6d3b32114d107913ea79a09487",
+    "r03-c107-graph_buffer": "1da0d7e66bbdb193cff04f820dbd52daf97e49dae914d80154cd3eb482793baa",
+}
+
+
+def verify_final_checks(meta, rows):
+    """Bind prospective post-generation evidence to the run, including warmups."""
+    doc = meta["manifest"]
+    if not doc["suite"].startswith("speed-"):
+        require("final_checks" not in doc, "unexpected final check protocol")
+        return
+    recorded = doc.get("final_checks", False)
+    require(type(recorded) is bool, "invalid final check protocol")
+    for row in (*meta["warmup_trials"], *rows):
+        for trace in row["decoding"]:
+            require(
+                ("final_checks" in trace) == recorded
+                and (not recorded or isinstance(trace["final_checks"], list)),
+                "final check evidence does not match manifest",
+            )
+    for row in meta["warmup_trials"]:
+        verify_live(row)
+
+
+def release_tail(row, trace):
+    """Distinguish EOS from the later cancellation checks of Relay's plan publisher.
+
+    Old recordings have no per-check timestamps. A partial post-EOS release in
+    that interval is compatible with interruption but cannot identify its cause.
+    Never fill in an unrecorded goal or infer an action from generated text.
+    """
+    v = trace["version"]
+    req = row["requests"][v - 1]
+    checks = trace.get("final_checks")
+    if "final_checks" in trace:
+        require(
+            isinstance(checks, list) and checks, "missing final cancellation checks"
+        )
+        last = trace["end"]
+        seen = False
+        for before, after, blocked in checks:
+            require(
+                type(blocked) is bool
+                and (blocked or not seen)
+                and last <= before <= after <= req["language"][1] + 0.000501,
+                "invalid final cancellation checks",
+            )
+            if blocked:
+                require(
+                    req["status"] == "cancelled"
+                    and v < len(row["requests"])
+                    and after >= row["requests"][v]["submitted_at"],
+                    "unbound cancellation check",
+                )
+            elif req["invalidated_at"] is not None:
+                require(before <= req["invalidated_at"], "missed cancellation")
+            last, seen = after, blocked
+    if trace["cancelled"] or "error" in trace:
+        if checks is not None:
+            require(
+                len(checks) == 1 and checks[0][2], "cancelled decode released a tail"
+            )
+        return None
+    if trace["tokens"] == trace["max_new_tokens"]:
+        require(checks is None or len(checks) == 1, "checks on truncated plan")
+        return None
+    try:
+        plan = parse(trace["raw"])
+    except ValueError:
+        require(checks is None or len(checks) == 1, "checks on invalid plan")
+        return None
+    published = trace["published"]
+    released = "".join(c for _, c in published)
+    tail = [(t, c) for t, c in published if t >= trace["end"]]
+    if checks is not None:
+        eligible = [item for item in checks[1:] if not item[2]]
+        require(
+            len(tail) == len(eligible)
+            and all(
+                check[1] <= t and (i + 2 == len(checks) or t <= checks[i + 2][0])
+                for i, (check, (t, _)) in enumerate(zip(eligible, tail, strict=True))
+            ),
+            "release disagrees with final checks",
+        )
+        expected = 1 if checks[0][2] else 1 + len(plan) - (len(released) - len(tail))
+        require(len(checks) == expected, "final check count")
+    if released == plan:
+        return None
+    require(
+        req["status"] == "cancelled"
+        and req["invalidated_at"] is not None
+        and not req["error"]
+        and v < len(row["requests"])
+        and plan.startswith(released)
+        and len(released) < len(plan),
+        "published plan changed",
+    )
+    cutoff = row["requests"][v]["submitted_at"]
+    require(
+        trace["end"] <= cutoff <= req["invalidated_at"] <= req["language"][1] + 0.000501
+        and all(t < cutoff for t, _ in published),
+        "missing tail outside cancellation interval",
+    )
+    if checks is not None:
+        require(checks[-1][2], "missing cancellation in final checks")
+    else:
+        original = json.dumps(
+            row, sort_keys=True, separators=(",", ":"), allow_nan=False
+        )
+        require(
+            sha256(original.encode("ascii")).hexdigest()
+            == UNOBSERVED_GATES.get(row["run"]),
+            "unverified partial release after EOS",
+        )
+    return {
+        "run": row["run"],
+        "version": v,
+        "plan": plan,
+        "released": released,
+        "model_end": trace["end"],
+        "replacement": cutoff,
+        "invalidated": req["invalidated_at"],
+        "language_end": req["language"][1],
+        "evidence": "cancel_checked" if checks is not None else "gate_unobserved",
+    }
+
+
 def verify_live(row):
     versions = [q["version"] for q in row["decoding"]]
     require(
@@ -172,7 +306,12 @@ def verify_live(row):
         request = row["requests"][version - 1]
         text = request["text"]
         verify_prompt(trace, row["mode"], instruction(text)[0])
-        verify_legacy(trace, row["mode"].endswith("_stream"))
+        interrupted = release_tail(row, trace)
+        verify_legacy(
+            trace,
+            row["mode"].endswith("_stream"),
+            interrupted_tail=interrupted is not None,
+        )
         n = trace["tokens"]
         require(
             all(type(i) is int and 0 <= i < 248320 for i in ids), "out of vocabulary id"

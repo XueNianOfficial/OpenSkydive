@@ -12,10 +12,21 @@ from openskydive.fastdecode.availability import available
 from openskydive.fastdecode.decisions import matches, measurements, revisions
 from openskydive.fastdecode.graph import EXECUTIONS, GraphDecoder, greedy, masks
 from openskydive.fastdecode.header import HeaderDecoder, PrefixState
-from openskydive.fastdecode.live import PREFIX_ARMS, live_arms, verify_live, verify_seed
+from openskydive.fastdecode.live import (
+    PREFIX_ARMS,
+    UNOBSERVED_GATES,
+    live_arms,
+    release_tail,
+    verify_final_checks,
+    verify_live,
+    verify_seed,
+)
 from openskydive.fastdecode.probe import order, validate_record, verify
 from openskydive.fastdecode.replacement import group
 from openskydive.paired.archive import archived
+from openskydive.paired.protocol import verify_legacy
+from openskydive.paired.record import Journal, RecordedQwen
+from openskydive.relay.streams import plan
 
 
 def test_prefill_mask_ignores_left_padding_and_future_kv():
@@ -295,3 +306,155 @@ def test_prefix_cache_trace_is_bound_to_each_decode(browser_prefix, field):
         meta["warmup_trials"].pop()
     with pytest.raises(ValueError):
         verify_seed(meta, rows)
+
+
+@pytest.fixture(scope="module")
+def heldout_prefix():
+    return archived("prefixheldout01")
+
+
+def test_formal_early_dispatch_costs_and_unmeasured_gates(heldout_prefix):
+    _, rows, summary = heldout_prefix
+    assert len(rows) == 192
+    failures = [r for r in rows if not r["success"]]
+    assert len(failures) == 4
+    for r in failures:
+        assert r["mode"] == "header_stream" and r["case"] == 109
+        assert r["opened"] == "AKDH" and r["task"]["visits"] == "KDH"
+        assert r["boundaries"][0]["at"] < 30 < r["requests"][1]["submitted_at"]
+        assert r["requests"][1]["submitted_at"] < r["boundaries"][1]["at"]
+        assert not r["obsolete_inputs"] and r["last_window"] == "H"
+    events = summary["partial_releases_after_eos"]
+    assert {e["run"] for e in events} == set(UNOBSERVED_GATES)
+    for e in events:
+        assert e["plan"] == "DFEAC" and e["released"] == "DFEA"
+        assert e["evidence"] == "gate_unobserved"
+        assert e["model_end"] < e["replacement"] <= e["invalidated"] < e["language_end"]
+        record = next(r for r in rows if r["run"] == e["run"])
+        assert record["opened"] == "D"
+        assert [g for _, _, g in record["demands"] if g] == ["D"]
+        changed = deepcopy(record)
+        changed["decoding"][0]["published"].pop()
+        with pytest.raises(ValueError, match="unverified partial"):
+            verify_live(changed)
+
+
+def simulated_release(stream, after):
+    """Use the real Relay publisher, deterministic time and a CPU decoder stub."""
+    journal = Journal()
+    journal.at = iter(range(100)).__next__
+    cancel = threading.Event()
+    first = {"status": "complete", "invalidated_at": None, "error": ""}
+    row = {"run": "simulated", "requests": [first], "decoding": journal.decoding}
+
+    def stop():
+        row["requests"].append({"submitted_at": journal.at()})
+        cancel.set()
+        first.update(status="cancelled", invalidated_at=journal.at())
+
+    def generate(prompt, limit, callback, cancelled):
+        raw = "邮件|相机|日历"
+        if callback:
+            for i in range(1, len(raw) + 1):
+                callback(raw[:i])
+        if after == 0:
+            stop()
+        return raw, len(raw)
+
+    model = RecordedQwen(
+        SimpleNamespace(
+            tok=SimpleNamespace(apply_chat_template=lambda *args, **kw: "prompt"),
+            generate_stream_json=generate,
+        ),
+        journal,
+        1,
+    )
+
+    def send(goal):
+        out = model.row["published"]
+        out.append([journal.at(), goal])
+        if len(out) == after:
+            stop()
+
+    plan(model, "test", stream, send, model.final_gate(cancel.is_set))
+    first["language"] = [0, journal.at()]
+    return row, model.row
+
+
+@pytest.mark.parametrize(
+    "stream,after,expected",
+    [
+        (False, 0, [True]),
+        (False, 1, [False, False, True, True]),
+        (False, 2, [False, False, False, True]),
+        (False, 3, [False] * 4),
+        (False, None, [False] * 4),
+        (True, None, [False, False]),
+        (True, 2, [True]),
+    ],
+)
+def test_final_checks_track_the_publisher_and_skip_forward_checks(
+    stream, after, expected
+):
+    row, q = simulated_release(stream, after)
+    assert [v for _, _, v in q["final_checks"]] == expected
+    detail = release_tail(row, q)
+    verify_legacy(q, stream, interrupted_tail=detail is not None)
+    if not stream and after in (1, 2):
+        assert detail["evidence"] == "cancel_checked"
+        assert detail["released"] == "DFE"[:after] and detail["plan"] == "DFE"
+    else:
+        assert detail is None
+    meta = {
+        "manifest": {"suite": "speed-pilot", "final_checks": True},
+        "warmup_trials": [],
+    }
+    verify_final_checks(meta, [row])
+    del q["final_checks"]
+    with pytest.raises(ValueError, match="manifest"):
+        verify_final_checks(meta, [row])
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "erase",
+        "skip",
+        "unblock",
+        "reorder",
+        "too_early",
+        "late",
+        "wrong",
+        "uncancel",
+        "pre_eos",
+        "missing",
+        "null",
+    ],
+)
+def test_missing_or_false_terminal_checks_cannot_authorize_releases(change):
+    row, q = simulated_release(False, 1)
+    checks = q["final_checks"]
+    if change == "erase":
+        del q["final_checks"]
+    elif change == "skip":
+        checks.pop()
+    elif change == "unblock":
+        checks[-1][2] = False
+    elif change == "reorder":
+        checks[:2] = checks[:2][::-1]
+    elif change == "too_early":
+        checks[1][2] = True
+    elif change == "late":
+        q["published"][0][0] = checks[-1][1]
+    elif change == "wrong":
+        q["published"][0][1] = "A"
+    elif change == "uncancel":
+        row["requests"][0]["status"] = "complete"
+    elif change == "pre_eos":
+        row["requests"][1]["submitted_at"] = q["end"] - 1
+    elif change == "missing":
+        checks.clear()
+    else:
+        q["final_checks"] = None
+    with pytest.raises(ValueError):
+        release_tail(row, q)

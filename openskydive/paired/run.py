@@ -182,6 +182,8 @@ def prepare(
             ],
         }
     )
+    if suite.startswith("speed-"):
+        metadata["final_checks"] = True
     print("Waiting for 30 seconds of GPU idle", flush=True)
     metadata["idle"] = wait_idle()
     metadata["admitted_utc"] = datetime.now(UTC).isoformat()

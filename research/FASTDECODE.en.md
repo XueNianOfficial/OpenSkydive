@@ -2,7 +2,7 @@
 
 [简体中文](./FASTDECODE.md) | English · [Scheduling and language controls](./PAIRED.en.md) · [Decoder](../openskydive/fastdecode/graph.py) · [Action audit](../openskydive/fastdecode/decisions.py)
 
-**2026-12-26. After warmup, first dispatch with two graphs and streaming took about 36 ms.** The graph arm dispatched and finished earlier in all 112 fixed and 48 longer held-out pairs. First dispatch was under 30 ms in 0/112 and 0/48. A first token supplies text. Releasing a goal takes a delimiter or a complete response, and the first action may turn a page. Graph execution remains opt-in.
+**2026-12-26. Fixed-prefix reuse enabled earlier dispatch and led to seven extra visits.** In the second paired study, median first dispatch with streaming and a fixed prefix took 32.666 ms on fixed tasks and 26.245 ms on longer held-out tasks. Final scores were 109/112 and 44/48. Both-graph streaming passed all trials in the same runs. The first action may turn a page. Only 10/112 and 19/48 fixed-prefix streaming trials issued an open below 30 ms and passed strict scoring. Both accelerators remain opt-in.
 
 ## From submission to confirmation
 
@@ -63,7 +63,44 @@ The [16-trial smoke test](./paired/prefix01.json) compared two-graph execution a
 
 In `r01-c025-header_stream`, the model published Mail (D) at 28.4425 ms, the controller issued the open at 28.8143 ms, a revision arrived at 30.7722 ms and the dispatch function returned at 64.5351 ms. The page visited `DF` where scoring required `F`. Reaching the correct last window still scored a failure. No new obsolete dispatch occurred after invalidation. Dispatch return is a host timestamp; the browser's precise click receipt time is unknown. This failure was one of the 2/4 first inputs below 30 ms for streaming with the fixed prefix. All three other arms finished 4/4. This smoke test is too small for a general comparison. [Raw](./paired/prefix01.jsonl.gz) · [Revision timing](./paired/prefix01-replacement.json) · [Publication and consumption](./paired/prefix01-revisions.json) · [Decisions](./paired/prefix01-decisions.json) · [Opens](./paired/prefix01-opens.json)
 
+### Four arms and four rounds, retaining every failure
+
+We reused both task sets, four trials per task per arm. The held-out set had already appeared in previous studies. `header` checks the full 150-token system header and reuses state for only its first 128 tokens. The four arms shared resident weights and graphs in each run. Preparing 25 additional lengths took 5.995 and 3.307 s; seeding took 125.100 and 86.992 ms. Seed digests matched before and after. Pressure screening retained 448/448 and 192/192. Times below are P50 / P95 in ms from initial submission. The first accepted open is the earliest open with an `accept` verdict. Stops and other trials without such a verdict leave 104 fixed and 44 held-out observations per arm for this metric.
+
+| Tasks · arm | Final / strict / revised incl. stops | First action | First open issued | First accepted open | Whole task |
+|---|---:|---:|---:|---:|---:|
+| Fixed · graph stream | 112 / 92 / 40 | 39.778 / 75.400 | 94.255 / 140.962 | 194.214 / 332.226 | 377.810 / 622.803 |
+| Fixed · graph buffer | 112 / 92 / 40 | 74.430 / 110.363 | 118.518 / 178.389 | 219.557 / 393.985 | 412.781 / 650.702 |
+| Fixed · header stream | 109 / 89 / 37 | 32.666 / 64.491 | 79.925 / 130.921 | 188.657 / 332.376 | 371.330 / 598.409 |
+| Fixed · header buffer | 112 / 92 / 40 | 64.154 / 99.948 | 112.194 / 165.741 | 214.449 / 364.336 | 407.445 / 604.929 |
+| Held out · graph stream | 48 / 40 / 12 | 34.050 / 69.441 | 72.893 / 102.079 | 149.887 / 318.269 | 558.419 / 773.324 |
+| Held out · graph buffer | 48 / 40 / 12 | 126.998 / 197.630 | 176.371 / 248.615 | 242.767 / 400.250 | 643.014 / 927.132 |
+| Held out · header stream | 44 / 36 / 8 | 26.245 / 38.812 | 56.155 / 101.221 | 148.139 / 297.724 | 533.132 / 787.858 |
+| Held out · header buffer | 48 / 40 / 12 | 114.334 / 187.278 | 165.810 / 240.425 | 234.644 / 392.052 | 647.731 / 936.639 |
+
+- Denominators: 112 / 112 / 40 fixed and 48 / 48 / 12 held out. Each arm made 52 and 20 retries, with zero new obsolete issues or accepted stale observations. Fixed-prefix streaming produced 51 and 38 first actions below 30 ms: 32 and 15 page turns, 19 and 23 opens. Of these trials 48 and 34 passed final scoring, 39 and 27 passed strict scoring. Fixed-prefix buffering had 5 and 0 first actions under 30 ms. Both baseline arms had zero. Every accepted open took over 30 ms.
+- Switching from graph to header streaming reduced median prefill CUDA intervals from 24.800 to 15.123 ms on fixed tasks and from 21.549 to 13.477 ms on held-out tasks. From decoder entry, header streaming reached its first token in 16.261 and 14.631 ms, first publication in 28.036 and 24.550 ms. From each version's submission, first publication took 29.221 and 25.314 ms; publication to dispatch took 0.444 and 0.412 ms. Each median uses decodes or requests with the corresponding event. Summing them would give a misleading task latency.
+- Paired by task and round, header stream minus graph stream with 95% task-bootstrap intervals: first action −9.229 [−9.641, −8.003] and −7.993 [−8.743, −7.628] ms; whole task −8.284 [−12.807, −5.591] and −3.391 [−12.511, 7.096] ms. Median whole-task differences for the buffered arms were −11.034 and −10.292 ms. Restricting streaming to jointly completed trials gave −9.331 (109 pairs) and −4.450 (44 pairs) ms. Excluding all timed revision tasks gave −8.284 (104 pairs) and −4.450 (44 pairs) ms. The last two comparisons are sensitivity analyses.
+- For replacements excluding stops, P50/P95 to new action with header streaming was 55.689/73.923 and 58.138/74.437 ms. Median paired differences from graph streaming were −0.331 and +13.765 ms; the second set has only two replacement tasks. First-action gains do not establish faster replacement handling.
+
+**Visit order failures.** On fixed task 25, rounds 2–4 issued Mail at 27.1452–29.7034 ms. A replacement arrived at 30.5042–32.4446 ms. Visits were `DF` instead of `F`. All four rounds of held-out task 109 issued Search at 24.7661–28.3932 ms; replacement at 30.7358–31.4241 ms resulted in `AKDH` instead of `KDH`. All seven dispatch calls returned after replacement. The correct final window did not rescue any score. For the two streaming arms, publication sequences before replacement differed on 12/40 and 5/12 pairs, consumption and dispatch on just those 3 and 4 pairs. Across all arms there were zero old publications, consumptions or issues at or after replacement submission. Identical histories can have different future revisions. Future measurements should separate the model's proposal from authorization to change the page.
+
+**Decode and publication audit.** The local tokenizer checked 580 + 228 decodes including warmups. When both generations completed, IDs matched on 115/115 fixed stream and 136/136 fixed buffer pairs; held-out counts were 40/44 and 48/52. Differences were all on the second version of task 109: `喜欢 | 邮件 | 下载` versus `喜欢|邮件|下载`, with identical parsed plans. The four comparisons separately track 29, 8, 12 and 4 pairs with at least one cancelled decode. `r02-c107-header_buffer` and `r03-c107-graph_buffer` finished `邮件|相机|日历|搜索|收藏` (`DFEAC`), published `DFEA`, consumed and opened D, then stopped. Decoder return, stop submission and language worker return were 100.7185/101.3998/101.656 and 108.8227/109.9439/110.073 ms. The old recordings cannot prove the reason for the missing tail. The audit pins the entire two original rows by digest as `gate_unobserved` and checks prefix, timing, actions and scores. Future `speed-*` runs declare `final_checks` in the manifest and record times and results of each cancellation check after generation. Missing checks fail validation. CPU injection tests cover this instrumentation; it was absent during these runs.
+
+| Evidence | Per-trial data | Analysis |
+|---|---|---|
+| [Fixed 448](./paired/prefixfixed01.json) | [Raw](./paired/prefixfixed01.jsonl.gz) · [early dispatch](./paired/prefixfixed01-replacement.json) · [versions](./paired/prefixfixed01-revisions.json) | [Decisions](./paired/prefixfixed01-decisions.json) · [opens](./paired/prefixfixed01-opens.json) · [frame age](./paired/prefixfixed01-profile.json) · [pressure](./paired/prefixfixed01-pressure.json) |
+| [Held out 192](./paired/prefixheldout01.json) | [Raw](./paired/prefixheldout01.jsonl.gz) · [early dispatch](./paired/prefixheldout01-replacement.json) · [versions](./paired/prefixheldout01-revisions.json) | [Decisions](./paired/prefixheldout01-decisions.json) · [opens](./paired/prefixheldout01-opens.json) · [frame age](./paired/prefixheldout01-profile.json) · [pressure](./paired/prefixheldout01-pressure.json) |
+
 ```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py -B -m openskydive.paired.archive --verify prefix01 prefixfixed01 prefixheldout01
+& $py -B -m openskydive.fastdecode.archive --browser prefix01 prefixfixed01 prefixheldout01
+& $py -B -m openskydive.fastdecode.decisions prefixfixed01 prefixheldout01
+& $py -B -m openskydive.fastdecode.decisions --revisions prefixfixed01 prefixheldout01
+& $py -B -m openskydive.fastdecode.replacement prefixfixed01 prefixheldout01
+& $py -B -m openskydive.paired.opens prefixfixed01 prefixheldout01
+# An idle GPU is required below. For full runs use speed-header-fixed or speed-header-heldout.
 & $py -B -m openskydive.paired.run myprefix --suite speed-header-pilot
 & $py -B -m openskydive.paired.archive myprefix
 & $py -B -m openskydive.fastdecode.archive --browser myprefix

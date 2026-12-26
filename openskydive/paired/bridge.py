@@ -147,6 +147,7 @@ def components(name, source, vision, journal):
     eyes = ScheduledEyes(Passive(source), wrapped, schedule, journal=journal)
     eyes.protocol = name if name in PROTOCOLS else None
     eyes.wall_timer = name in PROTOCOLS or name in LIVE_MODES
+    eyes.final_gate = name in LIVE_MODES
     buffered = name in ("buffered", *TRANSPORT) or name.endswith("_buffer")
     mode = MODES["buffered"] if buffered else MODES["parallel"]
     return mode, eyes
@@ -183,7 +184,10 @@ class MeasuredPipeline(Pipeline):
                     publish,
                     req.cancel.is_set,
                 )
-            args = (model, command, self.mode.streaming, publish, req.cancel.is_set)
+            cancelled = req.cancel.is_set
+            if getattr(self.eyes, "final_gate", False):
+                cancelled = model.final_gate(cancelled)
+            args = (model, command, self.mode.streaming, publish, cancelled)
             if isinstance(self.eyes, DuplexEyes):
                 return await LanguageStream.await_decode(req, plan, *args)
             return await asyncio.to_thread(plan, *args)

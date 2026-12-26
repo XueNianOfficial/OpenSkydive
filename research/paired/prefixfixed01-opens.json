@@ -1,0 +1,195 @@
+{
+  "graph_stream": {
+    "trials": 112,
+    "first_open_ms": {
+      "n": 112,
+      "p50_p95": [
+        94.255,
+        140.962
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 32,
+      "p50_p95": [
+        109.138,
+        134.413
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 99,
+    "open_during_own_decode": 49,
+    "only_non_open_before_end": [
+      "r01-c001-graph_stream",
+      "r01-c002-graph_stream",
+      "r01-c004-graph_stream",
+      "r01-c005-graph_stream",
+      "r01-c006-graph_stream",
+      "r01-c011-graph_stream",
+      "r01-c014-graph_stream",
+      "r01-c015-graph_stream",
+      "r01-c018-graph_stream",
+      "r01-c026-graph_stream",
+      "r01-c027-graph_stream",
+      "r02-c001-graph_stream",
+      "r02-c002-graph_stream",
+      "r02-c004-graph_stream",
+      "r02-c005-graph_stream",
+      "r02-c006-graph_stream",
+      "r02-c007-graph_stream",
+      "r02-c011-graph_stream",
+      "r02-c014-graph_stream",
+      "r02-c015-graph_stream",
+      "r02-c016-graph_stream",
+      "r02-c018-graph_stream",
+      "r02-c019-graph_stream",
+      "r02-c026-graph_stream",
+      "r02-c027-graph_stream",
+      "r03-c001-graph_stream",
+      "r03-c002-graph_stream",
+      "r03-c004-graph_stream",
+      "r03-c005-graph_stream",
+      "r03-c006-graph_stream",
+      "r03-c007-graph_stream",
+      "r03-c010-graph_stream",
+      "r03-c011-graph_stream",
+      "r03-c014-graph_stream",
+      "r03-c018-graph_stream",
+      "r03-c019-graph_stream",
+      "r03-c026-graph_stream",
+      "r03-c027-graph_stream",
+      "r04-c001-graph_stream",
+      "r04-c002-graph_stream",
+      "r04-c004-graph_stream",
+      "r04-c005-graph_stream",
+      "r04-c006-graph_stream",
+      "r04-c007-graph_stream",
+      "r04-c011-graph_stream",
+      "r04-c014-graph_stream",
+      "r04-c018-graph_stream",
+      "r04-c019-graph_stream",
+      "r04-c026-graph_stream",
+      "r04-c027-graph_stream"
+    ]
+  },
+  "graph_buffer": {
+    "trials": 112,
+    "first_open_ms": {
+      "n": 112,
+      "p50_p95": [
+        118.518,
+        178.389
+      ],
+      "under_30_ms": 0
+    },
+    "revision_to_first_open_ms": {
+      "n": 32,
+      "p50_p95": [
+        116.958,
+        149.589
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 0,
+    "open_during_own_decode": 0,
+    "only_non_open_before_end": []
+  },
+  "header_stream": {
+    "trials": 112,
+    "first_open_ms": {
+      "n": 112,
+      "p50_p95": [
+        79.925,
+        130.921
+      ],
+      "under_30_ms": 19
+    },
+    "revision_to_first_open_ms": {
+      "n": 32,
+      "p50_p95": [
+        109.184,
+        146.726
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 103,
+    "open_during_own_decode": 50,
+    "only_non_open_before_end": [
+      "r01-c001-header_stream",
+      "r01-c002-header_stream",
+      "r01-c004-header_stream",
+      "r01-c005-header_stream",
+      "r01-c006-header_stream",
+      "r01-c007-header_stream",
+      "r01-c011-header_stream",
+      "r01-c014-header_stream",
+      "r01-c016-header_stream",
+      "r01-c018-header_stream",
+      "r01-c019-header_stream",
+      "r01-c026-header_stream",
+      "r01-c027-header_stream",
+      "r02-c001-header_stream",
+      "r02-c004-header_stream",
+      "r02-c005-header_stream",
+      "r02-c006-header_stream",
+      "r02-c007-header_stream",
+      "r02-c010-header_stream",
+      "r02-c011-header_stream",
+      "r02-c014-header_stream",
+      "r02-c015-header_stream",
+      "r02-c018-header_stream",
+      "r02-c026-header_stream",
+      "r02-c027-header_stream",
+      "r03-c001-header_stream",
+      "r03-c002-header_stream",
+      "r03-c004-header_stream",
+      "r03-c005-header_stream",
+      "r03-c006-header_stream",
+      "r03-c007-header_stream",
+      "r03-c010-header_stream",
+      "r03-c011-header_stream",
+      "r03-c014-header_stream",
+      "r03-c015-header_stream",
+      "r03-c016-header_stream",
+      "r03-c018-header_stream",
+      "r03-c019-header_stream",
+      "r03-c026-header_stream",
+      "r03-c027-header_stream",
+      "r04-c001-header_stream",
+      "r04-c002-header_stream",
+      "r04-c004-header_stream",
+      "r04-c005-header_stream",
+      "r04-c006-header_stream",
+      "r04-c007-header_stream",
+      "r04-c011-header_stream",
+      "r04-c014-header_stream",
+      "r04-c015-header_stream",
+      "r04-c018-header_stream",
+      "r04-c019-header_stream",
+      "r04-c026-header_stream",
+      "r04-c027-header_stream"
+    ]
+  },
+  "header_buffer": {
+    "trials": 112,
+    "first_open_ms": {
+      "n": 112,
+      "p50_p95": [
+        112.194,
+        165.741
+      ],
+      "under_30_ms": 5
+    },
+    "revision_to_first_open_ms": {
+      "n": 32,
+      "p50_p95": [
+        112.282,
+        138.82
+      ],
+      "under_30_ms": 0
+    },
+    "dispatch_during_own_decode": 0,
+    "open_during_own_decode": 0,
+    "only_non_open_before_end": []
+  }
+}

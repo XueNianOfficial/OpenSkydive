@@ -17,6 +17,7 @@ from ..fastdecode.live import (
     arm_stats,
     compare,
     live_arms,
+    release_tail,
     verify_live,
 )
 from ..relay import APPS, HEIGHT, STRIDE, WIDTH
@@ -616,6 +617,14 @@ def report(rows):
     if arms in (LIVE_ARMS, PREFIX_ARMS):
         result["decode"] = {arm: arm_stats(group) for arm, group in modes.items()}
         result["matching"] = compare(rows)
+        interrupted = [
+            detail
+            for r in rows
+            for t in r["decoding"]
+            if (detail := release_tail(r, t)) is not None
+        ]
+        if interrupted:
+            result["partial_releases_after_eos"] = interrupted
     if arms == PROTOCOLS:
         result["protocol"] = {arm: route_stats(group) for arm, group in modes.items()}
     if arms in (PROTOCOLS, LIVE_ARMS, PREFIX_ARMS):

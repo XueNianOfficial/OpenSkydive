@@ -1,4 +1,4 @@
-"""snap02: finite, no-model development measurements on our headless page only."""
+"""snap03: finite, no-model development measurements on our headless page only."""
 
 import argparse
 import asyncio
@@ -26,15 +26,18 @@ from .breakdown import durations
 from .instrument import OPTIONS, TimedGrab
 from .page import AUTOMATION, FLAGS, page
 
-NAME = "snap02"
-BASE = "f45a8925eac281c993f1d0f9dae61a5607167b9e"
-FROZEN = "40358bffa4cea5b644dabaaf47cefda98589aeecdaceef701de12aa0c66903ec"
+NAME = "snap03"
+BASE = "5fd7fb2f6763083960950347845f4a87dbcb655c"
+FROZEN = "b8befb6f90c704ab9248818b8f201723eae9280201b89a173ff7701d36cf3815"
 PLAN = {
     "research/CAPTURE_PROBE_PLAN.md": "e32b6ed4ab4b9843df8232d0d60136310297ebc606ac4bdb46da4f2f905ce09b",
     "research/CAPTURE_PROBE_PLAN.en.md": "4045e0c584f0bec20d6eca882ff8aa8bdfcae959faeee21b10a9985a57d6265b",
     "research/CAPTURE_PROBE_RETRY.md": "439c4bcd801e50e1f6fd7c7e3701eb1b86695c0d08a92fc141754ea366207227",
     "research/CAPTURE_PROBE_RETRY.en.md": "9c3b0e73ab1393f255ca3d064c21f8ef298d46d0edad9298a157cad7fb42c6c4",
     "research/capture/snap01.failure.json": "b35dc734ac8602ecf2114acad1b98010d088a6d179dd127770b934f814c76798",
+    "research/capture/snap02.failure.json": "b49996f6eb723fb1546b588d9b0cd27a8957df50c2b943f20badaa9bb7206b3b",
+    "research/CAPTURE_ADMISSION.md": "cf8489109e72c5e0c257088fbc7da29fb1c74631a1973118b358d5a5638a3f70",
+    "research/CAPTURE_ADMISSION.en.md": "1dcc0de264e4a7fb931b9db56ca4f5d8312ce6b7695a2d13f9b2d73dfe9df42e",
 }
 ORDER = "ALVBBVLA"
 BOUND = 256
@@ -79,7 +82,7 @@ def cpu_only():
 def preflight():
     cpu_only()
     revision, files = head(), inventory()
-    new = {f"openskydive/capture_study/{m}.py" for m in ("page", "probe")}
+    new = {"openskydive/capture_study/probe.py"}
     base = {k: v for k, v in files.items() if k not in new}
     require(
         new <= files.keys()
@@ -88,7 +91,7 @@ def preflight():
         and git_digests(BASE, base) == base
         and git_digests(revision, files) == files
         and set(imported()) <= files.keys(),
-        "unexpected sources for snap02",
+        "unexpected sources for snap03",
     )
     return {
         "name": NAME,

@@ -30,14 +30,18 @@ def inspect_newer(events, row, proposal, deadline):
         if event.at > deadline:
             break
         f = event.frame
-        if f.source <= proposal.source or f.start <= proposal.start:
+        if f.source <= proposal.source:
             continue
+        # Check identity before the time filter. Otherwise a replay could
+        # hide a changed payload by moving its capture time back to the lock.
         key = (f.source, f.channel)
         if key in seen:
             if f != seen[key]:
                 return "conflict"
             continue
         seen[key] = f
+        if f.start <= proposal.start:
+            continue
         if f.unique(hit.target) != hit:
             return "conflict"
         votes.add(f.source)

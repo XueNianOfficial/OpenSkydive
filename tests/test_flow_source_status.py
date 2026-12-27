@@ -77,6 +77,21 @@ def test_recheck_needs_no_replay_metadata_and_rejects_conflicting_duplicates():
         assert study.inspect_newer(prefix + suffix, 1, PICK, 120) == "conflict"
 
 
+@pytest.mark.parametrize("redated", [99, 100])
+@pytest.mark.parametrize("old_first", [False, True])
+def test_recheck_rejects_redated_packets_only_within_pending_dispatch(redated, old_first):
+    current = packet(112, 10, 100)
+    original = packet(120 if old_first else 116)
+    changed = packet(116 if old_first else 120, start=redated, hits=(), replay=True)
+    events = [current, changed, original] if old_first else [current, original, changed]
+    assert study.inspect_newer(events, 0, PICK, 119) == (
+        "missing" if old_first else "agree"
+    )
+    assert study.inspect_newer(events, 0, PICK, 120) == "conflict"
+    assert study.lock(events, [(0, PICK)], 100, 121, True)[3] == "conflict"
+    assert study.lock(events, [(0, PICK)], 100, 120, True)[3] == "preempt"
+
+
 def test_lock_never_switches_proposal_or_crosses_the_boundary():
     events = [packet(112, 10, 100), packet(118), packet(120, 12, 116)]
     later = replace(PICK, source=11, start=108)

@@ -1,6 +1,6 @@
 # effect01 · 验证图出现了，能证明这次点击吗？
 
-简体中文 · [English](EFFECT_BOUNDARY.en.md) · [冻结方案](EFFECT_BOUNDARY_PROTOCOL.md) · [页面实验](READER_PAGE.md) · [逐帧和模型输出](online/effect01.jsonl.gz) · [统计](online/effect01.json) · [复算与回放](EFFECT_BOUNDARY_EVIDENCE.md)
+简体中文 · [English](EFFECT_BOUNDARY.en.md) · [冻结方案](EFFECT_BOUNDARY_PROTOCOL.md) · [页面实验](READER_PAGE.md) · [逐帧和模型输出](online/effect01.jsonl.gz) · [统计](online/effect01.json) · [复算与回放](EFFECT_BOUNDARY_EVIDENCE.md) · [连续两次打开的访问证据](VISIT_IDENTITY.md)
 
 **保留现有动作后验证和提交条件。** 1384 次历史导航动作中，有 363 次在派发调用尚未返回时开始了与最终验证图相同的截图。它们实际返回时调用均已结束，发布时观察代次均已失效。从进入派发起计，42 张在 30 ms 内返回，**0 张在限时内发布**。
 

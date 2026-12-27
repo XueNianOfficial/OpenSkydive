@@ -1,6 +1,6 @@
 # effect01 · Can the verification image establish which click occurred?
 
-[简体中文](EFFECT_BOUNDARY.md) · English · [Frozen protocol](EFFECT_BOUNDARY_PROTOCOL.en.md) · [Page study](READER_PAGE.en.md) · [Frame and model records](online/effect01.jsonl.gz) · [Statistics](online/effect01.json) · [Verification and replay](EFFECT_BOUNDARY_EVIDENCE.en.md)
+[简体中文](EFFECT_BOUNDARY.md) · English · [Frozen protocol](EFFECT_BOUNDARY_PROTOCOL.en.md) · [Page study](READER_PAGE.en.md) · [Frame and model records](online/effect01.jsonl.gz) · [Statistics](online/effect01.json) · [Verification and replay](EFFECT_BOUNDARY_EVIDENCE.en.md) · [Visit evidence for two consecutive opens](VISIT_IDENTITY.en.md)
 
 **Keep the current post-action checks and commit requirements.** Among 1384 historical navigation actions, 363 had a capture that started while the dispatch call was pending and matched the eventual verification image. All such captures returned after dispatch had completed. All carried an obsolete generation at publication. From entry into dispatch, 42 returned in under 30 ms and **0 were published within that deadline**.
 

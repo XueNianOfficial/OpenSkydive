@@ -1,6 +1,6 @@
 # 云端研究复核 · 哪些结果可以用于主线
 
-简体中文 | [English](CLOUD_REVIEW.en.md)
+简体中文 | [English](CLOUD_REVIEW.en.md) · [后续派发实验](FLOW_DISPATCH.md)
 
 本树保留 [c952f50](https://github.com/XueNianOfficial/OpenSkydive/commit/c952f50ba998a4b8595890e89004af91f62c0124) 的研究历史、交叉检查和反例。仅[两种离线读图方法](FLOW_TILES.md)提取到主线。原有模型、派发权限、默认策略和用户输入路径都不变。
 

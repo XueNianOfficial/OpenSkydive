@@ -12,7 +12,9 @@ Relay runs an isolated 960 × 576 Edge desktop with 12 tools on two pages, movab
 
 A frozen local Qwen3.5-4B publishes validated tool names at separators while it continues decoding the plan. A separate worker captures and encodes the latest screen. A single writer serializes actions and checks for cancellation before dispatch and before pressing Enter. Existing clicks cannot be recalled. A suffix of the form `记录「text」` supplies literal note content. The executor saves only after validating the complete plan. This interface implements a limited grammar.
 
-The [reader and effect model](../openskydive/relay/model.py) use a dense 30 × 18 grid of launcher, foreground and status predictions. A small MLP compares before and after evidence for the requested target and predicts accept, wait or retry. Its synthetic supervision mainly tests the postcondition. A [second convolutional model](../openskydive/relay/receipt.py) compares the rendered draft and saved view to catch visible corruption even when the page reports success. It cannot detect an error already present in the draft. See [training](./relay_training.json) and [content validation](./relay_receipt.json).
+The [reader and effect model](../openskydive/relay/model.py) use a dense 30 × 18 grid of launcher, foreground and status predictions. A small MLP compares before and after evidence for the requested target and predicts accept, wait or retry. Its synthetic supervision mainly tests the postcondition. A [second convolutional model](../openskydive/relay/receipt.py) compares the rendered draft and saved view to catch visible corruption even when the page reports success. The [runtime](../openskydive/relay/runtime.py#L214-L230) changes the verdict to retry at a mismatch probability of 0.5 or above. The model cannot detect an error already present in the draft. See [training](./relay_training.json) and [content validation](./relay_receipt.json).
+
+A [supplementary source review](RECEIPT_VISIBILITY.en.md) explains how a note can be truncated while the field retains the full text. It also describes a trailing-space case that still needs measurement.
 
 ## Results
 

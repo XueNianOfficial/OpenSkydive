@@ -2,10 +2,11 @@
 
 import numpy as np
 import pytest
+from PIL import Image
+
 from openskydive.atlas.screens import glyph
 from openskydive.flow import tile_reader as tiles
 from openskydive.flow.tile_reader import BandReader, Hit, StripeReader, read_full
-from PIL import Image
 
 READERS = (BandReader, StripeReader)
 YES = (29, 174, 88)

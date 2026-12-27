@@ -1,6 +1,6 @@
 # Relay · 上一张图有人在等，下一张能暂停吗？
 
-简体中文 · [English](CAPTURE_DEMAND.en.md) · [分析方案](CAPTURE_DEMAND_PROTOCOL.md) · [原页面结果](READER_PAGE.md) · [全部表格](CAPTURE_DEMAND_TABLES.md) · [逐会话记录](online/capture-demand.jsonl.gz) · [核验与回放](CAPTURE_DEMAND_EVIDENCE.md)
+简体中文 · [English](CAPTURE_DEMAND.en.md) · [分析方案](CAPTURE_DEMAND_PROTOCOL.md) · [原页面结果](READER_PAGE.md) · [全部表格](CAPTURE_DEMAND_TABLES.md) · [逐会话记录](online/capture-demand.jsonl.gz) · [核验与回放](CAPTURE_DEMAND_EVIDENCE.md) · [后续：编码入口的动作检查](CHECK_ROUTING.md)
 
 **保留持续截图。** 当上一张图返回时仍有动作检查在等，下一张图可能正是这个检查要读的证据。按预先指定的 12 ms 条件，H 有 329 张、P4 有 365 张这样的紧邻图。另有 68 张和 37 张被随后的检查读到。仅凭“有人在等”就暂停，可能推迟正在进行的验证。
 

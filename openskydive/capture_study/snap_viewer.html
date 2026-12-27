@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>OpenSkydive · snap04</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132f43;--muted:#506476;--line:#ccd9df;--blue:#235599;--green:#087769;--orange:#a64111}
+body{margin:0;background:#f3f6f7;color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1460px;margin:auto;padding:24px clamp(12px,3vw,42px)}
+header,nav,.row,.legend,.pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:16px}p,small,label,.legend,footer{color:var(--muted)}
+header b{color:var(--blue);font-size:12px;letter-spacing:.09em}
+button,select{font:inherit;font-weight:500;background:white;color:var(--ink);border:1px solid #b8c8d2;border-radius:7px;cursor:pointer;padding:7px 10px;max-width:100%}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #df9c1f;outline-offset:2px}
+button[aria-pressed=true]{background:#e7efff;border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 1px inset}
+button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled){border-color:var(--blue)}
+nav{align-items:flex-end;margin:18px 0 12px}label{display:grid;gap:5px;min-width:0}
+.pager{gap:5px}.pager button{min-width:34px}.legend{font-size:13px;gap:14px;margin-bottom:14px}
+.legend i{display:inline-block;height:10px;width:19px;border-radius:2px;margin-right:5px}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{background:white;padding:14px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.badge{font-weight:600;border-radius:6px;padding:3px 7px;color:#00534c;background:#d7f5e8}
+.late{color:#89340f;background:#ffe4d7}.content{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;margin-top:12px}
+.visual{position:relative;aspect-ratio:5/3;background:#ecf1f3;align-self:start}
+img{display:block;width:100%;height:100%;object-fit:contain}
+.marker{position:absolute;border:2px solid #ce4b0c;box-shadow:0 0 0 2px white;border-radius:4px;width:5.84%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.detail{min-width:0}
+.track{height:14px;background:#e4ebf0;position:relative;border-radius:4px;margin:6px 0 3px}
+.track i,.track b{position:absolute;height:100%;top:0}.track b{background:var(--orange);width:2px;top:-3px;height:20px}
+.cdp{background:var(--blue)}.local{background:var(--green)}.stock{background:#687e92}.deadline{background:var(--orange)}
+.selected{margin-bottom:10px}.selected select{width:100%}
+.measure{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px}
+.measure span{color:var(--muted)}.measure strong{font-weight:600}
+.foot{font:11px/1.5 Consolas,monospace;color:var(--muted);overflow-wrap:anywhere;margin-top:10px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 16px}
+.tools[hidden]{display:none}.tools input{accent-color:var(--blue);flex:1;min-width:130px;max-width:100%}
+.tools output{min-width:94px;text-align:right}
+summary{cursor:pointer;color:var(--blue);padding:6px 0;font-size:13px}
+pre{font:12px/1.55 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
+details{margin-top:7px;border-top:1px solid var(--line)}
+#overview{margin:10px 0;border-top:0}
+#overview summary{font-weight:600;width:fit-content}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+caption{text-align:left;color:var(--muted);padding-bottom:5px;font-size:13px}
+th,td{padding:5px 7px;text-align:right;border-bottom:1px solid var(--line);vertical-align:bottom}
+th{font-weight:600}tr th:first-child{text-align:left}tbody th{color:var(--blue)}
+.track .origin{position:absolute;border-left:1px dashed var(--ink);top:-3px;bottom:-3px}
+.target{font-size:13px;line-height:1.45;color:var(--ink);margin-top:6px}
+.budget{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding-top:9px;margin-top:9px;border-top:1px solid var(--line);font-size:13px}
+.budget b{font-weight:600}.budget .sum{color:var(--blue)}
+.path{border-top:1px solid var(--line);margin-top:11px;padding-top:9px}
+.path h3{font-size:13px;margin:0 0 7px}.path .budget{margin-top:4px;border:0;padding-top:2px}
+.path .track{margin:8px 1px 4px 0;display:flex;height:15px}
+.path .track i{position:static;flex:none}
+.path .earlier{background:repeating-linear-gradient(125deg,#637e9e,#637e9e 3px,#a1b6cb 3px,#a1b6cb 6px)}
+.path .end{position:absolute;border-left:2px dashed var(--ink);top:-2px;bottom:-2px}
+.path .track .round{border-radius:3px 0 0 3px}
+.path .note{margin:0 0 5px;font-size:12px}
+.path .overflow{color:var(--orange);font-weight:600}
+.status{min-height:22px;margin:4px 0 8px}.marker.secondary{border-color:var(--blue);border-style:dashed}
+.tools button{padding:5px 9px}.tools output,.pager{font-variant-numeric:tabular-nums}
+.measure,.budget{overflow-wrap:anywhere}
+#jumpLabel{max-width:100%}
+.note{font-size:13px;margin-top:7px}footer{margin:14px 0;font-size:13px}
+@media(max-width:1000px){#cards{grid-template-columns:1fr}}
+@media(max-width:590px){main{padding:12px}.content{grid-template-columns:minmax(0,1fr)}.pager{gap:4px}.pager button{min-width:28px;padding:6px}.legend{gap:8px}th,td{font-size:12px;padding:5px 3px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><b>OPENSKYDIVE &nbsp; / &nbsp; SNAP04</b><h1 id="heading"></h1></div><button id="language" lang="en">English</button></header>
+<p id="sub"></p>
+<details id="overview">
+<summary id="overviewTitle"></summary><div id="tables" class="tables"></div>
+<p id="tablesNote" class="note"></p>
+</details>
+<nav><label><span id="condition"></span><select id="group"></select></label>
+<div class="pager" id="window"></div><label id="jumpLabel"><span id="jumpTitle"></span><select id="jump"></select></label></nav>
+<div id="tools" class="tools" hidden>
+<button id="prior"></button><button id="candidate"></button><button id="first"></button><button id="second"></button>
+<button id="play"></button><input id="clock" type="range" min="0" max="1" step="1" value="0"><output id="stamp" for="clock"></output>
+</div>
+<div class="legend" id="legend"></div>
+<section id="cards"></section>
+<footer id="help"></footer>
+</main>
+<script>
+"use strict";
+const evidence=/*MEASUREMENTS*/;
+const rows=evidence.rows;
+const el=id=>document.getElementById(id);
+const arms=["A","L","V","B"], groups=[...new Set(rows.map(groupKey))];
+const fmt=ns=>ns==null?"—":(ns/1e6).toFixed(3);
+const t=(cn,en)=>english?en:cn;
+let english=false,group="pulse/7650/40",index=0,clock=null,playing=false,request=0;
+let cards=[];
+const chosen=new Map();
+function groupKey(r){
+  return r.kind==="pulse"?[r.kind,r.seed,r.duration_ms].join("/"):[r.kind,1+Math.floor(r.block/4)].join("/");
+}
+function label(key){
+  const [kind,k,ms]=key.split("/");
+  if(kind==="pulse")return `${t("布局","Layout")} ${k} · ${ms} ms`;
+  const name={warm:t("预热","Warmup"),plain:t("静态 · 原始","Static · stock"),timed:t("静态 · 计时","Static · timed")};
+  return `${name[kind]} · ${t("第","pass ")}${k}${t("轮","")}`;
+}
+function title(arm){
+  return {A:t("组内对照","Control"),L:t("帧率开关","Rate switch"),V:t("垂直同步开关","Vsync switch"),B:t("两项同时","Both switches")}[arm];
+}
+function node(tag,parent,text,cls){
+  const e=document.createElement(tag);
+  if(cls)e.className=cls;
+  if(text!=null)e.textContent=text;
+  parent.appendChild(e);return e;
+}
+function overview(){
+  el("overviewTitle").textContent=t("查看全部换位窗口与配对结果","Show all change windows and paired results");
+  const container=el("tables");container.replaceChildren();
+  function table(caption,headers,lines){
+    const table=node("table",container);node("caption",table,caption);
+    const head=node("tr",node("thead",table));
+    for(const h of headers)node("th",head,h).scope="col";
+    const body=node("tbody",table);
+    for(const [label,...values] of lines){
+      const tr=node("tr",body);node("th",tr,label).scope="row";
+      for(const value of values)node("td",tr,value);
+    }
+  }
+  for(const ms of ["all","40","75"]){
+    const label=ms==="all"?t("全部","All"):`${ms} ms`;
+    table(`${label} · ${t("匹配窗 / 其中 <30 ms","Matched windows / of which <30 ms")}`,
+      [t("组","Arm"),t("窗数","N"),t("首张","First"),t("第二张","Second"),t("首张 P50 · ms","First P50 · ms")],
+      arms.map(a=>{
+        const s=evidence.changes[a][ms],m=x=>`${x.n} / ${x.under_30_ms}`;
+        return [a,s.n,m(s.first_match),m(s.second_match),s.first_match.p50_p95_ms[0]?.toFixed(3)??"—"];
+      }));
+  }
+  table(t("首张匹配 · 全部配对","First match · all pairs"),
+    [t("对比","Pair"),t("交叉计数","Counts"),t("双中","Both"),t("中位差 · ms","Median Δ · ms")],
+    Object.entries(evidence.paired).map(([name,item])=>{
+      const p=item.all.first_match;
+      return [name,p.timely_both_left_right_neither.join(" / "),p.both_returned,p.median_right_minus_left_ms?.toFixed(3)??"—"];
+    }));
+  el("tablesNote").textContent=t("以 L-A 为例，交叉计数依次为均及时、仅 A、仅 L、均不及时。双中计两组都在窗内匹配的窗口，含超过 30 ms 的匹配。先逐对求 L 减 A，再取中位数。其他对比同理。",
+    "For L-A the four counts mean both timely, A only, L only and neither. Both counts windows with a match on each side, including returns at or beyond 30 ms. Take the median of per-pair L minus A. Other contrasts follow the same rule.");
+}
+function badge(event){
+  const ms=event.first_match;
+  return ms==null?t("未命中","No match"):`${t("首张匹配","First match")} ${fmt(ms)} ms`;
+}
+function statusName(status){
+  return {
+    current:t("当前","Current"),opposite:t("反侧","Opposite"),unknown:t("未知","Unknown"),
+    late:t("晚到","Late"),no_start:t("未开始","No start")
+  }[status];
+}
+function frameAt(r,e,at){
+  return r.frames.findLast(f=>f.end<=e.ack+at)?.id??null;
+}
+function choose(r,e,mode){
+  if(mode==="prior")return r.frames.find(f=>f.start<e.ack&&e.ack<f.end)?.id??null;
+  if(mode==="candidate")return e.first_seq;
+  return e.matched[mode==="first"?0:1]??null;
+}
+function slowEvents(){
+  const menu=el("jump");
+  menu.replaceChildren(new Option(t("首张候选未中或未及时","First candidate missed or late"),""));
+  for(const r of rows)for(const e of r.windows){
+    if(e.first_match!==null&&e.first_match<30000000&&e.first_status==="current")continue;
+    const text=`${r.run} · ${t("窗","window")} ${e.index+1} · ${statusName(e.first_status)} · ${fmt(e.first_match)} ms`;
+    menu.add(new Option(text,`${r.run}/${e.index}`));
+  }
+  el("jumpLabel").hidden=menu.options.length<2;
+}
+function stop(){
+  playing=false;cancelAnimationFrame(request);
+  el("play").textContent=t("同步播放","Play in sync")+" · 1/20×";
+}
+function resetClock(){
+  stop();clock=null;
+  el("clock").value="0";
+  el("stamp").textContent=t("按事件","By event");
+}
+function seek(n){
+  const slider=el("clock");
+  slider.value=String(Math.min(Number(slider.max),Math.max(0,n)));
+  clock=Number(slider.value);
+  el("stamp").textContent=`+${fmt(clock)} ms`;
+  for(const c of cards){
+    const at=Math.min(clock,c.e.exposure);
+    const v=frameAt(c.r,c.e,at);
+    c.set(v,clock>=c.e.exposure?t("曝光结束","Window ended"):t("该时刻已返回","Returned by this time"));
+  }
+}
+function play(){
+  if(playing){stop();return}
+  const slider=el("clock");
+  const start=performance.now(),base=clock==null||clock>=Number(slider.max)?0:clock;
+  playing=true;el("play").textContent=t("暂停","Pause");
+  function tick(now){
+    if(!playing)return;
+    seek(Math.round(base+(now-start)*50000));
+    if(clock>=Number(slider.max))stop();
+    else request=requestAnimationFrame(tick);
+  }
+  tick(start);
+}
+function jump(mode){
+  resetClock();
+  for(const c of cards)c.set(choose(c.r,c.e,mode),t("所选事件","Selected event"));
+}
+function timeline(left,e){
+  const p=e.path.candidate;
+  const container=node("section",left,null,"path");
+  node("h3",container,t("从确认到首张候选返回","From acknowledgment to first candidate"));
+  if(!p){node("p",container,t("无候选","No candidate"),"note");return}
+  const end=Math.max(30000000,p.return_ns,e.exposure);
+  const track=node("div",container,null,"track");
+  track.setAttribute("aria-hidden","true");
+  const bits=[
+    [p.wait_ns,"earlier round"],
+    [p.capture_ns.entry,"stock"],
+    [p.capture_ns.cdp,"cdp"],
+    [p.return_ns-p.wait_ns-p.capture_ns.entry-p.capture_ns.cdp,"local"]
+  ];
+  for(const [ns,cls] of bits)node("i",track,null,cls).style.width=`${100*ns/end}%`;
+  node("span",track,null,"end").style.left=`${100*e.exposure/end}%`;
+  node("b",track).style.left=`${100*30000000/end}%`;
+  node("p",container,`0 → ${fmt(end)} ms · ${t("斜纹为等待，虚线为窗末","Hatching: wait. Dashed: window end.")}`,"note");
+  const grid=node("div",container,null,"budget");
+  const names={
+    cdp:t("CDP 往返","CDP round trip"),queue:t("线程排队","Worker queue"),
+    jpeg_decode:t("JPEG 解码","JPEG decode"),rgb:t("RGB 转换","RGB conversion")
+  };
+  for(const [cn,en,v] of [
+    ["确认时所在阶段","Stage at ack",names[e.path.ack_in]??e.path.ack_in],
+    ["等待 · 含前图余时","Wait incl. prior frame",fmt(p.wait_ns)],
+    ["候选图采集","Candidate capture",fmt(p.return_ns-p.wait_ns)],
+    ["确认 → 候选返回","Ack → return",fmt(p.return_ns)],
+    ["确认后 CDP 合计","Total CDP after ack",fmt(p.cdp_ns)]]){
+    node("span",grid,t(cn,en));node("b",grid,v,en==="Ack → return"?"sum":"");
+  }
+  const excess=p.return_ns-e.exposure;
+  if(excess>=0)node("p",container,`${t("超过曝光边界","Past window end by")} ${fmt(excess)} ms`,"note overflow");
+}
+function card(r){
+  const e=r.windows[index],zero=e?.ack??0;
+  const article=node("article",el("cards")); article.dataset.run=r.run;
+  const top=node("div",article,null,"row");
+  node("h2",top,`${r.arm} · ${title(r.arm)} / ${r.run}`);
+  if(e)node("span",top,badge(e),"badge"+(e.first_match==null||e.first_match>=30000000?" late":""));
+  else node("span",top,`${r.frames.length} ${t("帧","frames")}`,"badge");
+  const summary=e?`${t("曝光","Exposure")} ${fmt(e.exposure)} · ${t("等待","Wait")} ${fmt(e.wait)} · ${t("第二张匹配","Second match")} ${fmt(e.second_match)} ms`:
+    `${t("计时范围","Span")} ${fmt(r.frames.at(-1).end-r.frames[0].start)} ms`;
+  node("p",article,summary,"note");
+  if(e)node("p",article,`${t("首张候选","First candidate")} ${statusName(e.first_status)} · ${t("确认前开始的在途图","Crossing frame")} ${e.in_flight?(e.crossing_current?t("新位置","new position"):t("非新位置","not current")):t("无","none")}`,"target");
+  const body=node("div",article,null,"content"),left=node("div",body);
+  const view=node("div",left,null,"visual");
+  const picture=node("img",view);
+  if(e){
+    for(const i of [0,1]){
+      const [x,y]=r.expected_centers[i];
+      const marker=node("span",view,null,i===e.target?"marker":"marker secondary");
+      marker.style.left=`${100*x/960}%`;marker.style.top=`${100*y/576}%`;
+    }
+  }
+  const track=node("div",left,null,"track");
+  const clock=node("p",left,null,"note"),payload=node("div",left,null,"foot");
+  if(e)timeline(left,e);
+  const right=node("div",body,null,"detail");
+  const label=node("label",right,t("选择截图 · 起止 ms","Frame · start–end ms"),"selected");
+  const list=node("select",label);
+  const status=node("p",left,null,"note status");
+  const expand=node("details",article);
+  node("summary",expand,t("原始时间戳、JPEG 与两处像素证据","Raw clocks, JPEG and both pixel checks"));
+  const raw=node("pre",expand);
+  const name=`${r.run}-${index}`;
+  const facts=node("div",right,null,"measure");
+  const tags=[
+    ["total","截图全程","Total"],["cdp","CDP 往返","CDP round trip"],["queue","线程排队","Worker queue"],
+    ["base64","解包","Base64"],["jpeg_decode","JPEG 解码","JPEG decode"],["rgb","RGB 转换","RGB conversion"],
+    ["resume","回到事件循环","Loop resume"],["gap","与前图间隙","Gap after prior"],
+    ["period","起点间距","Start interval"],["entry","发送前","Before send"],["finish","帧完成前","Before ready"]
+  ];
+  for(const f of r.frames){
+    let status="";
+    if(e){
+      if(e.matched.includes(f.id))status=" ✓";
+      else if(f.start<zero&&zero<f.end)status=t(" 在途"," in flight");
+      else if(f.start>=zero&&f.start<zero+e.exposure)status=t(" 未中"," miss");
+    }
+    list.add(new Option(`#${f.id} · ${fmt(f.start-zero)} → ${fmt(f.end-zero)}${status}`,String(f.id)));
+  }
+  const initial=e?.first_seq??(e?r.frames.find(f=>f.end>=zero)?.id:2)??1;
+  const selected=chosen.has(name)?chosen.get(name):initial;
+  list.value=selected===null?"":String(selected);
+  function draw(note=""){
+    const f=r.frames[Number(list.value)-1];
+    status.textContent=note;
+    if(!f){
+      chosen.set(name,null);
+      picture.removeAttribute("src");picture.alt=t("此事件没有截图","No frame for this event");
+      view.querySelectorAll(".marker").forEach(x=>x.hidden=true);
+      facts.replaceChildren();track.replaceChildren();
+      clock.textContent=t("无对应截图","No matching frame");payload.textContent="";
+      raw.textContent=JSON.stringify(e,null,2);return;
+    }
+    view.querySelectorAll(".marker").forEach(x=>x.hidden=false);
+    chosen.set(name,f.id);
+    const src=`images/${f.digest}.png`;
+    if(picture.getAttribute("src")!==src)picture.src=src;
+    picture.alt=`${r.run} #${f.id} · ${t("像素状态","Pixel state")} ${f.state??"?"}`;
+    facts.replaceChildren();
+    for(const [k,cn,en] of tags){
+      node("span",facts,t(cn,en));node("strong",facts,fmt(f.duration[k]));
+    }
+    track.replaceChildren();
+    const a=f.start-zero,b=f.end-zero,lo=Math.min(0,a),hi=Math.max(30000001,b,e?.exposure??0);
+    function bar(start,end,cls){
+      const i=node("i",track,null,cls);
+      i.style.left=`${100*(start-lo)/(hi-lo)}%`;i.style.width=`${100*(end-start)/(hi-lo)}%`;
+    }
+    if(f.duration.cdp==null)bar(a,b,"stock");
+    else {
+      const send=a+f.duration.entry,reply=send+f.duration.cdp;
+      bar(send,reply,"cdp");bar(reply,b,"local");
+    }
+    if(e){
+      node("span",track,null,"origin").style.left=`${100*(-lo)/(hi-lo)}%`;
+      node("b",track).style.left=`${100*(30000000-lo)/(hi-lo)}%`;
+    }
+    clock.textContent=`${t("横轴","Axis")} ${fmt(lo)} → ${fmt(hi)} ms · ${t("像素状态","Pixel state")} ${f.state??"?"}`;
+    payload.textContent=`RGB ${f.digest.slice(0,16)}… · ${r.switches.join(" ")||t("无附加开关","no extra switches")}`;
+    const primary=evidence.primary[r.seed][f.digest],planes=evidence.planes[r.seed][f.digest];
+    raw.textContent=JSON.stringify({
+      run:r.run,seq:f.id,frame_ns:[f.start,f.end],window_ns:e??null,
+      rgb_sha256:f.digest,request_ms:f.request,stages_ns:f.duration,
+      pixel_check:primary,channel_l1:planes,centers:r.expected_centers,
+      source_archive_sha256:evidence.archive
+    },null,2);
+    if(e){
+      const result=e.matched.includes(f.id)?t("窗内匹配","Match"):f.start<zero?t("确认前开始","Started before ack"):
+        f.end>=e.until?t("未在窗内返回","Outside window"):t("像素不符","Pixel mismatch");
+      status.textContent=(note?note+" · ":"")+result+` · #${f.id}`;
+    }
+  }
+  list.onchange=()=>{resetClock();draw()};draw();
+  let previous=null;
+  cards.push({r,e,set(id,note){
+    const key=`${id}/${note}`;if(previous===key&&list.value===(id===null?"":String(id)))return;
+    previous=key;list.value=id===null?"":String(id);draw(note);
+  }});
+}
+function render(){
+  const last=clock;stop();
+  document.documentElement.lang=english?"en":"zh-CN";
+  el("language").textContent=t("English","简体中文");el("language").lang=t("en","zh-CN");
+  el("heading").textContent=t("截图等待与返回","Screenshot timing");
+  el("sub").textContent=t("独立无头 Edge 开发探针 · 四组均启用 --enable-automation · 无模型、提议或操作。","Headless Edge development probe · all arms use --enable-automation · no models, proposals or actions.");
+  el("condition").textContent=t("实测组","Recorded condition");
+  el("jumpTitle").textContent=t("首图诊断","First capture");
+  slowEvents();overview();
+  el("group").replaceChildren(...groups.map(g=>new Option(label(g),g)));
+  el("group").value=group;
+  const strip=el("window");strip.replaceChildren();
+  if(group.startsWith("pulse/")){
+    for(let i=0;i<8;i++){
+      const button=node("button",strip,String(i+1));button.setAttribute("aria-pressed",String(i===index));
+      button.setAttribute("aria-label",`${t("换位窗口","Change window")} ${i+1}`);
+      button.onclick=()=>{resetClock();index=i;render();strip.children[i].focus()};
+    }
+  }
+  el("legend").replaceChildren();
+  for(const [cls,cn,en] of [["cdp","CDP 往返","CDP round trip"],["local","返回至 RGB 可用","Return to RGB"],["stock","未分段","Stock"],["deadline","30 ms 截止","30 ms deadline"]]){
+    const span=node("span",el("legend"));node("i",span,null,cls);span.append(t(cn,en));
+  }
+  el("cards").replaceChildren();cards=[];
+  for(const arm of arms)card(rows.find(r=>groupKey(r)===group&&r.arm===arm));
+  const pulse=group.startsWith("pulse/");
+  el("tools").hidden=!pulse;
+  if(pulse){
+    el("prior").textContent=t("确认时在途","In flight");
+    el("candidate").textContent=t("首张候选","First candidate");
+    el("first").textContent=t("首张匹配","First match");el("second").textContent=t("第二张匹配","Second match");
+    el("clock").setAttribute("aria-label",t("确认后时间","Time since acknowledgment"));
+    el("clock").max=String(Math.max(...cards.map(c=>c.e.exposure)));
+    if(last!==null)seek(last);else resetClock();
+  }
+  el("help").textContent=t("换位以页面确认时刻为 0，橙框为目标真值，蓝色虚框为另一处。✓ 表示确认后开始、窗内返回且两处像素匹配。同步播放显示已返回的最新图，到各自曝光结束停住，截止判定用原始纳秒。静态时间相对本段起点。各图按所选帧独立缩放；时间均为主机实测 ms。",
+    "Zero is the change acknowledgment. Orange marks the target and dashed blue marks the other site. ✓ requires capture starting at or after acknowledgment and matching both sites before the window ends. Playback shows the latest returned image through each window end. Deadlines use original nanoseconds. Static times use each segment start. Each chart scales to its selected frame. Host times in ms.");
+}
+el("language").onclick=()=>{english=!english;render()};
+el("group").onchange=()=>{resetClock();group=el("group").value;index=0;render()};
+el("jump").onchange=()=>{
+  if(!el("jump").value)return;
+  const [id,n]=el("jump").value.split("/");
+  resetClock();group=groupKey(rows.find(r=>r.run===id));index=Number(n);render();jump("candidate");
+};
+el("prior").onclick=()=>jump("prior");
+el("candidate").onclick=()=>jump("candidate");
+el("first").onclick=()=>jump("first");
+el("second").onclick=()=>jump("second");
+el("clock").oninput=()=>{stop();seek(Number(el("clock").value))};
+el("play").onclick=play;
+render();
+</script>
+</body>
+</html>

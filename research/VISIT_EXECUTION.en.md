@@ -1,0 +1,18 @@
+# visit01 · Execution and verification
+
+[简体中文](VISIT_EXECUTION.md) · English · [Frozen questions and scoring](VISIT_PROTOCOL.en.md)
+
+These conditions are fixed before implementing the `visit01` collector. Episodes, observations, interventions and scoring remain unchanged. The protocol commit is `c77d46e9b520176d2596ce5d55b83d9f7b460981`. The preceding 412 Python files have fingerprint `6f7a2fbe521d8cc1479c0f4a149b5b14388ecba4d77cb8194412c94a1b0f71c4`. Keep the original `relay`, `studio.capture`, models and page unchanged.
+
+## Launch and resources
+
+- Freeze the implementation separately. Require a clean working tree and verify the protocol, sources, imports and local files against Git and their digests. Confirm synthetic tests and file checks first. Preflight opens no browser, calls no model forward and never renders or scores a formal layout. Confirm the formal launch separately. The sole supervisory parent and child use exclusive directories. Preserve every failure. The formal identifier includes its resource check and allows a single attempt.
+- Bound execution by both a local anonymous Windows Job and the confirmed UTC reservation. Limit the formal child to 360 s. Require at least 420 s remaining before starting the formal parent. Start read-only board monitoring and `GetSystemTimes` sampling inside the formal child. Admit the machine before loading the original models and launching the page. Set Torch/OMP/MKL to 1 thread each, retain the original OpenCV configuration, hide CUDA from Python and require it to stay uninitialized.
+- Allow 180 s from the start of sampling for admission. At the same check, require the last 15 consecutive CPU intervals to last 0.9–1.25 s each with system activity ≤35%, and the board to show ≥30 continuous seconds of utilization ≤15% and free memory ≥20480 MiB. A board sample gap >3 s resets the interval and excludes the sample ending the gap from the new interval. Use the first check meeting both criteria. Stop on loss of monitoring or timeout.
+- During admission and execution the latest board sample must have age ≤3 s, free memory ≥12288 MiB and temperature <85°C. Check before loading, before starting each browser, before every episode and after closing each browser. Each wave uses a separate launch of the original headless Edge configuration. Record browser version, lifecycle and actual active intervals. Whole-system and board loads cannot identify the responsible processes. No device performance or concurrency claim is intended.
+
+## Evidence
+
+- Keep ordered board readings, CPU deltas, admission checks, each request and its before and after frames, actual and omitted dispatches, model calls and wave closures. Journal raw events as they occur. Identical binary files may share digest-based storage with byte checks on repeats. On failure retain completed records and gaps. Never analyze the first wave or select examples between waves.
+- Keep digests of the local checkpoint and source files, the original file inventory, complete inputs and per-call outputs, parent and child receipts, errors and console. Verify the originals and independent recomputation before export. Publish order, relative clocks, resource checks, load statistics, model outputs and event records. Raw board telemetry, grids, JPEGs, RGB, replay, weights, process identifiers and local absolute paths stay on the original host.
+- Create the public archive and local replay exclusively once each after an independent review of a candidate copy. CPU weight replay and viewer inspection are read-only checks that add no experimental samples. Report model errors, visit mismatches and indeterminate records. An incomplete protocol or incomplete evidence precludes reporting a full pass.

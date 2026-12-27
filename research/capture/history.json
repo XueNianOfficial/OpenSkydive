@@ -1,0 +1,1296 @@
+{
+  "post_hoc": true,
+  "pulse05": {
+    "paced-40": {
+      "n": 48,
+      "in_flight": 48,
+      "remaining": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          7.81,
+          14.708
+        ]
+      },
+      "gap": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          0.031,
+          0.038
+        ]
+      },
+      "wait": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          7.841,
+          14.739
+        ]
+      },
+      "capture": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          18.037,
+          19.13
+        ]
+      },
+      "return": {
+        "n": 48,
+        "under_30_ms": 30,
+        "p50_p95_ms": [
+          25.528,
+          32.967
+        ]
+      },
+      "crossing_already_current": 5,
+      "strict": {
+        "n": 23,
+        "under_30_ms": 3,
+        "p50_p95_ms": [
+          37.843,
+          39.987
+        ]
+      },
+      "capture_started_after_first_proposal": {
+        "n": 22,
+        "under_30_ms": 1,
+        "p50_p95_ms": [
+          38.139,
+          40.197
+        ]
+      },
+      "strict_source_after_first_proposal": {
+        "n": 2,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          39.24,
+          40.034
+        ]
+      },
+      "first_retained": {
+        "all": {
+          "changes": {
+            "wrong": 44,
+            "strict": 1,
+            "aligned_non_strict": 2,
+            "absent": 1
+          },
+          "strict_under_30": 0,
+          "static": {
+            "aligned_non_strict": 6
+          }
+        },
+        "latest": {
+          "changes": {
+            "strict": 11,
+            "absent": 33,
+            "wrong": 4
+          },
+          "strict_under_30": 3,
+          "static": {
+            "absent": 6
+          }
+        },
+        "moved": {
+          "changes": {
+            "strict": 11,
+            "absent": 33,
+            "wrong": 4
+          },
+          "strict_under_30": 3,
+          "static": {
+            "absent": 6
+          }
+        }
+      }
+    },
+    "paced-75": {
+      "n": 48,
+      "in_flight": 48,
+      "remaining": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          8.62,
+          16.049
+        ]
+      },
+      "gap": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          0.033,
+          0.04
+        ]
+      },
+      "wait": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          8.653,
+          16.081
+        ]
+      },
+      "capture": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          18.114,
+          19.774
+        ]
+      },
+      "return": {
+        "n": 48,
+        "under_30_ms": 31,
+        "p50_p95_ms": [
+          27.053,
+          33.477
+        ]
+      },
+      "crossing_already_current": 11,
+      "strict": {
+        "n": 37,
+        "under_30_ms": 18,
+        "p50_p95_ms": [
+          30.819,
+          36.637
+        ]
+      },
+      "capture_started_after_first_proposal": {
+        "n": 48,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          45.447,
+          51.664
+        ]
+      },
+      "strict_source_after_first_proposal": {
+        "n": 0,
+        "under_30_ms": 0,
+        "p50_p95_ms": []
+      },
+      "first_retained": {
+        "all": {
+          "changes": {
+            "wrong": 38,
+            "aligned_non_strict": 10
+          },
+          "strict_under_30": 0,
+          "static": {
+            "aligned_non_strict": 6
+          }
+        },
+        "latest": {
+          "changes": {
+            "strict": 37,
+            "aligned_non_strict": 11
+          },
+          "strict_under_30": 18,
+          "static": {
+            "absent": 6
+          }
+        },
+        "moved": {
+          "changes": {
+            "strict": 37,
+            "aligned_non_strict": 11
+          },
+          "strict_under_30": 18,
+          "static": {
+            "absent": 6
+          }
+        }
+      }
+    },
+    "priority-40": {
+      "n": 48,
+      "in_flight": 48,
+      "remaining": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          7.083,
+          13.912
+        ]
+      },
+      "gap": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          0.032,
+          0.036
+        ]
+      },
+      "wait": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          7.115,
+          13.946
+        ]
+      },
+      "capture": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          18.089,
+          20.631
+        ]
+      },
+      "return": {
+        "n": 48,
+        "under_30_ms": 34,
+        "p50_p95_ms": [
+          24.431,
+          32.288
+        ]
+      },
+      "crossing_already_current": 6,
+      "strict": {
+        "n": 41,
+        "under_30_ms": 26,
+        "p50_p95_ms": [
+          26.266,
+          35.332
+        ]
+      },
+      "capture_started_after_first_proposal": {
+        "n": 22,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          38.293,
+          40.115
+        ]
+      },
+      "strict_source_after_first_proposal": {
+        "n": 0,
+        "under_30_ms": 0,
+        "p50_p95_ms": []
+      },
+      "first_retained": {
+        "all": {
+          "changes": {
+            "wrong": 42,
+            "aligned_non_strict": 6
+          },
+          "strict_under_30": 0,
+          "static": {
+            "aligned_non_strict": 6
+          }
+        },
+        "latest": {
+          "changes": {
+            "strict": 41,
+            "aligned_non_strict": 6,
+            "absent": 1
+          },
+          "strict_under_30": 26,
+          "static": {
+            "absent": 6
+          }
+        },
+        "moved": {
+          "changes": {
+            "strict": 41,
+            "aligned_non_strict": 6,
+            "absent": 1
+          },
+          "strict_under_30": 26,
+          "static": {
+            "absent": 6
+          }
+        }
+      }
+    },
+    "priority-75": {
+      "n": 48,
+      "in_flight": 48,
+      "remaining": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          9.497,
+          15.927
+        ]
+      },
+      "gap": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          0.032,
+          0.035
+        ]
+      },
+      "wait": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          9.529,
+          15.957
+        ]
+      },
+      "capture": {
+        "n": 48,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          18.096,
+          20.024
+        ]
+      },
+      "return": {
+        "n": 48,
+        "under_30_ms": 31,
+        "p50_p95_ms": [
+          27.233,
+          33.8
+        ]
+      },
+      "crossing_already_current": 9,
+      "strict": {
+        "n": 39,
+        "under_30_ms": 21,
+        "p50_p95_ms": [
+          28.059,
+          36.237
+        ]
+      },
+      "capture_started_after_first_proposal": {
+        "n": 48,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          45.36,
+          52.381
+        ]
+      },
+      "strict_source_after_first_proposal": {
+        "n": 0,
+        "under_30_ms": 0,
+        "p50_p95_ms": []
+      },
+      "first_retained": {
+        "all": {
+          "changes": {
+            "wrong": 39,
+            "aligned_non_strict": 9
+          },
+          "strict_under_30": 0,
+          "static": {
+            "aligned_non_strict": 6
+          }
+        },
+        "latest": {
+          "changes": {
+            "strict": 39,
+            "aligned_non_strict": 9
+          },
+          "strict_under_30": 21,
+          "static": {
+            "absent": 6
+          }
+        },
+        "moved": {
+          "changes": {
+            "strict": 39,
+            "aligned_non_strict": 9
+          },
+          "strict_under_30": 21,
+          "static": {
+            "absent": 6
+          }
+        }
+      }
+    }
+  },
+  "pulse06": {
+    "A-40": {
+      "n": 96,
+      "in_flight": 96,
+      "remaining": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          9.114,
+          14.518
+        ]
+      },
+      "gap": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          0.032,
+          0.037
+        ]
+      },
+      "wait": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          9.147,
+          14.552
+        ]
+      },
+      "capture": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          18.2,
+          20.686
+        ]
+      },
+      "return": {
+        "n": 96,
+        "under_30_ms": 58,
+        "p50_p95_ms": [
+          27.79,
+          33.755
+        ]
+      },
+      "crossing_already_current": 7,
+      "strict": {
+        "n": 89,
+        "under_30_ms": 42,
+        "p50_p95_ms": [
+          31.415,
+          36.759
+        ]
+      },
+      "capture_started_after_first_proposal": {
+        "n": 41,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          38.45,
+          39.694
+        ]
+      },
+      "strict_source_after_first_proposal": {
+        "n": 0,
+        "under_30_ms": 0,
+        "p50_p95_ms": []
+      },
+      "first_retained": {
+        "all": {
+          "changes": {
+            "wrong": 89,
+            "aligned_non_strict": 7
+          },
+          "strict_under_30": 0,
+          "static": {
+            "aligned_non_strict": 12
+          }
+        },
+        "latest": {
+          "changes": {
+            "strict": 89,
+            "aligned_non_strict": 7
+          },
+          "strict_under_30": 42,
+          "static": {
+            "absent": 12
+          }
+        },
+        "moved": {
+          "changes": {
+            "strict": 89,
+            "aligned_non_strict": 7
+          },
+          "strict_under_30": 42,
+          "static": {
+            "absent": 12
+          }
+        }
+      }
+    },
+    "A-75": {
+      "n": 96,
+      "in_flight": 96,
+      "remaining": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          8.75,
+          15.939
+        ]
+      },
+      "gap": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          0.032,
+          0.036
+        ]
+      },
+      "wait": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          8.783,
+          15.97
+        ]
+      },
+      "capture": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          18.225,
+          20.211
+        ]
+      },
+      "return": {
+        "n": 96,
+        "under_30_ms": 61,
+        "p50_p95_ms": [
+          26.589,
+          34.365
+        ]
+      },
+      "crossing_already_current": 17,
+      "strict": {
+        "n": 79,
+        "under_30_ms": 40,
+        "p50_p95_ms": [
+          29.739,
+          36.826
+        ]
+      },
+      "capture_started_after_first_proposal": {
+        "n": 96,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          44.978,
+          52.34
+        ]
+      },
+      "strict_source_after_first_proposal": {
+        "n": 0,
+        "under_30_ms": 0,
+        "p50_p95_ms": []
+      },
+      "first_retained": {
+        "all": {
+          "changes": {
+            "wrong": 82,
+            "aligned_non_strict": 14
+          },
+          "strict_under_30": 0,
+          "static": {
+            "aligned_non_strict": 12
+          }
+        },
+        "latest": {
+          "changes": {
+            "strict": 79,
+            "aligned_non_strict": 17
+          },
+          "strict_under_30": 40,
+          "static": {
+            "absent": 12
+          }
+        },
+        "moved": {
+          "changes": {
+            "strict": 79,
+            "aligned_non_strict": 17
+          },
+          "strict_under_30": 40,
+          "static": {
+            "absent": 12
+          }
+        }
+      }
+    },
+    "F-40": {
+      "n": 96,
+      "in_flight": 96,
+      "remaining": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          8.565,
+          14.162
+        ]
+      },
+      "gap": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          0.032,
+          0.036
+        ]
+      },
+      "wait": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          8.598,
+          14.195
+        ]
+      },
+      "capture": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          18.075,
+          20.157
+        ]
+      },
+      "return": {
+        "n": 96,
+        "under_30_ms": 57,
+        "p50_p95_ms": [
+          26.765,
+          32.659
+        ]
+      },
+      "crossing_already_current": 8,
+      "strict": {
+        "n": 89,
+        "under_30_ms": 6,
+        "p50_p95_ms": [
+          35.618,
+          37.899
+        ]
+      },
+      "capture_started_after_first_proposal": {
+        "n": 53,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          38.126,
+          39.657
+        ]
+      },
+      "strict_source_after_first_proposal": {
+        "n": 7,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          36.028,
+          39.757
+        ]
+      },
+      "first_retained": {
+        "all": {
+          "changes": {
+            "wrong": 92,
+            "aligned_non_strict": 4
+          },
+          "strict_under_30": 0,
+          "static": {
+            "aligned_non_strict": 12
+          }
+        },
+        "latest": {
+          "changes": {
+            "strict": 43,
+            "wrong": 48,
+            "absent": 1,
+            "aligned_non_strict": 4
+          },
+          "strict_under_30": 6,
+          "static": {
+            "absent": 12
+          }
+        },
+        "moved": {
+          "changes": {
+            "strict": 81,
+            "aligned_non_strict": 8,
+            "absent": 6,
+            "wrong": 1
+          },
+          "strict_under_30": 6,
+          "static": {
+            "absent": 12
+          }
+        }
+      }
+    },
+    "F-75": {
+      "n": 96,
+      "in_flight": 96,
+      "remaining": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          9.852,
+          15.973
+        ]
+      },
+      "gap": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          0.032,
+          0.035
+        ]
+      },
+      "wait": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          9.881,
+          16.003
+        ]
+      },
+      "capture": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          18.248,
+          20.771
+        ]
+      },
+      "return": {
+        "n": 96,
+        "under_30_ms": 64,
+        "p50_p95_ms": [
+          27.331,
+          34.427
+        ]
+      },
+      "crossing_already_current": 16,
+      "strict": {
+        "n": 96,
+        "under_30_ms": 36,
+        "p50_p95_ms": [
+          32.15,
+          39.738
+        ]
+      },
+      "capture_started_after_first_proposal": {
+        "n": 96,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          45.857,
+          52.922
+        ]
+      },
+      "strict_source_after_first_proposal": {
+        "n": 80,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          48.571,
+          55.393
+        ]
+      },
+      "first_retained": {
+        "all": {
+          "changes": {
+            "wrong": 80,
+            "aligned_non_strict": 16
+          },
+          "strict_under_30": 0,
+          "static": {
+            "aligned_non_strict": 12
+          }
+        },
+        "latest": {
+          "changes": {
+            "strict": 80,
+            "aligned_non_strict": 16
+          },
+          "strict_under_30": 36,
+          "static": {
+            "absent": 12
+          }
+        },
+        "moved": {
+          "changes": {
+            "strict": 80,
+            "aligned_non_strict": 16
+          },
+          "strict_under_30": 36,
+          "static": {
+            "absent": 12
+          }
+        }
+      }
+    },
+    "R-40": {
+      "n": 96,
+      "in_flight": 96,
+      "remaining": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          6.079,
+          14.814
+        ]
+      },
+      "gap": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          0.032,
+          0.035
+        ]
+      },
+      "wait": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          6.109,
+          14.845
+        ]
+      },
+      "capture": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          18.218,
+          20.285
+        ]
+      },
+      "return": {
+        "n": 96,
+        "under_30_ms": 58,
+        "p50_p95_ms": [
+          25.523,
+          32.975
+        ]
+      },
+      "crossing_already_current": 13,
+      "strict": {
+        "n": 96,
+        "under_30_ms": 48,
+        "p50_p95_ms": [
+          29.932,
+          38.399
+        ]
+      },
+      "capture_started_after_first_proposal": {
+        "n": 72,
+        "under_30_ms": 3,
+        "p50_p95_ms": [
+          37.113,
+          39.622
+        ]
+      },
+      "strict_source_after_first_proposal": {
+        "n": 31,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          36.533,
+          39.678
+        ]
+      },
+      "first_retained": {
+        "all": {
+          "changes": {
+            "wrong": 91,
+            "aligned_non_strict": 5
+          },
+          "strict_under_30": 0,
+          "static": {
+            "aligned_non_strict": 12
+          }
+        },
+        "latest": {
+          "changes": {
+            "strict": 29,
+            "wrong": 62,
+            "aligned_non_strict": 5
+          },
+          "strict_under_30": 16,
+          "static": {
+            "absent": 12
+          }
+        },
+        "moved": {
+          "changes": {
+            "strict": 83,
+            "aligned_non_strict": 13
+          },
+          "strict_under_30": 48,
+          "static": {
+            "absent": 12
+          }
+        }
+      }
+    },
+    "R-75": {
+      "n": 96,
+      "in_flight": 96,
+      "remaining": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          9.101,
+          15.546
+        ]
+      },
+      "gap": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          0.032,
+          0.037
+        ]
+      },
+      "wait": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          9.133,
+          15.579
+        ]
+      },
+      "capture": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          18.251,
+          20.191
+        ]
+      },
+      "return": {
+        "n": 96,
+        "under_30_ms": 63,
+        "p50_p95_ms": [
+          27.044,
+          34.23
+        ]
+      },
+      "crossing_already_current": 19,
+      "strict": {
+        "n": 96,
+        "under_30_ms": 37,
+        "p50_p95_ms": [
+          31.614,
+          39.233
+        ]
+      },
+      "capture_started_after_first_proposal": {
+        "n": 96,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          45.634,
+          52.235
+        ]
+      },
+      "strict_source_after_first_proposal": {
+        "n": 77,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          49.16,
+          55.289
+        ]
+      },
+      "first_retained": {
+        "all": {
+          "changes": {
+            "wrong": 77,
+            "aligned_non_strict": 19
+          },
+          "strict_under_30": 0,
+          "static": {
+            "aligned_non_strict": 12
+          }
+        },
+        "latest": {
+          "changes": {
+            "strict": 77,
+            "aligned_non_strict": 19
+          },
+          "strict_under_30": 37,
+          "static": {
+            "absent": 12
+          }
+        },
+        "moved": {
+          "changes": {
+            "strict": 77,
+            "aligned_non_strict": 19
+          },
+          "strict_under_30": 37,
+          "static": {
+            "absent": 12
+          }
+        }
+      }
+    },
+    "S-40": {
+      "n": 96,
+      "in_flight": 96,
+      "remaining": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          9.71,
+          15.617
+        ]
+      },
+      "gap": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          0.032,
+          0.037
+        ]
+      },
+      "wait": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          9.743,
+          15.65
+        ]
+      },
+      "capture": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          18.313,
+          20.605
+        ]
+      },
+      "return": {
+        "n": 96,
+        "under_30_ms": 52,
+        "p50_p95_ms": [
+          28.069,
+          34.358
+        ]
+      },
+      "crossing_already_current": 19,
+      "strict": {
+        "n": 50,
+        "under_30_ms": 26,
+        "p50_p95_ms": [
+          29.224,
+          38.951
+        ]
+      },
+      "capture_started_after_first_proposal": {
+        "n": 28,
+        "under_30_ms": 1,
+        "p50_p95_ms": [
+          34.957,
+          39.16
+        ]
+      },
+      "strict_source_after_first_proposal": {
+        "n": 13,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          37.436,
+          39.968
+        ]
+      },
+      "first_retained": {
+        "all": {
+          "changes": {
+            "aligned_non_strict": 10,
+            "wrong": 54,
+            "strict": 30,
+            "absent": 2
+          },
+          "strict_under_30": 23,
+          "static": {
+            "aligned_non_strict": 12
+          }
+        },
+        "latest": {
+          "changes": {
+            "aligned_non_strict": 10,
+            "absent": 24,
+            "wrong": 25,
+            "strict": 37
+          },
+          "strict_under_30": 26,
+          "static": {
+            "absent": 12
+          }
+        },
+        "moved": {
+          "changes": {
+            "aligned_non_strict": 10,
+            "absent": 24,
+            "wrong": 25,
+            "strict": 37
+          },
+          "strict_under_30": 26,
+          "static": {
+            "absent": 12
+          }
+        }
+      }
+    },
+    "S-75": {
+      "n": 96,
+      "in_flight": 96,
+      "remaining": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          10.414,
+          16.768
+        ]
+      },
+      "gap": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          0.03,
+          0.041
+        ]
+      },
+      "wait": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          10.442,
+          16.802
+        ]
+      },
+      "capture": {
+        "n": 96,
+        "under_30_ms": 96,
+        "p50_p95_ms": [
+          18.052,
+          20.629
+        ]
+      },
+      "return": {
+        "n": 96,
+        "under_30_ms": 55,
+        "p50_p95_ms": [
+          28.434,
+          35.393
+        ]
+      },
+      "crossing_already_current": 21,
+      "strict": {
+        "n": 80,
+        "under_30_ms": 9,
+        "p50_p95_ms": [
+          34.28,
+          42.471
+        ]
+      },
+      "capture_started_after_first_proposal": {
+        "n": 96,
+        "under_30_ms": 5,
+        "p50_p95_ms": [
+          37.303,
+          49.343
+        ]
+      },
+      "strict_source_after_first_proposal": {
+        "n": 19,
+        "under_30_ms": 0,
+        "p50_p95_ms": [
+          37.296,
+          73.931
+        ]
+      },
+      "first_retained": {
+        "all": {
+          "changes": {
+            "wrong": 94,
+            "aligned_non_strict": 2
+          },
+          "strict_under_30": 0,
+          "static": {
+            "aligned_non_strict": 12
+          }
+        },
+        "latest": {
+          "changes": {
+            "strict": 53,
+            "wrong": 31,
+            "aligned_non_strict": 10,
+            "absent": 2
+          },
+          "strict_under_30": 9,
+          "static": {
+            "absent": 12
+          }
+        },
+        "moved": {
+          "changes": {
+            "strict": 76,
+            "aligned_non_strict": 15,
+            "absent": 5
+          },
+          "strict_under_30": 9,
+          "static": {
+            "absent": 12
+          }
+        }
+      }
+    }
+  },
+  "reader_H": {
+    "n": 264,
+    "in_flight": 260,
+    "remaining": {
+      "n": 264,
+      "under_30_ms": 264,
+      "p50_p95_ms": [
+        4.659,
+        14.652
+      ]
+    },
+    "gap": {
+      "n": 264,
+      "under_30_ms": 264,
+      "p50_p95_ms": [
+        0.019,
+        0.034
+      ]
+    },
+    "wait": {
+      "n": 264,
+      "under_30_ms": 264,
+      "p50_p95_ms": [
+        4.679,
+        14.669
+      ]
+    },
+    "capture": {
+      "n": 264,
+      "under_30_ms": 264,
+      "p50_p95_ms": [
+        16.162,
+        18.782
+      ]
+    },
+    "return": {
+      "n": 264,
+      "under_30_ms": 249,
+      "p50_p95_ms": [
+        20.141,
+        30.59
+      ]
+    },
+    "same_rgb": 264,
+    "prior_starts_after_query": 264,
+    "prior_finishes_after_query": 264,
+    "prior_ends_by_return": 261,
+    "queue": {
+      "n": 264,
+      "under_30_ms": 264,
+      "p50_p95_ms": [
+        0.14,
+        0.259
+      ]
+    },
+    "query_to_issue": {
+      "n": 264,
+      "under_30_ms": 49,
+      "p50_p95_ms": [
+        33.401,
+        73.662
+      ]
+    },
+    "capture_start_to_issue": {
+      "n": 264,
+      "under_30_ms": 199,
+      "p50_p95_ms": [
+        28.61,
+        65.171
+      ]
+    }
+  }
+}

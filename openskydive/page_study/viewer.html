@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>OpenSkydive · Reader H / P4</title>
+<style>
+:root{--ink:#182b38;--light:#526877;--paper:#f1f4f5;--line:#d6e0e5;--h:#235eaa;--p:#007863;--miss:#aa3f2a;--wait:#b3771f;--cap:#769cbd;--reader:#236a69;--other:#837094;--r:9px}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:14px/1.48 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+main,header>div{width:min(1376px,96%);margin:auto}header{background:#142937;color:white;border-bottom:4px solid #639eaa}header>div,.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header>div{padding:18px 0}h1,h2,p{margin:0}h1{font-size:clamp(18px,2vw,25px);font-weight:620;line-height:1.3}h2{font-size:16px;font-weight:650}
+.mark{color:#a9cddd;font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:700}.push{margin-left:auto}small,.note{font-size:12px;color:var(--light)}header small{color:#d5e1e8}
+button,select,input{font:inherit;max-width:100%;min-width:0}button,select{border:1px solid #b8c9d3;color:inherit;background:white;padding:7px 10px;border-radius:6px}
+button,select,summary,input[type=range]{cursor:pointer}button:hover:not(:disabled),select:hover{background:#e9f1f6}button:disabled{opacity:.48;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #009acf;outline-offset:2px}input[type=range]{accent-color:var(--h);margin:0}
+button.on{color:white;background:#25465b;border-color:#25465b}button.on:hover:not(:disabled){background:#315973}#lang{color:var(--ink)}
+main{padding:16px 0 32px}.sheet,.panel{background:white;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stats b{display:block;font-weight:650;font-size:22px}.sub{margin-top:7px}
+.filter label,.field{display:grid;gap:3px;min-width:0}.filter label span,.field span{font-size:12px;color:var(--light)}.filter label{flex:1 1 134px}
+.pick{padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}#pair{flex:1 1 268px}#n{font-weight:600;white-space:nowrap}
+#query{font-size:16px;font-weight:600}.hit,.P4{color:var(--p)}.miss{color:var(--miss)}.H{color:var(--h)}.legend{font-size:12px;gap:13px}.legend span:before{content:"";width:10px;height:10px;margin-right:5px;background:var(--bg);display:inline-block;border-radius:2px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.group{min-width:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.times>div{min-width:0}.times b{display:block;font-size:17px;font-weight:600}.times small{display:block}
+#tracks{margin:14px 0}.track{display:grid;grid-template-columns:32px 1fr 116px;align-items:center;gap:6px;margin:8px 0}
+.strip{position:relative;border-radius:4px;background:#ecf1f3;height:24px;display:flex}.strip span{height:100%}.strip span:first-child{border-radius:4px 0 0 4px}
+.threshold{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed #b14636;z-index:2}
+.panel{border-top:3px solid var(--accent)}.arm{font-size:19px;font-weight:700;color:var(--accent)}.code{font-family:Consolas,monospace;font-size:12px}
+.view{position:relative;aspect-ratio:5/3;background:#e3e9ec;border-radius:6px;overflow:hidden;border:1px solid var(--line)}.view img{display:block;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);height:7%;aspect-ratio:1;border:3px solid #f64722;box-shadow:0 0 0 2px white,0 0 0 3px #483022;border-radius:50%}
+.scrub{margin:10px 0 6px;gap:6px}.scrub input{flex:1 0 75px}.scrub button{padding:3px 9px}.frameTitle{font-weight:600}.frameMeta{color:var(--light);font-size:12px;min-height:1.5em;overflow-wrap:anywhere}
+.matrix{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:baseline}.matrix>span:nth-child(even){text-align:right}
+.rule{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.block{margin-bottom:10px}summary{font-weight:600;line-height:2.2}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}td,th{padding:6px 8px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{font-weight:600;color:var(--light)}tr:last-child td{border-bottom:none}
+.raw{white-space:pre-wrap;overflow-wrap:anywhere;max-height:430px;overflow:auto;border-radius:6px;padding:12px;background:#152d3d;color:#ebf3f8;font:12px/1.55 Consolas,monospace}
+.chip{font-size:12px;line-height:1.35;padding:4px 7px;border-radius:4px;background:#e9eff3}.selected{background:#e6f2f5;font-weight:600}
+#elapsed{flex:1 1 120px}#elapsedLabel{min-width:90px;text-align:right}.now{background:#e6eff4;border-radius:4px;margin-top:6px;padding:4px 8px;font-size:13px}.now:empty{display:none}
+#warning{border-left:4px solid var(--miss);padding:10px 14px;background:#fff4f0}footer{overflow-wrap:anywhere;color:var(--light);font-size:12px}
+[hidden]{display:none!important}.phase{font-size:12px;color:var(--light);margin:4px 0}
+@media(max-width:820px){.pair{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.sheet,.panel{padding:12px}.times b{font-size:15px}.filter label{flex-basis:128px}}
+@media(max-width:520px){header>div,main{width:94%}.times{grid-template-columns:1fr 1fr}.track{grid-template-columns:25px 1fr 85px}.track .code{font-size:11px}.stats{gap:8px}.stats b{font-size:17px}.bar{gap:6px}.pick #pair{flex:1 1 100%;order:3}.scrub input{max-width:44%}.chip{overflow-wrap:anywhere}select{padding:7px 5px}body{font-size:13px}}
+</style>
+<header><div>
+ <div><div class="mark">OpenSkydive &nbsp;/&nbsp; Relay &nbsp; · &nbsp; rpage01–24</div>
+ <h1 data-zh="从查询到验证：CPU Reader 配对回放" data-en="From query to verification · CPU Reader pairs"></h1></div>
+ <button id="lang" class="push">English</button>
+</div></header>
+<main>
+ <section class="sheet">
+  <div id="stats" class="stats"></div>
+  <p id="intro" class="note sub"></p>
+ </section>
+ <section class="sheet">
+  <div class="bar filter">
+   <label><span data-zh="轮次" data-en="Wave"></span><select id="wave"></select></label>
+   <label><span data-zh="布局" data-en="Layout"></span><select id="layout"></select></label>
+   <label><span data-zh="保存条件" data-en="Save condition"></span><select id="condition"></select></label>
+   <label><span data-zh="首派发 <30 ms" data-en="First issue <30 ms"></span><select id="hits"></select></label>
+   <label><span data-zh="查询路径" data-en="Query path"></span><select id="route"></select></label>
+   <label><span data-zh="顺序" data-en="Order"></span><select id="sort"></select></label>
+  </div>
+  <div class="bar pick">
+   <button id="prev" data-zh="上一对" data-en="Previous"></button>
+   <button id="next" data-zh="下一对" data-en="Next"></button>
+   <select id="pair" aria-label="查询对 / Query pair"></select><div id="n" aria-live="polite"></div>
+   <button id="reset" data-zh="重置" data-en="Reset"></button>
+  </div>
+  <div class="bar sub">
+   <label for="tail" data-zh="慢帧 · 前向 ≥30 ms 或截图 ≥100 ms" data-en="Slow frames · forward ≥30 ms or capture ≥100 ms"></label>
+   <select id="tail"></select>
+   <small data-zh="按真实帧定位；相邻查询仅作上下文。" data-en="Selects the actual frame. The nearest query provides context only."></small>
+  </div>
+ </section>
+ <p id="warning" hidden data-zh="没有符合筛选条件的配对。请调整筛选或重置。" data-en="No matching pairs. Adjust the filters or reset."></p>
+ <div id="results">
+  <section class="sheet">
+   <div class="bar"><div id="query"></div><span id="delta" class="push"></span></div>
+   <div class="bar legend sub" id="legend"></div>
+   <div id="tracks"></div>
+   <div class="bar block">
+    <button id="play"></button><input type="range" id="elapsed" min="0" step="1" aria-label="查询后经过时间 / Elapsed query time">
+    <span class="code" id="elapsedLabel"></span>
+    <button id="end" data-zh="到查询结束" data-en="Go to end"></button>
+   </div>
+   <div id="modes" class="group"></div>
+   <p id="modeNote" class="note sub"></p>
+  </section>
+  <div id="panels" class="pair"></div>
+  <section class="sheet">
+   <h2 data-zh="事件时钟 · 自查询开始（ms）" data-en="Event clocks · ms since query start"></h2>
+   <div class="scroll" id="clocks"></div>
+   <details class="rule"><summary data-zh="分段核算与相邻截图" data-en="Stage accounting and adjacent captures"></summary>
+    <p class="note" data-zh="从前一次实际读取所用来源图的返回时刻计起。前次编码与后续截图可以重叠。分段为事后诊断，不改变判分。" data-en="Origin: return of the source behind the preceding read. Its processing can overlap later captures. These post hoc clocks do not alter scoring."></p>
+    <div class="scroll" id="phase"></div>
+   </details>
+   <details class="rule" id="policies"><summary data-zh="提议对照 · 仅 Delta 实际派发" data-en="Proposals · only Delta acted"></summary>
+    <div class="scroll" id="shadow"></div>
+   </details>
+  </section>
+ </div>
+ <footer><p data-zh="自有无头 Edge 页面 · 已使用布局 · 预定义命令 · CPU 权重。图像与完整会话均来自本机保存的实验记录。原始会话字段为毫秒，分块、配对与分段为纳秒。" data-en="Owned headless Edge page · reused layouts · fixed commands · CPU weights. Images and sessions come from the local study. Session clocks are in ms; stripes, paired endpoints and stages are in ns."></p>
+ <div id="digests" class="code"></div></footer>
+</main>
+<script>
+"use strict";
+const D=/*EVIDENCE*/;
+const $=id=>document.getElementById(id);
+const arms=["H","P4"], filters=["wave","layout","condition","hits","route","sort"];
+let en=false, current=0, visible=[], mode="initial";
+const t=(zh,english)=>en?english:zh;
+const fmt=(n,d=3)=>n==null?"—":(n/1e6).toFixed(d);
+const ns=n=>Math.round(n*1e6);
+const sign=n=>n==null?"—":(n>0?"+":"")+fmt(n);
+const code=x=>x==null?"—":x===12?"WAIT":"ABCDEFGHIJKL"[x];
+const commandText=i=>t(D.commands[i],["","Set work window","Set backup window","Select work window","Select backup window","Pause","Resume"][i]);
+const tailRecords=()=>[...arms.flatMap(a=>D.tails[a]),...arms.flatMap(a=>D.long_captures[a])];
+const names=["Search","Home","Bookmarks","Mail","Calendar","Camera","Play","Downloads","Cloud","Lock","Like","Trash"];
+const label=x=>x===12?"WAIT":`${code(x)} · ${(en?names:D.apps)[x]}`;
+const dict={
+ clean:["正常保存","Clean"],delay:["延迟保存","Delayed"],refuse:["拒绝保存","Refused"],corrupt:["截断内容","Truncated"],
+ before_issue:["派发前改口","Before issue"],before_enter:["回车前改口","Before Enter"],before_wait:["等待前改口","Before wait"],
+ after_wait:["等待后再改口","After wait"],in_comparison:["比对中改口","During comparison"],at_receipt:["回执时改口","At receipt"],candidate:["候选计算后改口","During candidate"]
+};
+const conditions=k=>t(...dict[k]);
+const pair=()=>D.pairs[current], session=(p,a)=>D.sessions[p[a].batch+"/"+p.key[2]];
+const ix=p=>2*p.key[3]+p.key[4];
+const classify=p=>p.H.hit?(p.P4.hit?"both":"H"):(p.P4.hit?"P4":"neither");
+const ranks=p=>[p.H.from_query.first_issue,p.P4.from_query.first_issue];
+const diff=p=>ranks(p).some(x=>x==null)?null:ranks(p)[1]-ranks(p)[0];
+const langs=()=>document.querySelectorAll("[data-zh]").forEach(e=>e.textContent=en?e.dataset.en:e.dataset.zh);
+function options(id,rows,value){
+ const el=$(id);el.replaceChildren(...rows.map(([v,name])=>new Option(name,String(v))));
+ if(value!=null&&rows.some(([v])=>String(v)===String(value)))el.value=String(value);
+}
+function fillFilters(){
+ const fill=(id,list)=>options(id,[["",t("全部","All")],...list],$(id).value);
+ fill("wave",[[1,"1"],[2,"2"]]);fill("layout",[...new Set(D.pairs.map(p=>p.key[1]))].map(k=>[k,k]));
+ fill("condition",Object.keys(dict).map(k=>[k,conditions(k)]));
+ fill("hits",[["both",t("共同达标","Both")],["H",t("仅 H","H only")],["P4",t("仅 P4","P4 only")],["neither",t("均未达标","Neither")]]);
+ fill("route",[["open",t("直接打开","Direct open")],["page",t("先翻页","Page first")],["reread",t("重读","Reread")],["resume",t("第一问","First query")],["other",t("第二问","Second query")],["switch",t("替换命令","Replacement")],["different",t("路径不同","Routes differ")]]);
+ options("sort",[["index",t("原配对顺序","Pair order")],["H",t("H 首派发最慢","Slowest H")],["P4",t("P4 首派发最慢","Slowest P4")],["gain",t("P4 提升最大","Largest P4 gain")],["loss",t("P4 变慢最多","Largest P4 loss")],["acceptH",t("H 验证最慢","Slowest H verification")],["acceptP4",t("P4 验证最慢","Slowest P4 verification")]],$("sort").value);
+ const desc=s=>s.forward_ns!=null?"Reader":s.seq===1?t("首帧","First capture"):t("截图","Capture");
+ options("tail",[["",t("跳到慢帧…","Jump to frame…")],...tailRecords().map((s,i)=>[i,`${desc(s)} · ${s.batch}/${s.run}  #${s.seq} · ${fmt(s.forward_ns??s.capture_ns)} ms`])],$("tail").value);
+}
+function matches(p){
+ const [w,l,c,h,r]=filters.map(id=>$(id).value);
+ if((w&&+w!==p.key[0])||(l&&+l!==p.key[1])||(c&&c!==p.condition)||(h&&h!==classify(p)))return false;
+ if(!r)return true;
+ if(r==="reread")return p.H.reread;
+ if(r==="switch")return p.H.revision_issue!=null;
+ if(r==="resume"||r==="other")return p.key[4]===Number(r==="other");
+ if(r==="different")return p.H.route.join()!==p.P4.route.join();
+ return p.H.route[0]===r&&p.P4.route[0]===r;
+}
+function filter(keep=false){
+ const order=$("sort").value;
+ visible=D.pairs.map((p,i)=>i).filter(i=>matches(D.pairs[i]));
+ const by=i=>{
+  const p=D.pairs[i];
+  if(order==="index")return i;
+  if(order==="gain")return diff(p);
+  if(order==="loss")return -diff(p);
+  if(order.startsWith("accept"))return -p[order.slice(6)].from_query.verified_open;
+  return -p[order].from_query.first_issue;
+ };
+ visible.sort((a,b)=>by(a)-by(b)||a-b);
+ if(!keep||!visible.includes(current))current=visible[0]??-1;
+ options("pair",visible.map(i=>{const p=D.pairs[i],k=p.key;return [i,`W${k[0]} · ${k[1]} · ${k[2]} · ${k[3]+1}.${k[4]+1} · ${conditions(p.condition)} · ${ranks(p).map(v=>fmt(v,2)).join(" / ")} ms`]}),current);
+ $("results").hidden=!visible.length;$("warning").hidden=!!visible.length;$("pair").disabled=!visible.length;
+ selectPair();
+}
+const modes=()=>[
+ ["previous",t("前次读取","Previous read")],["inflight",t("前一张截图","Pre-query frame")],["initial",t("首读来源","Initial source")],
+ ["issue",t("首派发依据","First issue")],["open",t("打开依据","Open")],["verified",t("验证接受","Verification")],
+ ["draft",t("保存草稿","Draft")],["receipt",t("保存末次检查","Final save check")]
+];
+function target(p,a,m){
+ const s=session(p,a),q=s.queries[ix(p)],acts=s.actions.slice(q.first_action,q.action_end),op=acts.find(v=>v.kind==="open");
+ const tx=s.transactions[p.key[3]], save=tx.ordinal==null?null:s.actions[tx.ordinal], ph=p[a].phase;
+ switch(m){
+  case "previous":return ph.previous_source;
+  case "inflight":return ph.initial_source-1;
+  case "initial":return ph.initial_source;
+  case "issue":return acts[0]?.seq;
+  case "open":return op?.seq;
+  case "verified":return acts.filter(v=>v.kind==="open").flatMap(v=>v.checks).find(v=>v.verdict==="accept")?.seq;
+  case "draft":return save?.draft_seq;
+  case "receipt":return save?.checks.at(-1)?.seq;
+ }
+}
+function headline(){
+ const x=D.contrast,d=D.decision;
+ const stats=[[t("正确首派发 <30 ms · H","Correct first issue <30 ms · H"),`${x.H} / ${x.queries}`],
+ [t("正确首派发 <30 ms · P4","Correct first issue <30 ms · P4"),`${x.P4} / ${x.queries}`],
+ [t("配对差中位数 · P4−H","Median paired difference · P4−H"),`${x.paired.first_issue.median_ms.toFixed(4)} ms`],
+ [t("后续研究对照","Research control"),d.candidate]];
+ $("stats").innerHTML=stats.map(([name,v])=>`<div><small>${name}</small><b>${v}</b></div>`).join("");
+ $("intro").textContent=t(`首步含翻页。净增 ${x.gain} 次，门槛 24 次；配对中位差未达 −1 ms，第二轮仅 ${d.layout_wins.wave2}/6 个布局更快。两臂均无 30 ms 内的打开验证接受。`,
+ `A page turn counts. Net gain ${x.gain}, required 24; median above −1 ms; ${d.layout_wins.wave2}/6 faster layouts in wave 2. Neither arm verified an open in under 30 ms.`);
+ $("digests").textContent=`SHA-256 · ${D.archive} · ${D.report}`;
+ $("lang").textContent=t("English","简体中文");document.documentElement.lang=en?"en":"zh-CN";langs();
+}
+function chart(p){
+ const names=[t("等待截图","Wait"),t("采集","Capture"),t("排队与前处理","Queue and prep"),t("首读 Reader","Initial Reader"),t("其余（含重读）","Rest incl. reread")];
+ const colors=["wait","cap","line","reader","other"];
+ $("legend").innerHTML=names.map((name,i)=>`<span style="--bg:var(--${colors[i]})">${name}</span>`).join("")+`<b class="miss">┆ 30 ms</b>`;
+ const max=Math.max(36e6,...ranks(p).map(n=>(n??0)*1.03));
+ $("tracks").innerHTML=arms.map(a=>{
+  const at=p[a].phase.times;
+  const s=session(p,a),seq=p[a].phase.initial_source;
+  const ordinal=s.readings.filter(o=>o.seq<seq&&o.reason!=="cache").length;
+  const prep=ns(s.timings.cpu_reader[ordinal].start)-ns(s.captures[seq-1].end);
+  const sections=[at.wait,at.capture,prep,at.reader,at.rest-prep].map((n,i)=>`<span title="${names[i]} · ${fmt(n,4)} ms" style="width:${100*n/max}%;background:var(--${colors[i]})"></span>`).join("");
+  return `<div class="track"><b class="${a}">${a}</b><div class="strip">${at.start_to_issue==null?"":sections}<i class="threshold" style="left:${3e9/max}%"></i></div><b class="code ${p[a].hit?"hit":"miss"}">${fmt(at.start_to_issue,4)} ms</b></div>`;
+ }).join("");
+}
+function matrix(rows){
+ return rows.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join("");
+}
+function table(head,rows){
+ return `<table><thead><tr>${head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function clocks(p){
+ const row=(name,h,b)=>[name,fmt(h,4),fmt(b,4),h==null||b==null?"—":sign(b-h)];
+ const fields=[
+  ["capture_start","来源截图开始","Source started"],["capture_end","来源截图返回","Source returned"],
+  ["prediction","预测完成","Prediction"],["publication","有效发布","Publication"],["read","实际读取","Read"],
+  ["proposal","首提议","First proposal"],["ready","派发准备完成","Ready"],["first_issue","首派发","First issue"],
+  ["open_issue","打开派发","Open issued"],["open_return","打开返回","Open returned"],["verified_open","验证接受","Accepted open"],["query_end","查询结束","Query ended"]
+ ];
+ const head=[t("事件","Event"),"H","P4","P4−H"];
+ const rows=fields.map(([k,z,e])=>row(t(z,e),...arms.map(a=>p[a].from_query[k])));
+ if(p.H.revision_issue!=null){
+  rows.push(row(t("改口 → 派发","Revision → issue"),...arms.map(a=>p[a].revision_issue)));
+  rows.push(row(t("改口 → 接受","Revision → accept"),...arms.map(a=>p[a].revision_accept)));
+ }
+ $("clocks").innerHTML=table(head,rows);
+ const accounting=[
+  ["previous_reader","前一次 Reader","Previous Reader"],["previous_return_to_query","前次返回 → 查询","Previous return → query"],
+  ["previous_return_to_eligible","前次返回 → 合格截图开始","Previous return → eligible start"],
+  ["last_capture_remaining","前一张截图剩余时间","Remaining capture time"],
+  ["wait","等待来源图","Wait for source"],["capture","采集来源图","Source capture"],
+  ["reader","首读 Reader","Initial Reader"],["rest","其他耗时（含重读）","Other time incl. reread"],
+  ["start_to_issue","查询 → 派发","Query → issue"],["from_submit","提交 → 派发","Submit → issue"],
+  ["from_capture","来源截图开始 → 派发","Source start → issue"],["from_previous_return","前次返回 → 派发","Previous return → issue"]
+ ];
+ $("phase").innerHTML=table(head,accounting.map(([k,z,e])=>row(t(z,e),...arms.map(a=>p[a].phase.times[k]))));
+ const keys=Object.keys(session(p,"H").scoring.arms);
+ $("shadow").innerHTML=table([t("策略","Policy"),"H","P4"],keys.map(k=>[k,...arms.map(a=>session(p,a).scoring.arms[k].proposed[ix(p)])]));
+}
+function panel(p,a){
+ const s=session(p,a),q=s.queries[ix(p)],v=p[a],ph=v.phase.times,tx=s.transactions[p.key[3]],command=s.commands[q.command];
+ const kind=v.route.map(k=>k==="open"?t("打开","Open"):t("翻页","Page")).join(" → ");
+ const summary=[[t("等待","Wait"),ph.wait],[t("截图","Capture"),ph.capture],[t("首读前向","Reader"),ph.reader],[t("验证接受","Accepted"),v.from_query.verified_open]];
+ const rows=[[t("查询命令","Command"),`${commandText(command.event)} · v${q.version}`],[t("目标 / 选择","Goal / choice"),`${s.scoring.targets[ix(p)]} / ${label(q.proposal)}`],
+ [t("执行路径","Route"),kind||"—"],[t("实际访问","Visits"),s.outcomes[p.key[3]].queries[p.key[4]].opens.join(", ")||"—"],
+ [t("保存目标 / 回执","Save / delivery"),`${tx.goal} · ${tx.delivery?.result??"blocked"}`],
+ [t("前次来源 / 首读来源","Previous / initial source"),`#${v.phase.previous_source} → #${v.phase.initial_source}`]];
+ return `<section class="panel" id="card${a}" style="--accent:var(--${a==="H"?"h":"p"})">
+  <div class="bar"><span class="arm">${a}</span><span class="code">${v.batch} / ${s.run}</span><b class="push ${v.hit?"hit":"miss"}">${v.hit?t("正确且及时","Correct & timely"):v.correct?t("正确，超时","Correct, late"):t("导航失败","Navigation failed")}</b></div>
+  <div class="times">${summary.map(([name,x])=>`<div><small>${name} · ms</small><b>${fmt(x)}</b></div>`).join("")}</div>
+  <div id="now${a}" class="now"></div>
+  <div class="view"><img id="image${a}" alt="${t("实验原图","Recorded RGB")} ${a}"><span id="pin${a}" class="pin" hidden></span></div>
+  <div class="bar scrub"><button id="back${a}" aria-label="${a} −1">−</button><input id="seek${a}" type="range" min="1" max="${s.captures.length}" aria-label="${a} ${t("帧","Frame")}"><button id="forward${a}" aria-label="${a} +1">+</button><span class="code push" id="seq${a}"></span></div>
+  <div id="frameTitle${a}" class="frameTitle"></div><div id="meta${a}" class="frameMeta"></div>
+  <div id="workers${a}" class="scroll sub"></div>
+  <div class="matrix rule">${matrix(rows)}</div>
+  <details class="rule" id="detail${a}"><summary>${t("帧、命令与回执原始输出","Frame, command and receipt evidence")}</summary>
+   <select id="rawMode${a}" aria-label="${a} ${t("原始数据","Evidence")}"></select><pre class="raw" id="raw${a}"></pre>
+  </details></section>`;
+}
+const states={};
+function attach(p,a){
+ const s=session(p,a),seek=$("seek"+a);
+ let j=0;
+ const obs=new Map(s.readings.map(o=>[o.seq,[o,o.reason==="cache"?null:j++]]));
+ states[a]={obs,s,p};
+ options("rawMode"+a,[["frame",t("帧和前向","Frame and forward")],["query",t("查询与动作","Query and actions")],["save",t("保存与记忆","Save and memory")],["shadow",t("影子输出","Shadow outputs")],["clock",t("纳秒分段","Nanosecond accounting")],["publication",t("发布与关闭","Publication and close")]]);
+ $("rawMode"+a).onchange=()=>raw(a);
+ seek.oninput=()=>manual(a,+seek.value);
+ $("back"+a).onclick=()=>manual(a,+seek.value-1);
+ $("forward"+a).onclick=()=>manual(a,+seek.value+1);
+}
+function frameData(a,seq){
+ const {obs,s}=states[a],capture=s.captures[seq-1],entry=obs.get(seq)?.[0]??null;
+ const [source,i]=obs.get(entry?.source)??[null,null],out=source?D.outputs[source.grid]:null;
+ const actions=s.actions.filter(v=>v.seq===seq||v.draft_seq===seq||v.checks.some(c=>c.seq===seq));
+ const timing_outliers=tailRecords().filter(v=>v.batch===states[a].p[a].batch&&v.run===s.run&&v.seq===seq);
+ return {capture,entry,source,source_capture:source?s.captures[source.seq-1]:null,scores:out?.[0]??null,cells:out?.[1]??null,
+  span:s.timings.cpu_reader[i]??null,workers:s.reader_stripes[i]??[],roles:s.reader_teams[i]??[],
+  read:s.reads.find(v=>v.seq===seq)??null,rejected:s.rejects.filter(v=>v.seq===seq),actions,commands:s.commands.filter(v=>v.seq===seq),timing_outliers};
+}
+function raw(a){
+ const {s,p,data}=states[a],q=s.queries[ix(p)],job=p.key[3],tx=s.transactions[job];
+ const value=$("rawMode"+a).value;
+ let out;
+ if(value==="frame")out=data;
+ if(value==="query")out={query:q,commands:s.commands.slice(q.first_command,q.command+1),actions:s.actions.slice(q.first_action,q.action_end),attempts:s.attempts.filter(r=>q.start<=r.at&&r.at<=q.end),outcome:s.outcomes[job].queries[p.key[4]],score:s.scoring.jobs[job]};
+ if(value==="save")out={transaction:tx,action:tx.ordinal==null?null:s.actions[tx.ordinal],outcome:s.outcomes[job],requests:s.requests.filter(r=>r.version===tx.version||r.version===tx.revision),score:s.scoring.jobs[job]};
+ if(value==="shadow")out={dictionary:s.dictionary[q.command],...Object.fromEntries(Object.entries(s.shadow).map(([k,rows])=>[k,rows.filter(r=>r.index>=q.first_command&&r.index<=q.command)]))};
+ if(value==="clock")out=p[a];
+ if(value==="publication")out={observation:data.entry,read:data.read,rejected:data.rejected,producer_end:s.producer_end,end:s.end};
+ $("raw"+a).textContent=JSON.stringify(out,null,2);
+}
+function paint(a,seq){
+ const {s,p}=states[a],z=states[a].data=frameData(a,seq),f=z.capture,o=z.entry,q=s.queries[ix(p)];
+ const pin=$("pin"+a),click=z.actions.find(v=>v.seq===seq&&v.kind!=="save");
+ $("seek"+a).value=seq;$("back"+a).disabled=seq<=1;$("forward"+a).disabled=seq>=s.captures.length;
+ $("seq"+a).textContent=`#${seq} / ${s.captures.length}`;
+ $("image"+a).src=`images/${f.rgb}.png`;pin.hidden=!click;
+ if(click){pin.style.left=100*click.input[0]/960+"%";pin.style.top=100*click.input[1]/576+"%"}
+ let status=!o?t("未编码","Not encoded"):o.published_at==null?t("排空丢弃","Discarded"):z.read?t("实际读取","Read"):z.rejected.length?t("拒绝缓存","Rejected cache"):o.generation!==o.signal_generation?t("旧代次发布","Older generation"):t("已发布","Published");
+ $("frameTitle"+a).textContent=`${t("本帧记录","Frame record")}: ${status} · ${sign(ns(f.start)-ns(q.start))} → ${sign(ns(f.end)-ns(q.start))} ms`;
+ $("meta"+a).textContent=`RGB ${f.rgb.slice(0,10)} · ${t("来源","Source")} ${o?"#"+o.source:"—"} ${o?.reason??""}`+(click?` · ${click.kind} (${click.input.join(", ")})`:"");
+ const workers=z.workers.map((w,i)=>[z.roles[i],fmt(w.model_start-ns(z.span.start)),fmt(w.model_end-ns(z.span.start)),w.cycles.toLocaleString("en-US")]);
+ $("workers"+a).innerHTML=workers.length?`<div class="phase">${t("相对来源 Reader 开始","Relative to source Reader start")} · ${fmt(ns(z.span.end)-ns(z.span.start),4)} ms</div>`+table([t("线程","Role"),t("前向开始","Start"),t("结束","End"),t("周期","Cycles")],workers):"";
+ raw(a);
+}
+function manual(a,seq){
+ stop();
+ if(mode==="elapsed")for(const b of arms)if(b!==a)paint(b,states[b].data.capture.seq);
+ mode="manual";$("tail").value="";syncMode();paint(a,seq);
+}
+function syncMode(){
+ document.querySelectorAll("#modes button").forEach(b=>{b.classList.toggle("on",b.dataset.mode===mode);b.setAttribute("aria-pressed",String(b.dataset.mode===mode))});
+ if(mode!=="elapsed"){
+  $("elapsed").value=0;$("elapsedLabel").textContent=t("按事件","By event");
+  for(const a of arms)$("now"+a).textContent="";
+ }
+ $("modeNote").textContent=mode==="elapsed"?t("按查询后时间对齐，显示此时已返回的最后一张截图，各自在查询结束时停住。图像可早于模型读取；判分和原始记录始终完整显示。","Aligned by elapsed time. Each side shows the last returned capture and stops at query end. The capture can precede consumption. Scores and evidence stay visible."):mode==="manual"?t("独立选帧。下方判分仍对应所选查询。","Independent frame selection. Scores below still refer to the selected query."):t("两侧按事件对齐。图下时间为相对查询起点的截图区间。红圈仅标出以本帧为依据的实际点击。","Aligned by event. Capture intervals are relative to the query. Rings mark only actual clicks based on the displayed frame.");
+}
+function jump(m){
+ stop();mode=m;$("tail").value="";syncMode();
+ for(const a of arms)paint(a,target(pair(),a,mode));
+}
+let playing=0;
+function stop(){
+ if(playing)cancelAnimationFrame(playing);
+ playing=0;$("play").textContent=t("同步回放 · 1/20 速","Play both · 1/20 speed");
+}
+function timeAt(value){
+ if(mode!=="elapsed"){mode="elapsed";$("tail").value="";syncMode()}
+ const p=pair();
+ $("elapsed").value=value;$("elapsedLabel").textContent=`+${fmt(value)} ms`;
+ for(const a of arms){
+  const {s}=states[a],q=s.queries[ix(p)],v=p[a].from_query;
+  const time=Math.min(v.query_end,value),at=ns(q.start)+time;
+  const last=s.captures.findLast(f=>ns(f.end)<=at);
+  if(last.seq!==states[a].data.capture.seq)paint(a,last.seq);
+  const click=states[a].data.actions.find(c=>c.seq===last.seq&&c.kind!=="save");
+  $("pin"+a).hidden=!click||ns(click.issue)>at;
+  const events=[["query_end","查询结束","Ended"],["verified_open","验证接受","Accepted"],["open_return","打开返回","Open returned"],["open_issue","打开派发","Open issued"],["first_issue","首步派发","First issue"],["proposal","已提议","Proposed"],["read","已读取","Read"],["publication","已发布","Published"],["prediction","预测完成","Predicted"],["capture_end","已采集","Captured"],["capture_start","采集中","Capturing"]];
+  const event=events.find(([k])=>v[k]!=null&&v[k]<=time);
+  $("now"+a).textContent=`+${fmt(time)} ms · `+(event?t(event[1],event[2]):t("等待截图","Waiting"));
+ }
+}
+$("elapsed").oninput=()=>{stop();timeAt(+$("elapsed").value)};
+$("end").onclick=()=>{stop();timeAt(+$("elapsed").max)};
+$("play").onclick=()=>{
+ if(playing){stop();return}
+ const max=+$("elapsed").max;
+ const from=mode==="elapsed"&&+$("elapsed").value<max?+$("elapsed").value:0;
+ const start=performance.now();
+ $("play").textContent=t("暂停回放","Pause");
+ function tick(now){
+  const value=Math.min(max,from+Math.round(Math.max(0,now-start)*50000));
+  timeAt(value);
+  if(value<max)playing=requestAnimationFrame(tick);else stop();
+ }
+ playing=requestAnimationFrame(tick);
+};
+function selectPair(){
+ stop();
+ const n=visible.indexOf(current);
+ $("n").textContent=`${n+1} / ${visible.length}`;$("prev").disabled=n<=0;$("next").disabled=n<0||n>=visible.length-1;
+ if(current<0)return;
+ const p=pair(),k=p.key;
+ $("pair").value=current;$("tail").value="";
+ $("query").textContent=`W${k[0]} · ${k[1]} · ${k[2]} · ${t("任务","Job")} ${k[3]+1} / ${t("查询","Query")} ${k[4]+1} · ${conditions(p.condition)}`;
+ $("delta").textContent=`P4−H ${sign(diff(p))} ms`;
+ chart(p);clocks(p);
+ $("modes").replaceChildren(...modes().map(([m,name])=>{
+  const b=document.createElement("button");b.textContent=name;b.dataset.mode=m;b.disabled=!arms.every(a=>target(p,a,m)>0);b.onclick=()=>jump(m);return b;
+ }));
+ $("panels").innerHTML=arms.map(a=>panel(p,a)).join("");
+ for(const a of arms)attach(p,a);
+ $("elapsed").max=Math.max(...arms.map(a=>p[a].from_query.query_end));
+ jump(!arms.every(a=>target(p,a,mode)>0)?"initial":mode);
+}
+function reset(){for(const id of filters)$(id).selectedIndex=0;mode="initial";filter()}
+function showTail(value){
+ if(!value)return;
+ const v=tailRecords()[+value];
+ const index=D.pairs.map((p,i)=>[p,i]).filter(([p])=>p.key[2]===v.run&&arms.some(a=>p[a].batch===v.batch));
+ const arm=arms.find(a=>index[0][0][a].batch===v.batch);
+ const distance=([p])=>{
+  const q=session(p,arm).queries[ix(p)];
+  const end=v.start_ns+(v.forward_ns??v.capture_ns);
+  return Math.max(ns(q.start),v.start_ns)-Math.min(ns(q.end),end)
+ };
+ for(const id of filters)$(id).selectedIndex=0;
+ current=index.sort((x,y)=>distance(x)-distance(y))[0][1];mode="initial";filter(true);manual(arm,v.seq);$("tail").value=value;
+}
+for(const id of filters)$(id).onchange=()=>filter();
+$("pair").onchange=()=>{current=+$("pair").value;selectPair()};
+$("prev").onclick=()=>{current=visible[visible.indexOf(current)-1];selectPair()};
+$("next").onclick=()=>{current=visible[visible.indexOf(current)+1];selectPair()};
+$("reset").onclick=reset;$("tail").onchange=()=>showTail($("tail").value);
+$("lang").onclick=()=>{
+ const old=mode,tail=$("tail").value,at=+$("elapsed").value;
+ const previous=current<0?[]:arms.map(a=>[a,+$("seek"+a).value,$("rawMode"+a).value,$("detail"+a).open]);
+ en=!en;headline();fillFilters();filter(true);
+ for(const [a,n,m,open] of previous){if(old==="manual")manual(a,n);$("rawMode"+a).value=m;$("detail"+a).open=open;raw(a)}
+ if(old==="elapsed"&&current>=0)timeAt(at);
+ $("tail").value=tail;
+};
+headline();fillFilters();filter();
+</script>
+</html>

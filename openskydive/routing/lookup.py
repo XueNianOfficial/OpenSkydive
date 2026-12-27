@@ -106,11 +106,6 @@ def lookup(raw):
             "overlapping or invalid read",
         )
         prev = finish
-    real = [
-        (ns(o["published_at"]), o["seq"], starts[o["seq"]])
-        for o in picks
-        if o["reason"] != "cache" and "published_at" in o
-    ]
     entry = {}
     prev = 0
     for o in picks:
@@ -118,12 +113,18 @@ def lookup(raw):
         insist(
             type(a) is type(b) is int
             and prev < a <= b <= len(caps)
+            and "entry" in o
             and ends[a] <= ns(o["entry"]) <= ns(o["start"])
             and ends[b] <= ns(o["start"]),
             "ambiguous entry",
         )
         entry[a] = ns(o["entry"])
         prev = b
+    real = [
+        (ns(o["published_at"]), o["seq"], starts[o["seq"]])
+        for o in picks
+        if "published_at" in o and o["reason"] != "cache"
+    ]
     result = {}
     for i, stamp in ends.items():
         insist(ends.get(i - 1, 0) <= starts[i] <= stamp, "overlapping captures")
@@ -154,7 +155,20 @@ def read_roles(raw, calls):
         revised = q["first_command"] != q["command"]
         if q["displaced"] or revised:
             insist(not (revised and q["displaced"]), "two reread reasons")
-            add(seqs[seqs.index(i) + 1], "revision" if revised else "displacement")
+            same_request = [
+                a["seq"]
+                for a in raw["attempts"]
+                if a["kind"] == "navigate"
+                and a["reason"] == "ready"
+                and a["owner"] == q["version"]
+                and ns(q["start"]) <= ns(a["at"]) <= ns(q["ready"])
+            ]
+            equal(
+                [seqs[seqs.index(i) + 1]],
+                same_request,
+                "reread did not drive navigation",
+            )
+            add(same_request[0], "revision" if revised else "displacement")
     for a in raw["actions"]:
         if a["kind"] == "save":
             add(a["draft_seq"], "draft")
@@ -170,6 +184,14 @@ def read_roles(raw, calls):
 
 
 def consumers(raw, old):
+    insist(
+        all(
+            type(r[k]) is int
+            for r in (*raw["reads"], *raw["rejects"])
+            for k in ("min_seq", "seq", "source", "generation")
+        ),
+        "non-integer consumer reference",
+    )
     reads = [
         {
             "seq": r["seq"],
@@ -203,18 +225,27 @@ def predictions(raw):
     """Reconstruct publication validity independently, including stale generations."""
     closed = raw["producer_end"]
     stop = ns(closed["closing_at"])
+    insist(
+        type(closed["generation"]) is int and closed["generation"] >= 0,
+        "invalid final generation",
+    )
     insist(ns(raw["end"]) <= stop <= ns(closed["drained_at"]), "invalid closing")
     work = iter(raw["timings"]["cpu_reader"])
     result, signals, real, discarded = {}, [], [], []
     last_gen = 0
     for o in raw["readings"]:
         i, src = o["seq"], o["source"]
+        insist(
+            type(src) is type(o["generation"]) is int,
+            "non-integer source or generation",
+        )
         insist(not signals or signals[-1][0] <= ns(o["entry"]), "overlapping encoding")
         start, end = ns(o["start"]), ns(o["end"])
         insist(start <= end, "negative encode duration")
         span = None
         if o["reason"] != "cache":
-            chunk = next(work)
+            chunk = next(work, None)
+            insist(type(chunk) is dict, "missing CPU span")
             span = [ns(chunk["start"]), ns(chunk["end"])]
             insist(start <= span[0] < span[1] <= end, "misplaced Reader span")
             real.append(i)
@@ -233,7 +264,8 @@ def predictions(raw):
             pub = ns(o["published_at"])
             current = o["signal_generation"]
             insist(
-                o["signal_closing"] is False
+                type(current) is int
+                and o["signal_closing"] is False
                 and end <= pub <= stop
                 and max(last_gen, o["generation"]) <= current <= closed["generation"],
                 "bad signal",
@@ -258,7 +290,7 @@ def predictions(raw):
             "signal_generation": o.get("signal_generation"),
             "reader": span,
         }
-    insist(next(work, None) is None, "extra CPU span")
+    insist(not list(work), "extra CPU span")
     equal(discarded, closed["unpublished"], "unpublished IDs")
     equal(signals[-1][1] if signals else 0, closed["latest"], "last publication")
     for blocked in (True, False):
@@ -441,6 +473,16 @@ def action_rows(raw, old, frames, reads, refused):
         insist(last <= issue <= sent, "overlapping actions")
         last = sent
         first = a["draft_seq"] if kind == "save" else a["seq"]
+        baseline = [r for r in reads if r["source"] == first]
+        equal(1, len(baseline), "missing pre-check image")
+        if kind == "save":
+            equal("draft", old["sites"][str(first)], "baseline role")
+            insist(
+                issue <= baseline[0]["start"] and baseline[0]["end"] <= sent,
+                "draft outside dispatch",
+            )
+        else:
+            insist(baseline[0]["end"] <= issue, "pre-action read was late")
         checks = []
         for j, item in enumerate(a["checks"]):
             k = by_action[pos]
@@ -448,10 +490,12 @@ def action_rows(raw, old, frames, reads, refused):
             rd = reads[k]
             at = ns(item["at"])
             insist(
-                rd["min_seq"] == (checks[-1]["source"] if j else first)
+                type(item["seq"]) is type(first) is int
+                and rd["min_seq"] == (checks[-1]["source"] if j else first)
                 and rd["after"] == sent
                 and rd["seq"] == item["seq"]
                 and last <= rd["start"] <= rd["end"] <= at
+                and item["verdict"] in ("accept", "retry", "wait")
                 and (item["verdict"] == "wait") == (j < len(a["checks"]) - 1),
                 "check frame or clock mismatch",
             )
@@ -461,13 +505,21 @@ def action_rows(raw, old, frames, reads, refused):
                     "at": at,
                     "call": k,
                     "source": item["seq"],
+                    "marked": {
+                        rule: [
+                            f["seq"]
+                            for f in frames
+                            if classify(f[rule[0]], k, rule) == "hit"
+                        ]
+                        for rule in RULES
+                    },
                     "entry_to_read": rd["end"] - rd["start"],
                     "rejections": [i for i, r in enumerate(refused) if r["call"] == k],
                     **evidence(rd, frames),
                 }
             )
         insist(
-            bool(checks) != a.get("interrupted", False)
+            a.get("interrupted", False) is (not checks)
             and (bool(checks) or kind == "save"),
             "unexplained missing check",
         )
@@ -480,29 +532,235 @@ def action_rows(raw, old, frames, reads, refused):
                 reads[checks[0]["call"]]["end"] - start if checks else None
             )
             clocks[name + "_to_verdict"] = last - start if checks else None
-        yield {**base, "action": index, "checks": checks, "times": clocks}
+        yield {
+            **base,
+            "action": index,
+            "before": first,
+            "checks": checks,
+            "times": clocks,
+        }
     equal(len(by_action), pos, "all check reads")
 
 
+def eligibility(raw, q, actions, indices, took, reason):
+    """Recover attempts by the query interval, independently of attempt order joins."""
+    journal = [
+        (i, a)
+        for i, a in enumerate(raw["attempts"])
+        if a["kind"] == "navigate" and ns(q["start"]) <= ns(a["at"]) <= ns(q["end"])
+    ]
+    took.extend(i for i, _ in journal)
+    stop = None
+    records = {r["seq"]: r for r in raw["reads"]}
+    initial = raw["commands"][q["first_command"]]
+    final = raw["commands"][q["command"]]
+    latest = raw["requests"][q["version"] - 1]
+    ready = []
+    for _, a in journal:
+        insist(
+            all(
+                type(a[k]) is int
+                for k in (
+                    "seq",
+                    "generation",
+                    "observation_generation",
+                    "owner",
+                    "current",
+                )
+            )
+            and a["seq"] in records,
+            "bad eligibility record",
+        )
+        at = ns(a["at"])
+        rd = records[a["seq"]]
+        equal(rd["generation"], a["observation_generation"], "observed generation")
+        equal(q["version"], a["current"], "observed request version")
+        insist(ns(latest["registered_at"]) <= at < ns(latest["end"]), "expired attempt")
+        if a["reason"] == "ready":
+            equal(q["version"], a["owner"], "current attempt owner")
+            equal(rd["generation"], a["generation"], "stale attempt")
+            insist(len(ready) < len(indices), "extra ready attempt")
+            act = actions[indices[len(ready)]]
+            equal(act["before"], a["seq"], "attempt and dispatch")
+            if ready:
+                prior = actions[indices[len(ready) - 1]]["checks"][-1]["at"]
+                insist(prior <= at <= act["issue"], "post-action eligibility")
+            else:
+                insist(
+                    max(ns(final["end"]), ns(rd["end"])) <= at <= ns(q["ready"]),
+                    "initial eligibility",
+                )
+            ready.append(at)
+        else:
+            insist(
+                not ready and stop is None and reason != "none", "extra blocked attempt"
+            )
+            equal(initial["seq"], a["seq"], "rejected input")
+            equal(initial["version"], a["owner"], "rejected owner")
+            new = records[actions[indices[0]]["before"]]
+            insist(
+                ns(initial["end"]) <= at <= ns(new["after"])
+                and new["generation"] >= a["generation"],
+                "stale replacement",
+            )
+            if reason == "revision":
+                equal("obsolete", a["reason"])
+            else:
+                equal("changed_view", a["reason"])
+                insist(rd["generation"] < a["generation"], "unchanged view")
+            stop = at
+    equal(reason == "none", stop is None, "missing block")
+    equal(len(indices), len(ready), "ready count")
+    return stop, ready
+
+
 def navigation(raw, old, actions, reads):
-    route = []
+    route, taken = [], []
     for j, (q, saved) in enumerate(zip(raw["queries"], old["queries"], strict=True)):
+        insist(
+            all(
+                type(q[k]) is int
+                for k in (
+                    "version",
+                    "proposal",
+                    "first_command",
+                    "command",
+                    "initial_seq",
+                    "first_action",
+                    "action_end",
+                )
+            )
+            and type(saved["entry_index"]) is int
+            and type(q["displaced"]) is bool
+            and 0 <= q["first_action"] < q["action_end"] <= len(actions)
+            and 0 <= q["first_command"] <= q["command"] < len(raw["commands"])
+            and q["command"] - q["first_command"] in (0, 1),
+            "invalid navigation references",
+        )
         seq = q["initial_seq"]
         i = next(k for k, r in enumerate(reads) if r["source"] == seq)
         selection = list(range(q["first_action"], q["action_end"]))
         route.extend(selection)
         origin = ns(q["start"])
+        insist(selection, "missing navigation")
         first = actions[selection[0]]["issue"]
+        opener = selection[-1]
         final = raw["actions"][selection[-1]]
         accept = ns(final["checks"][-1]["at"])
         cmd = raw["commands"][q["first_command"]]
-        submitted = ns(raw["requests"][cmd["version"] - 1]["submitted_at"])
-        revised = None
-        if q["command"] != q["first_command"]:
-            revised = ns(raw["requests"][q["version"] - 1]["submitted_at"])
+        last_cmd = raw["commands"][q["command"]]
+        insist(
+            all(
+                type(c["seq"]) is type(c["version"]) is int
+                and 1 <= c["version"] <= len(raw["requests"])
+                for c in (cmd, last_cmd)
+            )
+            and 0 <= q["proposal"] < 12,
+            "bad original command",
+        )
+        request = raw["requests"][cmd["version"] - 1]
+        live = raw["requests"][last_cmd["version"] - 1]
+        submitted = ns(request["submitted_at"])
+        proposal, ready = ns(cmd["end"]), ns(q["ready"])
+        active = [
+            r for r in raw["requests"] if ns(r["submitted_at"]) <= first < ns(r["end"])
+        ]
+        equal([live], active, "no unique active request")
+        equal(request["version"], cmd["version"], "first version")
+        equal(live["version"], last_cmd["version"], "command version")
+        equal(live["version"], q["version"], "navigation version")
+        equal(last_cmd["proposal"], q["proposal"], "final proposal")
+        insist(
+            submitted <= ns(request["registered_at"]) <= origin == reads[i]["after"]
+            and reads[i]["end"] <= ns(cmd["start"]) <= proposal <= ready <= first
+            and ns(last_cmd["end"]) <= ready
+            and accept <= ns(q["end"]) <= ns(live["end"]),
+            "wrong navigation chronology",
+        )
+        follow = [
+            (k, r)
+            for k, r in enumerate(reads)
+            if reads[i]["end"] <= r["start"] and k > i and r["end"] <= ready
+        ]
+        equal(
+            int(q["displaced"] or q["command"] != q["first_command"]),
+            len(follow),
+            "reread count",
+        )
+        revised = at = again = link = None
+        reason = "none"
+        if follow:
+            link, rd = follow[0]
+            again, at = rd["source"], rd["end"]
+            reason = old["sites"][str(again)]
+            insist(
+                link == i + 1 and proposal <= rd["after"] and rd["source"] > seq,
+                "nonadjacent or premature reread",
+            )
+        if live is not request:
+            revised = ns(live["submitted_at"])
+            equal("revision", reason)
+            equal(cmd["version"] + 1, q["version"])
+            equal(revised, ns(request["invalidated_at"]), "old owner invalidated")
+            equal(revised, ns(request["end"]), "old owner expiry")
+            equal(again, last_cmd["seq"])
+            insist(
+                proposal <= revised <= ns(live["registered_at"]) <= reads[link]["after"]
+                and at <= ns(last_cmd["start"]) <= ns(last_cmd["end"]),
+                "replacement order",
+            )
+        else:
+            equal(q["command"], q["first_command"])
+            equal("displacement" if q["displaced"] else "none", reason)
+        equal(reason, saved["reread"])
+        equal(again, saved["reread_seq"])
+        captured = raw["captures"][seq - 1]
+        predictions = [o for o in raw["readings"] if o["seq"] == seq]
+        equal(1, len(predictions), "query prediction")
+        forecast = predictions[0]
+        pos = sum(o["seq"] < seq and o["source"] == o["seq"] for o in raw["readings"])
+        span = raw["timings"]["cpu_reader"][pos]
+        insist(
+            origin <= ns(captured["start"]) and forecast["source"] == seq,
+            "invalid query image",
+        )
+        stopped, eligible = eligibility(raw, q, actions, selection, taken, reason)
+        page = raw["outcomes"][j // 2]["queries"][j % 2]
+        target = chr(65 + q["proposal"])
+        equal(
+            [j, q["action_end"], target, target, [target]],
+            [
+                page["index"],
+                page["action_end"],
+                saved["target"],
+                page["window"],
+                page["opens"],
+            ],
+            "recorded page response",
+        )
+        equal(
+            [">"] * (len(selection) - 1) + [target],
+            [e["event"] for e in page["events"]],
+            "event order",
+        )
+        insist(
+            all(e["outcome"] == "applied" for e in page["events"])
+            and ns(q["end"]) <= ns(page["settled"]),
+            "unsettled navigation",
+        )
+        prior = seq if again is None else again
+        for k in selection:
+            act = raw["actions"][k]
+            equal("open" if k == opener else "page", act["kind"])
+            equal(target, act["goal"], "navigation goal")
+            equal("accept", act["checks"][-1]["verdict"], "navigation failed")
+            equal(prior, actions[k]["before"], "enacted frame")
+            equal(live["version"], raw["actions"][k]["version"], "enacted version")
+            insist(actions[k]["issue"] < ns(live["end"]), "action after expiry")
+            prior = actions[k]["checks"][-1]["source"]
         insist(
             saved["correct"] is True
-            and saved["timely"] == (first - origin < 30_000_000)
+            and saved["timely"] is (first - origin < 30_000_000)
             and saved["source"] == saved["delivered"] == cmd["seq"] == seq
             and saved["entry_index"] == i
             and (saved["job"], saved["position"]) == divmod(j, 2)
@@ -515,9 +773,20 @@ def navigation(raw, old, actions, reads):
             "submitted": submitted,
             "query": origin,
             "entry": reads[i]["start"],
+            "capture_start": ns(captured["start"]),
+            "capture_end": ns(captured["end"]),
+            "reader_start": ns(span["start"]),
+            "reader_end": ns(span["end"]),
+            "prediction": ns(forecast["end"]),
+            "publication": ns(forecast["published_at"]),
             "read": reads[i]["end"],
+            "proposal": proposal,
             "revision": revised,
+            "reread": at,
+            "ready": ready,
             "first_issue": first,
+            "open_issue": actions[opener]["issue"],
+            "open_return": actions[opener]["sent"],
             "accept": accept,
             "end": ns(q["end"]),
         }.items():
@@ -526,14 +795,30 @@ def navigation(raw, old, actions, reads):
             "source": seq,
             "start": origin,
             "call": i,
+            "initial_version": request["version"],
+            "version": live["version"],
             "submitted": submitted,
+            "first_proposal": proposal,
             "revision": revised,
+            "reread": reason,
+            "reread_call": link,
+            "reread_source": again,
+            "blocked_at": stopped,
+            "ready_checks": eligible,
+            "ready": ready,
             "first_issue": first - origin,
+            "to_open_issue": actions[opener]["issue"] - origin,
+            "to_open_return": actions[opener]["sent"] - origin,
             "accept": accept - origin,
             "end": ns(q["end"]),
             "actions": selection,
         }
     equal([i for i, a in enumerate(actions) if a["kind"] != "save"], route, "coverage")
+    equal(
+        [i for i, a in enumerate(raw["attempts"]) if a["kind"] == "navigate"],
+        taken,
+        "eligible attempts",
+    )
 
 
 def reconstruct(identity, raw, old):

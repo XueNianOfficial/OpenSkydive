@@ -40,10 +40,19 @@
 |`first_live`|实际读取结束前或同刻，首个真实、同帧、同代且未关闭的合格发布。允许早于调用进入。|
 |`source, skipped`|实读来源与从 `first` 至该来源前的合格图计数。|
 |`rejections`|原拒读数组的索引，保留一次调用内的多次拒读。|
+|`marked`|按四种条件分别列出打标时归属本次调用的同号帧，不要求实际读取。|
 
 `first_frame`、`first_later_frame`、`skipped_frames`、`read_frame` 按检查计出现次数，其中 `same_source` 和 `same_rejection` 均以该图在 `T` 看到的调用为参照。另用 `first_supplied`、`later_supplied`、`first_live_supplied` 比较本次检查的实读来源。`changed` 与同会话前一帧的完整 RGB 摘要比较，首帧无前图。帧可能属于多个统计项。
 
+每种条件的 `candidates` 以打标时尚未返回的调用为准，按动作种类和检查位置统计。`calls` 为至少有一张标记图的调用数，`n` 为所标帧数；同一次检查可有多张标记图。各位置的标记数、原前向、缓存、实读和拒读等须逐列加回该条件总数。独立核对直接按读取起止时刻查找，不依赖记录的调用编号判定归属。
+
 每个动作分别从 `issue` 和 `sent` 计至首次检查的 `publication`、首次 `read`、末次 `verdict`。`sent` 是派发调用返回。查询的 `submitted`、`start`、`revision`、`end` 是原会话时刻，`first_issue` 和 `accept` 是从原 `start` 算起的时长。判定及时严格要求 `<30 ms`。每一分布保留总分母、可测数、及时数及可测值的 P50/P95。区间和分位数不可跨行相加。
+
+`before` 保留导航动作前图或保存期间的草稿图编号；即便保存中断，也不把草稿算成已验证图。查询的 `source` 是第一次提议所用图，`first_proposal` 和 `ready` 是提议结束及派发就绪的会话时刻。若发生重读，`reread_call` 及 `reread_source` 指向新的外层调用和实际图。`revision` 更新版本与提议，`displacement` 只更换图。第一项导航动作须使用重读图，此后的动作须使用前一动作末次检查的图。保留原有的 `to_open_issue` 和 `to_open_return` 时长，均从原查询起算。另以改口提交时刻为起点核对至替换派发及接受的时长，分母只含发生过导航改口的查询。
+
+`blocked_at` 记录旧图被 [Actor.eligible](../openskydive/online/actor.py#L289-L311) 拦截的时刻，原因是 `obsolete` 或 `changed_view`，没有重读时为空。`ready_checks` 按导航动作顺序保留该检查通过的时刻。核对版本、观察代次、实读图、派发目标、应用事件及最终窗口。目标使用上游已存的导航答案，不重建保存结果或书签。归属与时钟核对均在标记完成后进行，不向标记器输入旧图的失效信息。
+
+独立核对[上游时钟表](CAPTURE_DEMAND_TABLES.md)的 14 项分布，包括原查询至首次实读图的截图开始、返回、预测、发布、实读，至首次提议、就绪、首次派发、打开派发、打开返回、接受、结束，以及改口至替换派发和接受。每项均核对可测数、P50、P95 和 `<30 ms` 次数。首读时钟只取第一次提议所用图，重读不重置原查询起点。
 
 ## 合成反例与独立核对
 

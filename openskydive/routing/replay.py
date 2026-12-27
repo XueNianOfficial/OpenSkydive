@@ -64,11 +64,19 @@ def reader_data(analysis, raw, old, bank):
     mapped = set()
     for pred in raw["readings"]:
         i, src = pred["seq"], pred["source"]
+        require(
+            type(i) is type(src) is int and 1 <= src <= i <= len(hashes),
+            "invalid frame ID",
+        )
         f = analysis["frames"][i - 1]
         require(
             i not in mapped
+            and type(f["entry"]) is type(pred["entry_seq"]) is int
+            and 1 <= f["entry"] <= i
             and f["entry"] == pred["entry_seq"]
+            and analysis["frames"][f["entry"] - 1]["E"] is not None
             and analysis["frames"][f["entry"] - 1]["E"]["at"] == ns(pred["entry"])
+            and f["observation"] is not None
             and f["observation"]["source"] == src
             and (src == i) == ("forward" in f["flags"]),
             "unbound predictor",
@@ -101,7 +109,10 @@ def reader_data(analysis, raw, old, bank):
 def command(c):
     logits = vector(c["logits"], 13)
     require(
-        type(c["proposal"]) is int and c["proposal"] == logits.index(max(logits)),
+        type(c["proposal"]) is int
+        and c["proposal"] == logits.index(max(logits))
+        and all(type(c[k]) is int for k in ("seq", "version", "event"))
+        and ns(c["start"]) <= ns(c["end"]),
         "command mismatch",
     )
     return {
@@ -120,7 +131,19 @@ def navigation(analysis, raw):
             sequence.append(command(raw["commands"][last]))
         require(
             sequence[0]["seq"] == q["source"] == src["initial_seq"]
+            and sequence[0]["version"] == q["initial_version"]
+            and sequence[0]["end"] == q["first_proposal"]
+            and sequence[-1]["version"] == q["version"]
+            and sequence[-1]["end"] <= q["ready"]
             and (len(sequence) == 2) == (q["revision"] is not None)
+            and (q["reread"] == "revision") == (len(sequence) == 2)
+            and (
+                len(sequence) == 1
+                or (
+                    sequence[1]["seq"] == q["reread_source"]
+                    and q["first_proposal"] <= q["revision"] <= sequence[1]["start"]
+                )
+            )
             and q["start"] == ns(src["start"])
             and q["end"] == ns(src["end"])
             and q["actions"] == list(range(src["first_action"], src["action_end"])),
@@ -131,12 +154,14 @@ def navigation(analysis, raw):
     for a, src in zip(analysis["actions"], raw["actions"], strict=True):
         require(
             a["kind"] == src["kind"] in ("open", "page", "save")
+            and a["before"] == src["draft_seq" if a["kind"] == "save" else "seq"]
             and a["issue"] == ns(src["issue"])
             and a["sent"] == ns(src["sent"]),
             "different action",
         )
         for c, observed in zip(a["checks"], src["checks"], strict=True):
-            e = next(effects)
+            e = next(effects, None)
+            require(type(e) is dict, "missing effect record")
             i = c["source"]
             require(
                 i == observed["seq"] and c["at"] == ns(observed["at"]),
@@ -157,7 +182,7 @@ def navigation(analysis, raw):
                 "probabilities": vector(e["raw"], 3),
                 "verdict": e["verdict"],
             }
-    require(next(effects, None) is None, "extra effect record")
+    require(not list(effects), "extra effect record")
     return commands, checks
 
 

@@ -205,6 +205,28 @@ def checks(pairs):
             if c["first"] <= f["seq"] < c["source"]
         ]
     )
+    result["candidates"] = {}
+    for rule in RULES:
+        hits = []
+        pending = 0
+        for s, check in pairs:
+            rd = s["calls"][check["call"]]
+            # Recover active ownership from the interval, independently of the
+            # marker's call number and the list of IDs attached to this check.
+            selected = [
+                (f[rule[0]], f)
+                for f in s["frames"]
+                if f[rule[0]]
+                and rd["start"] < f[rule[0]]["at"] < rd["end"]
+                and f[rule[0]]["category"]
+                in (("risk", "check") if rule.endswith("/all") else ("risk",))
+            ]
+            equal(
+                [f["seq"] for _, f in selected], check["marked"][rule], "pending images"
+            )
+            hits.extend(selected)
+            pending += bool(selected)
+        result["candidates"][rule] = {**inventory(hits), "calls": pending}
     return result
 
 
@@ -225,16 +247,64 @@ def actions(rows, kind):
     }
 
 
+def navigations(rows):
+    times = {
+        name: []
+        for name in (
+            "to_capture_start",
+            "to_capture_end",
+            "to_prediction",
+            "to_publication",
+            "to_read",
+            "first_issue",
+            "to_open_issue",
+            "to_open_return",
+            "accept",
+            "to_first_proposal",
+            "to_ready",
+            "to_end",
+            "revision_to_first_issue",
+            "revision_to_accept",
+        )
+    }
+    kinds = {"none": 0, "revision": 0, "displacement": 0}
+    for s in rows:
+        for q in s["queries"]:
+            kinds[q["reread"]] += 1
+            read = s["calls"][q["call"]]
+            source = s["frames"][read["seq"] - 1]
+            first, opened = (
+                s["actions"][k] for k in (q["actions"][0], q["actions"][-1])
+            )
+            accept = opened["checks"][-1]["at"]
+            for k, stamp in (
+                ("to_capture_start", source["start"]),
+                ("to_capture_end", source["T"]["at"]),
+                ("to_prediction", source["observation"]["end"]),
+                ("to_publication", source["observation"]["published_at"]),
+                ("to_read", read["end"]),
+                ("first_issue", first["issue"]),
+                ("to_open_issue", opened["issue"]),
+                ("to_open_return", opened["sent"]),
+                ("accept", accept),
+                ("to_first_proposal", q["first_proposal"]),
+                ("to_ready", q["ready"]),
+                ("to_end", q["end"]),
+            ):
+                times[k].append(stamp - q["start"])
+            if q["reread"] == "revision":
+                times["revision_to_first_issue"].append(first["issue"] - q["revision"])
+                times["revision_to_accept"].append(accept - q["revision"])
+    return {"rereads": kinds, **{k: elapsed(v) for k, v in times.items()}}
+
+
 def table(rows):
     return {
         "sessions": len(rows),
         **by_stage(rows),
         "rejections": blocked(rows),
         "actions": {k: actions(rows, k) for k in TYPES},
-        "queries": {
-            field: elapsed(q[field] for s in rows for q in s["queries"])
-            for field in ("first_issue", "accept")
-        },
+        "queries": navigations(rows),
     }
 
 
@@ -261,6 +331,80 @@ def aggregate(rows):
         equal(
             135 if arm == "H" else 156, counts["queries"]["first_issue"]["under_30_ms"]
         )
+        equal(
+            {"none": 480, "revision": 24, "displacement": 24},
+            counts["queries"]["rereads"],
+        )
+        # Independent pins from CAPTURE_DEMAND_TABLES, table 9, on the original clocks.
+        for name, h, p4 in (
+            (
+                "to_capture_start",
+                ("4.5654", "15.895955", 527),
+                ("8.25005", "12.08402", 525),
+            ),
+            (
+                "to_capture_end",
+                ("19.20265", "31.03271", 495),
+                ("24.0033", "29.747105", 508),
+            ),
+            (
+                "to_prediction",
+                ("30.38005", "42.17435", 223),
+                ("30.14575", "36.27742", 242),
+            ),
+            (
+                "to_publication",
+                ("30.40595", "42.19924", 217),
+                ("30.1663", "36.308315", 240),
+            ),
+            ("to_read", ("30.432", "42.223965", 211), ("30.1886", "36.346365", 237)),
+            (
+                "first_issue",
+                ("31.1472", "72.31287", 135),
+                ("30.8957", "68.234145", 156),
+            ),
+            ("accept", ("94.29025", "176.19127", 0), ("88.42775", "169.73454", 0)),
+            (
+                "to_first_proposal",
+                ("30.81945", "42.599945", 164),
+                ("30.56275", "36.91479", 192),
+            ),
+            ("to_ready", ("31.1014", "72.25425", 139), ("30.86305", "68.181575", 158)),
+            (
+                "to_open_issue",
+                ("36.4641", "107.39997", 81),
+                ("35.2508", "108.123945", 96),
+            ),
+            (
+                "to_open_return",
+                ("57.79475", "135.27561", 0),
+                ("58.4711", "140.541375", 0),
+            ),
+            ("to_end", ("94.2961", "176.20059", 0), ("88.437", "169.74144", 0)),
+            (
+                "revision_to_first_issue",
+                ("31.18525", "39.000795", 8),
+                ("30.58185", "36.6892", 8),
+            ),
+            (
+                "revision_to_accept",
+                ("79.915", "149.32922", 0),
+                ("80.13615", "121.48906", 0),
+            ),
+        ):
+            a, b, early = h if arm == "H" else p4
+            number = 24 if name.startswith("revision_") else 528
+            equal(
+                {
+                    "n": number,
+                    "measured": number,
+                    "p50_ms": Decimal(a),
+                    "p95_ms": Decimal(b),
+                    "under_30_ms": early,
+                },
+                counts["queries"][name],
+                arm + "." + name,
+            )
         outcomes = counts["rejections"]["conditions"]["E/risk"]["outcomes"]
         main[arm] = {
             "marks": counts["classes"]["E"]["risk"]["n"],

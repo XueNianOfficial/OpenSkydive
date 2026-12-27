@@ -5,7 +5,7 @@ from dataclasses import fields
 
 import pytest
 
-from openskydive.routing import inputs, join
+from openskydive.routing import inputs, join, lookup
 from openskydive.routing.marker import (
     Close,
     Enter,
@@ -208,6 +208,63 @@ def test_result_and_later_events_cannot_change_earlier_marks():
     assert inputs.label(first)["E"] == inputs.label(second)["E"]
 
 
+class Visible(dict):
+    """Fail on attempts to look up fields unavailable to the marker projection."""
+
+    def __getitem__(self, key):
+        assert key in self, f"unexpected read: {key}"
+        return super().__getitem__(key)
+
+    def get(self, key, default=None):
+        return self[key]
+
+
+def test_projection_works_without_all_outcomes_and_record_metadata():
+    row = original()
+    protected = Visible(
+        {
+            "producer_end": Visible(row["producer_end"]),
+            **{
+                key: [Visible(item) for item in row[key]]
+                for key in ("captures", "reads", "readings")
+            },
+        }
+    )
+    assert inputs.label(protected) == inputs.label(row)
+    expected = lookup.lookup(protected)
+    for stage, marks in inputs.label(protected).items():
+        for seq, mark in marks.items():
+            assert expected[seq][stage] == mark.record()
+
+
+@pytest.mark.parametrize(
+    "modified", ["cache", "discard", "other_call", "delayed", "extra_capture"]
+)
+def test_prefix_unchanged_at_both_stages(modified):
+    row = original()
+    fixed = inputs.label(row)
+    if modified == "cache":
+        row["readings"][-1].update(reason="cache", source=1)
+    elif modified == "discard":
+        del row["readings"][-1]["published_at"]
+    elif modified == "other_call":
+        row["reads"][0].update(end=12, seq=1, source=1)
+        row["reads"].append({"start": 13, "end": 21, "min_seq": 0, "after": 10})
+    elif modified == "delayed":
+        row["readings"][-1].update(start=29, published_at=30, reason="watchdog")
+    elif modified == "extra_capture":
+        row["captures"].append({"seq": 4, "start": 15, "end": 22})
+        row["readings"][-1].update(seq=4, start=25, published_at=26)
+    changed = inputs.label(row)
+    points = lookup.lookup(row)
+    for stage in ("E", "T"):
+        assert {i: m for i, m in fixed[stage].items() if m.at <= 11_000_000} == {
+            i: m for i, m in changed[stage].items() if m.at <= 11_000_000
+        }
+        for i, m in changed[stage].items():
+            assert points[i][stage] == m.record()
+
+
 @pytest.mark.parametrize(
     "field,value",
     [
@@ -226,13 +283,15 @@ def test_result_and_later_events_cannot_change_earlier_marks():
 def test_invalid_entry_never_uses_final_identity(field, value):
     row = original()
     row["readings"][1][field] = value
-    with pytest.raises(ValueError):
-        inputs.label(row)
+    for method in (inputs.label, lookup.lookup):
+        with pytest.raises(ValueError):
+            method(row)
 
 
 @pytest.mark.parametrize("key", ["entry", "entry_seq"])
 def test_missing_entry_is_an_error(key):
     row = original()
     del row["readings"][1][key]
-    with pytest.raises(ValueError):
-        inputs.label(row)
+    for method in (inputs.label, lookup.lookup):
+        with pytest.raises(ValueError):
+            method(row)

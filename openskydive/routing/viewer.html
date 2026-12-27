@@ -58,10 +58,13 @@ tbody tr:hover{background:#f2f7f5}
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);font-size:13px;gap:3px 12px;margin:9px 0 0}
 dt{color:var(--dim)}
 dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.refs{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.refs button{font-family:var(--mono)}
 summary{font-weight:600;cursor:pointer}
 pre{margin:12px 0 0;max-height:460px;overflow:auto;white-space:pre-wrap;background:#edf3f1;border-radius:7px;padding:12px;font:12px/1.45 var(--mono)}
 footer{padding:15px 3px}
-pre,code,footer,.note,.time,.chips button{overflow-wrap:anywhere}
+pre,code,footer,.note,.time,.chips button,#what{overflow-wrap:anywhere}
+#what{min-width:0}
 #clock{background:#173633;color:#fff;padding:16px 18px;border-radius:10px;margin-top:14px}
 #clock .note,#clock small{color:#c3d6d2}
 #stamp{font-size:19px;font-weight:bold}
@@ -84,9 +87,14 @@ pre,code,footer,.note,.time,.chips button{overflow-wrap:anywhere}
 #empty{padding:20px 0;font-size:15px}
 #events .scroll{max-height:290px}
 #events th{position:sticky;top:0}
+#owners h3{margin-top:15px}
+#owners tr:nth-child(2n){background:#f8faf9}
+#owners tr:nth-child(2n):hover{background:var(--faint)}
+#owners .scroll,#counts .scroll{margin-bottom:16px}
 [hidden]{display:none!important}
 @media (max-width:900px){.controls{grid-template-columns:1fr 1fr}.nav{grid-column:1/-1}.two{gap:9px}.large{font-size:21px}main{padding:14px}.track{grid-template-columns:90px minmax(0,1fr) 90px}}
 @media (max-width:650px){.two{grid-template-columns:minmax(0,1fr)}main{padding:10px 11px 32px}section,details,.card{padding:12px;margin-top:10px}.metric.p4{margin-top:0}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#caseLabel,#sessionLabel{grid-column:1/-1}.nav{justify-content:space-between}#clock{padding:12px}.track{grid-template-columns:74px minmax(0,1fr) 70px;gap:4px;font-size:11px}.mark{padding:10px}dl{gap:3px 7px}header{align-items:flex-start}.tabs button{font-size:13px;padding:5px 8px}h2{font-size:16px}#stamp{font-size:16px}}
+@media (max-width:440px){dl{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}dt{overflow-wrap:anywhere}#stamp{overflow-wrap:anywhere}.track>span{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -143,6 +151,7 @@ pre,code,footer,.note,.time,.chips button{overflow-wrap:anywhere}
   <summary id="lTables"></summary>
   <div class="line"><label><span id="lGroup"></span><select id="group"></select></label><label><span id="lSite"></span><select id="site"></select></label></div>
   <div id="counts"></div>
+  <div id="owners"></div>
 </details>
 <footer id="footer"></footer>
 </main>
@@ -208,17 +217,23 @@ const filters={
   checks:['all','open','page','save','initial','after_wait','rejected','before_entry','skipped','changed_source'],
   frames:['all','marked','changed','changed_unread','source','initial_source','check_source','rejected','cache','forward','no_observation','replaced','no_entry','discarded',...labels],
   actions:['all','open','page','save','without_check','after_wait','rejected'],
-  queries:['all','timely','late','revision','page']
+  queries:['all','timely','late','revision','displacement','page','timely_revision','late_revision']
 };
 function alias(name){
-  if(english)return name.replaceAll('_',' ');
+  if(english)return ({
+    different_call:'Other call',no_entry:'No matching entry',before_entry:'Eligible return before entry',
+    without_check:'Interrupted, no check',no_observation:'No encoding',changed_unread:'Changed and unread',
+    replaced:'Replaced after entry',timely:'Dispatch <30 ms',late:'Dispatch ≥30 ms',
+    timely_revision:'After revision <30 ms',late_revision:'After revision ≥30 ms',none:'No reread'
+  })[name]||name.replaceAll('_',' ');
   return ({
     rejects:'缓存拒读',checks:'动作检查',frames:'截图',actions:'动作',queries:'查询',
     marked:'符合当前条件',changed:'RGB 变化',changed_unread:'变图未读',source:'实读来源',initial_source:'查询首读',check_source:'检查来源',
     cache:'复用缓存',forward:'真实前向',no_observation:'未编码',replaced:'入口后替换',no_entry:'无同号入口',discarded:'关闭丢弃',
     all:'全部',hit:'同次命中',miss:'遗漏',different_call:'归属不同',open:'打开',page:'翻页',save:'保存',
     initial:'首次检查',after_wait:'等待后',rejected:'发生拒读',before_entry:'进入前已有图',skipped:'跳过合格图',
-    without_check:'中断无检查',changed_source:'实读变图',timely:'首派发 <30 ms',late:'首派发 ≥30 ms',revision:'改口'
+    without_check:'中断无检查',changed_source:'实读变图',timely:'首派发 <30 ms',late:'首派发 ≥30 ms',revision:'改口',
+    displacement:'位移重读',timely_revision:'改口后 <30 ms',late_revision:'改口后 ≥30 ms',none:'无重读'
   })[name]||name;
 }
 function catalog(s,view,filter,r){
@@ -245,9 +260,11 @@ function catalog(s,view,filter,r){
   }else if(view==='rejects'){
     s.rejects.forEach((x,i)=>include(i,x.outcome[r]===filter||(filter==='miss'&&x.outcome[r]!=='hit')));
   }else if(view==='queries'){
-    s.queries.forEach((q,i)=>include(i,(filter==='revision'&&q.revision!==null)||
+    s.queries.forEach((q,i)=>include(i,(filter===q.reread)||
       (filter==='timely'&&q.first_issue!==null&&q.first_issue<30000000)||
       (filter==='late'&&q.first_issue!==null&&q.first_issue>=30000000)||
+      (filter==='timely_revision'&&q.revision!==null&&q.first_issue!==null&&q.start+q.first_issue-q.revision<30000000)||
+      (filter==='late_revision'&&q.revision!==null&&q.first_issue!==null&&q.start+q.first_issue-q.revision>=30000000)||
       (filter==='page'&&q.actions.some(k=>s.actions[k].kind==='page'))));
   }
   return result;
@@ -264,7 +281,7 @@ function caption(s,v,k){
   if(v==='frames'){const f=s.frames[k-1];return `${id(k)} · T ${f.T.category} / E ${f.E?.category||'—'}`}
   if(v==='checks'){const {a,c,j}=which(s,k);return `get ${k} · ${alias(a.kind)} ${j+1} · ${id(c.source)}`}
   if(v==='actions'){const a=s.actions[k];return `${k} · ${alias(a.kind)} · ${a.checks.length} ${alias('checks')}`}
-  if(v==='queries'){const q=s.queries[k];return `${k} · ${id(q.source)} · ${ms(q.first_issue)}`}
+  if(v==='queries'){const q=s.queries[k];return `${k} · ${id(q.source)}${q.reread_source===null?'':' → '+id(q.reread_source)} · ${ms(q.first_issue)}`}
   const x=s.rejects[k];return `${k} · ${id(x.seq)} · get ${x.call} · ${x.outcome[rule]}`;
 }
 function focus(s,v,k){
@@ -273,15 +290,16 @@ function focus(s,v,k){
   const a0=v==='actions'?s.actions[k]:null;
   const q0=v==='queries'?s.queries[k]:null;
   const call=r?.call??q0?.call??a0?.checks[0]?.call??(v==='checks'?k:(f?.rejected_by??f?.source_call??f?.E?.call??f?.T?.call??null));
+  const association=v!=='frames'||call===null?null:f.rejected_by!==null?'rejected':f.source_call!==null?'source':f.E?.call!=null?'E':'T';
   const link=which(s,call),c=link.c??null,a=a0??link.a??null;
-  const q=q0??(call===null?null:s.queries.find(t=>t.call===call)??null);
+  const q=q0??(call===null?null:s.queries.find(t=>t.call===call||t.reread_call===call)??null);
   const read=call===null?null:s.calls[call];
   // A missing interrupted-save check must not be assigned a nearby capture.
   const seq=f?.seq??r?.seq??q?.source??c?.first??null;
   f=seq===null?null:s.frames[seq-1];
   const zero=q?.start??a?.issue??f.start;
   const key=r?.at??(v==='frames'?(f.E?.at??f.T.at):null)??read?.end??a?.sent??zero;
-  return {v,k,r,f,a,q,c,call,read,j:link.j??null,zero,key};
+  return {v,k,r,f,a,q,c,call,read,j:link.j??null,zero,key,association};
 }
 function plan(s,x){
   const {a,c,r,f,read,q}=x,ids=new Set(),events=[],lanes=[];
@@ -296,20 +314,34 @@ function plan(s,x){
   }
   if(r){push(r.seq+1);push(r.cached_source);push(r.read_source)}
   if(q){
-    for(const k of ['submitted','start','revision','end'])add(q[k],'query.'+k);
+    for(const k of ['submitted','start','revision','blocked_at','ready','end'])add(q[k],'query.'+k);
+    q.ready_checks.forEach((at,i)=>add(at,'eligible '+s.actions[q.actions[i]].kind));
+    for(const cmd of s.commands[s.queries.indexOf(q)]){
+      const title='Delta v'+cmd.version+' '+id(cmd.seq);
+      add(cmd.start,title+'.start');add(cmd.end,title+'.end');push(cmd.seq);
+    }
     interval('query',q.start,q.end,'act');
+    for(const ci of [q.call,q.reread_call]){
+      if(ci===null||ci===x.call)continue;
+      const rd=s.calls[ci],tag='get '+ci;
+      add(rd.start,tag+'.start');add(rd.end,tag+'.end');add(rd.after,tag+'.after');
+      interval(tag,rd.start,rd.end,'get');push(rd.source);
+    }
     for(const ai of q.actions){
       const b=s.actions[ai];add(b.issue,b.kind+'.issue');add(b.sent,b.kind+'.sent');
+      push(b.before);
       for(const t of b.checks){add(t.at,b.kind+'.check '+id(t.source));push(t.source)}
     }
   }
   if(a){
+    push(a.before);
     add(a.issue,a.kind+'.issue');add(a.sent,a.kind+'.sent');
     interval(a.kind,a.issue,a.sent,'act');
     for(const t of a.checks){add(t.at,'check '+id(t.source));push(t.source)}
   }
   if(c){
     for(const i of [c.first,c.first_later,c.first_live,c.source])push(i);
+    for(const i of c.marked[rule])push(i);
     for(const ri of c.rejections){
       const t=s.rejects[ri];
       add(t.at,'reject '+id(t.seq));push(t.seq);push(t.cached_source);
@@ -325,6 +357,8 @@ function plan(s,x){
   for(const i of ids){
     const frame=s.frames[i-1],o=frame.observation,tag=' '+id(i);
     add(frame.start,'start'+tag);add(frame.T.at,'T'+tag);add(frame.E?.at,'E'+tag);
+    const nav=s.navigation[i];
+    if(nav){add(nav.effect[0],'Effect.start'+tag);add(nav.effect[1],'Effect.end'+tag)}
     if(o){
       add(o.start,'encode'+tag);add(o.end,'prediction'+tag);add(o.published_at,'publish'+tag);
       add(o.reader?.[0],'Reader.start'+tag);add(o.reader?.[1],'Reader.end'+tag);
@@ -350,7 +384,7 @@ function marking(s,f,stage){
   const m=f?.[stage],yes=stage===rule[0]&&selected(m,rule);
   const card=node('div',null,'mark'+(yes?' selected':''));
   const top=node('div',null,'line spread');
-  top.append(node('h3',stage==='T'?L('T · 截图返回','T · Capture return'):L('E · 编码入口','E · Encoder entry')),badge(m?.category??'no_entry'));
+  top.append(node('h3',stage==='T'?L('T · 截图返回','T · Capture return'):L('E · 编码入口','E · Encoder entry')),badge(f?(m?.category??'no_entry'):'no_check'));
   card.append(top);
   if(!m){card.append(node('p',f?L('本帧没有同号入口。','No entry with this frame ID.'):L('没有检查帧。','No check frame.'),'note'));return card}
   const rd=m.call===null?null:s.calls[m.call],p=m.prior===null?null:s.frames[m.prior-1];
@@ -380,7 +414,7 @@ function renderClock(s,x){
     line.append(node('span',key),rail,node('span',delta(b,a)));bars.append(line);
   }
   $('scrub').max=times.length-1;
-  put('zero',L('横条按时间比例绘制。滑块逐事件跳转；零点为','Bars use elapsed time. Slider steps through events. Zero: ')+
+  put('zero',L('横条按时间比例绘制。滑块跳转到所列事件；零点为','Bars use elapsed time. Slider steps through listed events. Zero: ')+
     (x.q?'query.start':x.a?'issue':'frame.start')+' · '+ms(x.zero));
   const t=table([L('事件','Event'),L('相对时间','Offset'),L('会话纳秒','Session ns')],events.map(([at,label])=>[
     button(label,()=>seek(at)),delta(at,x.zero),at
@@ -399,7 +433,7 @@ function seek(at){
   for(const el of $('lanes').querySelectorAll('.needle'))el.style.left=(now-first)*100/Math.max(1,last-first)+'%';
   put('stamp',delta(now,x.zero));put('absolute',now+' ns');
   const [call,prior,tie]=state(s,now);
-  put('what',events.filter(e=>e[0]===now).map(e=>e[1]).join(' · ')||L('事件之间','Between events'));
+  put('what',events.filter(e=>e[0]===now).map(e=>e[1]).join(' · ')||L('所列事件之间','Between listed events'));
   put('state',L('此前等待','Pending before')+': get '+show(call)+'  ·  '+L('此前已发布的真实来源','Earlier published real source')+': '+id(prior)+'  ·  '+tie);
   $('list').querySelectorAll('tbody tr').forEach((tr,i)=>tr.classList.toggle('current',events[i][0]===now));
   return [now,call,prior,tie];
@@ -409,35 +443,67 @@ function details(s,x){
   context.replaceChildren();
   if(r)for(const k of db.report.conditions)context.append(badge(k+' · '+r.outcome[k],r.outcome[k]==='hit'?'hit':'miss'));
   if(a)context.append(button(alias(a.kind)+' '+a.action,()=>jump('actions',a.action)));
+  if(a&&a.kind!=='save'){
+    const queryID=s.queries.findIndex(t=>t.actions.includes(a.action));
+    if(queryID!==-1)context.append(button(alias('queries')+' '+queryID,()=>jump('queries',queryID)));
+  }
+  if(q&&x.v!=='queries')context.append(button(alias('queries')+' '+s.queries.indexOf(q),()=>jump('queries',s.queries.indexOf(q))));
   if(f)context.append(jumpFrame(f.seq));
   if(c)for(const i of c.rejections)context.append(button(alias('rejects')+' '+i,()=>jump('rejects',i)));
   const t=s.frames;
   put('outcome',[
     f?`${id(f.seq)} · ${f.flags.join(' · ')}`:'',
+    x.association?`get ${x.call} · `+({
+      rejected:L('原拒读调用','Original rejecting call'),source:L('原实读调用','Original consuming call'),
+      E:L('E 时在等，本帧非实读来源','Pending at E; this frame was not consumed'),
+      T:L('T 时在等，本帧非实读来源','Pending at T; this frame was not consumed')
+    })[x.association]:'',
     r?`${rule} → ${L('拒读','reject')} ${ms(r.mark_to_rejection[rule])} · ${L('拒读 → 实读','reject → read')} ${ms(r.to_read)}`:'',
-    q?`${L('查询 → 首派发','Query → dispatch')} ${ms(q.first_issue)} · ${L('查询 → 接受','Query → acceptance')} ${ms(q.accept)}`:'',
+    q?`${alias(q.reread)} · v${q.initial_version} → v${q.version} · ${L('查询 → 首派发','Query → dispatch')} ${ms(q.first_issue)} · ${L('查询 → 接受','Query → acceptance')} ${ms(q.accept)}`:'',
     a&&!a.checks.length?L('保存已中断，没有检查或判定时间。','Interrupted save. No check or verdict time.'):''
   ].filter(Boolean).join(' · '));
   const refs=x.plan.ids.map(i=>t[i-1]);
   const chain=$('chain');chain.replaceChildren();
   if(refs.length){
-    const grid=table([L('帧','Frame'),'T','E','E →',L('来源','Source'),L('发布','Published'),L('同代','Live'),L('拒读','Reject'),L('实读','Read'),'RGB Δ'],
+    const grid=table([L('帧','Frame'),'T','E','E →',L('来源','Source'),L('发布','Published'),L('同代','Live'),L('拒读','Reject'),L('实读','Read'),L('实读用途','Read role'),'RGB Δ'],
       refs.map(b=>[jumpFrame(b.seq),b.T.category,b.E?.category,b.encoded,id(b.observation?.source),ms(b.observation?.published_at),
-        b.flags.includes('live')?'✓':'—',b.rejected_by,b.source_call,b.flags.includes('changed')?'✓':'—']));
+        b.flags.includes('live')?'✓':'—',b.rejected_by,b.source_call,b.site,b.seq===1?'—':b.flags.includes('changed')?'✓':'=']));
     if(f)grid.querySelectorAll('tbody tr')[refs.indexOf(f)].className='current';
     chain.append(grid);
   }
   const info=[];
   if(read)info.push(['get '+x.call,L('进入 → 实读','Entry → read'),`${ms(read.start)} → ${ms(read.end)}`,delta(read.end,read.start)],
     ['min_seq '+read.min_seq,'after · boundary',`${ms(read.after)} · ${ms(read.boundary)}`,id(read.source)]);
+  if(q){
+    info.push([L('初次提议来源','Initial proposal source'),id(q.source),L('首派发依据','Frame for dispatch'),id(s.actions[q.actions[0]].before)],
+      [L('查询 → 提议 / 就绪','Query → proposal / ready'),`${delta(q.first_proposal,q.start)} / ${delta(q.ready,q.start)}`,L('查询 → 结束','Query → end'),delta(q.end,q.start)],
+      [L('查询 → 打开派发','Query → open issue'),ms(q.to_open_issue),L('查询 → 打开返回','Query → open return'),ms(q.to_open_return)]);
+    if(q.reread_call!==null){
+      const rd=s.calls[q.reread_call];
+      info.push([alias(q.reread)+' · get '+q.reread_call,jumpFrame(q.reread_source),L('重读进入 → 实读','Reread entry → read'),delta(rd.end,rd.start)],
+        [L('拦截原因','Blocked because'),q.reread==='revision'?'obsolete':'changed_view',L('原输入拦截 → 重读完成','Block → new read'),delta(rd.end,q.blocked_at)]);
+    }
+    for(const [i,at] of q.ready_checks.entries()){
+      const b=s.actions[q.actions[i]];
+      info.push([alias(b.kind)+' · '+b.action,L('派发检查通过','Eligibility confirmed'),ms(at),L('至派发 ','To issue ')+delta(b.issue,at)]);
+    }
+    if(q.revision!==null)info.push([L('改口 → 首派发','Revision → dispatch'),delta(q.start+q.first_issue,q.revision),
+      L('改口 → 接受','Revision → acceptance'),delta(q.start+q.accept,q.revision)]);
+  }
   if(r)info.push([L('缓存来源','Cache source'),id(r.cached_source),L('原发布 → 拒读','Source publish → reject'),delta(r.at,r.prior_publication)],
     [L('下张图','Next capture'),id(r.seq+1),L('相对拒读开始 / 返回','Start / return vs reject'),`${delta(r.next_start,r.at)} / ${delta(r.next_end,r.at)}`]);
   if(c)info.push([L('首张合格 / 入口后首张','First / first after entry'),`${id(c.first)} / ${id(c.first_later)}`,L('首个有效发布 / 实读','First live / actual read'),`${id(c.first_live)} / ${id(c.source)}`],
     [L('已返回 / 同刻','Prior / tied returns'),`${c.available_before} / ${c.at_entry}`,L('跳过 / 拒读','Skipped / rejected'),`${c.skipped} / ${c.rejections.length}`]);
+  if(c){
+    const frames=c.marked[rule],refs=node('div',frames.length?null:'—','refs');
+    for(const i of frames)refs.append(jumpFrame(i));
+    info.push([L('检查位置','Check position'),alias(x.j?'after_wait':'initial')+' · '+(x.j+1),
+      `${rule} · get ${c.call}`,refs]);
+  }
   $('reads').replaceChildren(...(info.length?[table([L('项目','Field'),L('读数','Value'),L('项目','Field'),L('读数','Value')],info)]:[]));
   const acts=a?[a]:(q?q.actions.map(i=>s.actions[i]):[]);
-  $('actions').replaceChildren(...(acts.length?[table([L('动作','Action'),'issue','sent',L('起点','From'),L('首次有效发布','First live'),L('首次实读','First read'),L('最终判定','Final verdict')],
-    acts.flatMap(b=>['issue','sent'].map(k=>[button(`${b.action} · ${alias(b.kind)}`,()=>jump('actions',b.action)),ms(b.issue),ms(b.sent),k,
+  $('actions').replaceChildren(...(acts.length?[table([L('动作','Action'),L('核验基准','Baseline'),'issue','sent',L('起点','From'),L('首次有效发布','First live'),L('首次实读','First read'),L('最终判定','Final verdict')],
+    acts.flatMap(b=>['issue','sent'].map(k=>[button(`${b.action} · ${alias(b.kind)}`,()=>jump('actions',b.action)),jumpFrame(b.before),ms(b.issue),ms(b.sent),k,
       ...['publication','read','verdict'].map(p=>ms(b.times[k+'_to_'+p]))])))]:[]));
   for(const b of acts){
     for(const d of b.checks){
@@ -453,7 +519,7 @@ function details(s,x){
   };
   put('modelLabel',L('Reader 按原前向来源关联。保存不展示判定或内容。','Reader follows the original forward source. Save verdicts and contents are excluded.'));
   put('raw',JSON.stringify(models,null,2));
-  put('record',JSON.stringify({frame:f,read,action:a,check:c,rejection:r,query:q},null,2));
+  put('record',JSON.stringify({frame:f,frame_rgb:f?s.rgb[f.seq-1]:null,read,action:a,check:c,rejection:r,query:q},null,2));
 }
 function render(){
   const s=current(),sel=$('case'),v=$('view').value;
@@ -466,7 +532,8 @@ function render(){
   active=x;x.plan=plan(s,x);
   put('heading',caption(s,v,x.k));
   put('key',origin(s));
-  put('intro',L('标记只看更早的事件。以下时刻相对会话开始。','Marks use earlier events only. Times below are relative to session start.'));
+  const explanation=x.c&&x.f?L('检查首张合格图 / 最终实读：','First eligible / consumed: ')+`${id(x.c.first)} / ${id(x.c.source)}. `:'';
+  put('intro',explanation+L('标记只看更早的事件。卡片时刻相对会话开始。','Marks use earlier events only. Card times are relative to session start.'));
   $('marks').replaceChildren(marking(s,x.f,'T'),marking(s,x.f,'E'));
   renderClock(s,x);details(s,x);
 }
@@ -479,7 +546,10 @@ function list(filter=$('filter').value,keep=null){
 }
 function reports(){
   const key=$('group').value,stage=$('site').value,box=$('counts');
-  box.replaceChildren();
+  const owners=$('owners');
+  box.replaceChildren();owners.replaceChildren();
+  owners.append(node('h3',rule+' · '+L('按等待中的检查分组','By pending check')),node('p',
+    L('每个标记按当时等待的调用计一次。检查数含未标记的调用；同一次检查可有多帧。','Assign each mark to its pending call. Checks include calls without marks. One check can own several frames.'),'note'));
   for(const arm of ['H','P4']){
     const group=db.report.arms[arm], [axis,value]=key.split(':');
     const data=axis==='all'?group.all:group[axis][value];
@@ -487,6 +557,17 @@ function reports(){
     box.append(node('h3',arm+' · '+data.sessions+' '+L('会话','sessions')),table(
       [L('条件 / 类别','Rule / class'),'n',L('同次拒读','Same reject'),L('异次拒读','Other reject'),L('前向','Real'),L('缓存','Cache'),L('未编码','No encode'),L('有效发布','Live'),L('实读','Used'),L('同次读','Same read'),L('后来读','Later read'),'Δ','Δ ∩ '+L('实读','used')],
       [...db.report.conditions.map(k=>[k,...cells(data.conditions[k])]),...labels.map(k=>[stage+' · '+k,...cells(data.classes[stage][k])])]));
+    const cases=[];
+    for(const kind of ['open','page','save'])for(const pos of ['initial','after_wait']){
+      const d=data.actions[kind][pos],m=d.candidates[rule];
+      cases.push([`${arm} · ${alias(kind)} · ${alias(pos)}`,d.n,m.calls,m.n,m.forward,m.cache,m.no_observation,
+        m.same_rejection,d.rejections,m.same_source,m.later_source,m.changed,m.changed_source]);
+    }
+    owners.append(table([
+      L('动作 · 检查位置','Action · position'),L('检查数','Checks'),L('有标记','With marks'),L('标记数','Marks'),
+      L('真实前向','Real'),L('缓存','Cache'),L('未编码','No encode'),L('同次命中','Hits'),L('总拒读','Rejections'),
+      L('同次读','Same read'),L('后来读','Later read'),'Δ','Δ ∩ '+L('实读','used')
+    ],cases));
   }
   box.append(node('p',L('final 以入口类别统计最终编码帧。首帧无变化基准。表内分组有重叠，不跨行相加。','Final groups actual encoded frames by entry class. Frame 1 has no change baseline. Groups overlap; do not add rows.'),'note'));
 }
@@ -505,7 +586,7 @@ function overview(){
   }
   const tabs=$('rules');tabs.replaceChildren();
   for(const r of db.report.conditions){
-    const b=button(r,()=>{const saved=$('case').value;rule=r;overview();list($('filter').value,saved)});
+    const b=button(r,()=>{const saved=$('case').value;rule=r;overview();reports();list($('filter').value,saved)});
     b.setAttribute('aria-pressed',String(rule===r));tabs.append(b);
   }
 }
@@ -521,7 +602,7 @@ function language(){
   put('lEvents',L('逐事件时间表','Event timestamps'));put('lUse',L('原始使用情况','Recorded use'));
   put('lModel',L('原始模型输出','Recorded model outputs'));put('lData',L('当前记录 · 纳秒','Selected records · ns'));
   put('lTables',L('分层统计','Stratified counts'));put('lGroup',L('分组','Stratum'));put('lSite',L('类别时点','Class stage'));
-  put('note',L('帧号从 1 起，调用、动作、查询和拒读编号从 0 起。E → 为该入口实际编码的帧。sent 是派发返回，末次判定列只给耗时。窄屏表格可横向滚动。','Frames start at 1. Read, action, query and rejection indices start at 0. E → is the actual frame encoded from that entry. Sent means dispatch return. Final verdict shows elapsed time only. Scroll tables horizontally on narrow screens.'));
+  put('note',L('帧号从 1 起，调用、动作、查询和拒读编号从 0 起。E → 为该入口实际编码的帧。核验基准是导航动作前图或保存时的草稿图。sent 是派发返回，末次判定列只给耗时。窄屏表格可横向滚动。','Frames start at 1. Read, action, query and rejection indices start at 0. E → is the frame actually encoded. The baseline is the pre-navigation image or the draft during a save. Sent means dispatch return. Final verdict shows elapsed time only. Scroll tables horizontally on narrow screens.'));
   for(const [name,t] of [['back',L('上一项','Previous item')],['next',L('下一项','Next item')],['prevEvent',L('上一事件','Previous event')],['nextEvent',L('下一事件','Next event')],['scrub',L('逐事件定位','Go to event')]]){
     $(name).title=t;$(name).setAttribute('aria-label',t);
   }

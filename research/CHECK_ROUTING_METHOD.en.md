@@ -40,10 +40,19 @@ Separate `open, page, save`. The first check uses the pre-action frame for `min_
 |`first_live`|First eligible real publication with the same source and frame, current generation and open signal, no later than read completion. It may precede entry.|
 |`source, skipped`|Consumed source and number of eligible frames from `first` up to, but excluding, that source.|
 |`rejections`|Indices in the original rejection array. Keep repeated rejections within a call.|
+|`marked`|Original frame IDs marked for this pending call under each of the four conditions, regardless of later consumption.|
 
 `first_frame`, `first_later_frame`, `skipped_frames` and `read_frame` count occurrences by check. Their `same_source` and `same_rejection` refer to the call observed at `T`. Separately, `first_supplied`, `later_supplied` and `first_live_supplied` compare against the current check's actual source. `changed` compares the full RGB digest with the preceding frame within a session. The first frame lacks a predecessor. Counts can overlap.
 
+For each condition, `candidates` groups the call pending at the probe by action kind and check position. `calls` counts calls with at least one mark; `n` counts marked frames. A check can own several frames. Marks, original forwards, cache uses, consumption, rejections and other columns must each sum to the corresponding condition total. The independent check looks up the read interval directly without using the recorded call ID to assign ownership.
+
 Measure each action from `issue` and `sent` to the first check's `publication`, first `read` and final `verdict`. `sent` is dispatch return. Query `submitted`, `start`, `revision` and `end` are session stamps. `first_issue` and `accept` are durations from the original `start`. Timeliness requires strictly `<30 ms`. Each distribution retains total, measured, timely and P50/P95 over measured values. Do not add intervals or quantiles across rows.
+
+`before` is the pre-navigation image or the draft captured during a save. An interrupted draft never counts as a verification image. Query `source` identifies the input to the first proposal. `first_proposal` and `ready` are the session stamps for proposal completion and dispatch readiness. When a reread occurs, `reread_call` and `reread_source` identify its outer call and actual image. A `revision` replaces both version and proposal. A `displacement` changes only the image. The first action must use the new image after a reread. Each subsequent action must use the preceding action's last check. The original `to_open_issue` and `to_open_return` durations start at the original query. Separately measure replacement dispatch and acceptance from revision submission, using only queries with a navigation revision.
+
+`blocked_at` records when [Actor.eligible](../openskydive/online/actor.py#L289-L311) blocked the original observation as `obsolete` or `changed_view`. It is null without a reread. `ready_checks` records successful eligibility checks in navigation action order. Check versions, observation generations, consumed frames, dispatch goals, applied events and the final window. Use the upstream navigation answer without reconstructing saves or bookmarks. These joins and clock checks follow marking. The marker receives no information on why an observation was invalidated.
+
+Independently check 14 distributions from the [upstream clock table](CAPTURE_DEMAND_TABLES.md). Measure from the original query to capture start, return, prediction, publication and consumption for the first read, then to first proposal, readiness, first dispatch, open dispatch, open return, acceptance and end. Also measure replacement dispatch and acceptance from revision submission. Check coverage, P50, P95 and counts `<30 ms` for each. The first read follows the first proposal's input; a reread never resets the query origin.
 
 ## Synthetic counterexample and independent checks
 

@@ -81,6 +81,9 @@ def test_vector_is_indexed_only_by_the_real_image():
         "position",
         "float_cell",
         "bad_forward",
+        "bool_source",
+        "bool_entry",
+        "unrelated_seq",
     ],
 )
 def test_changed_model_or_clock_blocks_viewer(item):
@@ -108,6 +111,12 @@ def test_changed_model_or_clock_blocks_viewer(item):
         readings[0]["cells"][2] = 2.0
     elif item == "bad_forward":
         s["frames"][0]["flags"] = ["cache"]
+    elif item == "bool_source":
+        readings[1]["source"] = True
+    elif item == "bool_entry":
+        readings[0]["entry_seq"] = True
+    elif item == "unrelated_seq":
+        readings[0]["seq"] = 999
     with pytest.raises(ValueError):
         replay.reader_data(s, raw, old, {})
 
@@ -145,6 +154,7 @@ def actions():
         "actions": [
             {
                 "kind": "save",
+                "draft_seq": 1,
                 "input": "unrelated contents",
                 "issue": 10,
                 "sent": 18,
@@ -152,6 +162,7 @@ def actions():
             },
             {
                 "kind": "open",
+                "seq": 4,
                 "issue": 40,
                 "sent": 50,
                 "checks": [{"seq": 5, "at": 60, "raw": values, "verdict": "accept"}],
@@ -163,6 +174,12 @@ def actions():
         "queries": [
             {
                 "source": 3,
+                "initial_version": 1,
+                "version": 2,
+                "first_proposal": 33 * MS,
+                "reread": "revision",
+                "reread_source": 4,
+                "ready": 36 * MS,
                 "start": 30 * MS,
                 "revision": 33 * MS,
                 "end": 61 * MS,
@@ -174,6 +191,7 @@ def actions():
                 "issue": a["issue"] * MS,
                 "sent": a["sent"] * MS,
                 "kind": a["kind"],
+                "before": a["draft_seq" if a["kind"] == "save" else "seq"],
                 "checks": [
                     {"source": c["seq"], "call": c["seq"] - 1, "at": c["at"] * MS}
                     for c in a["checks"]
@@ -214,6 +232,12 @@ def test_only_navigation_uses_original_effect_output():
         "route",
         "proposal",
         "revision",
+        "version",
+        "frame",
+        "owner",
+        "reordered",
+        "missing",
+        "null",
     ],
 )
 def test_damaged_navigation(damage):
@@ -236,6 +260,18 @@ def test_damaged_navigation(damage):
         raw["commands"][0]["proposal"] = 2
     elif damage == "revision":
         s["queries"][0]["revision"] = None
+    elif damage == "version":
+        raw["commands"][1]["version"] = 1
+    elif damage == "frame":
+        raw["commands"][1]["seq"] = 3
+    elif damage == "owner":
+        raw["actions"][1]["seq"] = 3
+    elif damage == "reordered":
+        raw["commands"][0]["start"] = 34
+    elif damage == "missing":
+        raw["effects"].pop()
+    elif damage == "null":
+        raw["effects"].append(None)
     with pytest.raises(ValueError):
         replay.navigation(s, raw)
 

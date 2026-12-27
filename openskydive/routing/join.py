@@ -159,7 +159,28 @@ def first(call, frames, starts, ends):
     }
 
 
-def actions(row, other, refused):
+def waiting(marks, calls):
+    """Preserve candidate IDs at the probe, including unread and replaced images."""
+    result = [{name: [] for name in CONDITIONS} for _ in calls]
+    for name in CONDITIONS:
+        stage, subset = name.split("/")
+        for seq, mark in marks[stage].items():
+            if not mark.selected(subset):
+                continue
+            require(
+                type(mark.call) is int and 0 <= mark.call < len(calls),
+                "missing candidate owner",
+            )
+            call = calls[mark.call]
+            require(
+                call["start"] < mark.at < call["end"] and seq > call["min_seq"] > 0,
+                "candidate is not owned by a pending check",
+            )
+            result[mark.call][name].append(seq)
+    return result
+
+
+def actions(row, other, refused, candidates):
     calls = other["calls"]
     reads = {rd["seq"]: k for k, rd in enumerate(calls)}
     expected = [k for seq, k in reads.items() if other["sites"][str(seq)] == "check"]
@@ -199,6 +220,7 @@ def actions(row, other, refused):
                     "call": k,
                     "at": at,
                     "source": rd["source"],
+                    "marked": candidates[k],
                     "rejections": [i for i, r in enumerate(refused) if r["call"] == k],
                     "entry_to_read": rd["end"] - rd["start"],
                     **first(rd, captures, starts, ends),
@@ -213,6 +235,7 @@ def actions(row, other, refused):
         yield {
             **brief,
             "action": index,
+            "before": initial,
             "checks": checks,
             "times": {
                 f"{origin}_to_{key}": None if t is None else t - brief[origin]
@@ -226,48 +249,229 @@ def actions(row, other, refused):
     )
 
 
+def attempt(attempts, read, *, owner, current, reason, earliest, latest):
+    """Check a recorded Actor.eligible decision against its actual observation."""
+    item = next(attempts, None)
+    require(item is not None, "missing navigation eligibility check")
+    at = ns(item["at"])
+    require(
+        all(
+            type(item[k]) is int
+            for k in ("owner", "current", "generation", "observation_generation", "seq")
+        )
+        and item["seq"] == read["seq"]
+        and item["observation_generation"] == read["generation"]
+        and item["current"] == current
+        and item["owner"] == owner
+        and item["reason"] == reason
+        and earliest <= at <= latest,
+        "navigation eligibility mismatch",
+    )
+    if reason == "ready":
+        require(item["generation"] == read["generation"], "obsolete ready image")
+    elif reason == "changed_view":
+        require(item["generation"] > read["generation"], "unchanged displacement")
+    return at, item["generation"]
+
+
+def decision(row, other, q, saved, chain, attempts):
+    """Bind the dispatched frame separately from the first proposal's input.
+
+    A displacement gets a new image but keeps the same command. A revision
+    replaces both. These post-mark joins never enter the scanner.
+    """
+    i, first, last = saved["entry_index"], q["first_command"], q["command"]
+    require(
+        type(i) is type(first) is type(last) is int
+        and 0 <= i < len(other["calls"])
+        and 0 <= first <= last < len(row["commands"])
+        and last - first <= 1
+        and type(q["displaced"]) is bool
+        and not (last != first and q["displaced"]),
+        "ambiguous command path",
+    )
+    initial = other["calls"][i]
+    a, b = row["commands"][first], row["commands"][last]
+    original, final = a["version"], q["version"]
+    changed = first != last
+    reason = "revision" if changed else "displacement" if q["displaced"] else "none"
+    require(
+        type(original) is type(final) is type(b["version"]) is int
+        and type(q["proposal"]) is type(b["proposal"]) is int
+        and type(a["seq"]) is type(b["seq"]) is int
+        and 0 <= q["proposal"] < 12
+        and 1 <= original <= final <= len(row["requests"])
+        and original + int(changed) == final == b["version"]
+        and saved["reread"] == reason
+        and initial["seq"] == a["seq"]
+        and initial["end"] <= ns(a["start"]) <= ns(a["end"]),
+        "wrong initial source or owner",
+    )
+    request, current = (row["requests"][k - 1] for k in (original, final))
+    submitted = ns(request["submitted_at"])
+    revision = ns(current["submitted_at"]) if changed else None
+    ready, proposed = ns(q["ready"]), ns(a["end"])
+    require(
+        type(request["version"]) is type(current["version"]) is int
+        and request["version"] == original
+        and current["version"] == final
+        and submitted <= ns(request["registered_at"]) <= ns(q["start"])
+        and proposed <= ns(b["end"]) <= ready
+        and b["proposal"] == q["proposal"]
+        and ns(q["end"]) <= ns(current["end"])
+        and (
+            not changed
+            or ns(request["invalidated_at"]) == revision == ns(request["end"])
+        ),
+        "wrong command version, proposal or submission",
+    )
+    again, link, read_at, blocked = None, None, None, None
+    if reason != "none":
+        link = i + 1
+        require(link < len(other["calls"]), "missing reread")
+        rd = other["calls"][link]
+        again, read_at = rd["source"], rd["end"]
+        require(
+            other["sites"][str(again)] == reason
+            and initial["source"] < again
+            and proposed <= rd["after"] <= rd["start"] <= read_at <= ready,
+            "wrong reread clock or attribution",
+        )
+        blocked, generation = attempt(
+            attempts,
+            row["reads"][i],
+            owner=original,
+            current=final,
+            reason="obsolete" if changed else "changed_view",
+            earliest=max(proposed, ns(current["registered_at"])),
+            latest=rd["after"],
+        )
+        require(row["reads"][link]["generation"] >= generation, "stale reread")
+        if changed:
+            require(
+                proposed <= revision <= ns(current["registered_at"]) <= rd["after"]
+                and again == b["seq"]
+                and read_at <= ns(b["start"]) <= ns(b["end"]),
+                "replacement command used the wrong read",
+            )
+    clk = saved["clock_ns"]
+    require(
+        saved["reread_seq"] == again
+        and clk["proposal"] == proposed
+        and clk["reread"] == read_at
+        and clk["ready"] == ready,
+        "different recorded decision",
+    )
+    before, prior = again or initial["source"], ready
+    reads = {rd["seq"]: rd for rd in row["reads"]}
+    ready_checks = []
+    for index, act in enumerate(chain):
+        require(
+            type(act["seq"]) is type(act["version"]) is int
+            and act["seq"] == before
+            and act["version"] == final
+            and prior <= ns(act["issue"]) < ns(current["end"])
+            and act["checks"],
+            "dispatch not bound to the current decision",
+        )
+        eligible, _ = attempt(
+            attempts,
+            reads[before],
+            owner=final,
+            current=final,
+            reason="ready",
+            earliest=prior if index else max(ns(b["end"]), ns(reads[before]["end"])),
+            latest=ns(act["issue"]) if index else ready,
+        )
+        ready_checks.append(eligible)
+        before, prior = act["checks"][-1]["seq"], ns(act["checks"][-1]["at"])
+    require(prior <= ns(q["end"]), "navigation ended early")
+    return {
+        "initial_version": original,
+        "version": final,
+        "submitted": submitted,
+        "first_proposal": proposed,
+        "revision": revision,
+        "reread": reason,
+        "reread_call": link,
+        "reread_source": again,
+        "blocked_at": blocked,
+        "ready_checks": ready_checks,
+        "ready": ready,
+    }
+
+
 def queries(row, other):
+    attempts = (a for a in row["attempts"] if a["kind"] == "navigate")
     for j, (q, saved) in enumerate(zip(row["queries"], other["queries"], strict=True)):
+        require(
+            type(q["first_action"])
+            is type(q["action_end"])
+            is type(q["initial_seq"])
+            is int
+            and 0 <= q["first_action"] < q["action_end"] <= len(row["actions"]),
+            "invalid navigation interval",
+        )
         chain = row["actions"][q["first_action"] : q["action_end"]]
         start, clk = ns(q["start"]), saved["clock_ns"]
-        command = row["commands"][q["first_command"]]
-        submitted = ns(row["requests"][command["version"] - 1]["submitted_at"])
+        path = decision(row, other, q, saved, chain, attempts)
         initial = other["calls"][saved["entry_index"]]
-        revision = (
-            ns(row["requests"][q["version"] - 1]["submitted_at"])
-            if q["first_command"] != q["command"]
-            else None
-        )
-        issue = ns(chain[0]["issue"]) if chain else None
-        accept = next(
-            (
-                ns(c["at"])
-                for a in chain
-                if a["kind"] == "open"
-                for c in a["checks"]
-                if c["verdict"] == "accept"
-            ),
-            None,
-        )
+        frame = other["frames"][initial["source"] - 1]
+        obs = frame["observation"]
         require(
-            0 <= q["first_action"] <= q["action_end"] <= len(row["actions"])
-            and divmod(j, 2) == (saved["job"], saved["position"])
+            start <= frame["start"] <= frame["end"] <= obs["reader"][0]
+            and clk["capture_start"] == frame["start"]
+            and clk["capture_end"] == frame["end"]
+            and [clk["reader_start"], clk["reader_end"]] == obs["reader"]
+            and clk["prediction"] == obs["end"]
+            and clk["publication"] == obs["published_at"],
+            "different initial observation clock",
+        )
+        issue = ns(chain[0]["issue"])
+        result = row["outcomes"][j // 2]["queries"][j % 2]
+        goal = "ABCDEFGHIJKL"[q["proposal"]]
+        require(
+            result["index"] == j
+            and result["action_end"] == q["action_end"]
+            and result["opens"] == [goal]
+            and result["window"] == saved["target"] == goal
+            and ns(q["end"]) <= ns(result["settled"])
+            and chain[-1]["kind"] == "open"
+            and len(chain) == len(result["events"])
+            and all(
+                a["kind"] in ("page", "open")
+                and a["goal"] == goal
+                and a["checks"][-1]["verdict"] == "accept"
+                and event["event"] == (goal if a["kind"] == "open" else ">")
+                and event["outcome"] == "applied"
+                for a, event in zip(chain, result["events"], strict=True)
+            ),
+            "different applied navigation",
+        )
+        opens = [a for a in chain if a["kind"] == "open"]
+        require(len(opens) == 1, "unexpected additional open")
+        opening = ns(opens[0]["issue"])
+        returned = ns(opens[0]["sent"])
+        accept = ns(opens[0]["checks"][-1]["at"])
+        require(
+            divmod(j, 2) == (saved["job"], saved["position"])
             and saved["delivered"]
             == saved["source"]
             == initial["seq"]
             == q["initial_seq"]
-            == command["seq"]
             and other["sites"][str(initial["seq"])] == "query"
-            and clk["submitted"] == submitted
-            and clk["revision"] == revision
+            and clk["submitted"] == path["submitted"]
+            and clk["revision"] == path["revision"]
             and clk["query"] == start == initial["after"]
             and clk["entry"] == initial["start"]
             and clk["read"] == initial["end"]
             and clk["first_issue"] == issue
+            and clk["open_issue"] == opening
+            and clk["open_return"] == returned
             and clk["accept"] == accept
             and clk["end"] == ns(q["end"])
             and saved["route"] == [a["kind"] for a in chain]
-            and saved["timely"] is (issue is not None and issue - start < 30_000_000)
+            and saved["timely"] is (issue - start < 30_000_000)
             and saved["correct"] is True,
             "different original query",
         )
@@ -275,13 +479,15 @@ def queries(row, other):
             "source": saved["source"],
             "call": saved["entry_index"],
             "start": start,
-            "submitted": submitted,
-            "revision": revision,
+            **path,
             "end": ns(q["end"]),
             "actions": list(range(q["first_action"], q["action_end"])),
-            "first_issue": issue - start if issue is not None else None,
-            "accept": accept - start if accept is not None else None,
+            "first_issue": issue - start,
+            "to_open_issue": opening - start,
+            "to_open_return": returned - start,
+            "accept": accept - start,
         }
+    require(next(attempts, None) is None, "extra navigation attempt")
 
 
 def session(identity, row, other):
@@ -289,8 +495,21 @@ def session(identity, row, other):
     flags, attempts = shared(row, other)
     attached = frames(row, other, marks, flags, attempts)
     refused = list(rejected(row, other, marks, attempts))
-    ordered = list(actions(row, other, refused))
+    ordered = list(actions(row, other, refused, waiting(marks, other["calls"])))
     aligned = list(queries(row, other))
+    for act in ordered:
+        before = attached[act["before"] - 1]
+        k = before["source_call"]
+        require(k is not None and before["seq"] == act["before"], "unread baseline")
+        rd = other["calls"][k]
+        if act["kind"] == "save":
+            require(
+                before["site"] == "draft"
+                and act["issue"] <= rd["start"] <= rd["end"] <= act["sent"],
+                "wrong draft read",
+            )
+        else:
+            require(rd["end"] <= act["issue"], "late pre-action frame")
     require(
         [a for q in aligned for a in q["actions"]]
         == [a["action"] for a in ordered if a["kind"] != "save"],

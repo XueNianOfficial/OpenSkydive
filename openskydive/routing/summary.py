@@ -202,6 +202,34 @@ def checks(pairs):
     # All three frames are defined by this check, even if T observed a different call.
     # Keep actual call-matched use separate from what the marker could identify.
     rejected = [(s, s["rejects"][i]) for s, c in pairs for i in c["rejections"]]
+    candidates = {}
+    for name in CONDITIONS:
+        selected = []
+        for s, c in pairs:
+            ids = c["marked"][name]
+            require(
+                all(type(i) is int and 1 <= i <= len(s["frames"]) for i in ids)
+                and ids == sorted(set(ids)),
+                "invalid or unordered check candidates",
+            )
+            for seq in ids:
+                f = s["frames"][seq - 1]
+                m = f[name[0]]
+                require(
+                    m is not None
+                    and m["call"] == c["call"]
+                    and (
+                        m["category"] == "risk"
+                        or name.endswith("/all")
+                        and m["category"] == "check"
+                    ),
+                    "candidate belongs to another check or condition",
+                )
+                selected.append((m, f))
+        candidates[name] = {
+            **use_counts(selected),
+            "calls": sum(bool(c["marked"][name]) for c in rows),
+        }
     require(
         len(skipped) == sum(c["skipped"] for c in rows)
         and all(
@@ -232,6 +260,7 @@ def checks(pairs):
         ),
         "with_rejection": sum(bool(c["rejections"]) for c in rows),
         "rejections": len(rejected),
+        "candidates": candidates,
         "hits": {
             name: sum(r["outcome"][name] == "hit" for _, r in rejected)
             for name in CONDITIONS
@@ -256,6 +285,54 @@ def actions(pairs):
     }
 
 
+def navigation(pairs):
+    queries = [q for _, q in pairs]
+    stages = {
+        k: []
+        for k in (
+            "to_capture_start",
+            "to_capture_end",
+            "to_prediction",
+            "to_publication",
+            "to_read",
+        )
+    }
+    for s, q in pairs:
+        f = s["frames"][q["source"] - 1]
+        o = f["observation"]
+        for k, stamp in (
+            ("to_capture_start", f["start"]),
+            ("to_capture_end", f["T"]["at"]),
+            ("to_prediction", o["end"]),
+            ("to_publication", o["published_at"]),
+            ("to_read", s["calls"][q["call"]]["end"]),
+        ):
+            stages[k].append(stamp - q["start"])
+    revised = [q for q in queries if q["revision"] is not None]
+    return {
+        **{k: distribution(times) for k, times in stages.items()},
+        **{
+            k: distribution(q[k] for q in queries)
+            for k in ("first_issue", "to_open_issue", "to_open_return", "accept")
+        },
+        **{
+            "to_" + k: distribution(q[k] - q["start"] for q in queries)
+            for k in ("first_proposal", "ready", "end")
+        },
+        **{
+            "revision_to_" + k: distribution(
+                q["start"] + q[k] - q["revision"] if q[k] is not None else None
+                for q in revised
+            )
+            for k in ("first_issue", "accept")
+        },
+        "rereads": {
+            reason: sum(q["reread"] == reason for q in queries)
+            for reason in ("none", "revision", "displacement")
+        },
+    }
+
+
 def group(sessions):
     require(sessions, "empty stratum")
     frames = disposition(sessions)
@@ -271,7 +348,24 @@ def group(sessions):
         a[k]["rejections"] for a in kinds.values() for k in ("initial", "after_wait")
     )
     totals = use_counts((f["T"], f) for s in sessions for f in s["frames"])
-    queries = [q for s in sessions for q in s["queries"]]
+    queries = [(s, q) for s in sessions for q in s["queries"]]
+    for name, counts in frames["conditions"].items():
+        slices = [
+            a[position]
+            for a in kinds.values()
+            for position in ("initial", "after_wait")
+        ]
+        require(
+            all(
+                v["candidates"][name]["same_rejection"] == v["hits"][name]
+                for v in slices
+            )
+            and all(
+                sum(v["candidates"][name][k] for v in slices) == n
+                for k, n in counts.items()
+            ),
+            "unbound candidate or rejection",
+        )
     require(
         nc == totals["check_source"]
         and nr == totals["rejected"] == rejections["n"]
@@ -284,9 +378,7 @@ def group(sessions):
     return {
         "sessions": len(sessions),
         "total": totals,
-        "queries": {
-            k: distribution(q[k] for q in queries) for k in ("first_issue", "accept")
-        },
+        "queries": navigation(queries),
         **frames,
         "rejections": rejections,
         "actions": kinds,
@@ -332,6 +424,13 @@ def report(sessions):
             and total["rejected"] == (354, 365)[i]
             and total["initial_source"] == q["first_issue"]["measured"] == 528
             and q["first_issue"]["under_30_ms"] == (135, 156)[i]
+            and q["to_open_issue"]["under_30_ms"] == (81, 96)[i]
+            and q["to_open_return"]["under_30_ms"] == 0
+            and q["rereads"] == {"none": 480, "revision": 24, "displacement": 24}
+            and q["revision_to_first_issue"]["measured"] == 24
+            and q["revision_to_first_issue"]["under_30_ms"] == 8
+            and q["revision_to_accept"]["measured"] == 24
+            and q["revision_to_accept"]["under_30_ms"] == 0
             and q["accept"]["measured"] == 528
             and q["accept"]["under_30_ms"] == 0
             and q["first_issue"]["p50_ms"] == (31.1472, 30.8957)[i]

@@ -138,6 +138,16 @@ def marks():
     return {"T": {3: Mark(25, "check", 1, 1)}, "E": {3: Mark(26, "risk", 1, 2)}}
 
 
+@pytest.mark.parametrize(
+    "at,call", [(21, 1), (39, 1), (26, 0), (26, 2), (26, None), (26, True), (26, -1)]
+)
+def test_mark_is_bound_to_a_strictly_pending_check(at, call):
+    candidate = marks()
+    candidate["E"][3] = Mark(at, "risk", call, 2)
+    with pytest.raises(ValueError):
+        join.waiting(candidate, example()["calls"])
+
+
 def test_original_rejection_belongs_to_second_read():
     s = example()
     rejected = list(join.rejected(original(), s, marks(), [(32, 1, 3)]))
@@ -156,7 +166,8 @@ def test_original_rejection_belongs_to_second_read():
     }
     assert r["prior_publication"] == 18 and r["to_read"] == 7
     assert r["next_start"] < r["at"] < r["next_end"]
-    (a,) = list(join.actions(original(), s, rejected))
+    pending = join.waiting(marks(), s["calls"])
+    (a,) = list(join.actions(original(), s, rejected, pending))
     assert a["times"] == {
         "issue_to_publication": 12,
         "issue_to_read": 13,
@@ -168,6 +179,12 @@ def test_original_rejection_belongs_to_second_read():
     assert [c["rejections"] for c in a["checks"]] == [[], [0]]
     assert [c["entry_to_read"] for c in a["checks"]] == [10, 18]
     assert [c["skipped"] for c in a["checks"]] == [0, 1]
+    assert a["checks"][1]["marked"] == {
+        "E/risk": [3],
+        "E/all": [3],
+        "T/risk": [],
+        "T/all": [3],
+    }
 
 
 def test_no_mark_for_an_entry_replaced_before_actual_encoding():
@@ -211,7 +228,7 @@ def test_action_check_sequence_must_be_complete(damage):
     else:
         session["sites"]["4"] = "query"
     with pytest.raises(ValueError):
-        list(join.actions(row, session, []))
+        list(join.actions(row, session, [], join.waiting(marks(), session["calls"])))
 
 
 def test_interrupted_save_preserves_missing_observation_and_verdict():
@@ -219,7 +236,7 @@ def test_interrupted_save_preserves_missing_observation_and_verdict():
     other = example()
     other["calls"] = []
     other["actions"][0]["kind"] = "save"
-    (a,) = list(join.actions(row, other, []))
+    (a,) = list(join.actions(row, other, [], []))
     assert not a["checks"]
     assert set(a["times"].values()) == {None}
     assert set(a["times"]) == set(summary.ENDPOINTS)

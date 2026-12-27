@@ -1,0 +1,30 @@
+{
+  "name": "snap02",
+  "revision": "4fbc118e8bb3e8394249a8df418af4605b781794",
+  "scope": "development_headless_relay_no_models_no_inputs",
+  "status": "cold_timeout",
+  "scored": false,
+  "outer_status": 1,
+  "start_utc": "2026-12-26T14:39:21.066132+00:00",
+  "end_utc": "2026-12-26T14:42:24.769343+00:00",
+  "admitted_utc": null,
+  "samples": 886,
+  "telemetry_seconds": 180.02609,
+  "within_limits": 374,
+  "high_load_only": 10,
+  "low_free_only": 187,
+  "high_load_and_low_free": 315,
+  "maximum_gap_seconds": 0.2160887,
+  "longest_eligible_seconds": 17.7097866,
+  "longest_eligible_inclusive_sample_range": [233, 320],
+  "segments": 0,
+  "windows": 0,
+  "captures": 0,
+  "error": "TimeoutError: no cold admission within 180 seconds",
+  "files": {
+    "manifest.json": "688b701059cfaf45bf0a1eaa01f62a33d0c2c12b80aa272930c18560178597cd",
+    "telemetry.json": "eb504f143f52c35c899e36f99ccf64ac7ef3ec3be408fc81459b4808a678f67f"
+  },
+  "outer_sha256": "4f97e6627237cfb7377280175e38e8c0a3bba3abb219f082a8d964e906754e00",
+  "log_sha256": "ddea452ed8da2758290bafdf76e3bc78e5674afce6e2495e9a253b5f655538f0"
+}

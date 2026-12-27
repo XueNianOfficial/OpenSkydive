@@ -2,6 +2,8 @@
 
 [简体中文](./PAIRED.md) | English · [Scheduler review](./DUPLEX.en.md) · [Relay release](./RELAY.en.md) · [Source](../openskydive/paired/) · [CUDA Graph trials](./FASTDECODE.en.md)
 
+Capture and action: [960 change windows](CAPTURE_HISTORY.en.md) · [792 verified opens](CAPTURE_VERIFICATION.en.md) · [No-model admission records](CAPTURE_TIMEOUT.en.md) · [128 windows of measured Edge screenshot stages](CAPTURE_STAGES.en.md) · [Visual checks and event evidence for 1384 actions](EFFECT_BOUNDARY.en.md) · [Visits and acceptances across 192 clicks](VISIT_IDENTITY.en.md)
+
 ## Prefix release, buffering and V3 · 2026-12-26
 
 **Waiting for a complete answer did not eliminate semantic errors.** We held regular pacing, visual weights and the action verifier fixed. The 16 tasks × four arms × four rounds used frozen Qwen3.5-4B and the project's headless Edge page. Only Mail, Calendar and Cloud Drive have shared navigation semantics. Notes were excluded because their execution differs. Both Chinese arms used identical prompts and a 32-token budget. Only the prefix arm could release early. Both V3 arms built a source ledger with a 96-token generation budget. Symbolic waited for a complete symbolic sequence; Complete additionally required a `PLAN` / `END` envelope. Both waited for transport completion before binding and release, with no fallback. Times are P50 / P95 in milliseconds.
@@ -71,6 +73,8 @@ The subsequent [preregistered `pulse03` study](./PULSE_PUBLICATION.en.md) distin
 The [live `pulse05` consumer study](./PULSE_CONSUMPTION.en.md) adds independent observation, retrieval and localization during real decoding. At 40 ms paced/priority reached 23/48 and 41/48 strict localizations, 3/48 and 26/48 under 30 ms. All 41 priority hits followed a wrong proposal in the same window. No actions were dispatched. `pulse04` failed supervision and was excluded from scoring.
 
 [Bounded re-encoding `pulse06`](./PULSE_REENCODE.en.md) compares four arms with real models. At 40/75 ms R improved strict localization from original priority A's 89/96 and 79/96 to 96/96 each at eight additional Reader calls per request. At 40 ms wrong proposals increased from 89 to 112, failing the preregistered criterion. Keep A as the research comparison. Defaults and permissions remain unchanged.
+
+[Capture waits and first proposals](./CAPTURE_HISTORY.en.md) revisits 960 changes. Requiring capture to start after the first proposal left only 10 windows with a matching screenshot under 30 ms from acknowledgment, and zero strict localizations by that deadline. The 264 memory queries in H are reported separately.
 
 Separate passive probe with **no motor dispatch**. After Qwen published Search as the first target, it continued decoding an eight-step plan. The page changed an activity strip and repeatedly swapped 56×56 patches containing Search and Home. Three layouts, two durations, AB and BA per layout and duration, eight changes per trial. Each timer ran independently. Strict detection requires capture starting after `img.decode()` acknowledgement, matching new pixels, a fresh Reader encode, score ≥0.5 and position within 16 pixels on both axes before the next change. “Pixel ready” also allows capture to begin before acknowledgement, provided that both matching pixels and the prediction return inside the window. This diagnostic cannot authorize dispatch. Acknowledgement is a page protocol boundary; physical display latency was not measured.
 

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>OpenSkydive · CPU Reader · rstripe01</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f0f4f7;--ink:#172e42;--muted:#4c6273;--line:#d3dfe6;--ref:#315fbe;--test:#067864;--warn:#ae470f}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1480px;margin:auto;padding:22px clamp(12px,3vw,36px)}
+header,nav,.row,.key,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}header b{letter-spacing:.09em;color:var(--ref);font-size:12px}
+h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:16px}p,.key,small,footer,label{color:var(--muted)}
+nav,article,details{background:white;border:1px solid var(--line);border-radius:12px}
+nav{padding:12px;margin:18px 0 12px;gap:8px}
+button,select{padding:7px 10px;background:white;border:1px solid #a6bbc9;border-radius:7px;color:inherit;font:inherit;cursor:pointer;max-width:100%;min-height:38px}
+button:hover,select:hover{background:#eef5fb}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #be6b15;outline-offset:2px}
+#rounds button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#image{min-width:0;flex:1}#rounds{display:flex;gap:4px}
+#rounds button{min-width:34px;padding:4px 8px}
+section{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(405px,1fr);gap:12px;align-items:start}
+article,details{min-width:0;padding:16px}figure{margin:13px 0;position:relative;isolation:isolate}
+figure img{display:block;width:100%;height:auto;border-radius:5px}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.key{font-size:13px;gap:8px 18px}.key span:before{display:inline-block;content:"";width:11px;height:11px;background:var(--color);border-radius:2px;margin-right:6px}
+.key span:first-child:before{height:2px;vertical-align:middle}
+input{accent-color:var(--test)}.tools{gap:14px;margin:12px 0 5px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--muted)}thead th{font-size:12px}
+tr:last-child>td{border:0}tr.diff{background:#fff3e6;color:#803609}
+tr.chosen{background:#e5f3ef;box-shadow:inset 3px 0 var(--test)}
+.table{overflow-x:auto;margin-top:9px}
+@media(min-width:931px){.outputs{max-height:710px;scrollbar-gutter:stable}.outputs thead{position:sticky;top:0;background:white;z-index:1}}
+.bar{position:relative;margin:6px 0;background:#edf2f6;height:17px;border-radius:3px}
+.bar span,.bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.bar span{background:#b5c9d5}.bar i{background:var(--tone)}
+.bar:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.block{margin-top:13px;--tone:var(--test)}.block strong{color:var(--tone);font-size:18px}
+.block:first-child{--tone:var(--ref)}
+.line{border-top:1px solid var(--line);margin:16px 0 12px}
+#error{font-size:12px;overflow-wrap:anywhere;margin-top:10px}#error.changed,#location.changed{color:var(--warn)}
+#location{font-size:13px;color:var(--ink);margin-top:8px}
+#comparison{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));background:#e3edf4;border-radius:10px;gap:8px;padding:12px 16px;margin-bottom:12px}
+#comparison strong{display:block;font-size:19px}#comparison .warn{color:var(--warn)}
+#comparison .pass{color:var(--test)}#paired{margin:10px 5px 0;font-size:13px}
+#scores button{border:0;min-height:26px;padding:0 3px;background:transparent}#scores button:hover{text-decoration:underline}#scores button[aria-pressed=true]{font-weight:700}
+tr.chosen.diff{color:#803609;box-shadow:inset 3px 0 var(--warn)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:380px;overflow:auto;font-size:12px}
+#events{margin-top:12px}#episode{min-width:0;flex:1 1 215px}#eventData{margin:8px 0 0;color:var(--ink);line-height:1.65}
+#recordStatus{color:var(--test)}#recordStatus.changed{color:var(--warn)}
+button:disabled{opacity:.55;cursor:default}
+details{margin:12px 0}summary{font-weight:600;cursor:pointer}footer{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:930px){section{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){h1{font-size:21px}header{align-items:flex-start}nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px}nav #arm,nav #rounds,nav #filter{grid-column:1/-1}
+#rounds button{flex:1}article,details{padding:12px}.key{gap:6px 10px}th,td{padding:6px 3px}#image{width:100%}#title{display:block}#comparison{grid-template-columns:1fr 1fr;padding:10px}#comparison strong{font-size:16px}
+header div{flex:1}main{padding-top:14px}#view{margin-bottom:2px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><b>OPENSKYDIVE &nbsp; / &nbsp; RSTRIPE01</b><h1 id="title"></h1></div><button id="language" lang="en">English</button></header>
+<p id="description"></p>
+<nav>
+<select id="arm"></select><select id="filter"></select>
+<button id="prev">←</button><select id="image"></select><button id="next">→</button>
+<div id="rounds"></div>
+</nav>
+<div id="comparison"></div>
+<section>
+<article id="view">
+<div class="row"><h2 id="source"></h2><small id="sourceHash"></small></div>
+<figure>
+<img id="rgb" alt="" width="960" height="576"><canvas id="map" width="960" height="576"></canvas>
+</figure>
+<div class="key">
+<span id="cutLabel" style="--color:#273d53"></span><span id="hotLabel" style="--color:#d45d1c"></span>
+<span style="--color:var(--ref)">H</span><span id="compareLabel" style="--color:var(--test)"></span>
+</div>
+<div class="tools"><label><input type="checkbox" checked id="showHeat"><span id="heatLabel"></span></label>
+<label><input type="checkbox" checked id="showCuts"><span id="cutsLabel"></span></label>
+<select id="target"></select></div>
+<p id="location"></p>
+<p id="error"></p>
+<div class="line"></div>
+<div class="row"><h2 id="timing"></h2><small id="axes"></small></div>
+<div id="lanes"></div>
+<p id="laneHelp"></p>
+</article>
+<article>
+<div class="row"><h2 id="durations"></h2><small id="round"></small></div>
+<div class="table"><table id="parts"></table></div>
+<p id="paired"></p>
+<div class="line"></div>
+<div class="row"><h2 id="output"></h2><small id="changeCount"></small></div>
+<p id="explain"></p>
+<div class="table outputs"><table id="scores"></table></div>
+</article>
+</section>
+<article id="events">
+<div class="row"><h2 id="eventHeading"></h2><small id="recordStatus"></small></div>
+<p id="eventHelp"></p>
+<div class="tools">
+<select id="episode"></select><button id="jump"></button><button id="firstMismatch"></button>
+</div>
+<p id="eventLabel"></p>
+<pre id="eventData"></pre>
+</article>
+<details><summary id="expand"></summary><pre id="raw"></pre></details>
+<footer id="status"></footer>
+</main>
+<script>
+"use strict";
+const D=/*EVIDENCE*/;
+const keys=Object.keys(D.layouts),$=id=>document.getElementById(id);
+let en=false, arm=Math.max(2,D.arms.indexOf(D.selection.next_trial)), round=0, key=keys[0], mode="all", selected=0;
+let episode=-1;
+const bySource=new Map(keys.map(k=>[k,[]]));
+D.history.forEach(([k,previous],i)=>{bySource.get(k).push(i);if(previous&&previous!==k)bySource.get(previous).push(i)});
+const l=(zh,eng)=>en?eng:zh, ms=n=>(n/1e6).toFixed(3), text=(id,zh,eng)=>$(id).textContent=l(zh,eng);
+const el=(tag,parent,value)=>{const x=document.createElement(tag);if(value!==undefined)x.textContent=value;parent.append(x);return x};
+const item=(k,i,r=round)=>D.layouts[k].calls[r][i], pred=(i,k=key)=>D.outputs[item(k,i)[0]];
+const duration=v=>v[1][5];
+function options(id,rows,current,caption){
+  const s=$(id);s.replaceChildren(...rows.map(([id,v])=>new Option(v,id)));s.value=String(current);s.setAttribute("aria-label",caption)
+}
+function arms(){
+  const names=[l("原整图","Full frame"),l("四块串行","Serial"),l("两块并行","2 workers"),l("三块并行","3 workers"),l("四块并行","4 workers"),l("去掉重叠 · 负对照","No overlap · negative control")];
+  options("arm",D.arms.map((a,i)=>[i,a+" · "+names[i]]).slice(1),arm,l("比较臂","Compare arm"))
+}
+function changed(k){
+  const [hs,hc]=pred(0,k),[s,c]=pred(arm,k);
+  return c.some((x,i)=>x!==hc[i]||(s[i]>=.5)!==(hs[i]>=.5))
+}
+function locate(i,j,k){
+  const [scores,cells]=pred(i,k),idx=scores[j]>=.5?j:12;
+  return scores[idx]<.5?null:[idx===12?"page":"open",cells[idx]]
+}
+function differingTarget(k){
+  for(let j=0;j<12;j++){
+    const x=locate(0,j,k),y=locate(arm,j,k);
+    if(x?.[0]!==y?.[0]||x?.[1]!==y?.[1])return j
+  }
+  return -1
+}
+function available(){
+  switch(mode){
+    case "all":return keys;
+    case "route":return keys.filter(k=>differingTarget(k)>=0);
+    case "changed":return keys.filter(changed);
+    case "slow":return keys.filter(k=>duration(item(k,arm))>=duration(item(k,0)));
+    default:return keys.filter(k=>D.layouts[k].layout===Number(mode))
+  }
+}
+function filters(){
+  const rows=[["all",l("全部图像","All images")],["route",l("目标定位改变","Target decision changed")],["changed",l("位置或阈值改变","Cell or flag changed")],["slow",l("未快于 H","No faster than H")],
+      ...Array.from(new Set(keys.map(k=>D.layouts[k].layout))).sort().map(i=>[String(i),l("布局 ","Layout ")+i])];
+  const previous=mode;
+  for(const row of rows){mode=row[0];const n=available().length;row.push(n);row[1]+=" · "+n}
+  mode=rows.find(x=>x[0]===previous && x[2])?previous:"all";
+  options("filter",rows,mode,l("筛选","Filter"));
+  Array.from($("filter").options).forEach((o,i)=>o.disabled=!rows[i][2]);
+  const list=available();if(!list.includes(key))key=list[0];
+  options("image",list.map(k=>[k,`#${String(keys.indexOf(k)+1).padStart(3,"0")} · ${D.layouts[k].layout} · ${k.slice(0,8)}`]),key,l("原图","Source RGB"));
+}
+function overlay(){
+  const canvas=$("map"),c=canvas.getContext("2d"),a=D.arms[arm],hs=item(key,0)[0],cs=item(key,arm)[0],heat=D.heat[hs+cs];
+  c.clearRect(0,0,960,576);
+  const max=heat.reduce((m,x)=>Math.max(m,x[1]),0),above=heat.filter(([,v])=>v>1e-4);
+  if($("showHeat").checked)for(const [index,v] of above){
+    c.fillStyle=`rgba(226,75,11,${.1+.7*Math.sqrt(v/max)})`;c.fillRect(index%30*32,Math.floor(index/30)*32,32,32)
+  }
+  if($("showCuts").checked)for(const cut of D.cuts[a].slice(1,-1)){
+    c.setLineDash([7,6]);c.strokeStyle="#273d53";c.lineWidth=2;c.beginPath();c.moveTo(cut*32,0);c.lineTo(cut*32,576);c.stroke()
+  }
+  for(const [i,color,pad] of [[0,"#315fbe",2],[arm,"#00816c",7]]){
+    const index=pred(i)[1][selected];c.setLineDash([]);c.lineWidth=4;c.strokeStyle=color;
+    c.strokeRect(index%30*32+pad,Math.floor(index/30)*32+pad,32-2*pad,32-2*pad)
+  }
+  const route=$("location");route.textContent="";route.className="";
+  if(selected<12){
+    const describe=(i,color)=>{
+      const v=locate(i,selected,key);
+      if(!v)return l("拒绝","Abstain");
+      const [kind,cell]=v,x=cell%30*32+16,y=Math.floor(cell/30)*32+16;
+      if(kind==="page"&&cell!==pred(i)[1][selected]){
+        c.strokeStyle=color;c.lineWidth=4;c.beginPath();c.arc(x,y,i===0?14:9,0,2*Math.PI);c.stroke()
+      }
+      return (kind==="open"?l("打开","Open"):l("翻页","Page"))+` (${x}, ${y})`
+    };
+    const h=describe(0,"#315fbe"),v=describe(arm,"#00816c");
+    route.className=h===v?"":"changed";
+    route.textContent=l("目标 ","Target ")+String.fromCharCode(65+selected)+` · H: ${h} · ${a}: ${v}`+l("（仅定位）"," (location only)")
+  }
+  $("error").className=above.length?"changed":"";
+  $("error").textContent=heat.length?l(`${heat.length}/540 个位置的 logits 有差异，${above.length} 个超过 0.0001。只标超限位置，色深按本图最大绝对差 ${max.toPrecision(5)} 缩放。`,`${heat.length}/540 locations differ. Only the ${above.length} above 0.0001 are shaded, relative to this image's peak absolute change of ${max.toPrecision(5)}.`):l("原始 30 × 18 × 30 网格逐字节一致。","Raw 30 × 18 × 30 grids match byte for byte.")
+}
+function table(id,headers,rows){
+  const t=$(id);t.replaceChildren();const h=el("tr",el("thead",t));headers.forEach(n=>el("th",h,n));
+  const body=el("tbody",t);
+  rows.forEach(([cells,cls])=>{const tr=el("tr",body);tr.className=cls||"";cells.forEach(v=>el("td",tr,v))})
+}
+function summary(){
+  const a=D.arms[arm],agg=D.aggregate[a],root=$("comparison");
+  root.replaceChildren();
+  const pair=(label,v,cls="")=>{const cell=el("div",root);el("small",cell,label);el("strong",cell,v).className=cls};
+  pair(`${a} · `+l("全部等价检查","All equivalence checks"),agg.equivalent?l("通过","Passed"):l("未通过","Failed"),agg.equivalent?"pass":"warn");
+  pair(l("328 图配对差中位数","Paired median · 328 images"),agg.median.toFixed(3)+" ms");
+  pair(l("全组 P95 差","P95 difference"),agg.p95.toFixed(3)+" ms");
+  pair(l("线程周期 / H","Thread cycles / H"),agg.cycles.toFixed(3)+"×")
+}
+function value(event,a){return Object.hasOwn(event[7],a)?event[7][a]:event[6]}
+function outcome(i){
+  const event=D.history[i], x=value(event,D.arms[arm]), y=event[6];
+  if(event[3]==="locate")return JSON.stringify(x)!==JSON.stringify(y)?2:0;
+  if(x.indexOf(Math.max(...x))!==y.indexOf(Math.max(...y)))return 2;
+  return x.some((v,j)=>Math.abs(v-y[j])>1e-5*(1+Math.abs(y[j])))?1:0
+}
+function context(){
+  const ids=bySource.get(key);
+  const label=i=>{
+    const [,,session,kind,n]=D.history[i];
+    return (outcome(i)===2?"! ":outcome(i)===1?"Δ ":"")+`${session} · ${kind} #${n+1}`
+  };
+  if(!ids.includes(episode))episode=ids.find(i=>outcome(i)===2)??ids.find(i=>outcome(i))??ids[0]??-1;
+  options("episode",ids.length?ids.map(i=>[i,label(i)]):[[-1,l("本图未用于这些事件","No linked events")]],episode,l("查看事件","Inspect event"));
+  $("episode").disabled=episode<0;
+  const count=ids.filter(i=>outcome(i)===2).length,bad=ids.filter(i=>outcome(i)===1).length;
+  text("recordStatus",`本图关联 ${ids.length} 项 · ${count} 项决策改变 · ${bad} 项仅数值超限`,`${ids.length} linked · ${count} decision changes · ${bad} numeric-only failures`);
+  $("recordStatus").className=count+bad?"changed":"";
+  text("eventHeading","首个正式轮次 · 下游重放","First measured round · downstream replay");
+  text("eventHelp","固定 36 个原会话的事件、来源和提交结果。! 表示决策或位置变化，Δ 表示仅数值超限。切换轮次只更新上方实测。","Fixed events, sources and commits in 36 historical sessions. ! means a decision or location changed; Δ means only numeric limits failed. The round selector applies to the measurements above.");
+  text("firstMismatch","查找差异（决策优先）","Find failure · decisions first");
+  $("firstMismatch").disabled=!D.history.some((e,i)=>outcome(i));
+  $("eventData").textContent="";$("eventLabel").textContent="";
+  text("jump","查看配对帧","Paired frame");$("jump").disabled=true;
+  if(episode<0)return;
+  const row=D.history[episode],[k,prior,,,,purpose,orig]=row;
+  $("jump").disabled=!prior||prior===k;
+  $("eventLabel").textContent=purpose+" · "+(prior?`${prior.slice(0,10)} → `:"")+k.slice(0,10);
+  const format=(label,v)=>`${label}: ${JSON.stringify(v)}`;
+  $("eventData").textContent=[format(l("历史","Historical"),orig),format("H",value(row,"H")),format(D.arms[arm],value(row,D.arms[arm]))].join("\n");
+}
+function details(){
+  const a=D.arms[arm],ref=item(key,0),test=item(key,arm),max=Math.max(duration(ref),duration(test));
+  const names=l(D.names,["Search","Home","Favorites","Mail","Calendar","Camera","Play","Downloads","Drive","Lock","Like","Trash"]);
+  const h=pred(0),p=pred(arm),labels=names.map((v,i)=>String.fromCharCode(65+i)+" "+v);
+  labels.push(l("翻页","Page"),...labels.slice(0,12).map(x=>l("前台 ","Active ")+x[0]),...l(["就绪","忙碌","拒绝","保存"],["Ready","Busy","Refused","Saved"]));
+  options("target",labels.map((v,i)=>[i,v]),selected,l("显示位置","Show cell"));
+  let count=0;
+  const rows=labels.map((v,i)=>{
+    const diff=h[1][i]!==p[1][i]||(h[0][i]>=.5)!==(p[0][i]>=.5);if(diff)count++;
+    return [[v,h[0][i].toFixed(5),h[1][i],p[0][i].toFixed(5),p[1][i]],(i===selected?"chosen ":"")+(diff?"diff":"")]
+  });
+  const score=l("分数","score"),cell=l("位置","cell");
+  table("scores",[l("类别","Class"),"H · "+score,"H · "+cell,a+" · "+score,a+" · "+cell],rows);
+  [...$("scores").tBodies[0].rows].forEach((tr,i)=>{
+    const label=tr.cells[0];label.replaceChildren();const b=el("button",label,labels[i]);
+    b.setAttribute("aria-pressed",String(i===selected));
+    b.onclick=()=>{selected=i;details();$("scores").tBodies[0].rows[i].querySelector("button").focus({preventScroll:true})}
+  });
+  const scroller=$("scores").parentElement;
+  if(scroller.scrollHeight>scroller.clientHeight){
+    const chosen=$("scores").tBodies[0].rows[selected].getBoundingClientRect();
+    const box=scroller.getBoundingClientRect();
+    if(chosen.top<box.top+$("scores").tHead.offsetHeight||chosen.bottom>box.bottom)
+      scroller.scrollTop+=chosen.top-box.top-box.height/2
+  }
+  $("changeCount").textContent=l(`位置或阈值改变 ${count}/29`,`${count}/29 cells or flags changed`);
+  const labels2=l(["提交至进入","缩放","前向与调度","池化","返回调用方","合计"],["Handoff","Resize","Forward + scheduling","Pooling","Return","Total"]);
+  const cost=(v,i)=>i===5?duration(v):v[1][i+1]-v[1][i];
+  table("parts",[l("阶段 · ms","Stage · ms"),"H",a,"Δ"],labels2.map((v,i)=>{
+    const b=cost(ref,i),d=cost(test,i);return [[v,ms(b),ms(d),ms(d-b)],i===5?"chosen":""]
+  }));
+  const [delta,wins]=D.layouts[key].paired[arm];
+  text("paired",`本图 6 轮：${a} 在 ${wins} 轮较快，配对差中位数 ${ms(delta)} ms。`,`This image: ${a} faster in ${wins}/6 rounds; median paired difference ${ms(delta)} ms.`);
+  $("axes").textContent="0 — "+ms(max)+" ms";const lanes=$("lanes");lanes.replaceChildren();
+  const raw={rgb:key,layout:D.layouts[key].layout,round:round+1,clock:"ns since submission",workers:"start, bound, model start, model end, returned, restored, cycles, same processor"};
+  for(const [name,record]of [["H",ref],[a,test]]){
+    const [grid,t,scopes]=record, panel=el("div",lanes);panel.className="block";
+    const label=el("div",panel);label.className="row";el("b",label,name);el("strong",label,ms(duration(record))+" ms");
+    for(const [i,w] of scopes.entries()){
+      const lane=el("div",panel);lane.className="bar";
+      lane.tabIndex=0;lane.setAttribute("role","img");
+      lane.title=`${name} · ${i+1}: ${ms(w[2])} – ${ms(w[3])} ms · ${w[6]} `+l("周期","cycles");
+      lane.setAttribute("aria-label",lane.title);
+      for(const [tag,start,end]of [["span",w[0],w[5]],["i",w[2],w[3]]]){
+        const q=el(tag,lane);q.style.left=100*start/max+"%";q.style.width=100*(end-start)/max+"%"
+      }
+    }
+    el("small",panel,l("线程周期合计 ","Thread cycles ")+scopes.reduce((sum,w)=>sum+w[6],0).toLocaleString());
+    raw[name]={grid,times:t,scopes,scores:D.outputs[grid][0],cells:D.outputs[grid][1]}
+  }
+  $("raw").textContent=JSON.stringify(raw,null,2);
+  $("rgb").src="images/"+key+".png";$("rgb").alt=l("原始无头 Relay 画面","Original headless Relay frame");
+  $("sourceHash").textContent=key.slice(0,16)+"…";overlay();context()
+}
+function render(){
+  document.documentElement.lang=en?"en":"zh-CN";
+  $("language").lang=en?"zh-CN":"en";text("language","English","简体中文");
+  text("title","CPU Reader 分块对照","CPU Reader partitions");
+  text("description","离线真实推理 · 328 张已用图像 · 从内存 RGB 提交计时，不含截图、指令或实际动作。","Offline inference on 328 previously used images. Starts with RGB in memory. Excludes capture, commands and live actions.");
+  arms();filters();summary();
+  const rs=$("rounds");rs.replaceChildren();
+  for(let i=0;i<6;i++){
+    const b=el("button",rs,i+1);b.setAttribute("aria-pressed",String(round===i));b.setAttribute("aria-label",l("轮次 ","Round ")+(i+1));
+    b.onclick=()=>{round=i;render();rs.children[i].focus()}
+  }
+  $("prev").setAttribute("aria-label",l("上一张","Previous"));$("next").setAttribute("aria-label",l("下一张","Next"));
+  text("source","同一张原图","Same source RGB");text("cutsLabel","切口","Boundaries");text("cutLabel","保留列分界","Retained columns");
+  text("heatLabel","差值图","Differences");text("hotLabel","网格误差","Grid error");$("compareLabel").textContent=D.arms[arm];
+  text("timing","每个分块的实际时间","Measured stripe intervals");text("laneHelp","每行一个分块，实色为模型前向，浅色包含线程限制与恢复。左右端点按同一时钟对齐。","One stripe per row. Solid bars show model calls; pale spans include thread binding and restoration. Both arms share a scale.");
+  text("durations","已有图像至输出","RGB to output");text("round",`第 ${round+1} / 6 轮`,`Round ${round+1} / 6`);text("output","全图池化输出","Pooled outputs");
+  text("explain","方框标出所选类别的最高分位置，即使分数低于 0.5。触发翻页时另用圆圈标出翻页位置。","Boxes mark each class maximum, even below 0.5. Circles indicate the page button when selected as a fallback.");
+  text("expand","原始分数、位置与纳秒记录","Raw scores, cells and nanosecond traces");
+  const decision=D.selection.next_trial==="H"?l("没有并行臂入选。保留 H。","No parallel arm qualified. Retain H."):l(`后续页面对照候选：${D.selection.next_trial}。`,`Candidate for the next page trial: ${D.selection.next_trial}.`);
+  $("status").textContent=decision+l(" 默认调度不变。"," Default scheduling unchanged.")+" · SHA-256 "+D.archive;
+  details()
+}
+$("arm").onchange=e=>{arm=Number(e.target.value);render()};
+$("filter").onchange=e=>{mode=e.target.value;if(mode==="route")selected=differingTarget(available()[0]);render()};
+$("image").onchange=e=>{key=e.target.value;details()};
+$("target").onchange=e=>{selected=Number(e.target.value);details()};
+$("episode").onchange=e=>{episode=Number(e.target.value);context()};
+$("jump").onclick=()=>{const [k,prior]=D.history[episode];key=k===key?prior:k;mode="all";round=0;render();$("view").scrollIntoView()};
+$("firstMismatch").onclick=()=>{
+  episode=D.history.findIndex((e,i)=>outcome(i)===2);
+  if(episode<0)episode=D.history.findIndex((e,i)=>outcome(i));
+  if(episode<0)return;
+  key=D.history[episode][0];mode="all";round=0;render();$("episode").focus()
+};
+for(const id of ["showHeat","showCuts"])$(id).onchange=overlay;
+function step(n){const all=available();key=all[(all.indexOf(key)+n+all.length)%all.length];$("image").value=key;details()}
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+$("language").onclick=()=>{en=!en;render()};render();
+</script>
+</body>
+</html>

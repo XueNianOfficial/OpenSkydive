@@ -1,6 +1,6 @@
 # Relay · A read is waiting for the last frame. Can the next capture wait?
 
-[简体中文](CAPTURE_DEMAND.md) · English · [Analysis plan](CAPTURE_DEMAND_PROTOCOL.en.md) · [Original page results](READER_PAGE.en.md) · [All tables](CAPTURE_DEMAND_TABLES.md) · [Session records](online/capture-demand.jsonl.gz) · [Checks and replay](CAPTURE_DEMAND_EVIDENCE.en.md)
+[简体中文](CAPTURE_DEMAND.md) · English · [Analysis plan](CAPTURE_DEMAND_PROTOCOL.en.md) · [Original page results](READER_PAGE.en.md) · [All tables](CAPTURE_DEMAND_TABLES.md) · [Session records](online/capture-demand.jsonl.gz) · [Checks and replay](CAPTURE_DEMAND_EVIDENCE.en.md) · [Follow-up: action checks at encoder entry](CHECK_ROUTING.en.md)
 
 **Keep continuous capture.** When an action check is still waiting as a frame returns, the very next frame may supply that same check. Under the prespecified 12 ms condition H had 329 such immediate successors and P4 had 365. A further 68 and 37 supplied the following check. Pausing solely because a read is pending risks delaying verification already in progress.
 

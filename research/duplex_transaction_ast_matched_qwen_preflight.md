@@ -1,4 +1,4 @@
-# Proposed real Qwen resource preflight — NOT EXECUTED
+# Real Qwen resource preflight plan and bounded outcome
 
 This is an approval-ready resource-only design, separate from the CPU
 matched runner and all language evaluation. No new independent natural
@@ -29,10 +29,13 @@ the existing model directory setting, with a process-only path override
 if needed. Do not share the local path. Before any model load hash both
 index-listed shards and verify exact expected hashes/total_size; no extra
 weight shard or remote/download fallback. Fingerprint model index,
-config.json, generation_config.json, tokenizer_config.json and every
-actual tokenizer/processor auxiliary configuration (and any vocabulary
-file consumed by the local processor); report basenames, sizes and exact
-SHA-256, not private paths. If expected checkpoint/required artifact
+config.json, tokenizer_config.json, every actual tokenizer/processor
+auxiliary configuration and any vocabulary consumed by the local processor;
+report basenames, sizes and exact SHA-256, not private paths. This exact
+official revision does not publish an independent generation_config.json;
+any local such entry is an unapproved override and fails closed. Verify
+the model-config EOS, actual derived generation EOS, tokenizer EOS and
+union separately. If expected checkpoint/required artifact
 missing or mismatched, stop before inference. The known four hashes are
 not a substitute for verifying the local model. Recheck fingerprint
 after the run.
@@ -391,3 +394,71 @@ and transient research paths did not overlap the frozen matched
 runner/Qwen/native semantic dependencies. This is a new CPU-only
 preparation lock before an independently approved exclusive slot;
 nothing here authorizes actual GPU, language evaluation or action.
+
+
+## Observed pre-GPU stop and official-generation-config correction
+
+The only executed resource reservation for 44ed63f started at
+2026-12-26 16:45:02.683 UTC and the direct owned worker/supervisor exited
+at 16:45:03.203 (status 1). The worker terminal recorded `PreflightError:
+required local model artifacts missing`. The parent recorded one board
+sample, no GPU admission and no resource pass. No CPU-ready/go,
+model-ready, workload phases/calls, model load, natural 48, desktop action
+or semantic evaluation occurred. The recorded own process handles/PIDs
+were confirmed exited; the reservation was released, not retried.
+The private terminal receipt SHA-256 is
+`ead9e1db031d22b92ed6ae351bb8be315e604c0f6a7b5046da7c81164db3a67b`.
+No raw receipt, physical identifier or absolute source path is published.
+
+On 2026-12-27 a name/attribute/size-only inspection of the existing
+checkpoint found all 14 published filenames but no `generation_config.json`.
+The [official Hub pinned-revision inventory](https://huggingface.co/api/models/Qwen/Qwen3.5-4B/revision/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a)
+returned the exact SHA and the following entries:
+
+- `.gitattributes`, `LICENSE`, `README.md`, `chat_template.jinja`,
+  `config.json`, `merges.txt`, the two previously pinned safetensor
+  shard names, `model.safetensors.index.json`, `preprocessor_config.json`,
+  `tokenizer.json`, `tokenizer_config.json`,
+  `video_preprocessor_config.json`, `vocab.json`.
+
+Thus the initial missing-artifact guard required an unpublished file, not
+an established incomplete checkpoint. This observed inventory does **not**
+verify any local bytes, SHA-256, index, configuration or actual model load.
+The [official pinned config](https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json)
+sets text EOS to 248044 and has no independent top-level EOS; the
+[official pinned tokenizer metadata](https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/tokenizer_config.json)
+identifies 248044 as `<|endoftext|>` and 248046 as `<|im_end|>` (tokenizer EOS).
+These public metadata fields were inspected without loading the local tokenizer.
+
+For this fixed revision only the local standalone generation configuration
+must be absent; even a differently-cased name or non-file entry is rejected
+before JSON/hash reads. The native Qwen path derives its generation defaults
+from model configuration and its manual greedy decoder consumes the EOS
+union. The worker additionally verifies actual generation EOS is the
+singleton 248044 and actual tokenizer EOS is the integer 248046, with
+exact union {248044,248046}, rather than trusting the union alone. A
+one-element runtime list/tuple is normalized without altering Qwen.
+Static config must have the official text EOS and no contradictory root
+EOS. The clean fingerprint binds this static EOS and absence/default policy;
+parent independently excludes the extra file from even a rehashed manifest
+and rejects inconsistent static or runtime receipts. Other path admission,
+full pinned weight/tokenizer hashing, source hashes, post-fingerprint, actual
+model identity/resource deadlines/physical binding and no-action gates are
+unchanged. The absence check is pre/post observation, not an atomic
+filesystem lock or proof that any future checkpoint will pass.
+
+Six synthetic controls on unchanged 44ed63 were red: official absence,
+local override accepted, incorrect text default accepted, missing-name
+diagnostic, parent rehashed override accepted, runtime EOS source mismatch
+masked by union. After the bounded correction these pass, together with
+case/directory override pre-read refusal, missing/conflicting/default type
+negatives, actual fake scalar/list singleton positives and independent
+parent receipt negatives. **41 preflight CPU controls +270 unchanged pure/fake
+regressions =311/311 passed** (2.57 s pytest, not inference latency). Imports
+remain no torch/transformers/atlas.semantic. The old failed run is immutable;
+there is no second execution, no model or weight content read, no install,
+no local checkpoint change, no new SMI or GPU query, no natural48 data.
+Actual main checked 970cb2646b5db50689b1e883fd9a8be01f08d599, and related
+frozen sources remain unchanged from tested base 2d5ffe5. This correction
+requires independent review and a new explicit reservation before any next
+actual resource attempt. No language accuracy or performance is claimed.

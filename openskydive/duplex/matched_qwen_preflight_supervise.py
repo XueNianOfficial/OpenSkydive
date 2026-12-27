@@ -381,6 +381,9 @@ def cpu_ready_ok(cpu):
                 or cpu["fingerprint"]["manifest_sha256"] != p._json_digest(files)):
             return False
         return (cpu["static_only"] is True and cpu["fingerprint"]["revision"] == p.EXPECTED_REVISION
+                and cpu["fingerprint"]["generation_config_source"] == p.GENERATION_CONFIG_SOURCE
+                and type(cpu["fingerprint"]["model_config_eos"]) is int
+                and cpu["fingerprint"]["model_config_eos"] == p.EXPECTED_MODEL_EOS
                 and all(files[name]["sha256"] == sha for name, sha in {**p.EXPECTED_SHARDS, **p.EXPECTED_TOKENIZER}.items())
                 and cpu["fingerprint"]["weight_bytes"] == p.EXPECTED_WEIGHT_BYTES
                 and type(cpu["cpu_threads"]) is int and 1 <= cpu["cpu_threads"] <= 4
@@ -431,7 +434,8 @@ def validate_terminal_evidence(launch, started, ready, cpu, model, phases, calls
         actual = model["actual"]
         expected_actual = {"context_limit": cpu["context_limit"], "dtype": "bfloat16", "attention": "sdpa",
                            "training": False, "greedy": True, "single_cuda_device": True,
-                           "eos": [248044,248046], "local_only": True, "use_kernels": False,
+                           "eos": sorted(p.EXPECTED_EOS), "generation_eos": p.EXPECTED_MODEL_EOS,
+                           "tokenizer_eos": p.EXPECTED_TOKENIZER_EOS, "local_only": True, "use_kernels": False,
                            "physical_uuid": device}
         if (type(actual) is not dict or set(actual) != set(expected_actual)
                 or not ident.matches_identity(actual, expected_actual)

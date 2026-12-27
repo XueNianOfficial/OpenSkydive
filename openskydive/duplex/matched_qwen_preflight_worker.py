@@ -105,17 +105,26 @@ def _verify_actual_model(qwen, torch, config, renderer):
     context = p.effective_context(_context_dict(runtime), getattr(qwen.tok, "model_max_length", None))
     if context != p.effective_context(config, getattr(renderer.tok, "model_max_length", None)):
         raise p.PreflightError("actual runtime context disagrees with static local configuration")
+    # The native Qwen greedy decoder consumes the union of these IDs. Check
+    # both actual ingredients, not just the union or the absence of a file.
+    generation_eos = getattr(getattr(qwen.net, "generation_config", None), "eos_token_id", None)
+    generation_ids = ((generation_eos,) if type(generation_eos) is int else
+                      tuple(generation_eos) if type(generation_eos) in (tuple, list) else ())
+    tokenizer_eos = getattr(qwen.tok, "eos_token_id", None)
     if (torch.cuda.device_count() != 1 or torch.cuda.current_device() != 0
             or qwen.net.training or any(x.requires_grad for x in qwen.net.parameters())
             or next(qwen._head.parameters()).dtype != torch.bfloat16
             or next(qwen._head.parameters()).device.type != "cuda"
             or getattr(runtime, "_attn_implementation", None) != "sdpa"
-            or qwen._eos_ids != {248044, 248046}
+            or generation_ids != (p.EXPECTED_MODEL_EOS,) or any(type(x) is not int for x in generation_ids)
+            or type(tokenizer_eos) is not int or tokenizer_eos != p.EXPECTED_TOKENIZER_EOS
+            or qwen._eos_ids != p.EXPECTED_EOS
             or os.environ.get("HF_HUB_OFFLINE") != "1" or os.environ.get("USE_HUB_KERNELS") != "0"):
         raise p.PreflightError("actual Qwen inference configuration mismatch")
     return {"context_limit": context, "dtype": "bfloat16", "attention": "sdpa",
             "training": False, "greedy": True, "single_cuda_device": True,
-            "eos": sorted(qwen._eos_ids), "local_only": True, "use_kernels": False}
+            "eos": sorted(qwen._eos_ids), "generation_eos": generation_ids[0],
+            "tokenizer_eos": tokenizer_eos, "local_only": True, "use_kernels": False}
 
 
 def _receipt(name, trace, prompt, prompt_count, torch, raw, *, padding=None, smoke=None):

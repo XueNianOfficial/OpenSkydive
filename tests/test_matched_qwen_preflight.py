@@ -39,8 +39,8 @@ def fake_snapshot(root):
     _write(root, b, b"synthetic-shard-2")
     _write(root, "model.safetensors.index.json", {"metadata": {"total_size": 100},
                                                    "weight_map": {"x": a, "y": b}})
-    _write(root, "config.json", {"architectures":["Qwen3_5ForConditionalGeneration"],"text_config":{"max_position_embeddings":65536}})
-    _write(root, "generation_config.json", {"eos_token_id": [1, 2]})
+    _write(root, "config.json", {"architectures":["Qwen3_5ForConditionalGeneration"],
+                                   "text_config":{"max_position_embeddings":65536,"eos_token_id":248044}})
     _write(root, "tokenizer_config.json", {"model_max_length": 65536})
     _write(root, "tokenizer.json", {"opaque": "fixture"})
     _write(root, "chat_template.jinja", b"synthetic template")
@@ -51,7 +51,7 @@ def fake_snapshot(root):
 def test_local_fingerprint_fake_bytes_and_custom_code_extra_or_mismatch(tmp_path):
     spec = fake_snapshot(tmp_path)
     out = p.fingerprint_model(tmp_path, spec=spec)
-    assert out["weight_bytes"] == 100 and len(out["files"]) == 8
+    assert out["weight_bytes"] == 100 and len(out["files"]) == 7
     assert out == p.fingerprint_model(tmp_path, spec=spec)
     _write(tmp_path, "local_model.py", b"not executed")
     with pytest.raises(p.PreflightError, match="executable"):
@@ -150,7 +150,9 @@ def test_cpu_ready_recomputes_budget_and_pins_snapshot():
               "context_limit": 8192, "text_context_fields":{"max_position_embeddings":8192}, "tokenizer_context_limit":8192,
               "cpu_threads": 4, "static_only": True,
               "fingerprint": {"revision": p.EXPECTED_REVISION, "weight_bytes": p.EXPECTED_WEIGHT_BYTES,
-                              "files": files, "manifest_sha256": p._json_digest(files)}}
+                              "files": files, "manifest_sha256": p._json_digest(files),
+                              "generation_config_source": p.GENERATION_CONFIG_SOURCE,
+                              "model_config_eos": p.EXPECTED_MODEL_EOS}}
     assert s.cpu_ready_ok(record)
     assert not s.cpu_ready_ok({**record, "limits": {"max_prompt_tokens": 6144, "max_new_tokens": 1024}})
     assert not s.cpu_ready_ok({**record, "context_limit": 4096})
@@ -375,11 +377,14 @@ def terminal_fixture():
            "cpu_threads":4, "static_only":True,
            "limits":{"max_prompt_tokens":4096,"max_new_tokens":1024},
            "fingerprint":{"revision":p.EXPECTED_REVISION,"weight_bytes":p.EXPECTED_WEIGHT_BYTES,
-                          "files":files,"manifest_sha256":p._json_digest(files)}}
+                          "files":files,"manifest_sha256":p._json_digest(files),
+                          "generation_config_source":p.GENERATION_CONFIG_SOURCE,
+                          "model_config_eos":p.EXPECTED_MODEL_EOS}}
     model = {"session":token,"pid":222,"peak_reserved_mib":9000,"peak_allocated_mib":8000,
              "utc":(start+timedelta(seconds=1.5)).isoformat(), "driver_version": "591.59", "gpu_backend_cuda": "12.8",
              "actual":{"context_limit":8192,"dtype":"bfloat16","attention":"sdpa","training":False,
-                       "greedy":True,"single_cuda_device":True,"eos":[248044,248046],"local_only":True,
+                       "greedy":True,"single_cuda_device":True,"eos":[248044,248046],
+                       "generation_eos":248044,"tokenizer_eos":248046,"local_only":True,
                        "use_kernels":False,"physical_uuid":card}}
     phases = [{"session":token,"pid":222,"number":i,"phase":name,"cap_seconds":s.phase_budget(name),
                "utc":(start+timedelta(seconds=i)).isoformat()} for i,name in enumerate(s.PHASES,1)]
@@ -580,3 +585,118 @@ def test_worker_go_driver_must_match_parent_inventory_before_any_cuda(tmp_path):
           "slot_end":end,"physical_uuid":card,"driver_version":"590.0","remaining_seconds":20})
     with pytest.raises(p.PreflightError, match="parent go"):
         w._wait_go(tmp_path, "synthetic", launch)
+
+
+# The official pinned checkpoint has no separate generation_config.json.
+# These controls use only synthetic file bytes/runtime objects.
+def test_official_generation_config_absent_snapshot_is_valid(tmp_path):
+    spec = fake_snapshot(tmp_path)
+    (tmp_path / "generation_config.json").unlink(missing_ok=True)
+    _write(tmp_path, "config.json", {"architectures": ["Qwen3_5ForConditionalGeneration"],
+           "text_config": {"max_position_embeddings": 65536, "eos_token_id": 248044}})
+    result = p.fingerprint_model(tmp_path, spec=spec)
+    assert "generation_config.json" not in result["files"]
+    assert result["model_config_eos"] == 248044
+    assert result["generation_config_source"] == "model_config_default"
+
+
+def test_official_generation_config_extra_override_is_rejected(tmp_path):
+    spec = fake_snapshot(tmp_path)
+    _write(tmp_path, "generation_config.json", {"eos_token_id": 9})
+    with pytest.raises(p.PreflightError, match="unpublished generation configuration"):
+        p.fingerprint_model(tmp_path, spec=spec)
+
+
+def test_official_generation_config_wrong_model_default_is_rejected(tmp_path):
+    spec = fake_snapshot(tmp_path)
+    _write(tmp_path, "config.json", {"architectures": ["Qwen3_5ForConditionalGeneration"],
+           "text_config": {"max_position_embeddings": 65536, "eos_token_id": 248046}})
+    with pytest.raises(p.PreflightError, match="model configuration EOS mismatch"):
+        p.fingerprint_model(tmp_path, spec=spec)
+
+
+def test_official_generation_config_missing_core_name_is_reported(tmp_path):
+    spec = fake_snapshot(tmp_path)
+    (tmp_path / "config.json").unlink()
+    with pytest.raises(p.PreflightError, match=r"required local model artifacts missing: config\.json"):
+        p.fingerprint_model(tmp_path, spec=spec)
+
+
+def test_official_generation_config_parent_rejects_extra_rehashed_override():
+    record = terminal_fixture()[3]
+    fp = record["fingerprint"]
+    fp["files"]["generation_config.json"] = {"sha256": "4"*64, "bytes": 12}
+    fp["manifest_sha256"] = p._json_digest(fp["files"])
+    assert not s.cpu_ready_ok(record)
+
+
+def _fake_model_eos(generation_eos, tokenizer_eos, union):
+    from types import SimpleNamespace as NS
+    text = NS(_attn_implementation="sdpa", to_dict=lambda: {"max_position_embeddings": 65536})
+    param = NS(requires_grad=False, dtype="bf16", device=NS(type="cuda"))
+    tok = NS(eos_token_id=tokenizer_eos, model_max_length=65536)
+    qwen = NS(net=NS(config=NS(text_config=text), training=False, parameters=lambda: iter([param]),
+                     generation_config=NS(eos_token_id=generation_eos)),
+              _head=NS(parameters=lambda: iter([param])), tok=tok, _eos_ids=union)
+    torch = NS(bfloat16="bf16", cuda=NS(device_count=lambda: 1, current_device=lambda: 0))
+    renderer = NS(tok=tok)
+    return qwen, torch, {"max_position_embeddings": 65536}, renderer
+
+
+def test_official_generation_config_actual_default_wrong_even_if_union_claim_correct(monkeypatch):
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setenv("USE_HUB_KERNELS", "0")
+    for generation, tokenizer, union in [(248046, 248046, {248044,248046}),
+            (None, 248046, {248044,248046}), (248044, 248044, {248044,248046}),
+            (248044, 248046, {248044,248046,9})]:
+        with pytest.raises(p.PreflightError, match="actual Qwen.*configuration mismatch"):
+            w._verify_actual_model(*_fake_model_eos(generation, tokenizer, union))
+
+
+
+def test_official_generation_config_case_and_directory_override_rejected_before_reads(tmp_path, monkeypatch):
+    spec = fake_snapshot(tmp_path)
+    seen = []
+    monkeypatch.setattr(p, "load_json", lambda *args: seen.append("json"))
+    monkeypatch.setattr(p, "digest", lambda *args: seen.append("hash"))
+    (tmp_path / "GENERATION_CONFIG.JSON").mkdir()
+    with pytest.raises(p.PreflightError, match="unpublished generation configuration"):
+        p.fingerprint_model(tmp_path, spec=spec)
+    assert seen == []
+
+
+def test_official_generation_config_valid_runtime_and_parent_distinguish_eos_sources(monkeypatch):
+    from copy import deepcopy
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setenv("USE_HUB_KERNELS", "0")
+    for generation in (248044, [248044], (248044,)):
+        actual = w._verify_actual_model(*_fake_model_eos(generation, 248046, {248044,248046}))
+        assert actual["generation_eos"] == 248044 and actual["tokenizer_eos"] == 248046
+        assert actual["eos"] == [248044,248046]
+    for generation in ([], [248044,248044], [248044.0], {248044}):
+        with pytest.raises(p.PreflightError, match="actual Qwen.*configuration mismatch"):
+            w._verify_actual_model(*_fake_model_eos(generation, 248046, {248044,248046}))
+    args = terminal_fixture()
+    assert s.validate_terminal_evidence(*args)["resource_pass"]
+    for field, value in [("generation_eos", 248046), ("tokenizer_eos", 248044), ("eos", [248044])]:
+        bad = deepcopy(args)
+        bad[4]["actual"][field] = value
+        with pytest.raises(p.PreflightError, match="actual loaded model receipt mismatch"):
+            s.validate_terminal_evidence(*bad)
+    for field, value in [("generation_config_source", "external_override"), ("model_config_eos", 248046)]:
+        bad = deepcopy(args)
+        bad[3]["fingerprint"][field] = value
+        assert not s.cpu_ready_ok(bad[3])
+    for field in ("generation_config_source", "model_config_eos"):
+        bad = deepcopy(args)
+        del bad[3]["fingerprint"][field]
+        assert not s.cpu_ready_ok(bad[3])
+
+
+def test_official_generation_config_missing_or_conflicting_model_eos_rejected(tmp_path):
+    spec = fake_snapshot(tmp_path)
+    for cfg in ({}, {"text_config":{"eos_token_id":248044.0}},
+                {"text_config":{"eos_token_id":248044}, "eos_token_id":248046}):
+        _write(tmp_path, "config.json", {"architectures":["Qwen3_5ForConditionalGeneration"], **cfg})
+        with pytest.raises(p.PreflightError, match="model configuration EOS mismatch"):
+            p.fingerprint_model(tmp_path, spec=spec)

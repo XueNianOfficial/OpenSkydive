@@ -20,7 +20,14 @@ EXPECTED_TOKENIZER = {
     "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
     "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
 }
-REQUIRED_CONFIG = frozenset(("model.safetensors.index.json", "config.json", "generation_config.json",
+# This exact Hub revision publishes no generation_config.json. A local one
+# would override the model-config default despite sharing the pinned weights.
+UNPUBLISHED_GENERATION_CONFIG = "generation_config.json"
+GENERATION_CONFIG_SOURCE = "model_config_default"
+EXPECTED_MODEL_EOS = 248044
+EXPECTED_TOKENIZER_EOS = 248046
+EXPECTED_EOS = frozenset((EXPECTED_MODEL_EOS, EXPECTED_TOKENIZER_EOS))
+REQUIRED_CONFIG = frozenset(("model.safetensors.index.json", "config.json",
                              "tokenizer_config.json", "tokenizer.json", "chat_template.jinja"))
 OPTIONAL_CONFIG = frozenset(("processor_config.json", "preprocessor_config.json",
                              "video_preprocessor_config.json", "special_tokens_map.json",
@@ -110,9 +117,14 @@ def fingerprint_model(directory, *, spec=EXPECTED):
     root = Path(directory).resolve(strict=True)
     if not root.is_dir():
         raise PreflightError("model location is not a directory")
-    files = {p.name: p for p in root.iterdir() if p.is_file()}
-    if not REQUIRED_CONFIG <= files.keys():
-        raise PreflightError("required local model artifacts missing")
+    entries = tuple(root.iterdir())
+    # Reject even a differently cased name or non-file alias on Windows.
+    if any(p.name.casefold() == UNPUBLISHED_GENERATION_CONFIG for p in entries):
+        raise PreflightError("unpublished generation configuration would override fixed snapshot default")
+    files = {p.name: p for p in entries if p.is_file()}
+    missing = REQUIRED_CONFIG - files.keys()
+    if missing:
+        raise PreflightError("required local model artifacts missing: " + ", ".join(sorted(missing)))
     if {name for name in files if name.endswith(".safetensors")} != set(spec.shards):
         raise PreflightError("unexpected local weight shard inventory")
     if any(name.endswith(".py") for name in files):
@@ -153,9 +165,16 @@ def fingerprint_model(directory, *, spec=EXPECTED):
     model_config = configs["config.json"]
     if type(model_config) is not dict or model_config.get("architectures") != ["Qwen3_5ForConditionalGeneration"]:
         raise PreflightError("unexpected local model architecture")
+    text_config = model_config.get("text_config")
+    root_eos = model_config.get("eos_token_id")
+    if (type(text_config) is not dict or type(text_config.get("eos_token_id")) is not int
+            or text_config["eos_token_id"] != EXPECTED_MODEL_EOS
+            or (root_eos is not None and (type(root_eos) is not int or root_eos != EXPECTED_MODEL_EOS))):
+        raise PreflightError("pinned model configuration EOS mismatch")
     return {"model_id": "Qwen/Qwen3.5-4B", "revision": spec.revision,
             "weight_bytes": spec.total_weight_bytes, "files": facts,
-            "text_config": model_config.get("text_config", model_config),
+            "text_config": text_config, "model_config_eos": text_config["eos_token_id"],
+            "generation_config_source": GENERATION_CONFIG_SOURCE,
             "manifest_sha256": _json_digest(facts)}
 
 

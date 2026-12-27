@@ -69,7 +69,9 @@ def render(prior, gain, enabled, light, cover):
     contrast = prior.astype(np.float64) - 128
     if not enabled:
         contrast[TARGET] *= 0.75
-    current = np.clip(np.rint(128 + contrast * field[..., None]), 0, 255).astype(np.uint8)
+    current = np.clip(np.rint(128 + contrast * field[..., None]), 0, 255).astype(
+        np.uint8
+    )
     if cover == "ring_half":
         current[RING & (U < 0)] = 128
     elif cover == "ring_black":
@@ -172,18 +174,20 @@ def observe():
         for g, enabled, light, cover in product(GAINS, (False, True), LIGHTS, COVERS):
             current = render(prior, g, enabled, light, cover)
             outputs = read(prior, current)
-            rows.append({
-                "key": [seed, texture, g, enabled, light, cover],
-                "rgb": sha256(prior.tobytes() + current.tobytes()).hexdigest(),
-                **outputs,
-            })
+            rows.append(
+                {
+                    "key": [seed, texture, g, enabled, light, cover],
+                    "rgb": sha256(prior.tobytes() + current.tobytes()).hexdigest(),
+                    **outputs,
+                }
+            )
     return rows
 
 
 def _score(observations):
     errors = []
     good = 0
-    counts = dict(correct=0, false_enable=0, false_disable=0, abstain=0)
+    counts = {"correct": 0, "false_enable": 0, "false_disable": 0, "abstain": 0}
     for g, enabled, estimate, bit in observations:
         if estimate is not None:
             errors.append(abs(g - estimate))
@@ -240,7 +244,10 @@ def _check(row, key):
         if type(edges) is not int or edges < 0:
             raise ValueError("invalid support count")
         if gain is not None and (
-            type(gain) is not float or not 0.5 <= gain <= 2 or edges < 24 or span is not None
+            type(gain) is not float
+            or not 0.5 <= gain <= 2
+            or edges < 24
+            or span is not None
         ):
             raise ValueError("inconsistent edge record")
         if span is not None and (type(span) is not float or not 0.5 <= span <= 2):
@@ -267,7 +274,9 @@ def _twins(pairs):
 
 def gates(groups, primary, hidden):
     repeat = groups["repeat/uniform/clear"]
-    correspondence = {"bands": 100 * repeat["bands"]["strict"]["gain_within"] >= 99 * 64}
+    correspondence = {
+        "bands": 100 * repeat["bands"]["strict"]["gain_within"] >= 99 * 64
+    }
     for arm in ("plus", "minus"):
         correspondence[arm] = 100 * repeat[arm]["strict"]["gain_wrong"] >= 90 * 64
     support = {}
@@ -276,7 +285,9 @@ def gates(groups, primary, hidden):
         clear = groups[f"{texture}/uniform/clear"]
         support[texture] = {
             "uniform": all(
-                clear[arm]["strict"]["gain_within"] == clear[arm]["strict"]["correct"] == 64
+                clear[arm]["strict"]["gain_within"]
+                == clear[arm]["strict"]["correct"]
+                == 64
                 for arm in ("full", "ring")
             ),
             "more_accurate_gains": ring["gain_within"] > full["gain_within"],
@@ -285,9 +296,14 @@ def gates(groups, primary, hidden):
         }
     hidden_ok = all(
         hidden[arm][path]["abstain"] == 640
-        for arm in ARMS for path in ("strict", "with_backup")
+        for arm in ARMS
+        for path in ("strict", "with_backup")
     )
-    return {"correspondence": correspondence, "support": support, "target_full": hidden_ok}
+    return {
+        "correspondence": correspondence,
+        "support": support,
+        "target_full": hidden_ok,
+    }
 
 
 def summarize(rows):
@@ -316,11 +332,15 @@ def summarize(rows):
 
 
 def encode(value):
-    return json.dumps(value, allow_nan=False, sort_keys=True, separators=(",", ":")).encode()
+    return json.dumps(
+        value, allow_nan=False, sort_keys=True, separators=(",", ":")
+    ).encode()
 
 
 def run():
-    protocol = Path(__file__).resolve().parents[2] / "research/FLOW_GAIN_CONTROLS_PROTOCOL.md"
+    protocol = (
+        Path(__file__).resolve().parents[2] / "research/FLOW_GAIN_CONTROLS_PROTOCOL.md"
+    )
     for path, pin in ((protocol, PROTOCOL), (Path(pair_gain.__file__), ESTIMATOR)):
         if sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != pin:
             raise ValueError(f"changed {path.name}")
@@ -349,7 +369,12 @@ def main():
             f.write(gzip.compress(raw, mtime=0))
     elif gzip.decompress(args.verify.read_bytes()) != raw:
         raise ValueError("gain controls replay mismatch")
-    print("observations", len(report["rows"]), "uncompressed SHA256", sha256(raw).hexdigest())
+    print(
+        "observations",
+        len(report["rows"]),
+        "uncompressed SHA256",
+        sha256(raw).hexdigest(),
+    )
     print(json.dumps(report["gates"], sort_keys=True))
     for texture in TEXTURES:
         for arm in ("full", "ring"):

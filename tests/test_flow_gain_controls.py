@@ -32,9 +32,11 @@ def archive():
 
 @lru_cache(None)
 def _draws(seed):
-    return np.random.Generator(np.random.PCG64(seed)).integers(
-        -3, 4, (4, 40, 8, 3), dtype=np.int16
-    ).tolist()
+    return (
+        np.random.Generator(np.random.PCG64(seed))
+        .integers(-3, 4, (4, 40, 8, 3), dtype=np.int16)
+        .tolist()
+    )
 
 
 def pixels(seed, texture, gain, enabled, light, cover):
@@ -161,7 +163,9 @@ def check_row(row):
             assert out[key] is expected, (row["key"], arm, key)
 
 
-@pytest.mark.parametrize("index", [0, 6, 12, 18, 24, 175, 181, 187, 193, 199, 2350, 3199])
+@pytest.mark.parametrize(
+    "index", [0, 6, 12, 18, 24, 175, 181, 187, 193, 199, 2350, 3199]
+)
 def test_scalar_controls(index):
     check_row(archive()["rows"][index])
 
@@ -169,7 +173,10 @@ def test_scalar_controls(index):
 def test_grid_and_counts():
     report = archive()
     keys = product(
-        range(140000000, 140000016), ("repeat", "independent"), (0.75, 1.0), (False, True),
+        range(140000000, 140000016),
+        ("repeat", "independent"),
+        (0.75, 1.0),
+        (False, True),
         ("uniform", "step", "ramp", "lateral", "isolated"),
         ("clear", "ring_half", "ring_black", "target_half", "target_full"),
     )
@@ -258,7 +265,15 @@ def test_only_two_arrays_reach_inference(monkeypatch):
     q = study.render(p, 1.0, True, "lateral", "ring_half")
     p.flags.writeable = q.flags.writeable = False
     expected = study.read(p, q)
-    for attr in ("reference", "render", "summarize", "LIGHTS", "GAINS", "COVERS", "TEXTURES"):
+    for attr in (
+        "reference",
+        "render",
+        "summarize",
+        "LIGHTS",
+        "GAINS",
+        "COVERS",
+        "TEXTURES",
+    ):
         monkeypatch.setattr(study, attr, None)
     assert study.read(p, q) == expected
     for bad in (p[:, :-1], p.astype(float), None):
@@ -328,8 +343,13 @@ def test_support_failure_and_cover_are_retained():
     report = archive()
     for texture in study.TEXTURES:
         diag = report["primary"][texture]
-        assert diag["ring"]["strict"]["gain_within"] > diag["full"]["strict"]["gain_within"]
-        assert diag["ring"]["strict"]["correct"] < 0.99 * diag["full"]["strict"]["correct"]
+        assert (
+            diag["ring"]["strict"]["gain_within"]
+            > diag["full"]["strict"]["gain_within"]
+        )
+        assert (
+            diag["ring"]["strict"]["correct"] < 0.99 * diag["full"]["strict"]["correct"]
+        )
         assert not report["gates"]["support"][texture]["retains_correct"]
         assert diag["ring"]["backup_only"]["gain_missing"] == 256
     for paths in report["target_full"].values():

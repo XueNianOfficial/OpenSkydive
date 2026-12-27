@@ -39,6 +39,18 @@ The revision screenshots show `rpage01/s035`, query 10. The query began at 27780
 
 The page change used frame 165, passed eligibility at 2842238400 and dispatched at 2842286300. Opening used frame 169 from the page check, passed a new eligibility check at 2907416900 and dispatched at 2907453900. The final check used frame 172 and accepted at 2962273400. Original query to first dispatch took 64.2492 ms. Revision submission to replacement dispatch took 31.1423 ms. Both exceeded 30 ms. The reread did not reset the query origin.
 
+## Recompute from the public archives
+
+Run these read-only commands in order from the root of a complete source checkout using the Python 3.12 standard library. Stop if any command fails. Check the compressed analysis bytes first, then recompute from the two upstream archives.
+
+```console
+python -X utf8 -B -c "import hashlib, pathlib, sys; digest = hashlib.sha256(pathlib.Path('research/online/check-routing.jsonl.gz').read_bytes()).hexdigest(); print(digest); sys.exit(0 if digest == 'e9580243ae139e4267e3323dc9090c4a6c3eb644b63b6012f844cb229e5ecf5e' else 1)"
+python -X utf8 -B -m openskydive.routing.archive --verify research/online/check-routing.jsonl.gz
+python -X utf8 -B -m openskydive.routing.reference research/online/check-routing.jsonl.gz
+```
+
+The first command checks SHA-256 before decompression. The second rebuilds the projection with the chronological scanner and compares decompressed JSONL byte for byte. The third independently looks up events at each probe and uses `Decimal` to verify individual records, group statistics and clocks. Both recomputations verify digests of the two upstream archives and both protocol documents. These checks cover recorded evidence only. They cannot authenticate private source images, reproduce model inference or measure latency under a different schedule.
+
 ## Reading the public archive
 
 The first line holds summary tables. Each following line holds one session. This example reads the first case and prints the batch, session, call ID, last real source at entry, cached source, delivered frame, consumed frame and four outcomes. A missing same-ID entry leaves the last source empty. Locate `readings` by batch and session in the [original page archive](online/reader-page.jsonl.gz), then follow `seq` to `source` to find the actual forward's scores and cells.

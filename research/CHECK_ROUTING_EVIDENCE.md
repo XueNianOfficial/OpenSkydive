@@ -39,6 +39,18 @@
 
 翻页用帧 165，在 2842238400 通过资格检查，于 2842286300 派发。打开使用翻页后读到的帧 169，在 2907416900 重新通过检查，于 2907453900 派发。最后用帧 172 在 2962273400 接受。从原查询到首派发是 64.2492 ms；从改口提交到替换派发是 31.1423 ms。两项都超过 30 ms。未用重读时刻重置查询起点。
 
+## 从公开档复算
+
+在完整源码副本根目录使用 Python 3.12 标准库。先核对分析档的压缩字节，再从两份上游档分别复算。三条命令均为只读，请按顺序运行，任一项失败即停止。
+
+```console
+python -X utf8 -B -c "import hashlib, pathlib, sys; digest = hashlib.sha256(pathlib.Path('research/online/check-routing.jsonl.gz').read_bytes()).hexdigest(); print(digest); sys.exit(0 if digest == 'e9580243ae139e4267e3323dc9090c4a6c3eb644b63b6012f844cb229e5ecf5e' else 1)"
+python -X utf8 -B -m openskydive.routing.archive --verify research/online/check-routing.jsonl.gz
+python -X utf8 -B -m openskydive.routing.reference research/online/check-routing.jsonl.gz
+```
+
+第一条命令在解压前检查 SHA-256。第二条用顺序扫描器重建投影，逐字节比较解压后的 JSONL。第三条独立逐时刻查找事件，用 `Decimal` 核对逐行内容、分组和时钟。后两项均校验两份上游档及中英文方案的摘要。它们只能复核已记录的事实，不能验证私有原图、重现模型推理或测量改变调度后的时延。
+
 ## 阅读公开档
 
 分析档首行为分组表，之后每行一个会话。下面只读首个例子，输出批次、会话、调用号、入口最近真实来源、缓存来源、送达帧、实读帧和四项结果。无同号入口时最近来源留空。按批次和会话定位[原页面档](online/reader-page.jsonl.gz)的 `readings`，从 `seq` 追到 `source` 可查实际前向的分数和格位。

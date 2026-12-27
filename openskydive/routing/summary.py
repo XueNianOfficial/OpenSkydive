@@ -190,21 +190,58 @@ def checks(pairs):
         for s, c in pairs
         if c["first_later"] is not None
     ]
+    skipped = [
+        (s["frames"][seq - 1]["T"], s["frames"][seq - 1])
+        for s, c in pairs
+        for seq in range(c["first"], c["source"])
+    ]
+    used = [
+        (s["frames"][c["source"] - 1]["T"], s["frames"][c["source"] - 1])
+        for s, c in pairs
+    ]
+    # All three frames are defined by this check, even if T observed a different call.
+    # Keep actual call-matched use separate from what the marker could identify.
+    rejected = [(s, s["rejects"][i]) for s, c in pairs for i in c["rejections"]]
+    require(
+        len(skipped) == sum(c["skipped"] for c in rows)
+        and all(
+            s["frames"][c["source"] - 1]["source_call"] == c["call"]
+            and all(
+                s["rejects"][i]["call"] == c["call"]
+                and c["first"] <= s["rejects"][i]["seq"] < c["source"]
+                for i in c["rejections"]
+            )
+            for s, c in pairs
+        ),
+        "check and frame accounting mismatch",
+    )
     return {
         "n": len(rows),
         "before_entry": sum(c["available_before"] > 0 for c in rows),
         "at_entry": sum(c["at_entry"] > 0 for c in rows),
         "later_during_call": sum(c["later_during_call"] for c in rows),
         "later_missing": len(rows) - len(later),
+        "later_after_exit": len(later) - sum(c["later_during_call"] for c in rows),
         "first_supplied": sum(c["first"] == c["source"] for c in rows),
         "later_supplied": sum(c["first_later"] == c["source"] for c in rows),
         "first_live_supplied": sum(c["first_live"] == c["source"] for c in rows),
-        "skipped": sum(c["skipped"] for c in rows),
+        "skipped": len(skipped),
+        "skipping": sum(c["skipped"] > 0 for c in rows),
+        "publication_before_entry": sum(
+            c["publication"] < s["calls"][c["call"]]["start"] for s, c in pairs
+        ),
         "with_rejection": sum(bool(c["rejections"]) for c in rows),
-        "rejections": sum(len(c["rejections"]) for c in rows),
+        "rejections": len(rejected),
+        "hits": {
+            name: sum(r["outcome"][name] == "hit" for _, r in rejected)
+            for name in CONDITIONS
+        },
         "first_frame": use_counts(first),
         "first_later_frame": use_counts(later),
+        "skipped_frames": use_counts(skipped),
+        "read_frame": use_counts(used),
         "entry_to_read": distribution(c["entry_to_read"] for c in rows),
+        "rejection_to_read": distribution(r["to_read"] for _, r in rejected),
     }
 
 
@@ -278,6 +315,7 @@ def report(sessions):
     for i, (name, arm) in enumerate(arms.items()):
         all_rows = arm["all"]
         total, q = all_rows["total"], all_rows["queries"]
+        acts = all_rows["actions"]
         require(
             len(arm["wave"]) == len(arm["session"]) == 2
             and len(arm["layout"]) == 6
@@ -285,14 +323,33 @@ def report(sessions):
             and total["n"] == (7203, 6672)[i]
             and total["forward"] == (5967, 5680)[i]
             and total["published"] == (7178, 6648)[i]
+            and total["live"] == (3678, 3463)[i]
+            and total["discarded"] == 0
             and total["cache"] == (1211, 968)[i]
+            and total["no_observation"] == (25, 24)[i]
             and total["source"] == (2459, 2462)[i]
             and total["check_source"] == (1307, 1310)[i]
             and total["rejected"] == (354, 365)[i]
             and total["initial_source"] == q["first_issue"]["measured"] == 528
             and q["first_issue"]["under_30_ms"] == (135, 156)[i]
             and q["accept"]["measured"] == 528
-            and q["accept"]["under_30_ms"] == 0,
+            and q["accept"]["under_30_ms"] == 0
+            and q["first_issue"]["p50_ms"] == (31.1472, 30.8957)[i]
+            and q["first_issue"]["p95_ms"] == (72.31287, 68.234145)[i]
+            and q["accept"]["p50_ms"] == (94.29025, 88.42775)[i]
+            and q["accept"]["p95_ms"] == (176.19127, 169.73454)[i]
+            and acts["open"]["n"] == 528
+            and acts["page"]["n"] == 164
+            and all(
+                acts[k]["initial"]["first_supplied"] == acts[k]["n"]
+                and acts[k]["after_wait"]["n"] == 0
+                for k in ("page", "open")
+            )
+            and acts["save"]["n"] == 240
+            and acts["save"]["without_check"] == 24
+            and acts["save"]["after_wait"]["n"] == (399, 402)[i]
+            and sum(acts["save"][k]["skipped"] for k in ("initial", "after_wait"))
+            == (354, 365)[i],
             "historical denominators changed",
         )
         counts = all_rows["conditions"]["E/risk"]

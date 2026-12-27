@@ -26,12 +26,15 @@ def frames(row, other, marks, flags, rejections):
         use = sources.get(seq)
         origin = inverse.get(seq)
         entry = marks["E"].get(seq)
+        observation = f["observation"]
         item = {
             "seq": seq,
+            "start": f["start"],
             "T": marks["T"][seq].record(),
             "E": entry.record() if entry else None,
             "encoded": entries.get(seq),
             "entry": origin,
+            "observation": observation,
             "source_call": use,
             "site": other["sites"][str(seq)] if use is not None else None,
             "rejected_by": rejected.get(seq),
@@ -39,6 +42,8 @@ def frames(row, other, marks, flags, rejections):
         }
         require(
             (origin is None) == flags[seq]["no_observation"]
+            and (origin is None) == (observation is None)
+            and f["end"] == item["T"]["at"]
             and (use is not None) == flags[seq]["source"]
             and (seq in rejected) == flags[seq]["rejected"],
             "wrong disposition",
@@ -48,7 +53,7 @@ def frames(row, other, marks, flags, rejections):
             require(
                 flags[seq]["forward"]
                 and flags[seq]["live"]
-                and call["end"] >= f["observation"]["published_at"]
+                and call["end"] >= observation["published_at"]
                 and all(
                     m.call is None or use >= m.call
                     for m in (marks["T"][seq], marks["E"][origin])
@@ -80,6 +85,7 @@ def rejected(row, other, marks, attempts):
             k >= 0
             and at == ns(r["end"])
             and seq == r["seq"]
+            and 0 < src < seq
             and (rd["start"], rd["after"], rd["min_seq"])
             == (ns(r["start"]), ns(r["after"]), r["min_seq"])
             and rd["start"] <= at < rd["end"]
@@ -101,6 +107,10 @@ def rejected(row, other, marks, attempts):
             outcomes[condition] = status
             times[condition] = at - mark.at if status == "hit" else None
             require(status != "hit" or times[condition] >= 0, "mark after rejection")
+            require(
+                mark is None or mark.call is None or mark.call <= k,
+                "rejection predates marker owner",
+            )
         yield {
             "call": k,
             "at": at,
@@ -165,7 +175,10 @@ def actions(row, other, refused):
         require(
             kind in ("page", "open", "save")
             and previous <= issue <= sent
-            and (a["checks"] or (kind == "save" and a.get("interrupted") is True)),
+            and (
+                (a["checks"] and a.get("interrupted", False) is False)
+                or (not a["checks"] and kind == "save" and a.get("interrupted") is True)
+            ),
             "invalid action interval or unexplained missing checks",
         )
         previous, minimum, checks = sent, initial, []
@@ -214,9 +227,17 @@ def actions(row, other, refused):
 
 
 def queries(row, other):
-    for q, saved in zip(row["queries"], other["queries"], strict=True):
+    for j, (q, saved) in enumerate(zip(row["queries"], other["queries"], strict=True)):
         chain = row["actions"][q["first_action"] : q["action_end"]]
         start, clk = ns(q["start"]), saved["clock_ns"]
+        command = row["commands"][q["first_command"]]
+        submitted = ns(row["requests"][command["version"] - 1]["submitted_at"])
+        initial = other["calls"][saved["entry_index"]]
+        revision = (
+            ns(row["requests"][q["version"] - 1]["submitted_at"])
+            if q["first_command"] != q["command"]
+            else None
+        )
         issue = ns(chain[0]["issue"]) if chain else None
         accept = next(
             (
@@ -229,10 +250,22 @@ def queries(row, other):
             None,
         )
         require(
-            saved["delivered"] == q["initial_seq"]
-            and clk["query"] == start
+            0 <= q["first_action"] <= q["action_end"] <= len(row["actions"])
+            and divmod(j, 2) == (saved["job"], saved["position"])
+            and saved["delivered"]
+            == saved["source"]
+            == initial["seq"]
+            == q["initial_seq"]
+            == command["seq"]
+            and other["sites"][str(initial["seq"])] == "query"
+            and clk["submitted"] == submitted
+            and clk["revision"] == revision
+            and clk["query"] == start == initial["after"]
+            and clk["entry"] == initial["start"]
+            and clk["read"] == initial["end"]
             and clk["first_issue"] == issue
             and clk["accept"] == accept
+            and clk["end"] == ns(q["end"])
             and saved["route"] == [a["kind"] for a in chain]
             and saved["timely"] is (issue is not None and issue - start < 30_000_000)
             and saved["correct"] is True,
@@ -240,6 +273,12 @@ def queries(row, other):
         )
         yield {
             "source": saved["source"],
+            "call": saved["entry_index"],
+            "start": start,
+            "submitted": submitted,
+            "revision": revision,
+            "end": ns(q["end"]),
+            "actions": list(range(q["first_action"], q["action_end"])),
             "first_issue": issue - start if issue is not None else None,
             "accept": accept - start if accept is not None else None,
         }
@@ -250,11 +289,19 @@ def session(identity, row, other):
     flags, attempts = shared(row, other)
     attached = frames(row, other, marks, flags, attempts)
     refused = list(rejected(row, other, marks, attempts))
+    ordered = list(actions(row, other, refused))
+    aligned = list(queries(row, other))
+    require(
+        [a for q in aligned for a in q["actions"]]
+        == [a["action"] for a in ordered if a["kind"] != "save"],
+        "missing or reused navigation",
+    )
     return {
         **identity,
+        "closing": other["closing"],
         "frames": attached,
         "calls": other["calls"],
         "rejects": refused,
-        "actions": list(actions(row, other, refused)),
-        "queries": list(queries(row, other)),
+        "actions": ordered,
+        "queries": aligned,
     }

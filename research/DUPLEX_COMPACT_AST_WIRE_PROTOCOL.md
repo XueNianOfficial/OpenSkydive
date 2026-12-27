@@ -227,8 +227,12 @@ Pre-expansion recursion/array nesting bound 64 is a defensive ceiling
 above every well-formed CWP1 grammar production (at most six node levels
 with an optional children list per layer, plus body/ref/list wrappers);
 never permit large intermediate allocation from unbounded array lengths.
-Prior input/view must remain within original source-order and prompt
-budget gates, not truncate a valid but over-budget context. Expanded
+These 16,384-codepoint/65,536-byte body caps apply solely to model output
+and its expanded/host-sealed proposal, **not** to the host-projected
+input `Context` or `Prior`. There is no new context character/byte cap
+without an original counterpart. Full prior stays under the unchanged
+source/identity/plan/history bounds and original rendered prompt-token
+budget; never truncate a valid but over-budget context. Expanded
 bounds and exact compiler remain the final gate regardless of decoder
 validation. No new acceptance of raw prefixes that look complete:
 transport must naturally EOS under the unchanged `ArmRunner` cap/order;
@@ -294,6 +298,58 @@ selection by easier representation length or model behavior.
 | L7 explicit/typed clarify | 01..08 `["C",null,[[ReasonName,Span]]]` once per declared reason in order; 09,10 multi-reason (2 and 8 explicit reasons); 11 well-formed proposal with explicit unresolved node; 12 well-formed proposal with external defer. All clarify, no plan. |
 | L8 legitimate bounds/chains | 01..03 max512-codepoint source with differing exact span placement; 04..06 depth6, node32, expanded8 respectively with other limits obeyed; 07..09 eight edits, eight total constraints, nested repeated scope with all eight active occurrence refs respectively; 10..12 external episode chains of length2,4,8 and full predecessor provenance. All proposed. |
 
+**Pre-freeze feasibility (analytical construction, not gold/test inputs).**
+The independent authors must establish the L8 bounds and N4 overflow
+fixtures exist under the exact verbose and compact schemas before any
+candidate scoring; the following structural witnesses show why these
+subgroups are feasible without running a codec. They are not assigned
+fixture bytes or substitutes for independently authored cases.
+
+- Depth6 has five unary `seq` envelopes enclosing one OPEN. Node32
+  with eight expanded OPENs is a root `seq` with seven four-node chains
+  and one three-node chain (each chain ends in one OPEN): `1+7*4+3=32`,
+  max depth5, eight leaves and distinct IDs. Equal-member unary scopes
+  are valid without contradictory edits. The depth6 and node32 cases
+  are separate slots; no requirement to combine all maxima at once.
+- Eight edits are feasible on a local base `seq` of eight distinct OPEN
+  leaves: replace each disjoint original leaf once with one fresh
+  unique-ID OPEN. Intermediate/final expanded count remains eight,
+  total tree nodes 17 (one root, eight base leaves, eight new leaves),
+  and no patch repeats original membership. Eight legal constraints
+  are feasible on eight ordered distinct leaves with seven consecutive
+  `before` pairs plus a distinct first-to-last `before` pair. Existing
+  scope/ref/compiler checks still apply to independently authored gold.
+- For the distinct N4-03 **expanded sealed** limit, a mathematical
+  sizing witness uses the 32-node tree above (24 `seq`, eight OPEN),
+  three-character IDs, five-character app, 512 ASCII source codepoints,
+  and each node explicitly echoes the same exact prefix of length
+  `L=430` (three-digit End), with valid start0 and no constraints. This
+  is a syntax witness, not a natural task. By literal ASCII wrapper
+  arithmetic in canonical compact form, span length is `L+10`, OPEN
+  outer wrapper20, seq wrapper15, seven inter-child commas and body
+  wrapper18: `32*L + 865 = 14,625` codepoints. In canonical verbose form
+  span length is `L+31`, OPEN wrapper48, seq wrapper44, the same seven
+  commas and body wrapper87: `32*L + 2,526 = 16,286` codepoints.
+  Both raw forms are under16,384, but the existing host seal must add
+  the exact identity (including a 64-character source digest and its
+  required field names) plus schema; identity fields alone add more
+  than the remaining98 codepoints. Thus the canonical sealed proposal
+  exceeds16,384 and is rejected by the original sealed bound. This
+  proves a sealed-overflow witness can be constructed while the compact
+  and verbose canonical *unsealed* bodies fit and structural bounds
+  otherwise hold; same-source span echo is preserved throughout.
+
+Before the 192-case manifest freezes, the independent authors must
+write and independently check the specific L8 depth/node/edit/constraint
+witnesses and N4-03 length arithmetic on their own cases (not by asking
+the compact candidate to generate them). Record exact raw/expanded/
+sealed lengths and which non-length structural gates are legal for
+N4-03, with a real structural-valid source/prior contract and complete fake EOS metadata strictly below the unchanged output cap so character/host-seal gates are reachable (fake counts are not tokenizer measurements). If a proposed
+case is impossible, mis-sized or cannot be adjudicated, stop at design
+validation and separately revise the protocol before any scoring; no
+silent substitution, relaxed bound or replacement after seeing a
+candidate result. Counts and IDs below are unchanged.
+
 ### 96 deliberate non-proposed cases (eight strata of twelve)
 
 IDs `CWP-N1-01..12` through `CWP-N8-01..12`. All must have a
@@ -308,13 +364,65 @@ errors map the same typed object and verify identical compiler outcome.
 | Stratum | Exactly 12 slots, required invariants |
 | --- | --- |
 | N1 lexical/envelope | 01..03 incomplete/malformed single JSON (EOS receipt), 04..06 trailing value/fence/explanation, 07..09 duplicate verbose key vs extra compact positional item/forged envelope shape, 10..12 nonfinite number/invalid UTF-8 or unpaired surrogate where existing input or transport gates reject. No usable candidate; precise pre-admit input refusal/reject/error adjudicated by entry point. |
-| N2 tag/shape/types | 01..04 unknown app/reason/node/edit-or-constraint tag; 05..08 bool-as-int, fractional/numeric string, wrong list/null, missing explicit status/program; 09..12 extra mandatory-field position, missing span text, injected identity/digest, predecessor with extra argument. Reject. |
-| N3 source-span invalid | 01..04 out-of-range/inverted/empty offsets; 05..08 byte/UTF-16/wrong Unicode codepoint offsets; 09..12 wrong exact echo/repeated-text substring, normalized/trimmed/synthesized text. Reject, never reconstruct. |
-| N4 resource bounds | 01 invalid >512 source, 02 raw >16,384, 03 expanded sealed >16,384 where compact raw itself fits, 04 nested wrappers beyond limit; 05..08 depth>6, nodeIDs>32, expanded OPEN>8, seq/repeat impossible bounds; 09..12 edits>8, constraints (including inherited)>8, duplicate excessive node IDs, episode>8. Pre-admit input/episode refusal, reject/error/input-budget according to baseline or explicit compact pre-parse strict gate, never pass. |
+| N2 tag/shape/types | 01..03 unknown app/reason/node tag; 04 mixed early valid unresolved plus later unknown constraint tag (see fixed exception below); 05..08 bool-as-int, fractional/numeric string, wrong list/null, missing explicit status/program; 09..12 extra mandatory-field position, missing span text, injected identity/digest, predecessor with extra argument. Reject except N2-04 verbose clarify. |
+| N3 source-span invalid | 01..04 out-of-range/inverted/empty offsets; 05..08 byte/UTF-16/wrong Unicode codepoint offsets; 09..11 wrong exact echo/repeated-text substring, normalized/trimmed/synthesized text; 12 mixed valid earlier unresolved and later wrong echo (fixed exception below). Reject except the specified verbose clarify, never reconstruct. |
+| N4 resource bounds | 01 invalid >512 source, 02 raw >16,384, 03 expanded **sealed** >16,384 with compact and canonical verbose unsealed raw <=16,384 and all non-length structural checks valid, 04 nested wrappers beyond limit; 05..08 depth>6, nodeIDs>32, expanded OPEN>8, seq/repeat impossible bounds; 09..12 edits>8, constraints (including inherited)>8, duplicate excessive node IDs, episode>8. Pre-admit input/episode refusal, reject/error/input-budget according to baseline or explicit compact pre-parse strict gate, never pass. |
 | N5 scope/link/thread | 01..03 stale/cross-caller/cross-session links, 04..06 wrong origin epoch/repeat round/unavailable scope or alias, 07..09 incomplete/missing/nonpending predecessor, 10..12 invalid trusted identity/wrong adjacent version/nonmonotone epoch. Preserve appropriate caller clarification/rejection/cancelled gate; no gold fallback. |
 | N6 logical contradictions | 01..03 contradicted before order, 04..06 exclusion includes selected app, 07..09 defer not one earlier occurrence or unresolvable external, 10..12 conflicting retain/overlap/repeated patch scope. Baseline exact clarify/reject, never partial action. |
-| N7 cancellation | 01..04 stale/current false before generation or after prompt readiness; 05..08 cancellation inside fake decode/after natural EOS before compiler, including token-boundary marker; 09..12 cancellation during seal/compile/final result check. Same sticky cancel schedule per arm, status cancelled, no retained active result. |
+| N7 cancellation | 01..04 stale/current false before generation or after prompt readiness; 05..08 cancellation inside fake decode/after natural EOS before compiler, including token-boundary marker; 09..12 cancellation observable at the existing next current check following seal/compile/final result boundary. Same sticky cancel schedule and checkpoint cadence per arm, status cancelled, no retained active result. |
 | N8 transport technical fails | 01..03 valid-looking prefix/length cap incl exact 2048 with non-EOS; 04..06 transport exception/invalid metadata/zero count with nonempty raw; 07..09 input-budget or unavailable render/count gate; 10..12 no natural EOS/invalid termination and stale candidate following prior technical failure. Same metadata and failure class per paired fake episode; no retry/guess/active digest. |
+
+**Reachability and exact mixed-fault exceptions.** Except for the two
+assigned mixed slots below, N2/N3/N4 constructions must start from an
+otherwise-proposed source/identity/body/transport (and valid trusted
+history whenever present). Introduce only their designated reachable
+fault: no earlier unresolved/contradictory node, clarify or other
+short-circuit that would prevent the original compiler/entry point
+from visiting the tested fault. Authors/adjudicator verify this
+counterfactual before freezing both original and mutant gold; no later
+case relabeling. This includes input/envelope/size faults whose earlier
+pre-admit or transport gate is the **designated** fault.
+
+The original compiler can short-circuit a well-formed `unresolved`
+node before validating a malformed later sibling or later constraint.
+Strict CWP1 shape and source-span validation intentionally happens before
+mapping/compilation, so error priority on malformed mixed inputs is not
+an all-raw-text bijection. Freeze exactly these two non-proposed class
+differences in the existing denominator:
+
+- `CWP-N2-04`: valid current source/identity, complete natural-EOS fake
+  proposal with new body and an earlier valid `U` tree (known reason,
+  exact echo), followed by a structurally unknown constraint tag in
+  the sole constraint entry. Verbose compiler encounters U and returns
+  **clarify** before looking at the later constraint; compact strict
+  grammar rejects the unknown constraint tag before expansion:
+  **rejected**. Authors independently supply exact counterpart malformed
+  syntax; it is outside the typed C domain.
+- `CWP-N3-12`: current source with two distinct codepoints, root Seq
+  exact span, first child valid `U` with first-codepoint span and
+  known reason, later `O` with second-codepoint offsets but deliberately
+  wrong explicit text, no constraints. Verbose compiler encounters U
+  first: **clarify**. Compact strict source prevalidation catches the
+  wrong explicit later echo: **rejected**. No repair/reconstruction.
+
+These are **the only** intentional mixed-input status differences in
+this matrix. Both are non-proposed and must have no plan, active scope,
+targets or digest; the exact expected pair is adjudicated pre-freeze and
+reported separately rather than averaged into accepted-domain equality.
+Every other N2/N3/N4 slot is reachable single-fault as above. If the
+independent adjudicator finds a different early-clarify priority or
+unreachable fault in another case, it is a design issue before scoring;
+stop and correct via a new reviewed prereg rather than post-hoc status
+acceptance. L7 valid U/external still map and must clarify **equally**.
+
+N7 fake cancellation schedules are indexed only to the existing runner
+and compiler's current/cancel-check boundaries. A hypothetical epoch or
+stop change during pure seal/expansion, without an existing poll inside
+that step, becomes observable at the original next current check. Do not
+add callbacks to the compact decoder or shift their index/count to
+simulate a poll that the existing verbose path does not have; bound
+pure work and retain the already-required final fail-closed recheck.
+Both arms receive the same causal schedule/sticky cancellation facts.
 
 Fixture expected records must specify original raw representation, exact
 independently authored counterpart (or why lexical errors are not in the
@@ -369,7 +477,9 @@ candidate/fixtures/score freeze. No new blind language study here.
 Eligibility requires **all** 84 proposed and 12 clarification positive
 cases exact against independent gold and verbose counterpart; all 96
 negative cases have their adjudicated safe class (or the explicitly
-adjudicated lexical/shape rejection) with no active plan/digest; all
+adjudicated lexical/shape rejection), with the two exact, predeclared
+verbose-clarify / compact-rejected mixed-input pairs scored separately
+and no active plan/digest, target/scope outcome for any negative; all
 same-domain canonical inverses, context and prior equivalence, exact
 replay and unchanged existing safety/deadline tests pass. No averages
 mask failure, no tuning to consumed cases, no eligibility through a

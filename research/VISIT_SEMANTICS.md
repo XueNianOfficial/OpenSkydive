@@ -1,6 +1,6 @@
 # 为什么两次点击的先后可能无法从画面恢复？
 
-简体中文 · [English](VISIT_SEMANTICS.en.md) · [实验方案](VISIT_PROTOCOL.md) · [运行条件](VISIT_EXECUTION.md) · [前序实测](EFFECT_BOUNDARY.md)
+简体中文 · [English](VISIT_SEMANTICS.en.md) · [实验方案](VISIT_PROTOCOL.md) · [运行条件](VISIT_EXECUTION.md) · [前序实测](EFFECT_BOUNDARY.md) · [逐次判断](VISIT_PREFIX.md)
 
 **静态分析，未使用 `visit01` 运行数据。** 本文从 [冻结实现](https://github.com/XueNianOfficial/OpenSkydive/commit/ff5a36ef0586763cb6105b93e883b20f2d1b19a1) 推导理想观测能区分哪些请求。下文的分数都是手算的条件值，不能记入模型成绩。预注册的 12 组主要分母、6 个离线规则与判分不变。
 

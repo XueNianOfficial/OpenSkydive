@@ -1,6 +1,6 @@
 # Why can the order of two visits be impossible to recover from images?
 
-[简体中文](VISIT_SEMANTICS.md) · English · [Protocol](VISIT_PROTOCOL.en.md) · [Execution conditions](VISIT_EXECUTION.en.md) · [Earlier measurements](EFFECT_BOUNDARY.en.md)
+[简体中文](VISIT_SEMANTICS.md) · English · [Protocol](VISIT_PROTOCOL.en.md) · [Execution conditions](VISIT_EXECUTION.en.md) · [Earlier measurements](EFFECT_BOUNDARY.en.md) · [Per-request decisions](VISIT_PREFIX.en.md)
 
 **Static analysis. No `visit01` run data are used.** This note derives what an ideal observer could distinguish from the [frozen implementation](https://github.com/XueNianOfficial/OpenSkydive/commit/ff5a36ef0586763cb6105b93e883b20f2d1b19a1). All fractions below are conditional calculations by hand. They carry no model performance credit. The preregistered primary denominator of 12 groups, the 6 offline rules and the scoring remain unchanged.
 

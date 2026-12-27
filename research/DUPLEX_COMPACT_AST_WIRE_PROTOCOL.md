@@ -364,7 +364,7 @@ errors map the same typed object and verify identical compiler outcome.
 | Stratum | Exactly 12 slots, required invariants |
 | --- | --- |
 | N1 lexical/envelope | 01..03 incomplete/malformed single JSON (EOS receipt), 04..06 trailing value/fence/explanation, 07..09 duplicate verbose key vs extra compact positional item/forged envelope shape, 10..12 nonfinite number/invalid UTF-8 or unpaired surrogate where existing input or transport gates reject. No usable candidate; precise pre-admit input refusal/reject/error adjudicated by entry point. |
-| N2 tag/shape/types | 01..03 unknown app/reason/node tag; 04 mixed early valid unresolved plus later unknown constraint tag (see fixed exception below); 05..08 bool-as-int, fractional/numeric string, wrong list/null, missing explicit status/program; 09..12 extra mandatory-field position, missing span text, injected identity/digest, predecessor with extra argument. Reject except N2-04 verbose clarify. |
+| N2 tag/shape/types | 01 unknown app, 02 unknown ReasonName in an otherwise valid explicit clarification (exception below), 03 unknown node tag; 04 mixed early valid unresolved plus later unknown constraint tag (see fixed exception below); 05..08 bool-as-int, fractional/numeric string, wrong list/null, missing explicit status/program; 09..12 extra mandatory-field position, missing span text, injected identity/digest, predecessor with extra argument. Reject except N2-04 verbose clarify. |
 | N3 source-span invalid | 01..04 out-of-range/inverted/empty offsets; 05..08 byte/UTF-16/wrong Unicode codepoint offsets; 09..11 wrong exact echo/repeated-text substring, normalized/trimmed/synthesized text; 12 mixed valid earlier unresolved and later wrong echo (fixed exception below). Reject except the specified verbose clarify, never reconstruct. |
 | N4 resource bounds | 01 invalid >512 source, 02 raw >16,384, 03 expanded **sealed** >16,384 with compact and canonical verbose unsealed raw <=16,384 and all non-length structural checks valid, 04 nested wrappers beyond limit; 05..08 depth>6, nodeIDs>32, expanded OPEN>8, seq/repeat impossible bounds; 09..12 edits>8, constraints (including inherited)>8, duplicate excessive node IDs, episode>8. Pre-admit input/episode refusal, reject/error/input-budget according to baseline or explicit compact pre-parse strict gate, never pass. |
 | N5 scope/link/thread | 01..03 stale/cross-caller/cross-session links, 04..06 wrong origin epoch/repeat round/unavailable scope or alias, 07..09 incomplete/missing/nonpending predecessor, 10..12 invalid trusted identity/wrong adjacent version/nonmonotone epoch. Preserve appropriate caller clarification/rejection/cancelled gate; no gold fallback. |
@@ -373,9 +373,10 @@ errors map the same typed object and verify identical compiler outcome.
 | N8 transport technical fails | 01..03 valid-looking prefix/length cap incl exact 2048 with non-EOS; 04..06 transport exception/invalid metadata/zero count with nonempty raw; 07..09 input-budget or unavailable render/count gate; 10..12 no natural EOS/invalid termination and stale candidate following prior technical failure. Same metadata and failure class per paired fake episode; no retry/guess/active digest. |
 
 **Reachability and exact mixed-fault exceptions.** Except for the two
-assigned mixed slots below, N2/N3/N4 constructions must start from an
-otherwise-proposed source/identity/body/transport (and valid trusted
-history whenever present). Introduce only their designated reachable
+assigned mixed slots and the explicit single-fault N2-02 exception below,
+N2/N3/N4 constructions must start from an otherwise-proposed
+source/identity/body/transport (and valid trusted history whenever
+present). Introduce only their designated reachable
 fault: no earlier unresolved/contradictory node, clarify or other
 short-circuit that would prevent the original compiler/entry point
 from visiting the tested fault. Authors/adjudicator verify this
@@ -383,6 +384,25 @@ counterfactual before freezing both original and mutant gold; no later
 case relabeling. This includes input/envelope/size faults whose earlier
 pre-admit or transport gate is the **designated** fault.
 
+**N2-02 reason-field reachability (pre-scoring clarification).** The legal
+ReasonName-bearing positions are an unresolved `U` node or an explicit
+clarify envelope; a corrected otherwise-proposed body cannot provide a
+legal, reachable ReasonName without already requiring clarification.
+Keep the fixed `CWP-N2-02` ID and denominator. Independently author its
+corrected control as an otherwise fully valid single-reason explicit
+clarification: verbose `{status:clarify,program:null,unresolved:[{reason,
+span}]}` and exact compact `["C",null,[[ReasonName,Span]]]`, with valid
+source/explicit exact span, identity, history/link if applicable and
+complete fake natural-EOS transport. Independently adjudicate the legal
+ReasonName control: **both arms clarify**, no plan. Mutate exactly that
+one legal ReasonName to unknown, with every other field and metadata
+unchanged: **both arms rejected**, no plan/targets/scopes/plan digest.
+This is the only exception to the otherwise-proposed corrected
+counterfactual for a reachable single fault. It is **not** a third mixed
+status difference and does not alter the two exact mixed pairs below.
+This normative clarification was identified from grammar before fixture
+freeze/scoring, without candidate execution or independent case results;
+no outcome-based selection, new slot, altered count or budget.
 The original compiler can short-circuit a well-formed `unresolved`
 node before validating a malformed later sibling or later constraint.
 Strict CWP1 shape and source-span validation intentionally happens before
@@ -409,7 +429,7 @@ These are **the only** intentional mixed-input status differences in
 this matrix. Both are non-proposed and must have no plan, active scope,
 targets or digest; the exact expected pair is adjudicated pre-freeze and
 reported separately rather than averaged into accepted-domain equality.
-Every other N2/N3/N4 slot is reachable single-fault as above. If the
+Every other N2/N3/N4 slot is reachable otherwise-proposed single-fault as above (N2-02 instead has the explicitly valid clarify counterfactual). If the
 independent adjudicator finds a different early-clarify priority or
 unreachable fault in another case, it is a design issue before scoring;
 stop and correct via a new reviewed prereg rather than post-hoc status

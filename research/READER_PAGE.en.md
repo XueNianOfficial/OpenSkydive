@@ -6,6 +6,8 @@
 
 We measured continuous vision, memory and action on our own headless Edge page. Only Delta dispatched actions. We used the original CPU weights, fixed Chinese `COMMANDS` and 6 previously used layouts. No Qwen, language first token, training, native client or desktop capture. Each session had 57 memory events and two bookmarks. This does not establish open-world or cross-restart memory.
 
+Follow-up: the separate [serial screenshot probe](CAPTURE_STAGES.en.md) measured 128 windows without models. Of these, 88 returned a timely first eligible frame and only 1 returned a timely second frame. The query, dispatch and verification results here are unchanged.
+
 ## Decision
 
 Pairs match wave, layout, session, job and query position. The clock starts at `q.start` after submission in `Actor.query` and stops at the first actual `issue`. A page turn counts as the first step. The original `job_result.navigation` must also pass: exactly one visit to the intended target, correct final window, all actions applied and verified. There were no missing dispatches or differing routes. Differences are P4−H in ms. Paired medians use within-pair differences. ΔP95 compares the arms' separately interpolated linear P95 values. Shared sessions and repeated tasks preclude treating the observations as independent.

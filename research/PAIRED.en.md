@@ -2,7 +2,7 @@
 
 [简体中文](./PAIRED.md) | English · [Scheduler review](./DUPLEX.en.md) · [Relay release](./RELAY.en.md) · [Source](../openskydive/paired/) · [CUDA Graph trials](./FASTDECODE.en.md)
 
-Capture and action: [960 change windows](CAPTURE_HISTORY.en.md) · [792 verified opens](CAPTURE_VERIFICATION.en.md) · [Admission records for the no-model probe](CAPTURE_TIMEOUT.en.md)
+Capture and action: [960 change windows](CAPTURE_HISTORY.en.md) · [792 verified opens](CAPTURE_VERIFICATION.en.md) · [No-model admission records](CAPTURE_TIMEOUT.en.md) · [128 windows of measured Edge screenshot stages](CAPTURE_STAGES.en.md)
 
 ## Prefix release, buffering and V3 · 2026-12-26
 

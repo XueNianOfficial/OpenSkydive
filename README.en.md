@@ -9,6 +9,8 @@
 
 Give a goal in Chinese and let a local model operate the screen step by step. OpenSkydive is an independent research project on desktop agents, focusing on three problems: handling mid-execution instruction changes, retaining and updating cross-window memory, and stopping before making a wrong click.
 
+**[Download OpenSkydive Native](https://github.com/XueNianOfficial/OpenSkydiveNative/releases/latest)**, an unsigned standalone client for Windows x64. [Set up and run a separate local vision service](https://github.com/XueNianOfficial/OpenSkydiveNative/blob/main/README.en.md#local-vision-service) to let AI draw vector shapes and text on a transparent desktop overlay. Clicks pass through to the underlying app. Each mouse or keyboard action the client sends requires your approval. The results below apply only to this repository’s research experiments.
+
 **[Download Relay offline replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip)** · [Setup](./docs/REPRODUCE.en.md) · [Architecture and ablations](./research/RELAY.en.md) · [Sponsor on Afdian](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)
 
 **[Stage 15 · Duplex research review](./research/DUPLEX.en.md)** — The main branch includes experimental scheduling, planning and offline scoring. Priority vision is opt-in. The downloadable replay covers Stage 14.

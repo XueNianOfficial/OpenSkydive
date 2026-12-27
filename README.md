@@ -9,6 +9,8 @@
 
 用中文给出目标，让本地模型看着屏幕一步步操作。OpenSkydive 是一个独立的桌面智能体研究项目，重点研究三个问题：模型如何在执行中途接收新指令、如何跨窗口保留并更新记忆，以及如何在点错之前停下来。
 
+**[下载 OpenSkydive Native](https://github.com/XueNianOfficial/OpenSkydiveNative/releases/latest)**（Windows x64 独立客户端，未签名）。另行[配置并启动本机视觉服务](https://github.com/XueNianOfficial/OpenSkydiveNative/blob/main/README.md#本机视觉服务)后，AI 可在桌面透明层上绘制矢量图形和文字。点击仍传给下方应用，客户端执行的键鼠操作需逐项确认。下方数据仅适用于本仓库的研究实验。
+
 **[下载 Relay 离线回放](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip)** · [从零复现](./docs/REPRODUCE.md) · [架构与消融](./research/RELAY.md) · [在爱发电赞助项目](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)
 
 **[第十五阶段 · Duplex 审查与实验](./research/DUPLEX.md)**　主分支新增并发调度、计划校验和离线评分。优先视觉默认关闭，下载回放仍对应第十四阶段。

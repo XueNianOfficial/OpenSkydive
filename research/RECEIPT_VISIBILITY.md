@@ -1,6 +1,6 @@
 # Relay · 输入框里的原文能证明便签保存正确吗？
 
-简体中文 · [English](RECEIPT_VISIBILITY.en.md) · [Relay](RELAY.md) · [记忆回执](RECALL_RECEIPTS.md) · [在线任务](ONLINE_RECALL.md)
+简体中文 · [English](RECEIPT_VISIBILITY.en.md) · [配对检验设计](RECEIPT_PAIRS.md) · [Relay](RELAY.md) · [记忆回执](RECALL_RECEIPTS.md) · [在线任务](ONLINE_RECALL.md)
 
 **源码审查，未运行实验。** 在 Relay 的 `corrupt` 路径，页面可以收到正确的全文，保存后输入框也仍持有原文，但模拟器只保存了去掉末字的文本。核验输入框回显无法排除这种错误。末尾空格还提供了一个可检验的视觉边界：如果去掉它不改变采到的像素，那么知道原请求、草稿图和保存图也不足以判明这一笔是否完整。本文没有渲染字体、采集图片、调用模型或改动提交条件。
 

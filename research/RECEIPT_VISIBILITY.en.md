@@ -1,6 +1,6 @@
 # Relay · Does the text in the input field prove that the note was saved correctly?
 
-[简体中文](RECEIPT_VISIBILITY.md) · English · [Relay](RELAY.en.md) · [Memory receipts](RECALL_RECEIPTS.en.md) · [Online tasks](ONLINE_RECALL.en.md)
+[简体中文](RECEIPT_VISIBILITY.md) · English · [Paired test design](RECEIPT_PAIRS.en.md) · [Relay](RELAY.en.md) · [Memory receipts](RECALL_RECEIPTS.en.md) · [Online tasks](ONLINE_RECALL.en.md)
 
 **Source review only. No experiment was run.** On Relay’s `corrupt` path the page can receive the full text and retain it in the input field after saving, while the simulator stores a string with the last character missing. Checking the field again cannot rule out this error. A trailing space also raises a testable question: if removing it leaves the captured pixels unchanged, even the request, draft image and saved image together cannot establish whether this write was intact. This review involved no font rendering, capture, model calls or changes to commit criteria.
 

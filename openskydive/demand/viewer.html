@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Relay · Capture demand</title>
+<style>
+:root {
+  color-scheme:light;
+  --page:#f1f4f3; --paper:white; --ink:#152f37; --quiet:#50646b; --line:#d9e3e3;
+  --soft:#f4f7f7; --ocean:#006c67; --shallow:#e1f4ed; --slate:#455b8e; --lilac:#7961aa;
+  --amber:#a14d19; --sand:#fff2db; --focus:#026dae;
+  font:100%/1.55 system-ui,"Microsoft YaHei",sans-serif;
+}
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);background:var(--page);font-variant-numeric:tabular-nums}
+main,header,footer {max-width:84rem;margin:auto;padding:1rem 2rem}
+header {display:flex;align-items:center;gap:1rem;justify-content:space-between;padding-top:1.5rem}
+main {padding-top:0;display:grid;gap:1rem}
+footer {padding-bottom:2rem}
+main>*,article,.row>*,details,section {min-width:0}
+.brand {font-size:.83rem;font-weight:700;letter-spacing:.06em;color:var(--ocean)}
+h1,h2,h3,p {margin:0}
+h1 {margin:.25rem 0 .45rem;font-size:clamp(1.5rem,3vw,2.4rem);line-height:1.24;letter-spacing:-.022em}
+h2 {font-size:1.12rem;line-height:1.35;letter-spacing:-.008em}
+h3 {font-size:.97rem}
+small,.hint,.lead,footer {font-size:.82rem;color:var(--quiet);overflow-wrap:anywhere}
+.lead {font-size:.96rem;max-width:75ch}
+.row {display:flex;align-items:center;flex-wrap:wrap;gap:.55rem .8rem}
+.apart {justify-content:space-between}
+.grow {flex:1}
+section,main>details,article {background:var(--paper);border:1px solid var(--line);border-radius:.95rem;padding:1rem 1.2rem}
+section>*+*,article>*+* {margin-top:.8rem}
+button,input,select {font:inherit;font-size:.88rem;min-width:0;max-width:100%;color:inherit}
+button,select {border:1px solid #b7c8cb;background:var(--paper);padding:.45rem .7rem;border-radius:.5rem;min-height:2.35rem;cursor:pointer}
+button {font-weight:600;line-height:1.2}
+button:hover,select:hover {border-color:var(--ocean);color:var(--ocean)}
+button:active:not(:disabled) {background:var(--shallow)}
+button:disabled,select:disabled {opacity:.55;cursor:default}
+button[aria-pressed=true],button.primary {color:white;background:var(--ocean);border-color:var(--ocean)}
+button.primary:active:not(:disabled) {color:var(--ink)}
+label {display:grid;gap:.23rem;color:var(--quiet);font-size:.8rem;font-weight:500}
+label select {color:var(--ink)}
+input[type=range] {display:block;width:100%;margin:0;accent-color:var(--ocean);cursor:pointer}
+:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
+[hidden]{display:none!important}
+#language {flex:none}
+.controls {display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;align-items:end;gap:.7rem}
+#pair {flex:1 1 24rem}
+.nav {gap:.5rem}
+.nav output {min-width:5.5rem;text-align:center;font-size:.85rem}
+.summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:.8rem}
+.summary div {border-left:2px solid var(--line);padding-left:.8rem}
+.summary div:first-child,.summary div:nth-child(2){border-color:var(--ocean)}
+dt {color:var(--quiet);font-size:.81rem}
+dd {margin:.15rem 0 0;overflow-wrap:anywhere}
+.summary dd {font-weight:640;font-size:clamp(1rem,1.7vw,1.45rem);letter-spacing:-.015em}
+summary {cursor:pointer;color:var(--ocean);font-size:.9rem;font-weight:600;line-height:1.65}
+details[open]>summary {margin-bottom:.65rem}
+.table {max-width:100%;overflow-x:auto;margin-top:.7rem;overscroll-behavior-inline:contain}
+table {font-size:.84rem;width:100%;text-align:right;border-collapse:collapse}
+th,td {padding:.43rem .55rem;border-bottom:1px solid var(--line);white-space:nowrap}
+th {font-size:.78rem;color:var(--quiet);font-weight:600}
+th:first-child,td:first-child {text-align:left;padding-left:.05rem}
+tr.active {background:var(--shallow)}
+tr.active td:first-child{padding-left:.5rem}
+tr:last-child td {border:0}
+.key {font: .78rem/1.6 ui-monospace,Consolas,monospace;word-break:break-all}
+#boards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
+.scene {border-top:3px solid var(--ocean)}
+.scene:nth-child(2){border-top-color:var(--slate)}
+.scene h2 {font-size:1.3rem}
+.tag {display:inline-block;padding:.2rem .55rem;border-radius:.38rem;font-size:.8rem;font-weight:640;background:var(--soft);color:var(--quiet)}
+.tag.yes {background:var(--shallow);color:var(--ocean)}
+.tag.warn {background:var(--sand);color:var(--amber)}
+.sub {font-size:.84rem;color:var(--quiet)}
+.notice {background:var(--sand);border-color:#f2d8ad;color:var(--amber)}
+.clock {display:grid;grid-template-columns:auto auto auto 1fr auto;gap:.65rem;align-items:center}
+#t {font:600 .94rem/1.5 ui-monospace,Consolas,monospace;min-width:9rem;text-align:right}
+.legend {display:flex;align-items:center;gap:.45rem 1.2rem;flex-wrap:wrap;color:var(--quiet);font-size:.78rem}
+.legend span {display:inline-flex;align-items:center;gap:.38rem}
+.swatch {display:inline-block;border-radius:.2rem;width:.95rem;height:.7rem;background:var(--c)}
+.plot {position:relative;padding:0 0 .25rem;--labels:5.15rem}
+.lane {display:grid;align-items:center;grid-template-columns:var(--labels) minmax(0,1fr);min-height:1.8rem;font-size:.75rem;color:var(--quiet)}
+.lane>span {padding-right:.3rem;overflow-wrap:anywhere}
+.track {position:relative;height:1.38rem;background:var(--soft);border-radius:.25rem}
+.bar {position:absolute;top:.1rem;bottom:.1rem;min-width:1px;border-radius:.22rem;background:#b7cace;overflow:hidden}
+.bar b {display:block;color:white;font:600 .74rem/1.18rem system-ui;text-align:center;white-space:nowrap}
+.bar.capture {background:#566e78}
+.bar.anchor,.bar.source {background:var(--ocean)}
+.bar.flight {background:repeating-linear-gradient(120deg,#ad5a25 0 6px,#924815 6px 9px)}
+.bar.mark {background:var(--lilac)}
+.bar.read {background:var(--slate)}
+.bar.model {background:#346a84}
+.bar.action {background:var(--ink)}
+.bar.effect {background:#027258}
+.bar.proposal {background:#873665}
+.ruler {position:relative;margin-left:var(--labels);height:1.65rem;font-size:.74rem;color:var(--quiet)}
+.ruler span {position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ruler span:first-child {transform:none}
+.ruler span:last-child {transform:translateX(-100%)}
+.overlay {position:absolute;inset:1.72rem 0 .4rem var(--labels);pointer-events:none}
+.overlay i {position:absolute;top:0;bottom:0;border-left:1px solid #213f49;opacity:.65}
+.overlay .limit {border-left:2px dashed var(--amber)}
+.overlay .pin {border-left:2px solid #111;opacity:1;box-shadow:1px 0px white}
+.overlay .pin:before {content:"";position:absolute;top:-4px;left:-5px;width:8px;height:8px;background:#111;border-radius:50%}
+.phase {font-size:.83rem;color:var(--ocean);font-weight:600;min-height:1.4rem}
+.metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem .6rem;margin-bottom:0}
+.metrics dd {font-size:.96rem;font-weight:620}
+.facts {display:grid;grid-template-columns:minmax(6rem,32%) minmax(0,1fr);font-size:.85rem;margin-bottom:0;gap:.34rem .65rem}
+.facts>* {margin:0;overflow-wrap:anywhere}
+.facts button,.jumps button {font-size:.8rem;padding:.25rem .55rem;min-height:1.95rem}
+.facts dd button {margin:0 .25rem .24rem 0}
+.facts .key {font-size:.76rem}
+.jumps {gap:.4rem}
+.scene details {padding-top:.65rem;border-top:1px solid var(--line)}
+.raw {max-height:28rem;overflow:auto;background:var(--soft);border-radius:.5rem;color:var(--ink);padding:.75rem;white-space:pre-wrap;overflow-wrap:anywhere;font: .78rem/1.52 ui-monospace,Consolas,monospace}
+.frame-controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;gap:.7rem}
+.frame-data {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.box {min-width:0}
+.box>*+* {margin-top:.55rem}
+.box h3 {padding-bottom:.3rem;border-bottom:1px solid var(--line)}
+.stamp {color:var(--ocean);font-weight:600}
+.explain {border-left:3px solid var(--line);padding:.1rem .6rem;line-height:1.5;font-size:.86rem}
+#diffTable td {font-variant-numeric:tabular-nums}
+#diffTable td:last-child {font-weight:620}
+#diffTable tr[data-key=query_to_first_issue] {background:var(--soft)}
+.scene .bar:last-child {max-width:100%}
+.inline {display:inline-flex;align-items:center;gap:.5rem}
+@media(max-width:62rem) {
+  main,header,footer {padding-inline:1.1rem}
+  .controls {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #boards,.frame-data {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:42rem) {
+  main,header,footer {padding-inline:.72rem}
+  section,article,main>details {padding:.9rem}
+  header {align-items:flex-start;padding-top:1rem}
+  .controls,.frame-controls,.summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .clock {grid-template-columns:auto auto auto 1fr;gap:.38rem}
+  #t {min-width:0;font-size:.8rem;grid-column:4}
+  #cursor {grid-column:1/-1;grid-row:2;min-height:1.7rem}
+  .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plot {--labels:4.1rem}
+  .facts {grid-template-columns:minmax(5rem,32%) minmax(0,1fr);gap:.48rem}
+  .ruler {font-size:.68rem}
+  .nav output {margin-left:auto}
+  button,select {min-height:2.65rem}
+  .facts button,.jumps button {min-height:2.4rem}
+  .tag {font-size:.76rem}
+}
+@media(prefers-contrast:more) {
+  :root {--quiet:#203e48;--line:#667c82}
+}
+@media(prefers-reduced-motion:reduce) {
+  #play {display:none}
+  .clock {grid-template-columns:auto auto 1fr auto}
+  #t {grid-column:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">OPENSKYDIVE / RELAY</div>
+    <h1 id="title"></h1><p class="lead" id="lead"></p>
+  </div>
+  <button id="language" type="button" lang="en">English</button>
+</header>
+<main>
+  <section>
+    <div class="row apart">
+      <h2 id="contrast"></h2>
+      <label class="inline"><span id="variantTitle"></span><select id="variant"></select></label>
+    </div>
+    <dl class="summary" id="summary"></dl>
+    <p class="hint" id="definition"></p>
+    <details id="study"><summary id="studyTitle"></summary>
+      <div id="studyData"></div>
+    </details>
+  </section>
+  <section>
+    <div class="row apart"><h2 id="pairTitle"></h2><span class="hint" id="count"></span></div>
+    <div class="controls" id="filters">
+      <label><span id="waveTitle"></span><select id="wave"></select></label>
+      <label><span id="positionTitle"></span><select id="position"></select></label>
+      <label><span id="rereadTitle"></span><select id="reread"></select></label>
+      <label><span id="timelyTitle"></span><select id="timely"></select></label>
+      <label><span id="matchTitle"></span><select id="match"></select></label>
+      <button id="reset"></button>
+    </div>
+    <div class="row nav">
+      <select id="pair" aria-labelledby="pairTitle"></select>
+      <button id="back"></button><button id="next"></button>
+      <output id="counter" for="pair"></output>
+    </div>
+    <p id="empty" role="status" hidden></p>
+    <div id="scrub">
+      <div class="clock">
+        <button id="prior" type="button">‹</button><button id="play" class="primary" aria-pressed="false"></button>
+        <button id="later" type="button">›</button><input type="range" id="cursor" step="1">
+        <output id="t" for="cursor"></output>
+      </div>
+      <div class="row apart" style="margin:.4rem 0 .7rem">
+        <div id="seek" class="row jumps"></div><span class="hint" id="scale"></span>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+  <div id="boards"></div>
+  <details id="comparison">
+    <summary id="diffTitle"></summary>
+    <p id="diffHint" class="hint"></p>
+    <div id="diffTable"></div>
+  </details>
+  <section id="inspect">
+    <div class="row apart">
+      <h2 id="frameTitle"></h2><span class="hint" id="frameCount"></span>
+    </div>
+    <div class="frame-controls">
+      <label><span id="sessionTitle"></span><select id="session"></select></label>
+      <label><span id="categoryTitle"></span><select id="category"></select></label>
+      <label><span id="frameSelect"></span><select id="frame"></select></label>
+      <div class="row nav"><button id="prevFrame">‹</button><button id="nextFrame">›</button></div>
+    </div>
+    <p class="hint" id="frameGuide"></p>
+    <div id="frameBody"></div>
+  </section>
+  <details id="method"><summary id="methodTitle"></summary><div id="methodText" class="box"></div></details>
+</main>
+<footer><div id="scope"></div><div class="key" id="checksum"></div></footer>
+<script type="application/json" id="facts">/*DEMAND_DATA*/</script>
+<script>
+"use strict";
+const db=JSON.parse(document.getElementById("facts").textContent);
+document.getElementById("facts").remove();
+const $=id=>document.getElementById(id);
+const arms=["H","P4"];
+const filters=["wave","position","reread","timely","match"];
+const fmt=(n,d=3)=>n==null?"—":(n/1e6).toFixed(d);
+const signed=n=>n==null?"—":(n>0?"+":"")+fmt(n,6);
+const yes=b=>b?tr("是","Yes"):tr("否","No");
+const framesAt=(s,n)=>s.frames[n-1];
+const asID=n=>"#"+n;
+const active=()=>$("variant").value;
+const mode=s=>s.windows[active()];
+const elem=(parent,tag,value=null,cl="")=>{
+  const e=document.createElement(tag);
+  if(value!=null)e.textContent=value;
+  if(cl)e.className=cl;
+  parent.append(e);
+  return e;
+};
+function text(id,value){$(id).textContent=value}
+function button(host,label,action,tip){
+  const b=elem(host,"button",label);b.type="button";b.onclick=action;
+  if(tip)b.title=tip;
+  return b;
+}
+function options(id,items,value){
+  const select=$(id);select.replaceChildren();
+  for(const [k,label] of items)elem(select,"option",label).value=k;
+  if([...select.options].some(o=>o.value===String(value)))select.value=value;
+  select.disabled=!items.length;
+}
+function fact(box,label,value){
+  elem(box,"dt",label);return elem(box,"dd",value);
+}
+function fold(host,label){
+  const d=elem(host,"details");elem(d,"summary",label);return d;
+}
+function table(host,head,rows,label,selected=-1){
+  const area=elem(host,"div",null,"table");area.tabIndex=0;
+  area.setAttribute("role","region");area.setAttribute("aria-label",label);
+  const tab=elem(area,"table");tab.setAttribute("aria-label",label);
+  const h=elem(elem(tab,"thead"),"tr");
+  for(const name of head)elem(h,"th",name).scope="col";
+  const body=elem(tab,"tbody");
+  rows.forEach((row,i)=>{
+    const r=elem(body,"tr",null,i===selected?"active":"");
+    for(const value of row)elem(r,"td",value);
+  });
+}
+function raw(host,label,value){
+  const d=fold(host,label);
+  const p=elem(d,"pre",null,"raw");p.tabIndex=0;
+  d.ontoggle=()=>{if(d.open&&!p.textContent)p.textContent=JSON.stringify(value,null,2)};
+}
+let english=false;
+const tr=(cn,en)=>english?en:cn;
+const statusName=which=>({
+  both:tr("两臂均是","Both"),H_only:tr("仅 H","H only"),P4_only:tr("仅 P4","P4 only"),neither:tr("两臂均否","Neither")
+})[which];
+const roleName=key=>({
+  initialization:tr("初始记忆","Initialization"),foreground:tr("保存前","Pre-save"),query:tr("查询首读","First query read"),
+  revision:tr("改口","Revision"),displacement:tr("位移","Displacement"),draft:tr("草稿","Draft"),
+  check:tr("动作后检查","Action check"),none:tr("无重读","No reread")
+})[key]||key;
+const flagName=key=>({
+  changed:tr("RGB 变化","RGB changed"),forward:tr("真实前向","Fresh inference"),cache:tr("缓存","Cache"),
+  no_observation:tr("无观察","No observation"),published:tr("已发布","Published"),live:tr("发布时有效","Live at publication"),
+  rejected:tr("拒读","Rejected"),delivered:tr("实读送达帧","Delivered"),source:tr("实读来源","Read source"),
+  changed_source:tr("变图且实读","Changed and read"),check_source:tr("检查来源","Check source"),
+  initial_source:tr("首读来源","Initial source"),discarded:tr("关闭丢弃","Discarded at close")
+})[key]||key;
+function reasonName([k,i]){
+  const key={get:tr("读取入口","Read entry"),reject:tr("拒读","Rejection"),issue:tr("派发","Dispatch"),
+    sent:tr("返回","Return"),close:tr("开始关闭","Closing"),cap:tr("时限","Limit")}[k];
+  return key+(k==="cap"?` ${i} ms`:k==="close"?"":` [${i}]`);
+}
+const causes=m=>m?m.causes.map(reasonName).join(" + "):"—";
+const groups=["both","H_only","P4_only","neither"];
+const cell=(a,b)=>a?(b?"both":"H_only"):(b?"P4_only":"neither");
+function unpack(pair,arm){
+  const [index,n]=pair[arm], s=db.sessions[index];
+  return {index,s,q:s.queries[n]};
+}
+function code(pair,kind){
+  const [h,p]=arms.map(a=>unpack(pair,a).q);
+  return kind==="timely"?cell(h.timely,p.timely):cell(h.flags[active()].match,p.flags[active()].match);
+}
+const pairText=(p,i)=>{
+  const {s,q}=unpack(p,"H");
+  const pos=q.position?tr("切换","Switch"):tr("恢复","Resume");
+  return `${i+1} · W${s.wave} / ${s.layout} / ${s.run} · ${tr("任务","Job")} ${q.job+1} · ${pos} ${q.target} · ${q.condition}`;
+};
+const stageLabels=()=>({
+  previous_return:tr("前序来源返回","Previous source returned"),previous_end:tr("前序读取","Previous read"),
+  submitted:tr("首次提交","Submission"),query:tr("查询开始","Query start"),entry:tr("首读入口","Get entry"),
+  cross_start:tr("跨界图开始","Straddling start"),cross_end:tr("跨界图返回","Straddling end"),
+  capture_start:tr("来源截图开始","Source start"),capture_end:tr("来源截图返回","Source return"),
+  reader_start:tr("前向开始","Reader start"),reader_end:tr("前向结束","Reader end"),
+  prediction:tr("预测完成","Prediction"),publication:tr("有效发布","Publication"),read:tr("实际读取","Read"),
+  proposal:tr("首提议","First proposal"),revision:tr("改口提交","Revision"),reread:tr("重读返回","Reread"),
+  ready:tr("准备派发","Ready"),first_issue:tr("首派发","First dispatch"),open_issue:tr("打开派发","Open dispatch"),
+  open_return:tr("打开返回","Open return"),accept:tr("打开接受","Open accepted"),end:tr("查询结束","Query end")
+});
+function dashboard(){
+  const name=active(), all=db.result.arms;
+  const section=$("summary");section.replaceChildren();
+  function box(k,v){fact(elem(section,"div"),k,v)}
+  for(const arm of arms){
+    const x=all[arm].queries.all;
+    box(`${arm} · ${tr("符合条件","Matched")}`,`${x[name].match} / ${x.n}`);
+  }
+  for(const arm of arms){
+    const cov=all[arm].coverage[name].covered;
+    box(`${arm} · ${tr("实读来源 / 覆盖帧","Used sources / covered")}`,`${cov.source} / ${cov.frames}`);
+  }
+  const condition=name.startsWith("V")?tr("动作后检查","action checks"):tr("所有读取","all reads");
+  text("definition",tr(
+    `${name}（${condition}，${name.slice(1)} ms）。前序实读来源返回时须有合格读取在等；区间仅因本次首读入口而提前结束；紧邻截图在区间内开始、严格跨过查询开始。覆盖帧按会话去重。`,
+    `${name} (${condition}, ${name.slice(1)} ms). A qualifying read was pending when the previous source returned. This query’s first read alone ended the interval early. The next capture began inside it and straddled query start. Covered frames are unique per session.`
+  ));
+  const host=$("studyData");host.replaceChildren();
+  const contrasts=db.result.paired.all;
+  table(host,[tr("条件","Rule"),...groups.map(statusName),tr("配对","Pairs")],
+    [...db.labels,"timely"].map(k=>[k==="timely"?tr("原首派发 <30 ms","Original first <30 ms"):k,...groups.map(g=>contrasts[k][g]),contrasts.n]),
+    tr("按条件配对","Paired query results"),db.labels.indexOf(name));
+  for(const arm of arms){
+    const block=all[arm], title=tr("原始截图与读取","Original captures and reads");
+    const head=[arm,tr("标记","Marks"),tr("并集 ms","Union ms"),tr("覆盖","Covered"),
+      ...["changed","source","changed_source","check_source","initial_source","no_observation","discarded"].map(flagName)];
+    const rows=db.labels.map(label=>{
+      const item=block.coverage[label],c=item.covered;
+      return [label,item.marks,fmt(item.union_ns),c.frames,c.changed,c.source,c.changed_source,c.check_source,c.initial_source,c.no_observation,c.discarded];
+    });
+    table(host,head,rows,arm+" "+title,db.labels.indexOf(name));
+  }
+  const strata=[
+    ["all",tr("全部","All")],["wave1",tr("第一轮","Wave 1")],["wave2",tr("第二轮","Wave 2")],
+    ["resume",tr("恢复","Resume")],["switch",tr("切换","Switch")],["one_read",roleName("none")],
+    ["revision",roleName("revision")],["displacement",roleName("displacement")]
+  ];
+  table(host,[name,...groups.map(statusName),tr("配对","Pairs")],strata.map(([k,label])=>{
+    const r=db.result.paired[k];return [label,...groups.map(g=>r[name][g]),r.n];
+  }),tr("分层","Strata"));
+  elem(host,"p",tr("以上均为全量计数。下方筛选器只影响逐对查看。","These totals cover the full study. Filters below affect only the pair inspector."),"hint");
+}
+const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+let shown=[],selected=0,lo=0,hi=1,cursor=0,stops=[],panels=[],animation=0;
+function labelPlay(){
+  $("play").setAttribute("aria-pressed",String(Boolean(animation)));
+  text("play",animation?tr("暂停","Pause"):tr("播放","Play"));
+}
+function stop(){
+  if(animation)cancelAnimationFrame(animation);
+  animation=0;labelPlay();
+}
+function pin(value){
+  cursor=Math.min(hi,Math.max(lo,Math.round(value)));
+  $("cursor").value=String(cursor);
+  const label=`${signed(cursor)} ms`;
+  $("cursor").setAttribute("aria-valuetext",label);
+  text("t",label);
+  $("prior").disabled=cursor<=lo;
+  $("later").disabled=cursor>=hi;
+  for(const p of panels){
+    p.pin.style.left=percent(cursor);
+    const at=Math.min(cursor+p.origin,p.until);
+    const phase=p.events.findLast(e=>e[0]<=at);
+    const frame=p.frames.findLast(f=>f.end<=at);
+    p.phase.dataset.seq=frame?.seq??"";
+    p.phase.dataset.step=phase?.[2]??"";
+    const msg=phase?phase[1]:tr("前序处理中","Preceding activity");
+    p.phase.textContent=`${msg} · ${tr("最近返回","Last return")} ${frame?asID(frame.seq):"—"}`;
+  }
+}
+function play(){
+  if(animation){stop();return}
+  if(reduce.matches)return;
+  if(cursor===hi)pin(lo);
+  const base=cursor, start=performance.now();
+  function run(now){
+    pin(base+Math.max(0,now-start)*40000);
+    if(cursor<hi)animation=requestAnimationFrame(run);
+    else stop();
+  }
+  animation=requestAnimationFrame(run);labelPlay();
+}
+function seek(t){stop();pin(t)}
+function percent(n){return ((n-lo)*100/(hi-lo))+"%"}
+function compareTime(a,b){return a[0]-b[0]}
+function draw(parent,s,q,m){
+  const c=q.clock_ns, origin=c.query;
+  const plot=elem(parent,"div",null,"plot");
+  const ruler=elem(plot,"div",null,"ruler");
+  const endpoints=[lo,0,30000000,hi];
+  for(const t of endpoints){
+    if(t===0 && -lo/(hi-lo)<.14)continue;
+    if(t===30000000 && ((hi-t)/(hi-lo)<.16 || t/(hi-lo)<.13))continue;
+    const label=elem(ruler,"span",t===0?"0":(t===30000000?"30":fmt(t,1)));
+    label.style.left=percent(t);
+  }
+  const lane=name=>{
+    const host=elem(plot,"div",null,"lane");elem(host,"span",name);return elem(host,"div",null,"track");
+  };
+  const bar=(row,start,end,kind,value=null,description="")=>{
+    if(start==null||end==null||start-origin>hi||end-origin<lo)return;
+    const a=Math.max(start-origin,lo),b=Math.min(end-origin,hi,c.end-origin);
+    if(a>=b)return;
+    const item=elem(row,"div",null,"bar "+kind);
+    item.style.left=percent(a);item.style.width=((b-a)*100/(hi-lo))+"%";
+    item.dataset.start=start;item.dataset.end=end;
+    item.title=`${description||value||kind} · ${signed(start-origin)} → ${signed(end-origin)} ms`;
+    if(value&&(b-a)/(hi-lo)>.145)elem(item,"b",value);
+  };
+  const captures=lane(tr("截图","Capture")),interval=lane(tr("区间","Interval"));
+  const reads=lane(tr("读取","Get")),models=lane("Reader"),policy=lane("Delta"),actions=lane(tr("动作","Actions"));
+  const frames=s.frames.filter(f=>f.start<=origin+hi&&f.end>=origin+lo);
+  if(m)bar(interval,m.t,m.u,"mark",active(),active());
+  for(const f of frames){
+    const style=f.seq===q.anchor?"anchor":f.seq===q.cross?"flight":f.seq===q.source?"source":"capture";
+    bar(captures,f.start,f.end,style,asID(f.seq));
+    const span=f.observation?.reader;
+    if(span)bar(models,...span,"model",asID(f.seq));
+  }
+  for(const call of s.calls)bar(reads,call.start,call.end,"read",asID(call.seq),roleName(s.sites[call.seq])+" "+asID(call.seq));
+  for(const cmd of q.commands)bar(policy,cmd.start,cmd.end,"proposal","ABCDEFGHIJKL–"[cmd.proposal]);
+  for(const a of q.steps){
+    bar(actions,a.issue,a.sent,"action",a.kind);
+    for(const ch of a.checks)bar(actions,...ch.effect,"effect",ch.verdict);
+  }
+  const overlay=elem(plot,"div",null,"overlay");
+  elem(overlay,"i",null,"zero").style.left=percent(0);
+  elem(overlay,"i",null,"limit").style.left=percent(30000000);
+  const needle=elem(overlay,"i",null,"pin");
+  const labels=stageLabels();
+  const events=Object.entries(labels).filter(([k])=>c[k]!=null && k!=="cross_start" && k!=="cross_end")
+    .map(([k,name])=>[c[k],name,k]).sort(compareTime);
+  const phase=elem(parent,"p",null,"phase");
+  panels.push({origin,events,pin:needle,phase,frames:s.frames,until:c.end});
+}
+function jumpFrame(index,seq){
+  stop();
+  $("session").value=String(index);$("category").value="all";
+  frameOptions(seq);
+  $("frame").focus({preventScroll:true});
+  $("inspect").scrollIntoView({block:"start"});
+}
+function frameLinks(host,index,seqs){
+  if(!seqs.length)host.textContent="—";
+  for(const n of seqs)button(host,asID(n),()=>jumpFrame(index,n),tr("查看原始记录","Inspect record"));
+}
+function explain(q,m){
+  const f=q.flags[active()];
+  const reasons=[];
+  if(!m)reasons.push(tr("前序来源未被标记","The preceding source has no mark"));
+  if(m&&!f.initial_only)reasons.push(tr("首读入口没有单独提前结束区间","The first read was not the sole early end"));
+  if(q.cross==null)reasons.push(tr("查询开始时没有截图严格跨界","No capture strictly straddled query start"));
+  else if(q.cross!==q.anchor+1)reasons.push(tr("跨界图与前序来源不相邻","The straddling capture was not adjacent"));
+  if(m&&q.cross!=null&&!f.anchor_covers_cross)reasons.push(tr("跨界图开始时已在区间之外","The straddling start fell outside this interval"));
+  if(f.other_covers_cross)reasons.push(tr("其他帧的标记覆盖了跨界图","Another mark covered the straddling frame"));
+  if(f.match)reasons.unshift(tr("该区间由本次首读入口提前结束，紧邻图在区间内开始并严格跨界","The first read ended this window early, and the adjacent capture started inside it and straddled the query"));
+  return reasons.join(tr("；","; "))+tr("。",".");
+}
+function difference(records){
+  const [h,p]=records.map(r=>r.q.times_ns);
+  const host=$("diffTable");host.replaceChildren();
+  const stages=stageLabels();
+  const labels={
+    previous_return_to_query:tr("前序返回至查询","Prior return to query"),
+    previous_read_to_query:tr("前序读取至查询","Prior read to query"),
+    submit_to_query:tr("提交至查询","Submit to query"),
+    query_to_get:tr("查询至首读入口","Query to get entry"),
+    cross_age:tr("跨界图已采","Elapsed on straddling frame"),
+    cross_remaining:tr("跨界图剩余","Residual on straddling frame"),
+    wait:tr("等待合格截图","Wait for capture"),
+    capture:tr("截图","Capture"),
+    capture_to_reader:tr("返回至 Reader","Return to Reader"),
+    reader:"Reader",
+    post_reader:tr("Reader 至预测","Reader to prediction"),
+    publication_delay:tr("预测至发布","Prediction to publication"),
+    publication_to_read:tr("发布至实读","Publication to read"),
+    return_to_read:tr("截图返回至实读","Return to read"),
+    read_to_first_issue:tr("实读至首派发","Read to first dispatch"),
+    ...Object.fromEntries(["capture_end","prediction","publication","read","proposal","ready","first_issue","open_issue","open_return","accept","end"]
+      .map(k=>["query_to_"+k,tr("查询至","Query to ")+stages[k]])),
+    revision_to_first_issue:tr("改口至替换派发","Revision to replacement"),
+    revision_to_accept:tr("改口至验证接受","Revision to acceptance")
+  };
+  const keys=Object.keys(labels);
+  table(host,[tr("区间 ms","Interval ms"),"H","P4","P4 − H"],keys.map(k=>[
+    labels[k],fmt(h[k],6),fmt(p[k],6),h[k]==null||p[k]==null?"—":signed(p[k]-h[k])
+  ]),tr("逐对时延差","Paired durations"));
+  host.querySelectorAll("tbody tr").forEach((r,j)=>r.dataset.key=keys[j]);
+}
+function renderPanel(rec){
+  const {index,s,q}=rec;
+  const c=q.clock_ns, flags=q.flags[active()], w=mode(s), m=w.marks[q.anchor];
+  const parent=elem($("boards"),"article",null,"scene");
+  Object.assign(parent.dataset,{arm:s.arm,batch:s.batch,run:s.run,anchor:q.anchor,cross:q.cross??"",source:q.source,match:flags.match});
+  const top=elem(parent,"div",null,"row apart");
+  elem(top,"h2",`${s.arm} · ${s.batch} / ${s.run}`);
+  elem(top,"span",flags.match?tr("符合","Matched"):tr("未符合","Unmatched"),"tag"+(flags.match?" yes":""));
+  const info=elem(parent,"div",null,"row");
+  elem(info,"span",tr("首派发","First dispatch")+" "+fmt(q.times_ns.query_to_first_issue)+" ms","tag "+(q.timely?"yes":"warn"));
+  elem(info,"span",roleName(q.reread)+" · "+(q.route.join(" → ")||"—"),"sub");
+  draw(parent,s,q,m);
+  elem(parent,"p",explain(q,m),"explain");
+  const metrics=elem(parent,"dl",null,"metrics");
+  for(const [key,label] of [
+    ["cross_remaining",tr("跨界剩余","Residual")],["wait",tr("等待来源","Wait")],
+    ["capture",tr("截图","Capture")],["query_to_read",tr("查询至首读","First read")],
+    ["query_to_open_issue",tr("查询至打开","Open dispatch")],["query_to_accept",tr("查询至接受","Accepted")]
+  ])fact(metrics,label,fmt(q.times_ns[key])+" ms");
+  const facts=elem(parent,"dl",null,"facts");
+  frameLinks(fact(facts,tr("前序来源","Anchor")),index,[q.anchor]);
+  const parentRead=s.calls[q.entry_index-1];
+  fact(facts,tr("前序读者","Prior read"),`${roleName(s.sites[parentRead.seq])} · min_seq ${parentRead.min_seq}`);
+  fact(facts,tr("区间 [T, U)","Window [T, U)"),m?`[${signed(m.t-c.query)}, ${signed(m.u-c.query)}) ms`:tr("未标记","No mark"));
+  fact(facts,tr("结束原因","End event"),causes(m));
+  frameLinks(fact(facts,tr("该标记覆盖","Starts covered")),index,m?.covered??[]);
+  frameLinks(fact(facts,tr("跨界截图","Straddling")),index,q.cross?[q.cross]:[]);
+  frameLinks(fact(facts,tr("跨界图归属","All owners")),index,w.covered_by[q.cross]??[]);
+  frameLinks(fact(facts,tr("首读来源","First source")),index,[q.source]);
+  const verified=q.steps.flatMap(a=>a.checks.map(v=>v.seq));
+  frameLinks(fact(facts,tr("检查读取","Check reads")),index,verified);
+  if(q.reread_seq)frameLinks(fact(facts,tr("重读帧","Reread frame")),index,[q.reread_seq]);
+  const jumps=elem(parent,"div",null,"row jumps");
+  const labels=stageLabels();
+  for(const k of ["previous_return","entry","read","revision","first_issue","accept"]){
+    if(c[k]!=null)button(jumps,labels[k],()=>seek(c[k]-c.query),signed(c[k]-c.query)+" ms").dataset.ns=c[k]-c.query;
+  }
+  const detail=fold(parent,tr("逐项原始时钟","Recorded clocks"));
+  table(detail,[tr("事件","Event"),tr("相对查询 ms","From query ms"),tr("会话 ns","Session ns")],
+    Object.entries(labels).map(([k,name])=>[name,c[k]==null?"—":signed(c[k]-c.query),c[k]??"—"]),tr("时钟","Clocks"));
+  const getVector=seq=>{
+    const f=framesAt(s,seq), src=f.observation?.source;
+    return src?{seq,source:src,rgb:framesAt(s,src).rgb,...db.readers[framesAt(s,src).rgb]}:null;
+  };
+  raw(parent,tr("首读与重读的 Reader 输出","Reader outputs, first read and reread"),[q.delivered,q.reread_seq].filter(Boolean).map(getVector));
+  raw(parent,tr("Delta logits、坐标与 Effect 概率","Delta logits, input points, Effect probabilities"),{commands:q.commands,actions:q.steps});
+}
+function display(keep=false){
+  stop();panels=[];
+  const board=$("boards");board.replaceChildren();
+  const at=shown.indexOf(selected), missing=at===-1;
+  $("back").disabled=at<=0;$("next").disabled=at<0||at===shown.length-1;
+  $("empty").hidden=!missing;$("scrub").hidden=missing;board.hidden=missing;$("comparison").hidden=missing;
+  text("counter",`${at+1} / ${shown.length}`);
+  if(missing)return;
+  $("pair").value=String(selected);
+  const pair=db.pairs[selected], records=arms.map(a=>unpack(pair,a));
+  const endpoints=new Set([0,30000000]);
+  for(const {q,s} of records){
+    const c=q.clock_ns, origin=c.query, m=mode(s).marks[q.anchor];
+    const left=framesAt(s,q.anchor).start;
+    for(const t of [...Object.values(c),m?.t,m?.u,left]){
+      if(t!=null)endpoints.add(t-origin);
+    }
+    for(const f of s.frames){
+      for(const t of [f.start,f.end]){
+        if(t>=left&&t<=c.end)endpoints.add(t-origin);
+      }
+    }
+    for(const cmd of q.commands)for(const t of [cmd.start,cmd.end])endpoints.add(t-origin);
+    for(const a of q.steps)for(const t of [a.issue,a.sent,...a.checks.flatMap(v=>[...v.effect,v.at])])endpoints.add(t-origin);
+  }
+  stops=[...endpoints].sort((a,b)=>a-b);lo=stops[0];hi=stops.at(-1);
+  $("cursor").min=lo;$("cursor").max=hi;
+  for(const rec of records)renderPanel(rec);
+  difference(records);
+  const jump=$("seek");jump.replaceChildren();
+  for(const [val,name] of [[lo,tr("起点","Start")],[0,tr("查询 0","Query 0")],[30000000,"30 ms"],[hi,tr("末尾","End")]]){
+    button(jump,name,()=>seek(val)).dataset.ns=val;
+  }
+  pin(keep?cursor:0);
+}
+function choose(keep=true){
+  const list=[];
+  db.pairs.forEach((p,i)=>{
+    const {s,q}=unpack(p,"H");
+    const values={wave:s.wave,position:q.position,reread:q.reread,timely:code(p,"timely"),match:code(p,"match")};
+    if(filters.every(k=>$(k).value==="all"||String(values[k])===$(k).value))list.push(i);
+  });
+  shown=list;
+  const samePair=shown.includes(selected);
+  if(!samePair)selected=shown[0]??-1;
+  options("pair",list.map(i=>[i,pairText(db.pairs[i],i)]),selected);
+  text("count",tr(`符合筛选 ${list.length} / ${db.pairs.length} 对`,`${list.length} of ${db.pairs.length} pairs`));
+  display(keep&&samePair);
+}
+const categories=()=>[
+  ["all",tr("所有截图","All captures")],["mark",tr("有标记","Marked")],
+  ["empty",tr("零覆盖标记","Mark covering none")],["covered",tr("被覆盖","Covered")],
+  ["multiple",tr("多个标记覆盖","Multiple owners")],
+  ...["changed","source","changed_source","check_source","initial_source","rejected","cache","no_observation","discarded"]
+    .map(k=>[k,tr("覆盖 · ","Covered · ")+flagName(k)])
+];
+function include(s,f,category){
+  const m=mode(s).marks[f.seq],links=mode(s).covered_by[f.seq]??[];
+  if(category==="all")return true;
+  if(category==="mark")return Boolean(m);
+  if(category==="empty")return Boolean(m&&!m.covered.length);
+  if(category==="multiple")return links.length>1;
+  return links.length>0&&(category==="covered"||f.flags.includes(category));
+}
+function frameOptions(seq){
+  const s=db.sessions[+$("session").value],cat=$("category").value;
+  const frames=s.frames.filter(f=>include(s,f,cat));
+  options("frame",frames.map(f=>[f.seq,`${asID(f.seq)} · ${fmt(f.end)} ms`]),seq);
+  text("frameCount",tr(`当前会话 ${frames.length} / ${s.frames.length} 张`,`Current session · ${frames.length} / ${s.frames.length} frames`));
+  frameBody();
+}
+function readInfo(host,s,call){
+  const selected=s.calls[call];
+  fact(host,tr("调用","Call"),`[${call}] ${roleName(s.sites[selected.seq])}`);
+  fact(host,tr("读取区间 ns","Read ns"),`${selected.start} → ${selected.end}`);
+  fact(host,"after / min_seq",`${selected.after} / ${selected.min_seq}`);
+  const blocked=s.rejects.filter(item=>item[1]===call);
+  if(blocked.length)fact(host,tr("期间拒读","Rejections"),blocked.map(v=>`${asID(v[2])} @ ${v[0]} ns`).join(", "));
+}
+function frameBody(){
+  const choice=$("frame"),index=+$("session").value,s=db.sessions[index],w=mode(s);
+  const seq=+choice.value;
+  const host=$("frameBody");host.replaceChildren();
+  $("prevFrame").disabled=choice.selectedIndex<=0;
+  $("nextFrame").disabled=choice.disabled||choice.selectedIndex>=choice.options.length-1;
+  if(!seq){
+    elem(host,"p",tr("该会话没有满足此条件的帧。","No frames in this session meet that filter."),"sub");return;
+  }
+  const f=framesAt(s,seq),m=w.marks[seq],owners=w.covered_by[seq]??[];
+  const fields=elem(host,"div",null,"frame-data");
+  Object.assign(fields.dataset,{arm:s.arm,batch:s.batch,run:s.run,seq,owners:owners.join(","),mark:Boolean(m)});
+  const left=elem(fields,"div",null,"box");
+  elem(left,"h3",`${s.arm} · ${s.batch} / ${s.run} / ${asID(seq)}`);
+  const before=elem(left,"dl",null,"facts");
+  fact(before,tr("截图区间 ns","Capture ns"),`${f.start} → ${f.end}`);
+  fact(before,tr("时长","Elapsed"),fmt(f.end-f.start,6)+" ms");
+  fact(before,"RGB SHA-256",f.rgb).className="key";
+  frameLinks(fact(before,tr("标记来自","Covered by")),index,owners);
+  const pending=s.calls.findIndex(c=>c.start<f.end&&f.end<c.end);
+  const ties=s.clock_ties[seq];
+  if(ties)fact(before,tr("与返回同刻","Ties at return"),ties.map(x=>`${x[0]} [${x[1]}]`).join(", "));
+  if(pending>=0){
+    readInfo(before,s,pending);
+    const c=s.calls[pending];
+    fact(before,"i > min_seq",yes(seq>c.min_seq));
+    fact(before,"start ≥ after",yes(f.start>=c.after));
+    fact(before,"min_seq > 0",yes(c.min_seq>0));
+  }else fact(before,tr("读取状态","Pending read"),tr("没有严格在等的调用","No strictly pending call"));
+  fact(before,tr("返回时未关闭","Before closing"),yes(f.end<s.closing));
+  fact(before,tr(`${active()} 标记`,`${active()} mark`),yes(Boolean(m))).className="stamp";
+  if(m){
+    fact(before,"[T, U) ns",`[${m.t}, ${m.u})`);
+    fact(before,tr("结束原因","End event"),causes(m));
+    frameLinks(fact(before,tr("覆盖图","Covered starts")),index,m.covered);
+  }
+  const right=elem(fields,"div",null,"box");
+  elem(right,"h3",tr("事后用途与来源","Retrospective use and provenance"));
+  const attrs=elem(right,"div",null,"row");
+  for(const k of f.flags)elem(attrs,"span",flagName(k),"tag "+(k==="changed_source"?"warn":k==="source"?"yes":""));
+  const after=elem(right,"dl",null,"facts");
+  const o=f.observation;
+  if(o){
+    frameLinks(fact(after,tr("模型来源","Model source")),index,[o.source]);
+    fact(after,tr("编码 ns","Encode ns"),`${o.start} → ${o.end}`);
+    if(o.reader)fact(after,"Reader ns",o.reader.join(" → "));
+    fact(after,tr("发布 ns","Publication ns"),o.published_at??"—");
+    fact(after,tr("编码代次 / 发布时代次","Encoded / live generation"),`${o.generation} / ${o.signal_generation??"—"}`);
+  }
+  for(const [i,c] of s.calls.entries()){
+    if(c.source!==seq&&c.seq!==seq)continue;
+    fact(after,tr("实读调用","Read by"),`[${i}] ${roleName(s.sites[c.seq])}`);
+    fact(after,tr("读取完成 ns","Read returned ns"),c.end);
+    fact(after,tr("最终来源边界 ns","Final boundary ns"),c.boundary);
+    frameLinks(fact(after,tr("送达帧","Delivered")),index,[c.seq]);
+  }
+  const relevant=s.queries.flatMap((q,j)=>{
+    if([q.source,q.cross,q.anchor,q.reread_seq].includes(seq)||q.steps.some(a=>a.checks.some(c=>c.seq===seq)))return [j];
+    return [];
+  });
+  if(relevant.length){
+    const links=fact(after,tr("相关配对","Related pairs"));
+    for(const j of relevant){
+      const id=db.pairs.findIndex(p=>p[s.arm][0]===index&&p[s.arm][1]===j);
+      button(links,tr(`第 ${id+1} 对`,`Pair ${id+1}`),()=>{
+        for(const k of filters)$(k).value="all";
+        selected=id;choose(false);
+        $("pair").focus({preventScroll:true});$("pairTitle").scrollIntoView({block:"start"});
+      });
+    }
+  }
+  if(o)raw(right,tr("模型来源的 29 个分数与格位","29 scores and cells of the model source"),db.readers[framesAt(s,o.source).rgb]);
+  if(m){
+    const c=s.calls[m.call];
+    raw(right,tr("区间与读取的原记录","Interval and read record"),{interval:m,get:c});
+  }
+}
+function language(){
+  const phase=active()||db.result.primary;
+  const index=$("session").value||"0",seq=$("frame").value;
+  document.documentElement.lang=english?"en":"zh-CN";
+  $("language").lang=english?"zh-CN":"en";
+  const labels={
+    language:english?"简体中文":"English",
+    title:tr("查询到达时，哪张图还在途中？","Which capture was in flight at query start?"),
+    lead:tr("回看 24 批封存记录。两臂以各自的查询开始为零点，保留实际等待和动作时间。","Explore 24 sealed batches. Each arm uses its own query start as zero, retaining every measured wait and action."),
+    contrast:tr("查询匹配与覆盖风险","Query matches and coverage risks"),
+    variantTitle:tr("标记条件","Marking rule"),
+    studyTitle:tr("六个条件、原首派发与分层对照","All six rules, original dispatch and stratified counts"),
+    pairTitle:tr("配对时间线","Paired timelines"),
+    diffTitle:tr("本对各段耗时与差值","Durations and differences for this pair"),
+    diffHint:tr("按原时钟逐项计算。正数表示 P4 用时更长。部分区间相互重叠，不能直接相加。横线表示本项不适用或缺失。","Positive differences mean P4 took longer. Some intervals overlap. Dashes indicate absent or inapplicable events."),
+    waveTitle:tr("轮次","Wave"),positionTitle:tr("查询位置","Query"),rereadTitle:tr("重读","Reread"),
+    timelyTitle:tr("原首派发 <30 ms","First action <30 ms"),matchTitle:tr("查询匹配","Matched query"),
+    reset:tr("清除筛选","Clear filters"),back:tr("上一对","Previous"),next:tr("下一对","Next"),
+    empty:tr("没有符合这些筛选条件的配对。请调整筛选项。","No pairs match these filters. Adjust the selection above."),
+    scale:reduce.matches?tr("手动逐帧 · 单位 ms","Manual steps · ms"):tr("慢放 0.04× · 单位 ms","Playback 0.04× · ms"),
+    frameTitle:tr("逐帧检查","Frame inspector"),categoryTitle:tr("标记与用途","Marks and uses"),
+    sessionTitle:tr("原始会话","Session"),frameSelect:tr("帧号 · 返回时刻","Frame · return"),
+    frameGuide:tr("独立浏览各会话。截图与读取均使用会话内时钟。点击帧号可沿覆盖关系查看其他帧。","Browse each session independently. Capture and read clocks are session-relative. Select a frame number to follow a coverage link."),
+    methodTitle:tr("如何阅读这份回放","Reading the replay"),
+    scope:tr("仅供离线复核。使用已公开的帧摘要、向量和时钟；无图像、模型推理、真实输入或时延预测。","Offline review of published frame digests, vectors and clocks. No images, new model runs, live inputs or latency projections."),
+    checksum:`SHA-256 · ${db.sha}`
+  };
+  for(const [k,v] of Object.entries(labels))text(k,v);
+  document.title="Relay · "+labels.title;
+  for(const [id,label] of [
+    ["prior",tr("上一事件","Previous event")],["later",tr("下一事件","Next event")],
+    ["cursor",tr("查询相对时间","Time relative to the query")],["prevFrame",tr("上一帧","Previous frame")],
+    ["nextFrame",tr("下一帧","Next frame")]
+  ]){
+    $(id).setAttribute("aria-label",label);$(id).title=label;
+  }
+  const all=["all",tr("全部","All")], both=groups.map(k=>[k,statusName(k)]);
+  const sets={
+    wave:[["1",tr("第一轮","Wave 1")],["2",tr("第二轮","Wave 2")]],
+    position:[[0,tr("恢复","Resume")],[1,tr("切换","Switch")]],
+    reread:["none","revision","displacement"].map(k=>[k,roleName(k)]),match:both,timely:both
+  };
+  for(const k of filters)options(k,[all,...sets[k]],$(k).value);
+  options("variant",db.labels.map(l=>[l,`${l}${l===db.result.primary?tr(" · 主要"," · Primary"):""}`]),phase);
+  options("session",db.sessions.map((s,i)=>[i,`${s.arm} · ${s.batch} / ${s.run}`]),index);
+  options("category",categories(),$("category").value);
+  const legend=$("legend");legend.replaceChildren();
+  for(const [color,title] of [
+    ["var(--ocean)",tr("前序与首读来源","Preceding and first sources")],
+    ["var(--amber)",tr("跨界图","Straddling frame")],["var(--lilac)","[T, U)"],
+    ["var(--slate)",tr("读取调用","Get")],["var(--ink)",tr("派发到返回","Dispatch to return")],
+    ["#027258","Effect"]
+  ]){
+    const key=elem(legend,"span");elem(key,"i",null,"swatch").style.setProperty("--c",color);
+    key.append(title);
+  }
+  elem(legend,"span",tr("虚线：30 ms","Dashed: 30 ms"));
+  const method=$("methodText");method.replaceChildren();
+  for(const message of [
+    tr("V 只检查 min_seq > 0 的动作后读取。G 还包含 min_seq = 0 的读取。8、12、16 表示区间上限，单位 ms。","V considers action checks with min_seq > 0. G adds reads with min_seq = 0. The suffix 8, 12 or 16 is the maximum interval length in ms."),
+    tr("原始帧 i 返回时，外层读取必须已进入且仍未退出；i 必须大于 min_seq，截图开始不能早于 after。最后的来源边界、读到的帧、未来的查询和验证都不参与打标。","At frame i’s return, an outer read must already be in progress, i must exceed min_seq, and capture must have begun at or after after. The final source boundary, read result, later queries and verdicts never determine a mark."),
+    tr("T 是这张图的返回时刻。U 取时限、新读取入口、拒读、派发、返回或开始关闭中的最早时刻，保留全部并列。覆盖要求后续截图在 [T, U) 内开始。","T is the frame return. U is the earliest limit, new read, rejection, dispatch, return or shutdown, retaining ties. A later capture is covered if its start falls in [T, U)."),
+    tr("各区间独立展开。覆盖帧仍可能是变化画面或实读来源。不能直接删除，也不能从首派发用时扣除等待。","Each interval is independent. A covered frame may contain a change or supply a real read. Coverage does not authorize deletion or subtraction of the wait from dispatch latency."),
+    tr("时间线展示完整记录；黑色游标下方只标当前阶段和最近返回的原帧。两臂同步移动仅用于比较相对时刻。不同会话没有共用时钟。","The timelines show the full record. The black cursor reports the current stage and last returned frame. Linked scrubbing compares relative times only; sessions have separate clocks."),
+    tr("帧号从 1 起，读取、拒读和动作的方括号索引从 0 起。单帧的多个用途可以同时为真。29 个池化项依次为 A–L 与翻页、A–L 前台、就绪、忙碌、拒绝、保存。","Frames start at 1; bracketed read, rejection and action indices start at 0. Frame flags may overlap. The 29 pooled outputs cover A–L and page, A–L foreground, ready, busy, refused and saved."),
+    tr("Delta 的 13 项为 A–L 与等待。Effect 三项按接受、等待、重试排列。这里的动作只来自已封存的 Delta 轨迹。","Delta has 13 outputs: A–L and wait. Effect probabilities are accept, wait, retry. Only the recorded Delta trajectory issued actions.")
+  ])elem(method,"p",message,"sub");
+  dashboard();choose();frameOptions(seq);
+}
+$("language").onclick=()=>{english=!english;language()};
+$("variant").onchange=()=>{dashboard();choose();frameOptions($("frame").value)};
+for(const key of filters)$(key).onchange=()=>choose();
+$("reset").onclick=()=>{for(const k of filters)$(k).value="all";choose()};
+$("pair").onchange=()=>{selected=+$("pair").value;display()};
+function move(delta){
+  const other=shown[shown.indexOf(selected)+delta];
+  if(other!=null){selected=other;display()}
+}
+$("back").onclick=()=>move(-1);$("next").onclick=()=>move(1);
+$("cursor").onpointerdown=stop;
+$("cursor").oninput=()=>seek(+$("cursor").value);
+$("play").onclick=play;
+$("prior").onclick=()=>seek(stops.findLast(t=>t<cursor)??lo);
+$("later").onclick=()=>seek(stops.find(t=>t>cursor)??hi);
+$("session").onchange=()=>frameOptions();
+$("category").onchange=()=>frameOptions($("frame").value);
+$("frame").onchange=frameBody;
+$("prevFrame").onclick=()=>{$("frame").selectedIndex--;frameBody()};
+$("nextFrame").onclick=()=>{$("frame").selectedIndex++;frameBody()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+reduce.addEventListener("change",()=>{stop();language()});
+language();
+</script>
+</body>
+</html>

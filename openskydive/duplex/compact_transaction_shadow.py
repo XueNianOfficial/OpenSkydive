@@ -68,13 +68,42 @@ def _check_optional_hash(row, text_key, sha_key):
     return type(value) is str and type(digest) is str and matched._sha(value) == digest
 
 
+def _check_cancel_evidence(row):
+    """Reject contradictory recorded state, not authenticate external timing.
+
+    The frozen AST arm's successful path calls the current check seven times
+    outside the backend transport callback sequence: arm entry, pre/post
+    transport, compiler entry/exit, pre-final and final. A sticky cancel
+    observed at any one of these or a transport check cannot produce a plan.
+    The transport itself may be a pure fake, so do not invent model-token
+    cadence or assert that a self-consistent pair attests real callback order.
+    """
+    total = row.get("current_check_total")
+    transport = row.get("transport_cancel_checks")
+    index = row.get("cancel_check_index")
+    status = row.get("status")
+    if (type(total) is not int or type(transport) is not int or total < 2
+            or not 0 <= transport <= total - 2):
+        return False
+    if index is not None and (type(index) is not int or not 1 <= index <= total
+                              or status != "cancelled"):
+        return False
+    if status == "proposed":
+        return index is None and total == transport + 7
+    # A cancelled status may come from an earlier linked-epoch/transport gate
+    # even with no observed current-check cancellation index.
+    return True
+
 def _replay_compact_history(records, limits):
     """Reconstruct prior canonical plans from this arm's actual immutable ledger.
 
     Only intended for internally recorded synthetic pending history. Replays
     proposals from compact raw, never a stored target/gold/proposal supplied by
     the caller. This is structural replay, not an external receipt signature
-    or a substitute for independent fake-transport/scoring review.
+    or a substitute for independent fake-transport/scoring review. In
+    particular self-consistent cancellation counters cannot establish the
+    actual external order; the paired fake schedule/independent gold is
+    still required for negative outcomes and exact cadence claims.
     """
     last_plan, last = None, None
     seen_turns, newest_epochs, source_prefix = set(), {}, []
@@ -95,6 +124,8 @@ def _replay_compact_history(records, limits):
                            (("prompt", "prompt_sha256"), ("raw", "raw_sha256"),
                             ("expanded_body", "expanded_body_sha256"), ("sealed", "sealed_sha256")))):
             raise matched._NoResult("clarify", "internal compact evidence integrity mismatch")
+        if not _check_cancel_evidence(row):
+            raise matched._NoResult("clarify", "contradictory compact cancellation evidence")
         source_prefix.append(turn)
         if row["episode_source_manifest_sha256"] != _source_prefix_digest(source_prefix):
             raise matched._NoResult("clarify", "internal compact source-prefix mismatch")
@@ -131,7 +162,8 @@ def _replay_compact_history(records, limits):
         decision = ast.compile_shadow(turn.text, sealed, identity=turn.identity,
                                       current=matched._static_stamp(turn.identity), predecessor=history)
         plan = decision.plan
-        if (decision.status != "proposed" or plan is None or not plan.complete
+        if (decision.status != "proposed" or row["reason"] != decision.reason
+                or plan is None or not plan.complete
                 or plan.commit_authorized is not False or plan.plan_sha256 != row["plan_sha256"]
                 or plan.proposal_sha256 != row["proposal_sha256"]
                 or plan.predecessor_sha256 != row["predecessor_sha256"]

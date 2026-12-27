@@ -192,6 +192,10 @@ def test_reconstruct_fresh_votes_from_archive_without_decision_code(report):
     designs = {
         (d["layout"]["split"], d["layout"]["index"]): d for d in report["design"]
     }
+    # Post-hoc: preserve all earlier history, varying only this return's
+    # transient effect to make it permanent. Compare delivered RGB digests.
+    permanent = {"bounce": "move", "blink": "disable", "return": "hide"}
+    blocked = {k: [0, 0] for k in report["summary"]["checks"]}
     for e in report["episodes"]:
         d = designs[e["cadence"], e["index"]]
         t = d["timing"]
@@ -211,18 +215,30 @@ def test_reconstruct_fresh_votes_from_archive_without_decision_code(report):
                     rows.append((start + delay, j, channel, hits))
         rows.sort()
         for slot, window in enumerate(e["windows"]):
-            if window["first"] == "none":
-                assert e["scene"] == "absent"
-                continue
             start = t["commands"][slot + 4]["at"]
+            end = t["end"] if slot else t["commands"][5]["at"]
+            goal = t["commands"][2 if not slot else 0]["target"]
+            # A target can be present at the command and become unavailable
+            # before even the first unlost source. Check delivered hits directly.
+            eligible = [
+                i
+                for i, (at, sid, ch, hits) in enumerate(rows)
+                if ch == 0
+                and start <= cap[sid][0] <= at < end
+                and sum(h[0] == goal for h in hits) == 1
+            ]
+            if window["first"] == "none":
+                assert not eligible
+                continue
+            assert window["row"] == eligible[0]
             when, source, channel, values = rows[window["row"]]
             target = window["hit"][0]
             assert channel == 0 and source == window["source"]
             assert window["hit"] in values and when - start == window["first_ms"]
             assert start <= cap[source][0] <= when
-            assert target == t["commands"][2 if not slot else 0]["target"]
+            assert target == goal
             expiry = start + window["scheduled_ms"]
-            if expiry >= (t["end"] if slot else t["commands"][5]["at"]):
+            if expiry >= end:
                 assert window["followup"] == "preempt"
                 continue
             votes = [
@@ -232,6 +248,22 @@ def test_reconstruct_fresh_votes_from_archive_without_decision_code(report):
             ]
             expected = "conflict" if False in votes else "agree" if votes else "missing"
             assert window["followup"] == expected
+            if window["instant"] == "right" and window["veto"] == "blocked":
+                cell = f"{e['cadence']}/{e['loss']}"
+                alt = permanent[e["scene"]]
+                same = all(
+                    d["images"][e["scene"]][j] == d["images"][alt][j]
+                    for at, j, _, _ in rows
+                    if at <= expiry and cap[j][0] >= start
+                )
+                blocked[cell][0] += 1
+                blocked[cell][1] += int(same)
+    assert blocked == {
+        "dense/0": [72, 69],
+        "dense/1": [84, 81],
+        "sparse/0": [18, 18],
+        "sparse/1": [18, 18],
+    }
 
 
 def test_summary_rejects_replacement_or_clock_change(report):

@@ -1,6 +1,6 @@
 # rpage01–24 · Reader 加快后，为什么首派发只快了 0.216 ms？
 
-简体中文 · [English](READER_PAGE.en.md) · [预注册](READER_PAGE_PROTOCOL.md) · [离线分块](READER_STRIPES.md) · [公开记录](online/reader-page.jsonl.gz) · [统计与逐对时钟](online/reader-page.json) · [复算](../openskydive/page_study/archive.py) · [事后诊断](../openskydive/page_study/diagnostics.py)
+简体中文 · [English](READER_PAGE.en.md) · [预注册](READER_PAGE_PROTOCOL.md) · [离线分块](READER_STRIPES.md) · [公开记录](online/reader-page.jsonl.gz) · [统计与逐对时钟](online/reader-page.json) · [复算](../openskydive/page_study/archive.py) · [事后诊断](../openskydive/page_study/diagnostics.py) · [截图等待与有效读取](CAPTURE_DEMAND.md)
 
 **按预注册保留整图 H 作为研究对照，默认调度不变。** 四块并行 P4 的首次读取前向在 528 对中全部更快，配对中位差 −4.9366 ms。实际从查询开始计时，等待来源截图的配对中位差为 +4.0564 ms，首派发只改善了 0.2157 ms。正确且严格低于 30 ms 的首派发从 135/528 增至 156/528。两臂各 528 次导航全部正确，打开验证接受低于 30 ms 均为 0/528。
 

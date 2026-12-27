@@ -16,7 +16,9 @@ def _validate(row):
             raise ValueError("no proposal cannot dispatch")
         return
     if row["first"] not in ("right", "wrong") or original not in (
-        "right", "wrong", "preempt"
+        "right",
+        "wrong",
+        "preempt",
     ):
         raise ValueError("invalid outcome")
     if (

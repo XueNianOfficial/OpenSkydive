@@ -95,9 +95,7 @@ def decide(commands, end, events):
         i, p = pick
         deadline = events[i].at + LAG
         decision = (
-            "preempt"
-            if deadline >= stop
-            else inspect_newer(events, i, p, deadline)
+            "preempt" if deadline >= stop else inspect_newer(events, i, p, deadline)
         )
         windows.append((i, events[i].at, p, decision))
     return windows

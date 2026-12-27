@@ -79,7 +79,9 @@ def test_recheck_needs_no_replay_metadata_and_rejects_conflicting_duplicates():
 
 @pytest.mark.parametrize("redated", [99, 100])
 @pytest.mark.parametrize("old_first", [False, True])
-def test_recheck_rejects_redated_packets_only_within_pending_dispatch(redated, old_first):
+def test_recheck_rejects_redated_packets_only_within_pending_dispatch(
+    redated, old_first
+):
     current = packet(112, 10, 100)
     original = packet(120 if old_first else 116)
     changed = packet(116 if old_first else 120, start=redated, hits=(), replay=True)

@@ -149,8 +149,8 @@ def test_strict_clock_and_integer_gates():
     base = {"instant": {"right": 100, "wrong": 10}, "veto": {"wrong": 9}}
     pairs = {"blocked_right": 1, "lost_timely": 0, "new_wrong": 0}
     assert all(gate({**base, "paired": pairs}).values())
-    for key in pairs:
-        invalid = {**pairs, key: pairs[key] + 1}
+    for key, count in pairs.items():
+        invalid = {**pairs, key: count + 1}
         assert not all(gate({**base, "paired": invalid}).values())
     assert not gate({**base, "veto": {"wrong": 10}, "paired": pairs})["reduce_wrong"]
 
@@ -164,9 +164,7 @@ def test_complete_paired_counts_and_no_cherry_picking(report):
     episodes = report["episodes"]
     assert len(episodes) == 2 * SIZE * len(SCENES) * 2
     summary = report["summary"]
-    assert summary["passed"] == all(
-        all(g.values()) for g in summary["checks"].values()
-    )
+    assert summary["passed"] == all(all(g.values()) for g in summary["checks"].values())
     assert len(summary["checks"]) == 4
     for name in summary["checks"]:
         data = summary["table"][name]

@@ -77,6 +77,33 @@ def test_direct_join_vs_pending_sweep(seed):
         reference.joined(example(1000 * seed + number))
 
 
+@pytest.mark.parametrize("table", ["windows", "coverage"])
+def test_six_rules_in_any_key_order_but_no_missing_or_unexpected_rules(table):
+    s = example(0)
+    labels = sorted(s[table], reverse=True)
+    s[table] = {k: s[table][k] for k in labels}
+    reference.joined(s)
+    saved = s[table].pop("V12")
+    with pytest.raises(ValueError, match="conditions"):
+        reference.joined(s)
+    s[table]["V12"] = saved
+    s[table]["V120"] = saved
+    with pytest.raises(ValueError, match="conditions"):
+        reference.joined(s)
+
+
+@pytest.mark.parametrize("v", ["NaN", "Infinity", "-Infinity"])
+def test_reject_nonfinite_json(v):
+    with pytest.raises(ValueError, match="nonfinite"):
+        reference.parse(f'{{"v":{v}}}')
+
+
+@pytest.mark.parametrize("data", [{"a": 1, "b": 2}, {}, ["a"], None])
+def test_exact_top_level_shape(data):
+    with pytest.raises(ValueError, match="header"):
+        reference.fields(data, ("a",), "header")
+
+
 @pytest.mark.parametrize("key", ["marks", "covered_by", "interval_union", "union_ns"])
 def test_a_change_in_any_relation_is_rejected(key):
     s = example(0)

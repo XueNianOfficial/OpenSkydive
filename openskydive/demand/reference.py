@@ -50,6 +50,12 @@ def same(actual, want, field):
         raise ValueError(f"{field}: {str(actual)[:140]} != {str(want)[:140]}")
 
 
+def fields(row, expected, where):
+    """Compare key sets; lexical ordering of G12 and G8 is not numeric order."""
+    if type(row) is not dict or set(row) != set(expected):
+        raise ValueError(f"{where}: missing or extra fields")
+
+
 def nanos(t):
     value = Decimal(t).scaleb(6)
     if value < 0 or value != int(value):
@@ -249,7 +255,8 @@ def joined(s):
             reasons = [[label, k] for at, label, k in stops if at == earliest]
             candidates.append((i, owner, t, earliest, reasons))
     same(s["clock_ties"], ties, "ties")
-    same(sorted(s["windows"]), list(LABELS), "conditions")
+    fields(s["windows"], LABELS, "conditions")
+    fields(s["coverage"], LABELS, "coverage conditions")
     for name in LABELS:
         horizon = int(name[1:])
         records, links = {}, defaultdict(list)
@@ -586,7 +593,12 @@ def parse(data):
             raise ValueError("duplicate key")
         return result
 
-    return json.loads(data, parse_float=Decimal, object_pairs_hook=distinct)
+    def nonfinite(value):
+        raise ValueError(f"nonfinite constant: {value}")
+
+    return json.loads(
+        data, parse_float=Decimal, object_pairs_hook=distinct, parse_constant=nonfinite
+    )
 
 
 def check(path):
@@ -601,6 +613,13 @@ def check(path):
         source = parse(next(page))
         same(len(source["waves"]), 2, "waves")
         data = parse(next(analysis))
+        fields(
+            data,
+            (
+                "format original source_sha256 protocol docs primary clock arms paired"
+            ).split(),
+            "header",
+        )
         same(data["format"], "openskydive.capture_demand.v1", "format")
         same(data["primary"], "V12", "main contrast")
         same(data["clock"], "original_session_ns", "clock units")
@@ -621,6 +640,14 @@ def check(path):
             same(treatment["batch"], metadata["name"], "batch assignment")
             for seat, plan in enumerate(manifest["order"]):
                 original_row, result = parse(next(page)), parse(next(analysis))
+                fields(
+                    result,
+                    (
+                        "batch wave layout session run arm frames total calls sites "
+                        "actions closing clock_ties rejects windows coverage queries"
+                    ).split(),
+                    "session",
+                )
                 key = treatment["wave"], plan["seed"], seat
                 arm = treatment["arm"]
                 same(original_row["schedule"], plan, "original schedule")

@@ -34,6 +34,8 @@ Select frame IDs to follow links between marks and covered frames. The left colu
 
 The supplemental ownership table can be reconstructed from the analysis archive alone. Within each session map consumed source IDs to calls, then look up the frame immediately following each mark. The snippet reports call index differences, change flags and counts per arm. It only describes existing records.
 
+For the current call, find the unique entry in `rejects` by call index and marked frame ID, then check its index, the interval end and the next capture start. Run from the repository root with Python assertions enabled.
+
 ```python
 import gzip, json
 from collections import Counter
@@ -48,11 +50,24 @@ for line in gzip.decompress(raw).splitlines()[1:]:
     owner = {c["source"]: k for k, c in enumerate(s["calls"])}
     assert len(owner) == len(s["calls"])
     for key, m in s["windows"]["V12"]["marks"].items():
-        j = int(key) + 1
+        i = int(key)
+        j = i + 1
         if j in m["covered"] and j in owner:
-            flags = s["frames"][j - 1]["flags"]
-            assert "check_source" in flags
-            totals[s["arm"], owner[j] - m["call"], "changed" in flags] += 1
+            frame = s["frames"][j - 1]
+            flags = frame["flags"]
+            assert frame["seq"] == j and "check_source" in flags
+            delta = owner[j] - m["call"]
+            if delta == 0:
+                matches = [
+                    (k, at)
+                    for k, (at, call, seq) in enumerate(s["rejects"])
+                    if call == owner[j] and seq == i
+                ]
+                assert len(matches) == 1
+                k, at = matches[0]
+                assert m["causes"] == [["reject", k]]
+                assert frame["start"] < at == m["u"]
+            totals[s["arm"], delta, "changed" in flags] += 1
 print(sorted(totals.items()))
 ```
 

@@ -34,6 +34,8 @@ H 的区间到 12 ms 上限即结束，首读入口更晚；P4 的区间由这�
 
 补充归属表可只读分析档重建。每会话独立把实读来源帧号映射到调用号，使用标记后的紧邻帧查表。下列代码输出每臂的调用号差、是否变图及计数。它只解释已经存在的记录。
 
+对于当前调用，先按调用号和标记帧号在 `rejects` 中查找唯一记录，再核对其索引、区间终点和紧邻帧的截图开始时间。请从仓库根目录运行并保留 Python 断言。
+
 ```python
 import gzip, json
 from collections import Counter
@@ -48,11 +50,24 @@ for line in gzip.decompress(raw).splitlines()[1:]:
     owner = {c["source"]: k for k, c in enumerate(s["calls"])}
     assert len(owner) == len(s["calls"])
     for key, m in s["windows"]["V12"]["marks"].items():
-        j = int(key) + 1
+        i = int(key)
+        j = i + 1
         if j in m["covered"] and j in owner:
-            flags = s["frames"][j - 1]["flags"]
-            assert "check_source" in flags
-            totals[s["arm"], owner[j] - m["call"], "changed" in flags] += 1
+            frame = s["frames"][j - 1]
+            flags = frame["flags"]
+            assert frame["seq"] == j and "check_source" in flags
+            delta = owner[j] - m["call"]
+            if delta == 0:
+                matches = [
+                    (k, at)
+                    for k, (at, call, seq) in enumerate(s["rejects"])
+                    if call == owner[j] and seq == i
+                ]
+                assert len(matches) == 1
+                k, at = matches[0]
+                assert m["causes"] == [["reject", k]]
+                assert frame["start"] < at == m["u"]
+            totals[s["arm"], delta, "changed" in flags] += 1
 print(sorted(totals.items()))
 ```
 

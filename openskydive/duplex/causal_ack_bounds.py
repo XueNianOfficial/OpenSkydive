@@ -225,6 +225,64 @@ def bind_source(trace, host, page, run):
     return start, end, c0, c1, verify, callback
 
 
+def bind_host_lifecycle(trace, host, selected_start, run):
+    """Close every non-RPC/notification host event, not just selected pointers.
+
+    v1 models one designated consumed verification chain and explicitly registered
+    earlier drained acquisitions on its same producer. Earlier unconsumed records
+    are retained; unknown extra events cannot disappear into host-order edges.
+    Other or terminal acquisition kinds remain unsupported in this synthetic-only
+    schema and must not be discarded when a future actual adapter is reviewed.
+    """
+    cap, source, reading, consume, action = (trace[k] for k in
+                                             ("capture", "source", "reading", "consume", "action"))
+    owned = {cap[k] for k in ("start", "end", "cdp_start", "cdp_end")}
+    owned.update((source["publication"], reading["publication"], consume["host"],
+                  action["verify_return"], trace["workers_end"]))
+    prior_rows = trace["prior_acquisitions"]
+    need(type(prior_rows) is list, "missing prior acquisition manifest")
+    prior_by_id = {}
+    previous_end = None
+    worker = reference(host, trace["workers_end"], "workers_end", run)
+    for prior in prior_rows:
+        pid = prior["id"]
+        need(scoped(pid, run) and pid != cap["id"] and pid not in prior_by_id,
+             "unbound/duplicate prior acquisition")
+        need(prior["run"] == run and prior["doc"] == trace["doc"], "prior acquisition scope")
+        same(prior["origin"], trace["origin"], "prior acquisition origin")
+        start = reference(host, prior["start"], "frame_start", pid)
+        gate = reference(host, prior["gate"], "stale_gate", pid)
+        c0 = reference(host, prior["cdp_start"], "cdp_start", pid)
+        c1 = reference(host, prior["cdp_end"], "cdp_end", pid)
+        end = reference(host, prior["end"], "frame_end", pid)
+        need(start["seq"] < gate["seq"] < c0["seq"] < c1["seq"] < end["seq"] <
+             selected_start["seq"], "prior acquisition chronology")
+        need(previous_end is None or previous_end["seq"] < start["seq"],
+             "overlapping/out-of-order prior acquisitions")
+        previous_end = end
+        event_ids = {start["id"], gate["id"], c0["id"], c1["id"], end["id"]}
+        obs = prior["observation"]
+        if obs is None:
+            need(prior["disposition"] == "drained_capture_only", "prior acquisition disposition")
+        else:
+            need(prior["disposition"] == "drained_unconsumed_published" and
+                 scoped(obs["id"], run) and obs["run"] == run and obs["capture"] == pid and
+                 obs["source"] == obs["id"] and integer(obs["generation"]) and
+                 obs["reason"] == "source" and obs["status"] == "published",
+                 "prior observation disposition/binding")
+            publication = reference(host, obs["publication"], "publication", obs["id"])
+            need(end["seq"] < publication["seq"] < worker["seq"], "prior publication chronology")
+            event_ids.add(publication["id"])
+        need(not (event_ids & owned), "duplicate lifecycle event ownership")
+        owned.update(event_ids)
+        prior_by_id[pid] = prior
+
+    actual = {k for k, e in host.items() if e["kind"] not in
+              ("rpc_send", "rpc_receive", "notification_receive")}
+    need(actual == owned, "unbound/duplicate host lifecycle event")
+    return prior_by_id
+
+
 def complete_calls(trace, host, page, augmented, sparse, callback, run):
     calls = trace["calls"]
     need(type(calls) is list and calls, "missing call records")
@@ -346,7 +404,7 @@ def bind_notification(trace, host, page, graph, calls, callback, run):
 
 
 def qualify_phase(trace, host, calls, probes, notification, start, end, verify, callback_bounds,
-                  primary, witnesses):
+                  primary, witnesses, priors):
     phase = trace["phase"]
     deviations = []
     def check(predicate, reason):
@@ -359,10 +417,11 @@ def qualify_phase(trace, host, calls, probes, notification, start, end, verify, 
     if phase in ("early", "delivery_held"):
         fences = calls.get("fence", [])
         check(len(fences) == 1, "early fence missing or duplicate")
-        need(scoped(trace["stale_capture"], trace["run"]) and
-             trace["stale_capture"] != trace["capture"]["id"], "stale source identity")
-        gate = reference(host, trace["stale_gate"], "stale_gate", trace["stale_capture"])
-        stale = reference(host, trace["stale_end"], "stale_end", trace["stale_capture"])
+        need(trace["stale_capture"] in priors, "required stale acquisition not manifested")
+        prior = priors[trace["stale_capture"]]
+        # The prior drain really is a separately registered Frame lifecycle.
+        gate = reference(host, prior["gate"], "stale_gate", prior["id"])
+        stale = reference(host, prior["end"], "frame_end", prior["id"])
         if len(fences) == 1:
             check(before_seq(fences[0][2], gate) and before_seq(gate, stale) and
                   before_seq(stale, start) and fences[0][2]["at"] < start["at"],
@@ -381,8 +440,12 @@ def qualify_phase(trace, host, calls, probes, notification, start, end, verify, 
         check(schedule[0]["purpose"] == "release_callback" and before_seq(verify, schedule[1]) and
               end["at"] < schedule[1]["at"] and primary == "known_after",
               "callback release not strictly after original source")
+        check(notification is not None and notification[0]["mode"] == "ordinary" and
+              not calls.get("release_notification"), "unexpected held post-release notification")
     elif phase == "race":
         check(not calls.get("fence"), "unexpected serialized race fence")
+        check(notification is not None and notification[0]["mode"] == "ordinary" and
+              not calls.get("release_notification"), "unexpected held race notification")
     else:
         check(notification is None and not calls.get("fence"), "unanchored phase gained an anchor")
         check(schedule[0]["purpose"] == "schedule_callback" and
@@ -405,8 +468,11 @@ def _audit(trace):
     need(not (host.keys() & page.keys()), "cross-clock event ID collision")
     need(doc != clock, "clock/document identity collision")
     entity_ids = [trace[k]["id"] for k in ("action", "capture", "source", "consume")]
-    if trace["phase"] in ("early", "delivery_held"):
-        entity_ids.append(trace["stale_capture"])
+    need(type(trace["prior_acquisitions"]) is list, "missing prior acquisition manifest")
+    for prior in trace["prior_acquisitions"]:
+        entity_ids.append(prior["id"])
+        if prior["observation"] is not None:
+            entity_ids.append(prior["observation"]["id"])
     if trace["reading"]["id"] != trace["source"]["id"]:
         entity_ids.append(trace["reading"]["id"])
     operation_ids = [c["id"] for c in trace["calls"]]
@@ -417,7 +483,7 @@ def _audit(trace):
     same(trace["capture"]["origin"], trace["origin"], "captured page origin mismatch")
     need(all(e["kind"] in ("rpc_send", "rpc_receive", "frame_start", "frame_end", "cdp_start",
                           "cdp_end", "publication", "consume", "verify_return", "workers_end",
-                          "stale_gate", "stale_end", "notification_receive") for e in host.values()),
+                          "stale_gate", "notification_receive") for e in host.values()),
          "unknown host event kind")
     need(all(e["kind"] in ("request", "reply", "probe", "click", "effect", "schedule",
                           "callback", "notice_release", "notification", "complete") for e in page.values()),
@@ -427,6 +493,7 @@ def _audit(trace):
     need(trace["complete"] is True and tuple(page.values())[-1]["kind"] == "complete" and
          sum(e["kind"] == "complete" for e in page.values()) == 1, "incomplete page ledger")
     start, end, c0, c1, verify, callback = bind_source(trace, host, page, run)
+    priors = bind_host_lifecycle(trace, host, start, run)
     augmented, sparse = Graph(host, page), Graph(host, page)
     calls, observed, probes = complete_calls(trace, host, page, augmented, sparse, callback, run)
     final = next(x for x in probes if x[0]["label"] == "after_owned_workers")
@@ -450,7 +517,7 @@ def _audit(trace):
             value = (Fraction(end["at"]) + Fraction(b["upper"])) / 2
             witnesses["after"] = augmented.assignment(callback["id"], value)
     deviations = qualify_phase(trace, host, calls, observed, notification, start, end, verify,
-                               b, primary, witnesses)
+                               b, primary, witnesses, priors)
     return {"status": primary, "sparse_status": old_primary,
             "cdp_status": relation(b, c0["at"], c1["at"]),
             "notification_delivery": (None if notification is None else
@@ -458,7 +525,8 @@ def _audit(trace):
                                                start["at"], end["at"])),
             "bounds": b, "sparse_bounds": old, "witnesses": witnesses,
             "phase_deviations": deviations, "phase_qualified": not deviations,
-            "source_id": trace["capture"]["id"], "callback_id": callback["id"]}
+            "source_id": trace["capture"]["id"], "callback_id": callback["id"],
+            "prior_acquisition_ids": list(priors)}
 
 
 def audit_synthetic(trace):

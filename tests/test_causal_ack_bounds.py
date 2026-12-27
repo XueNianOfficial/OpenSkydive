@@ -18,7 +18,7 @@ class Fixture:
     source = run + "/source"
     consume = run + "/consume"
 
-    def __init__(self, phase="race", schedule=(30, 32), delivery=62):
+    def __init__(self, phase="race", schedule=(30, 32), delivery=62, race_notice_held=False):
         self.h, self.p, self.calls, self.notifications = [], [], [], []
         self.phase = phase
         self.host("frame_start", 40, "frame_start", self.capture)
@@ -28,8 +28,12 @@ class Fixture:
         self.host("publish", 61, "publication", self.source)
         self.host("consume", 65, "consume", self.consume)
         self.host("verify", 67, "verify_return", self.action)
-        self.host("stale_gate", 32, "stale_gate", self.run + "/stale_capture")
-        self.host("stale_end", 35, "stale_end", self.run + "/stale_capture")
+        stale_id = self.run + "/stale_capture"
+        self.host("prior_start", 15, "frame_start", stale_id)
+        self.host("stale_gate", 32, "stale_gate", stale_id)
+        self.host("prior_cdp_start", 33, "cdp_start", stale_id)
+        self.host("prior_cdp_end", 34, "cdp_end", stale_id)
+        self.host("stale_end", 35, "frame_end", stale_id)
         self.host("workers", 82, "workers_end", self.run)
         self.probe("before_layout", 1, 3)
         self.probe("initial_layout_ready", 4, 6)
@@ -64,7 +68,11 @@ class Fixture:
             self.notice(72, "ordinary", None)
             self.probe("delayed_opportunity_after_verify", 73, 75)
         elif phase == "race":
-            self.notice(delivery, "ordinary", None)
+            if race_notice_held:
+                release = self.call("release_notice", "release_notification", 68, 70)
+                self.notice(72, "held", release)
+            else:
+                self.notice(delivery, "ordinary", None)
         # unanchored intentionally creates no notification channel; all page
         # events, including the callback, and later drain are still present.
         self.call("drain", "drain", 76, 78, witness=self.callback)
@@ -80,8 +88,12 @@ class Fixture:
             "host": self.h, "page": self.p, "calls": self.calls,
             "notifications": self.notifications, "effect": self.effect,
             "callback": self.callback, "workers_end": self.hid("workers"),
-            "stale_capture": self.run + "/stale_capture",
-            "stale_gate": self.hid("stale_gate"), "stale_end": self.hid("stale_end"),
+            "stale_capture": stale_id,
+            "prior_acquisitions": [{"id": stale_id, "run": self.run, "doc": self.doc,
+                                    "origin": self.origin, "start": self.hid("prior_start"),
+                                    "gate": self.hid("stale_gate"), "cdp_start": self.hid("prior_cdp_start"),
+                                    "cdp_end": self.hid("prior_cdp_end"), "end": self.hid("stale_end"),
+                                    "disposition": "drained_capture_only", "observation": None}],
             "action": {"id": self.action, "run": self.run, "version": 1,
                        "click": click, "verify_return": self.hid("verify")},
             "capture": {"id": self.capture, "run": self.run, "doc": self.doc,
@@ -260,3 +272,76 @@ def test_preregistered_control(control, expected, extra):
         assert result["bounds"]["lower"] == 60
     elif extra == "cdp_only":
         assert result["cdp_status"] == "known_before"
+
+
+# Supplemental review regressions. These are not G01-G15 or actual C1b rows.
+@pytest.mark.parametrize(("kind", "when", "subject"), [
+    ("consume", 66, "same_consume"),
+    ("consume", 66, "new_consume"),
+    ("frame_end", 60, "capture"),
+    ("cdp_start", 45, "capture"),
+    ("cdp_end", 55, "capture"),
+    ("publication", 62, "source"),
+    ("verify_return", 68, "action"),
+    ("workers_end", 83, "run"),
+    ("stale_gate", 32, "stale_capture"),
+])
+def test_review_reject_unbound_lifecycle_event(kind, when, subject):
+    f = Fixture("delivery_held")
+    ref = {
+        "same_consume": f.consume, "new_consume": f.run + "/unregistered_consume",
+        "capture": f.capture, "source": f.source, "action": f.action, "run": f.run,
+        "stale_capture": f.trace["stale_capture"],
+    }[subject]
+    f.host("extra_" + kind, when, kind, ref)
+    f.resequence_host()
+    result = audit_synthetic(f.trace)
+    assert result["status"] == "invalid" and "host lifecycle" in result["reason"], result
+
+
+def test_review_reject_pick_later_duplicate_frame_start():
+    # G06's U=43 is not before actual Frame.start=40. Keep both original
+    # and forged later Frame starts; choosing the latter must not upgrade it.
+    f = Fixture("race", schedule=(30, 32), delivery=43)
+    assert audit_synthetic(f.trace)["status"] == "valid_unresolved"
+    f.trace["capture"]["start"] = f.host("forged_frame_start", 44, "frame_start", f.capture)
+    f.resequence_host()
+    result = audit_synthetic(f.trace)
+    assert result["status"] == "invalid" and "host lifecycle" in result["reason"], result
+
+
+def test_review_reject_unmanifested_full_other_acquisition():
+    f = Fixture("delivery_held")
+    ref = f.run + "/unregistered_capture"
+    for kind, at in (("frame_start", 36), ("stale_gate", 37), ("cdp_start", 38),
+                     ("cdp_end", 39), ("frame_end", 39.5)):
+        f.host("unregistered_" + kind, at, kind, ref)
+    f.resequence_host()
+    result = audit_synthetic(f.trace)
+    assert result["status"] == "invalid" and "host lifecycle" in result["reason"], result
+
+
+def test_review_retain_fully_manifested_prior_capture_and_publication():
+    f = Fixture("delivery_held")
+    before = audit_synthetic(f.trace)
+    assert before["phase_qualified"] and before["status"] == "known_before"
+    assert before["prior_acquisition_ids"] == [f.trace["stale_capture"]]
+    prior = f.trace["prior_acquisitions"][0]
+    oid = f.run + "/prior_observation"
+    publication = f.host("prior_publication", 36, "publication", oid)
+    prior.update(disposition="drained_unconsumed_published",
+                 observation={"id": oid, "run": f.run, "capture": prior["id"],
+                              "source": oid, "generation": 2, "reason": "source",
+                              "status": "published", "publication": publication})
+    f.resequence_host()
+    after = audit_synthetic(f.trace)
+    assert after["status"] == "known_before" and after["phase_qualified"]
+    assert after["prior_acquisition_ids"] == [prior["id"]]
+
+
+def test_review_race_held_notice_is_retained_as_deviation():
+    f = Fixture("race", race_notice_held=True)
+    result = audit_synthetic(f.trace)
+    assert result["status"] == "valid_unresolved", result
+    assert result["notification_delivery"] == "known_after"
+    assert not result["phase_qualified"] and "unexpected held race notification" in result["phase_deviations"]

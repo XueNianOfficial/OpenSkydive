@@ -116,6 +116,10 @@ def test_verify_all_source_ids_and_the_paired_time_summary():
     measured["orders"][0].reverse()
     with pytest.raises(ValueError):
         panel.verify(panel.encode(measured), digest)
+    measured["orders"][0].reverse()
+    measured["summary"]["timing_passed"] = 1
+    with pytest.raises(ValueError, match="summary"):
+        panel.verify(panel.encode(measured), digest)
 
 
 def test_design_is_checked_before_clock_reconciliation(tmp_path):

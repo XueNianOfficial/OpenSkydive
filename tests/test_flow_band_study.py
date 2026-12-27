@@ -193,3 +193,27 @@ def test_missing_trajectory_or_false_source_type_fails(record):
         study.summarize([dict(row, index=False)])
     with pytest.raises(ValueError, match="source admission"):
         study.validate_row(dict(row, gate=row["gate"][:1] * 2))
+
+
+@pytest.mark.parametrize(
+    ("packet", "field", "value"),
+    [(-1, 0, -999), (0, 0, 11), (0, 1, False)],
+)
+def test_frozen_arrivals_cannot_be_changed_even_if_read_count_matches(
+    record, packet, field, value
+):
+    row = record["episodes"][0]
+    gate = [list(item) for item in row["gate"]]
+    gate[packet][field] = value
+    with pytest.raises(ValueError, match="arrival plan"):
+        study.summarize([dict(row, gate=gate)])
+
+
+def test_rejected_delivery_is_also_bound_to_the_plan(record):
+    row = next(
+        r for r in record["episodes"] if any(flag == "old" for _, _, flag in r["gate"])
+    )
+    gate = [list(item) for item in row["gate"]]
+    next(item for item in gate if item[2] == "old")[2] = "expired"
+    with pytest.raises(ValueError, match="arrival plan"):
+        study.summarize([dict(row, gate=gate)])

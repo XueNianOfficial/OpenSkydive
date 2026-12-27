@@ -150,15 +150,15 @@ def group(rows):
 def summarize(rows):
     groups = defaultdict(list)
     quiet = None
-    for spec, row in zip(inputs.schedule(inputs.design()), rows, strict=True):
+    cases = inputs.design()
+    gates = replay.expected_gates(cases)
+    for spec, row in zip(inputs.schedule(cases), rows, strict=True):
         if type(row["index"]) is not int or identity(*spec) != key(row):
             raise ValueError("wrong case or order")
         validate(row)
         # Arrival times and rejection causes are part of the causal evidence.
         # Agreement across backgrounds alone cannot verify an altered schedule.
-        case, _, link, _ = spec
-        plan = inputs.markers.schedule(case.timing, *base.LINKS[link])
-        if encode(row["gate"]) != encode(list(base.select(case.timing, plan))):
+        if encode(row["gate"]) != gates[row["split"], row["index"], row["link"]]:
             raise ValueError("inconsistent arrival plan")
         observed = (row["gate"], row["arms"]["dense"])
         if row["background"] == "quiet":

@@ -56,16 +56,7 @@ def summarize(rows):
 
 
 def reference(path):
-    with gzip.open(path) as f:
-        raw = f.read()
-    data = json.loads(raw)
-    if (
-        data["format"] != study.VERSION
-        or encode(data["design"]) != encode([base.describe(c) for c in inputs.design()])
-        or study.summarize(data["episodes"]) != data["summary"]
-    ):
-        raise ValueError("unexpected semantic format or summary")
-    return sha256(raw).hexdigest(), {clocks.key(r): r for r in data["episodes"]}
+    return clocks.semantic_reference(path, inputs.design(), study)
 
 
 def measure(case, name, link, background, expected):
@@ -139,7 +130,10 @@ def verify(raw, digest):
         or data["semantic_sha256"] != digest
     ):
         raise ValueError("unexpected clock, identity or order")
-    if data["summary"] != summarize(data["episodes"]) or encode(data) != raw:
+    if (
+        encode(data["summary"]) != encode(summarize(data["episodes"]))
+        or encode(data) != raw
+    ):
         raise ValueError("inconsistent timing summary")
     return data["summary"]
 

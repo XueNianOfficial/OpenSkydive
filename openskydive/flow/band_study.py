@@ -16,6 +16,8 @@ from .source_scene import CONTROL
 from .source_status import lock, score
 from .source_study import check, encode
 
+VERSION = "openskydive.flow.band_study.v1"
+
 
 def read_stream(commands, stream, mode, clock=None, *, factory=BandReader, trace=None):
     """The only online inputs are released commands and individual images.
@@ -143,7 +145,20 @@ def validate_row(row):
             raise ValueError("wrong return differences")
 
 
+def expected_gates(cases):
+    """Bind every delivery, including rejections, to the frozen input clock."""
+    gates = {}
+    for case in cases:
+        for link, params in inputs.LINKS.items():
+            plan = inputs.scenes.schedule(case.timing, *params)
+            gates[case.layout.split, case.layout.index, link] = encode(
+                list(inputs.select(case.timing, plan))
+            )
+    return gates
+
+
 def summarize(rows):
+    gates = expected_gates(inputs.design())
     groups = defaultdict(list)
     missing = set(
         product(
@@ -163,6 +178,8 @@ def summarize(rows):
         missing.remove(address)
         if set(row["arms"]) != set(inputs.MODES):
             raise ValueError("missing arm")
+        if encode(row["gate"]) != gates[row["split"], row["index"], row["link"]]:
+            raise ValueError("inconsistent arrival plan")
         validate_row(row)
         dense = row["arms"]["dense"]
         if row["background"] == "quiet":
@@ -217,7 +234,7 @@ def run():
     if len(rows) != 64 * 9 * 2 * 3:
         raise ValueError("incomplete design")
     return {
-        "format": "openskydive.flow.band_study.v1",
+        "format": VERSION,
         "design": [inputs.describe(c) for c in cases],
         "episodes": rows,
         "summary": summarize(rows),

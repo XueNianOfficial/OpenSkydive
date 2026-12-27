@@ -19,6 +19,7 @@ import numpy as np
 import PIL
 
 from . import band_stream as inputs
+from . import band_study as semantic
 from .band_study import cell_name, encode_hits, encode_stream, read_stream
 from .source_scene import CONTROL
 from .source_study import encode
@@ -165,16 +166,28 @@ def summarize(rows):
     }
 
 
-def study(path):
+def semantic_reference(path, cases, study_module):
+    """Check the semantic manifest before binding timing data to its bytes.
+
+    The separate study verifier regenerates the pixels and all decisions.
+    Here we check the clock, design, report structure and paired counts.
+    """
     with gzip.open(path) as f:
         raw = f.read()
     data = json.loads(raw)
-    if data["format"] != "openskydive.flow.band_study.v1":
-        raise ValueError("unknown semantic record")
+    if (
+        data["format"] != study_module.VERSION
+        or encode(data["design"]) != encode([inputs.describe(c) for c in cases])
+        or encode(study_module.summarize(data["episodes"])) != encode(data["summary"])
+        or encode(data) != raw
+    ):
+        raise ValueError("unexpected semantic format, design or summary")
     rows = {key(row): row for row in data["episodes"]}
-    if len(rows) != 3456 or len(rows) != len(data["episodes"]):
-        raise ValueError("invalid semantic design")
     return sha256(raw).hexdigest(), rows
+
+
+def study(path):
+    return semantic_reference(path, inputs.design(), semantic)
 
 
 def measure(case, name, link, background, reference):
@@ -250,7 +263,10 @@ def verify(raw, digest):
         or data["orders"] != [list(o) for o in ORDERS]
     ):
         raise ValueError("unexpected input identity, format or order")
-    if data["summary"] != summarize(data["episodes"]) or encode(data) != raw:
+    if (
+        encode(data["summary"]) != encode(summarize(data["episodes"]))
+        or encode(data) != raw
+    ):
         raise ValueError("summary or canonical bytes differ")
     return data["summary"]
 

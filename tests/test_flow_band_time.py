@@ -119,3 +119,28 @@ def test_frozen_measurements_bind_inputs_and_recompute_all_groups():
     record["orders"][0].reverse()
     with pytest.raises(ValueError):
         timing.verify(timing.encode(record), digest)
+    record["orders"][0].reverse()
+    record["summary"]["timing_passed"] = 1
+    with pytest.raises(ValueError, match="summary"):
+        timing.verify(timing.encode(record), digest)
+
+
+def test_reject_semantic_schedule_and_summary_changes_before_timing(tmp_path):
+    path = tmp_path / "altered.json.gz"
+    with gzip.open(timing.DEFAULT) as src:
+        study = json.load(src)
+
+    def reject(message):
+        with gzip.open(path, "wb", compresslevel=1) as dst:
+            dst.write(timing.encode(study))
+        with pytest.raises(ValueError, match=message):
+            timing.study(path)
+
+    study["design"][0]["end"] += 1
+    reject("semantic")
+    study["design"][0]["end"] -= 1
+    study["episodes"][0]["gate"][-1][0] -= 1
+    reject("arrival plan")
+    study["episodes"][0]["gate"][-1][0] += 1
+    study["summary"]["exact"]["halo"] = 1  # Compares equal to True in Python.
+    reject("semantic")

@@ -51,6 +51,27 @@ class Read:
     xy: tuple[int, int] | None
 
 
+def validate_read(read: Read, cursor: int) -> None:
+    check(isinstance(read, Read), "expected a Read")
+    check(
+        type(read.seq) is type(read.source) is int
+        and 0 < read.source <= read.seq
+        and cursor < read.seq,
+        "invalid sequence order",
+    )
+    check(read.cached is (read.source != read.seq), "inconsistent cache identity")
+    check(type(read.generation) is int and read.generation >= 0, "invalid generation")
+    check(type(read.goal) is str and read.goal.strip(), "empty goal")
+    check(type(read.kind) is str and read.kind.strip(), "empty decision kind")
+    if read.kind == "open" or read.xy is not None:
+        check(
+            type(read.xy) is tuple
+            and len(read.xy) == 2
+            and type(read.xy[0]) is type(read.xy[1]) is int,
+            "expected an integer coordinate pair",
+        )
+
+
 def filter_reads(stream):
     """Yield (delivery, retained by single, earlier support or None) for raw.
 
@@ -61,14 +82,7 @@ def filter_reads(stream):
     previous = None
     cursor = 0
     for r in stream:
-        check(
-            type(r.source) is type(r.seq) is int
-            and 0 < r.source <= r.seq
-            and cursor < r.seq,
-            "invalid sequence order",
-        )
-        check(r.cached is (r.source != r.seq), "inconsistent cache identity")
-        check(r.kind != "open" or r.xy is not None, "open without coordinates")
+        validate_read(r, cursor)
         cursor = r.seq
         if r.kind != "open" or (
             previous is not None
@@ -118,41 +132,110 @@ def pixel_state(item):
         for s in (0, 1)
         if all(x[s] <= 8 * samples and x[1 - s] - x[s] >= 10 * samples for x in sites)
     ]
-    check(matches == [item["state"]], "unknown or conflicting public pixel state")
+    check(
+        type(item["state"]) is int and matches == [item["state"]],
+        "unknown or conflicting public pixel state",
+    )
     return matches[0]
 
 
+def _index(records):
+    """Never silently replace an earlier receipt with the same sequence ID."""
+    result = {}
+    last = 0
+    for r in records:
+        seq = r["seq"]
+        check(type(seq) is int and seq > last, "unordered or duplicate evidence")
+        result[seq] = r
+        last = seq
+    return result
+
+
+def _zero(value):
+    return type(value) is int and value == 0
+
+
 def timeline(row, pixels):
-    """Join each actual C read back to the original prediction and both captures."""
+    """Join actual C reads to their captures, without inventing absent evidence."""
+    try:
+        return _timeline(row, pixels)
+    except (KeyError, IndexError) as exc:
+        raise ValueError(f"missing timeline evidence: {exc}") from exc
+
+
+def _timeline(row, pixels):
     sub = row["subscription"]
+    # Completed encodes discarded on close are not published or readable.
     pubs = [p for p in row["publications"] if p["status"] == "published"]
-    by_seq = {p["seq"]: p for p in pubs}
-    frames = {f["seq"]: f for f in row["captures"]}
-    readings = {r["seq"]: r for r in row["readings"]}
+    by_seq = _index(pubs)
+    frames = _index(row["captures"])
+    readings = _index(row["readings"])
+    notices = _index(sub["notifications"])
     count, cursor = sub["after_count"], sub["start_seq"]
+    listener = ns(sub["listener_start"])
+    stop = ns(sub["stop"])
+    check(
+        row["role"] == sub["role"] == "C"
+        and _zero(sub["generation"])
+        and ns(sub["start"])
+        <= listener
+        <= stop
+        <= ns(sub["closing_set_at"])
+        <= ns(sub["closing_at"])
+        <= ns(sub["listener_end"])
+        <= ns(sub["drained_at"])
+        and type(count) is int
+        and 0 <= count <= len(pubs)
+        and type(cursor) is int
+        and cursor == (pubs[count - 1]["seq"] if count else 0)
+        and type(sub["last_seq"]) is type(sub["through_count"]) is int
+        and sub["last_seq"] == (pubs[-1]["seq"] if pubs else 0)
+        and list(notices) == [p["seq"] for p in pubs[count:]],
+        "invalid subscription boundary or notifications",
+    )
+    previous = None
+    for index, p in enumerate(pubs):
+        stamp = ns(p["published_at"])
+        check(
+            p["closing"] is False
+            and (previous is None or previous <= stamp)
+            and (
+                stamp <= ns(sub["start"])
+                if index < count
+                else ns(sub["start"]) <= stamp <= ns(notices[p["seq"]]["at"]) <= stop
+            ),
+            "invalid published receipt",
+        )
+        previous = stamp
+    last_at = listener
     events = {}
     for wake in sub["wakes"]:
         read, route = wake["read"], wake["decision"]
         seq, source = wake["seq"], wake["source"]
         n = wake["published_count"]
         check(
-            count < n <= len(pubs)
+            type(n) is type(seq) is type(read["cursor"]) is int
+            and count < n <= len(pubs)
             and pubs[n - 1]["seq"] == seq
+            and all(type(i) is int for i in wake["skipped"])
             and wake["skipped"] == [p["seq"] for p in pubs[count : n - 1]]
             and read["cursor"] == cursor
             and read["require_fresh"] is True,
             "read cursor or publication coverage",
         )
+        validate_read(project(wake), cursor)
         a, b = frames[source], frames[seq]
         origin, delivered = readings[source], readings[seq]
         check(
             all(
-                x["source"] == source and x["generation"] == 0
+                type(x["source"]) is int
+                and x["source"] == source
+                and _zero(x["generation"])
                 for x in (wake, read, origin, delivered, by_seq[source], by_seq[seq])
             )
             and read["seq"] == seq
-            and by_seq[source]["fresh_generation"] == 0
-            and by_seq[seq]["fresh_generation"] == 0
+            and _zero(by_seq[source]["fresh_generation"])
+            and _zero(by_seq[seq]["fresh_generation"])
             and origin["reason"] != "cache"
             and (delivered["reason"] == "cache") is read["cached"]
             and origin["source_start"] == delivered["source_start"] == a["start"],
@@ -182,8 +265,15 @@ def timeline(row, pixels):
         upper = ns(pubs[n]["published_at"] if n < len(pubs) else sub["stop"])
         check(
             list(clocks.values()) == sorted(clocks.values())
-            and ns(b["start"]) <= ns(b["end"]) <= clocks["pub"]
-            and clocks["at"] <= upper,
+            and ns(read["after"]) <= min(clocks["start"], ns(b["start"]))
+            and ns(b["start"])
+            <= ns(b["end"])
+            <= ns(delivered["start"])
+            <= ns(delivered["end"])
+            <= clocks["pub"]
+            and (seq == source or clocks["source_pub"] <= ns(delivered["start"]))
+            and max(last_at, ns(notices[seq]["at"])) <= clocks["observed"]
+            and clocks["at"] <= min(upper, stop),
             "invalid capture, publication or read clock",
         )
         events[seq] = {
@@ -196,9 +286,10 @@ def timeline(row, pixels):
             "delivery_end": ns(b["end"]),
             **clocks,
         }
-        count, cursor = n, seq
+        count, cursor, last_at = n, seq, clocks["at"]
     check(
         sub["through_count"] == len(pubs)
+        and all(type(i) is int for i in sub["tail"])
         and sub["tail"] == [p["seq"] for p in pubs[count:]],
         "unaccounted subscription tail",
     )
@@ -258,6 +349,24 @@ def score_window(events, keep, rgb, window, centers):
     }
 
 
+def _windows(row):
+    """Keep every first choice tied to one complete, disjoint exposure."""
+    windows = row["windows"]
+    check(len(windows) == 8, "incomplete request")
+    previous = ns(row["subscription"]["start"])
+    stop = ns(row["subscription"]["stop"])
+    for w in windows:
+        until = ns(w["until"])
+        check(
+            type(w["state"]) is int
+            and w["state"] in (0, 1)
+            and previous <= ns(w["begin"]) <= ns(w["ack"]) < until <= stop,
+            "invalid or overlapping exposure",
+        )
+        previous = until
+    return windows
+
+
 def replay(name, row, meta):
     # Complete selections *before* using labels or inspecting any window.
     sub = row["subscription"]
@@ -268,9 +377,8 @@ def replay(name, row, meta):
     rgb = {f["seq"]: f["rgb"] for f in row["captures"]}
     windows = [
         score_window(events, keep, rgb, w, row["expected_centers"])
-        for w in row["windows"]
+        for w in _windows(row)
     ]
-    check(len(windows) == 8, "incomplete request")
     arm = row.get("arm", row["mode"])
     record = {
         "run": row["run"],

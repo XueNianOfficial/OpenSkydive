@@ -78,6 +78,11 @@ def test_confirmation_can_be_decided_without_future_reads_or_hidden_metadata():
         [read(2), read(2)],
         [read(3), read(2)],
         [read(1, xy=None)],
+        [read(1, gen=True), read(2, gen=1)],
+        [read(1, gen=0), read(2, gen=0.0)],
+        [read(1, gen=-1)],
+        [read(1, goal=" ")],
+        [read(1, xy=(True, 1)), read(2, xy=(1, 1))],
         [replace(read(1), cached=True)],
         [replace(read(2, 1), cached=False)],
     ],
@@ -232,9 +237,97 @@ def test_audit_detects_wrong_source_route_clock_or_coverage(sample, mutation):
         sp.timeline(r, pixels)
 
 
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "after",
+        "subscription_generation",
+        "boolean_generation",
+        "cache_clock",
+        "duplicate_capture",
+        "duplicate_reading",
+        "published_during_close",
+        "listener",
+        "notification",
+        "duplicate_notice",
+        "out_of_order_publications",
+        "invalid_last_seq",
+        "missing_listener",
+        "missing_cache_reading",
+        "closing_before_stop",
+    ],
+)
+def test_causal_boundaries_include_the_delivery_and_listener(sample, mutation):
+    row, pixels = deepcopy(sample)
+    sub = row["subscription"]
+    wake = sub["wakes"][0]
+    assert wake["seq"] == 17 and wake["source"] == 1
+    if mutation == "after":
+        wake["read"]["after"] = row["captures"][0]["start"] + 1
+    elif mutation == "subscription_generation":
+        sub["generation"] = 1
+    elif mutation == "boolean_generation":
+        wake["generation"] = False
+    elif mutation == "cache_clock":
+        row["readings"][16]["end"] = wake["read"]["end"] + 1
+    elif mutation == "duplicate_capture":
+        row["captures"].append(row["captures"][-1])
+    elif mutation == "duplicate_reading":
+        row["readings"].append(row["readings"][-1])
+    elif mutation == "published_during_close":
+        row["publications"][16]["closing"] = True
+    elif mutation == "listener":
+        sub["listener_start"] = wake["observed_at"] + 1
+    elif mutation == "notification":
+        sub["notifications"][0]["at"] = wake["observed_at"] + 1
+    elif mutation == "duplicate_notice":
+        sub["notifications"].append(sub["notifications"][-1])
+    elif mutation == "out_of_order_publications":
+        row["publications"][1]["published_at"] = 0
+    elif mutation == "invalid_last_seq":
+        sub["last_seq"] -= 1
+    elif mutation == "closing_before_stop":
+        sub["closing_at"] = sub["stop"] - 1
+    elif mutation == "missing_listener":
+        sub.pop("listener_start")
+    else:
+        row["readings"].pop(16)
+    error = "missing timeline evidence" if mutation.startswith("missing") else None
+    with pytest.raises(ValueError, match=error):
+        sp.timeline(row, pixels)
+
+
+def test_unpublished_close_record_never_extends_a_subscription(sample):
+    row, pixels = deepcopy(sample)
+    expected = sp.timeline(row, pixels)
+    last = row["publications"][-1]
+    row["publications"].append(
+        {**last, "seq": last["seq"] + 1, "status": "discarded", "closing": True}
+    )
+    assert sp.timeline(row, pixels) == expected
+
+
+@pytest.mark.parametrize("mutation", ["duplicate", "empty", "post_stop", "boolean"])
+def test_windows_cannot_double_count_or_escape_the_subscription(sample, mutation):
+    row, _ = deepcopy(sample)
+    windows = row["windows"]
+    if mutation == "duplicate":
+        windows[1] = windows[0]
+    elif mutation == "empty":
+        windows[0]["until"] = windows[0]["ack"]
+    elif mutation == "post_stop":
+        windows[-1]["until"] = row["subscription"]["stop"] + 1
+    else:
+        windows[0]["state"] = True
+    with pytest.raises(ValueError, match="exposure"):
+        sp._windows(row)
+
+
 def test_unreliable_pixel_template_or_claim_is_not_an_oracle():
     good = [[0, 200_000], [3, 200_000]]
     assert sp.pixel_state({"site_l1_sums": good, "state": 0}) == 0
+    with pytest.raises(ValueError):
+        sp.pixel_state({"site_l1_sums": good, "state": False})
     with pytest.raises(ValueError):
         sp.pixel_state({"site_l1_sums": good, "state": 1})
     with pytest.raises(ValueError):

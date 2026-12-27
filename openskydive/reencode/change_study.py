@@ -35,7 +35,10 @@ def thin(stream, phase):
 
 
 def decisions(stream):
-    """Only decision completion time and the Read projection enter this function."""
+    """Replay each deletion phase against the same materialized subscription."""
+    # An iterable may be a one-shot subscriber log. Only the offline controls
+    # need multiple passes. Each selected() call still runs left to right.
+    stream = tuple(stream)
     panels = {}
     for name, phase in THIN.items():
         samples = list(thin(stream, phase))

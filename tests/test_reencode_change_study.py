@@ -50,6 +50,14 @@ def test_no_extra_phases(phase):
         list(study.thin([sample(1)], phase))
 
 
+def test_all_deletion_panels_see_the_same_single_pass_log():
+    frames = [sample(i, column=i) for i in range(1, 6)]
+    reports = study.decisions(iter(frames))
+    assert reports == study.decisions(frames)
+    assert reports["thin0"]["removed"] == [1, 4]
+    assert reports["thin0"]["kept"]["direct"] == [2, 3, 5]
+
+
 def test_earlier_results_persist_and_timestamps_need_no_clock_origin():
     frames = [sample(i, column=16 + int(i in (8, 17, 21, 37))) for i in range(1, 42)]
     frames[12] = (13 * MS, replace(frames[12][1], kind="missing", xy=None))

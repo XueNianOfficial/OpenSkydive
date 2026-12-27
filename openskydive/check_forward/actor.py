@@ -1,10 +1,11 @@
 """Additional expiry fences around the original Delta actor and verified consumer."""
 
 from copy import copy
+from threading import get_ident
 from time import perf_counter
 
 from ..online.actor import Actor, ObservedMemory, foreground
-from ..recall import WAIT
+from ..recall import COMMANDS, WAIT
 from ..recall.verified import ONLINE_PUBLICATION, VerifiedMemory
 from ..relay import APPS
 from . import require
@@ -18,7 +19,25 @@ class GuardedMemory(ObservedMemory):
         self.ledger = ledger
         self._state = None
         self._ticket = None
-        super().__init__(name, models, clock, publication_schema=ONLINE_PUBLICATION)
+        loop_thread = get_ident()
+
+        def observed_clock():
+            at = clock()
+            # With staging disabled the original consume path calls this on
+            # the loop exactly at the starts of its two evidence validations.
+            if self._ticket is not None and get_ident() == loop_thread:
+                self.ledger.event(
+                    "validation",
+                    action=self._ticket.ordinal,
+                    journal_at=at,
+                    revision=self.revision,
+                    version=self.version,
+                )
+            return at
+
+        super().__init__(
+            name, models, observed_clock, publication_schema=ONLINE_PUBLICATION
+        )
         require(self._lane is None, "latest-only staging is disabled")
 
     @property
@@ -64,7 +83,8 @@ class GuardedMemory(ObservedMemory):
             return super().command(scores, message)
         # Session.advance replaces hidden tensors. Preserve the original state if
         # the sender inserts a revision while the synchronous model is running.
-        self.ledger.demand("proposal", call=self.ledger.calls[-1]["id"])
+        call, command = self.ledger.calls[-1]["id"], COMMANDS.index(message)
+        self.ledger.demand("proposal", call=call, command=command)
         stage = copy(self)
         stage._state = copy(self.session)
         logits = VerifiedMemory.command(stage, scores, message)
@@ -74,8 +94,12 @@ class GuardedMemory(ObservedMemory):
             self.pending = stage.pending
             self.revision = stage.revision
 
-        if not self.ledger.allowed("command_state", exchange=publish):
-            self.ledger.event("discard_command", logits=logits.tolist())
+        if not self.ledger.allowed(
+            "command_state", exchange=publish, call=call, command=command
+        ):
+            self.ledger.event(
+                "discard_command", call=call, command=command, logits=logits.tolist()
+            )
             raise Expired("superseded during command")
         return logits
 
@@ -131,12 +155,7 @@ class StudyActor(Actor):
     async def send(self, action, value, guard, preview=None):
         ordinal = len(self.j.actions) - 1
         self.ledger.event("dispatch_start", action=ordinal)
-        try:
-            self.ledger.demand("input", action=ordinal)
-            await self.dispatch(action["kind"], value, guard, preview)
-        except Expired:
-            action["input_blocked"] = True
-            action["blocked_at"] = self.j.at()
+        await self.dispatch(action["kind"], value, guard, preview)
         sent = self.stamp(action, "sent")
         self.ledger.event(
             "dispatch_return",

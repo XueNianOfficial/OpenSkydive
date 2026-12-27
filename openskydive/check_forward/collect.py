@@ -19,7 +19,7 @@ from . import ADDENDUM, DESIGN, FORMAT, require
 from .actor import StudyActor
 from .authority import Mailbox
 from .drive import Driver
-from .eyes import StudyEyes, StudyJournal
+from .eyes import StudyEyes, StudyJournal, observe_submissions
 from .ledger import Ledger
 from .observe import Captures, Hooks, drawings
 from .page import RecordedDesk
@@ -102,16 +102,27 @@ class Trial:
     def announce(self, t0):
         # The supervisor reads once the complete file is visible. No feedback.
         temp = self.folder / "clock.pending"
-        write(temp, {"t0": t0, "name": self.name, "ticket": self.data["ticket"]})
+        write(
+            temp,
+            {
+                "t0": t0,
+                "name": self.name,
+                "ticket": self.data["ticket"],
+                "pid": os.getpid(),
+                "parent": os.getppid(),
+                "runtime": self.ticket["runtime"],
+            },
+        )
         temp.rename(self.folder / "clock.json")
 
     async def run(self):
+        observe_submissions()
         self.data["settings"] = settings()
         self.stage("loading")
         models = load_models(self.spec)
         self.data["models"] = models.meta
         self.stage("loaded")
-        self.hooks = Hooks(models, self.ledger)
+        self.hooks = Hooks(models, self.ledger, self.j)
         self.data["schedule"] = self.hooks.settings
         with self.hooks.installed() as vision:
             self.stage("launch")

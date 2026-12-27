@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from time import perf_counter_ns, sleep
 
 from . import require
-from .plan import Instruction, Release
+from .plan import Instruction, Release, anchored
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,15 +122,30 @@ class Sender:
         self._agenda = agenda
         self._notify = notify
         self._abort = threading.Event()
+        self._ready = threading.Event()
+        self._armed = threading.Event()
+        self.ready_at = None
         self._thread = threading.Thread(target=self._run, name="force01-sender")
         self.deliveries = []
         self.error = None
 
     def start(self):
         self._thread.start()
+        require(self._ready.wait(1) and self.ready_at is not None, "sender not ready")
+
+    def arm(self, t0):
+        require(
+            self._ready.is_set() and not self._armed.is_set(),
+            "invalid sender activation",
+        )
+        self._agenda = tuple(anchored(self._agenda, t0))
+        self._armed.set()
 
     def _run(self):
         try:
+            self.ready_at = self._inbox.now()
+            self._ready.set()
+            require(self._armed.wait(2), "sender did not receive one fixed origin")
             for item in self._agenda:
                 while not self._abort.is_set():
                     wake = self._inbox.now()
@@ -158,7 +173,9 @@ class Sender:
         if abort:
             self._inbox.stop()
             self._abort.set()
-        self._thread.join(timeout=1)
+            self._armed.set()
+        if self._thread.ident is not None:
+            self._thread.join(timeout=1)
         require(not self._thread.is_alive(), "sender did not stop")
         if self.error is not None:
             raise self.error

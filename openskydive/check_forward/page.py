@@ -6,6 +6,7 @@ from dataclasses import asdict, replace
 from ..relay import HEIGHT, WIDTH
 from ..relay.environment import Desktop
 from . import require
+from .ledger import Expired
 
 INSTALL = """() => {
     if (window.forceEvents !== undefined) throw Error("duplicate listener");
@@ -38,6 +39,25 @@ class Log(list):
         desk = self.observer
         desk.owners.append(desk.active)
         desk.track("append", ordinal=len(self) - 1, record=item.copy())
+
+
+class Effects(list):
+    """The real list mutation may precede paint and application return."""
+
+    def __init__(self, desk, kind):
+        super().__init__()
+        self.desk, self.kind = desk, kind
+
+    def append(self, item):
+        before = self.desk.clock()
+        super().append(item)
+        self.desk.track(
+            "increment",
+            effect=self.kind,
+            index=len(self) - 1,
+            value=item,
+            before=before,
+        )
 
 
 class Page:
@@ -137,6 +157,7 @@ class RecordedDesk(Desktop):
         await super().reset(seed, flipped)
         require(not self.log, "nonempty initial log")
         self.log = Log(self)
+        self.opens, self.saves = Effects(self, "opens"), Effects(self, "saves")
         self.track("initial", state=self.snapshot())
 
     async def seal(self):
@@ -185,6 +206,7 @@ class RecordedDesk(Desktop):
         self.active = len(self.journal.actions) - 1
         self.track("before_input", state=self.snapshot())
         try:
+            self.ledger.demand("input", action=self.active)
             await super().dispatch(action, value, valid, preview)
             if self.timer is not None:
                 original, slot = self.active, self.slot
@@ -201,6 +223,10 @@ class RecordedDesk(Desktop):
                     )
 
                 self.timer.add_done_callback(finished)
+        except Expired:
+            self.journal.actions[self.active].update(
+                input_blocked=True, blocked_at=self.journal.at()
+            )
         finally:
             self.track(
                 "after_input", state=self.snapshot(), pending=self.timer is not None

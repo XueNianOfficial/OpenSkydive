@@ -71,8 +71,11 @@ class Captures:
 class Hooks:
     """Retain untouched raw outputs until the session drains. No image I/O during T0."""
 
-    def __init__(self, models, ledger):
+    def __init__(self, models, ledger, journal):
         self.models, self.now = models, ledger.now
+        self.frames = journal.frames
+        self.inference = None
+        self.entered = None
         self.placement = Placement()
         self.schedule = Schedule(self.placement, "H")
         self.cycles = Cycles()
@@ -86,7 +89,13 @@ class Hooks:
 
     def reader(self, x):
         traces = []
-        row = {"worker": self.now(), "affinity": traces}
+        require(self.inference is not None, "unbound reader")
+        row = {
+            "worker": self.now(),
+            "affinity": traces,
+            "seq": self.inference,
+            "see_start": self.entered,
+        }
         self.records["reader"].append(row)
 
         def forward(value):
@@ -145,6 +154,20 @@ class Hooks:
     def installed(self):
         vision = copy(self.models.vision)
         vision.reader = self.reader
+        original = vision.see
+
+        def see(rgb):
+            entered = self.now()
+            require(self.inference is None, "parallel reader")
+            self.inference = next(f.seq for f in reversed(self.frames) if f.rgb is rgb)
+            self.entered = entered
+            try:
+                return original(rgb)
+            finally:
+                self.inference = None
+                self.entered = None
+
+        vision.see = see
         with ExitStack() as stack:
             self.capture("effect", vision.effect, stack)
             self.capture("receipt", vision.receipt, stack)

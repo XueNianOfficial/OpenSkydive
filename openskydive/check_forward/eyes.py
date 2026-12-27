@@ -1,6 +1,9 @@
 """Opt-in full-frame producer. Keep Instrumented, the original signal and read loop."""
 
+import asyncio
 import threading
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import ContextVar
 from time import perf_counter, perf_counter_ns
 
 from ..duplex.streams import DuplexEyes, Mode, Observation, frame_delta_fast
@@ -10,6 +13,29 @@ from ..paired.record import Journal, Passive, RecordedVision
 from . import require
 from .ledger import Expired, ns
 from .marker import Marker, blockers
+
+_SUBMIT = ContextVar("force01_reader_submit", default=None)
+
+
+class ObservedPool(ThreadPoolExecutor):
+    """Same default size, FIFO and prefix as asyncio. Only bracket the original submit."""
+
+    def submit(self, fn, /, *args, **kwargs):
+        entry = _SUBMIT.get()
+        if entry is None:
+            return super().submit(fn, *args, **kwargs)
+        require("submit_start" not in entry, "repeated submission from one encode")
+        entry["submit_start"] = perf_counter_ns()
+        try:
+            return super().submit(fn, *args, **kwargs)
+        finally:
+            entry["submit_end"] = perf_counter_ns()
+
+
+def observe_submissions():
+    asyncio.get_running_loop().set_default_executor(
+        ObservedPool(thread_name_prefix="asyncio")
+    )
 
 
 class StudyJournal(Journal):
@@ -122,7 +148,14 @@ class CacheGate(DuplexEyes):
             newest,
             self.closing,
         )
-        entry[point] = {"newest": newest, "blocked": why, "current": current}
+        entry[point] = {
+            "newest": newest,
+            "blocked": why,
+            "current": current,
+            "waiting": call["id"] if call else None,
+            "closing": self.closing,
+            "checked": self.ledger.now(),
+        }
         return why
 
     async def encode(self, frame, allow_cache=True):
@@ -159,9 +192,15 @@ class CacheGate(DuplexEyes):
             )
         # No language pacing wait in this study. The base method still checks closure
         # and the newest frame, and is the only code that submits vision.see.
-        obs = await super().encode(frame, allow_cache=False)
+        token = _SUBMIT.set(entry)
+        try:
+            obs = await super().encode(frame, allow_cache=False)
+        finally:
+            _SUBMIT.reset(token)
         require(
-            not obs.cached and (not forced or obs.frame is frame),
+            "submit_end" in entry
+            and not obs.cached
+            and (not forced or obs.frame is frame),
             "different forced frame",
         )
         if cache["delta_l1"] is not None:

@@ -5,7 +5,7 @@ import asyncio
 from . import MS, require
 from .authority import Owner, Sender
 from .ledger import Expired
-from .plan import anchored, layout_at
+from .plan import layout_at
 
 
 class Driver:
@@ -170,17 +170,20 @@ class Driver:
     async def run(self, agenda, lead_ms, announce):
         require(not self.ledger.boot and self.t0 is None, "invalid driver start")
         loop = asyncio.get_running_loop()
-        ready = self.ledger.now()
-        self.t0 = ready + lead_ms * MS
         self.sender = Sender(
             self.inbox,
-            tuple(anchored(agenda, self.t0)),
+            agenda,
             lambda: loop.call_soon_threadsafe(self.notified.set),
         )
-        self.ledger.event("armed", ready=ready, t0=self.t0)
-        self.sender.start()
         finished = False
         try:
+            await asyncio.to_thread(self.sender.start)
+            ready = self.ledger.now()
+            self.t0 = ready + lead_ms * MS
+            self.sender.arm(self.t0)
+            self.ledger.event(
+                "armed", sender_ready=self.sender.ready_at, ready=ready, t0=self.t0
+            )
             announce(self.t0)
             async with asyncio.TaskGroup() as group:
                 group.create_task(self.receive())

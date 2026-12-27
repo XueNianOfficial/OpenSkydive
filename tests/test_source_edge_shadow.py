@@ -361,3 +361,54 @@ def test_actual_inflight_close_preserves_terminal_without_shadow_proposal():
                 queue.put_nowait(frame())
 
     asyncio.run(asyncio.wait_for(run(), 6))
+
+def test_equal_looking_scope_from_other_shadow_cannot_suppress_first_real_cache():
+    first = SourceEdgeShadow()
+    old = first.begin(1, 0, "A")
+    second = SourceEdgeShadow()
+    current = second.begin(1, 0, "A")
+    first.close("old_session")
+    # A caller accidentally routes the old session's still-identifiable event
+    # into a fresh shadow. It is raw evidence, not B's active first source.
+    misplaced = second.offer(proposal(old, 2, 1))
+    genuine = second.offer(proposal(current, 3, 1))
+    assert misplaced.status == "stale_scope" and not misplaced.forward
+    assert genuine.status == "first_source" and genuine.forward
+    assert second.raw[0].scope != second.raw[1].scope
+    assert second.counts()["raw_nonmissing"] == 2
+    assert second.counts()["eligible_nonmissing"] == second.counts()["filtered_nonmissing"] == 1
+
+
+def test_adapter_preserves_origin_scope_not_destination_owner_or_changed_generation():
+    first = SourceEdgeShadow()
+    old = first.begin(1, 0, "A")
+    second = SourceEdgeShadow()
+    current = second.begin(1, 0, "A")
+
+    def wake(seq, generation=0, goal="A"):
+        return {"seq":seq, "source":1, "generation":generation,
+                "read":{"cached":True},
+                "decision":{"kind":"open", "xy":[16,16], "score":0.91, "goal":goal}}
+
+    misplaced = second.offer(proposal_from_wake(old, wake(2)))
+    incompatible = second.offer(proposal_from_wake(current, wake(3, generation=1)))
+    genuine = second.offer(proposal_from_wake(current, wake(4)))
+    assert [d.status for d in (misplaced, incompatible, genuine)] == [
+        "stale_scope", "stale_scope", "first_source",
+    ]
+    assert genuine.forward and not misplaced.eligible and not incompatible.eligible
+    assert second.counts()["raw"] == 3 and second.counts()["filtered_nonmissing"] == 1
+
+def test_receipt_copy_keeps_origin_but_live_shadow_owner_is_not_copyable():
+    from copy import copy, deepcopy
+
+    ledger = SourceEdgeShadow()
+    scope = ledger.begin(1, 0, "A")
+    event = proposal(scope, 2, 1)
+    copied = deepcopy(event)
+    assert copied is not event and copied.scope == event.scope
+    assert ledger.offer(copied).forward
+    for copier in (copy, deepcopy):
+        with pytest.raises(TypeError, match="cannot be copied"):
+            copier(ledger)
+    assert ledger.raw[0] == event

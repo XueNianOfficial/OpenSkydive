@@ -64,3 +64,22 @@ Before any opt-in live handling integration, an independently frozen
 experiment must distinguish cost of constructing the raw decision from
 cost of downstream handle; this shadow is not evidence of either actual
 latency improvement or motor safety.
+## Independent review: local scope ownership
+
+Two reviewers independently reproduced a shadow-only routing defect in
+`a01daac`: different instances that opened numerically equal scope fields
+(serial, epoch, generation, goal) compared equal. An accidentally routed
+old-instance cached event could then mark the new instance's source seen
+and suppress its genuine first cached event. Two deterministic controls
+(first direct proposal, then the wake adapter) fail on the old revision.
+
+Each shadow now owns a distinct opaque process-local scope token, preserved
+when receipts are copied and when the adapter binds an already captured
+origin. Live shadow owners themselves cannot be copied. Cross-instance
+events remain raw anomalies and do not enter fake handling; the rightful
+new instance still retains its first cached event. This is not request
+or session authentication. The current pulse wake carries no epoch/owner
+identity; any future adapter must capture the actual origin subscription
+scope and cannot substitute a current scope for arbitrarily buffered old
+wakes. No producer field, raw archived observation, or historical aggregate
+changed; the pinned replay remains identical.

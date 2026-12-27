@@ -3,10 +3,19 @@
 import asyncio
 from collections import Counter, deque
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import isfinite
 
 from ..studio.capture import drain_worker
+
+
+class _ScopeOwner:
+    """Process-local routing identity; copying a receipt keeps its origin."""
+
+    __slots__ = ()
+
+    def __deepcopy__(self, memo):
+        return self
 
 
 @dataclass(frozen=True)
@@ -15,6 +24,7 @@ class Scope:
     epoch: int
     generation: int
     goal: str
+    _owner: _ScopeOwner | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True)
@@ -37,9 +47,14 @@ class Disposition:
 
 
 def proposal_from_wake(scope, wake):
-    """Copy a completed subscriber decision, not a publication or a new read."""
+    """Copy an actual completed wake with its captured origin scope.
+
+    The pulse wake itself has no epoch or owner token. The caller must bind
+    the original subscription scope, not substitute a later current scope.
+    This routing guard cannot authenticate arbitrary or relabelled evidence.
+    """
     d = wake["decision"]
-    actual = Scope(scope.serial, scope.epoch, wake["generation"], d["goal"])
+    actual = Scope(scope.serial, scope.epoch, wake["generation"], d["goal"], scope._owner)
     return Proposal(
         actual,
         wake["seq"],
@@ -54,6 +69,7 @@ def proposal_from_wake(scope, wake):
 def _scope_ok(scope):
     return (
         isinstance(scope, Scope)
+        and type(scope._owner) is _ScopeOwner
         and type(scope.serial) is type(scope.epoch) is type(scope.generation) is int
         and scope.serial > 0
         and scope.epoch > 0
@@ -104,6 +120,7 @@ class SourceEdgeShadow:
     """
 
     def __init__(self):
+        self._owner = _ScopeOwner()
         self.scope = None
         self.closed = False
         self.raw = []
@@ -115,10 +132,16 @@ class SourceEdgeShadow:
         self._tainted = False
         self.terminal = None
 
+    def __copy__(self):
+        raise TypeError("a live shadow owner cannot be copied")
+
+    def __deepcopy__(self, memo):
+        raise TypeError("a live shadow owner cannot be copied")
+
     def begin(self, epoch, generation, goal):
         if self.closed:
             raise ValueError("shadow already closed")
-        scope = Scope(len(self.scopes) + 1, epoch, generation, goal)
+        scope = Scope(len(self.scopes) + 1, epoch, generation, goal, self._owner)
         if not _scope_ok(scope):
             raise ValueError("invalid shadow scope")
         if self.scope is not None and (

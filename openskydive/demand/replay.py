@@ -15,7 +15,7 @@ from . import archive
 from .summary import VARIANTS
 from .timeline import ns, require
 
-SHA = "REVIEWED_DEMAND_ARCHIVE"
+SHA = "c4e84e32489c4279901f507d13cfbcbd2f1276eb1d96c318d7b173080e0f445a"
 TEMPLATE = Path(__file__).with_name("viewer.html")
 MARKER = "/*DEMAND_DATA*/"
 

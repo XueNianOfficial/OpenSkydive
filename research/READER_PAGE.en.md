@@ -1,6 +1,6 @@
 # rpage01–24 · Why did a faster Reader save only 0.216 ms at first dispatch?
 
-[简体中文](READER_PAGE.md) · English · [Preregistration](READER_PAGE_PROTOCOL.en.md) · [Offline stripes](READER_STRIPES.en.md) · [Public records](online/reader-page.jsonl.gz) · [Statistics and paired clocks](online/reader-page.json) · [Recompute](../openskydive/page_study/archive.py) · [Post hoc diagnostics](../openskydive/page_study/diagnostics.py)
+[简体中文](READER_PAGE.md) · English · [Preregistration](READER_PAGE_PROTOCOL.en.md) · [Offline stripes](READER_STRIPES.en.md) · [Public records](online/reader-page.jsonl.gz) · [Statistics and paired clocks](online/reader-page.json) · [Recompute](../openskydive/page_study/archive.py) · [Post hoc diagnostics](../openskydive/page_study/diagnostics.py) · [Capture timing and consumed sources](CAPTURE_DEMAND.en.md)
 
 **The registered decision keeps full-frame H as the research control. Default scheduling stays unchanged.** The four-stripe P4 forward was faster on every initial read across 528 pairs, with a median paired difference of −4.9366 ms. From query start, the median paired difference in waiting for the source capture was +4.0564 ms. First dispatch improved by only 0.2157 ms. Correct first dispatches strictly under 30 ms rose from 135/528 to 156/528. Both arms navigated correctly on all 528 queries; each verified an open in under 30 ms on 0/528.
 

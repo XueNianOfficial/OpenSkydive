@@ -8,6 +8,8 @@ We measured continuous vision, memory and action on our own headless Edge page. 
 
 Follow-up: the separate [serial screenshot probe](CAPTURE_STAGES.en.md) measured 128 windows without models. Of these, 88 returned a timely first eligible frame and only 1 returned a timely second frame. The query, dispatch and verification results here are unchanged.
 
+The [offline audit of post-action checks](EFFECT_BOUNDARY.en.md) examined all 1384 navigation actions here. All 363 captures started during dispatch that matched the verification image returned after the call ended. Repeating the before image was also accepted for 24 opens. Page events establish which visits occurred.
+
 ## Decision
 
 Pairs match wave, layout, session, job and query position. The clock starts at `q.start` after submission in `Actor.query` and stops at the first actual `issue`. A page turn counts as the first step. The original `job_result.navigation` must also pass: exactly one visit to the intended target, correct final window, all actions applied and verified. There were no missing dispatches or differing routes. Differences are P4−H in ms. Paired medians use within-pair differences. ΔP95 compares the arms' separately interpolated linear P95 values. Shared sessions and repeated tasks preclude treating the observations as independent.

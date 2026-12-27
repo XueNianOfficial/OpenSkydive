@@ -2,7 +2,7 @@
 
 简体中文 | [English](./PAIRED.en.md) · [调度器审查](./DUPLEX.md) · [Relay 发布基线](./RELAY.md) · [实验代码](../openskydive/paired/) · [CUDA Graph 对照](./FASTDECODE.md)
 
-截图与动作：[960 个换位窗](CAPTURE_HISTORY.md) · [792 次打开验证](CAPTURE_VERIFICATION.md) · [无模型探针准入记录](CAPTURE_TIMEOUT.md) · [128 窗真实 Edge 截图分段](CAPTURE_STAGES.md)
+截图与动作：[960 个换位窗](CAPTURE_HISTORY.md) · [792 次打开验证](CAPTURE_VERIFICATION.md) · [无模型探针准入记录](CAPTURE_TIMEOUT.md) · [128 窗真实 Edge 截图分段](CAPTURE_STAGES.md) · [1384 次动作的视觉验证与事件证据](EFFECT_BOUNDARY.md)
 
 ## 流式前缀、整段缓冲与 V3 · 2026-12-26
 

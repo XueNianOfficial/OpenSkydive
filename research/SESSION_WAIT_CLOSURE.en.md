@@ -51,7 +51,7 @@ The ordered list of started cases matched the plan. There were 2 errors, no asse
 - `test_missing_reordered_or_foreign_evidence` stopped at line 152. It had checked foreign digests. The assertions for a reordered entry and a missing final check did not run.
 - `test_typed_clocks_and_intent_are_required` stopped at line 265. It had checked malformed CPU records. Assertions for 7 invalid combinations of loop fields did not complete.
 
-All 9 gaps remain uncredited. No real monitoring, process creation or model invocation took place. The artificial checks cannot establish continuous checking through a real timeout or a real unlaunched suffix.
+All 9 gaps remain uncredited in the first run. No real monitoring, process creation or model invocation took place. The artificial checks cannot establish continuous checking through a real timeout or a real unlaunched suffix.
 
 |Identifier|Value|
 |---|---|
@@ -59,3 +59,22 @@ All 9 gaps remain uncredited. No real monitoring, process creation or model invo
 |Manifest of 24 source files|`3dc7f3d7f60627e73d4fe3c8952332f9a4db3ccfeaa6d2abf4806d013e09f45c`|
 |72 ordered names|`f193845800be402cac5b8d18607a7878c617410843d0e9ec176f6eb94349befe`|
 |Original failed receipt|`e4e01fd24c43dfa1b12fe514048767ec137196907158a0987e1286e72e298902`|
+
+## Separate check after the fixture fix: 2/2 passed
+
+Under [separate approval](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8147392352) and the [reported scope](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8147485458), only line 44 of the [test helper](../tests/test_session_wait_initial.py) changed, to `def edit(self, index, /, **changes):`. A positional argument now selects a row while a keyword can replace its `index` field. The bodies of both test methods and the entire `openskydive` directory match the first run.
+
+|Method|Assertions reached in this run|
+|---|---|
+|`test_missing_reordered_or_foreign_evidence`|Rejected a reordered loop entry and a missing final check, covering 2 cases.|
+|`test_typed_clocks_and_intent_are_required`|Rejected 7 combinations: a Boolean index, floating-point time, Boolean cursor, integer sleep flag, missing sample, missing check and a sample without sleep.|
+
+After [confirmation](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8147800068), both complete methods ran once in the specified order, including their earlier digest and CPU assertions. The receipt was written at 2026-12-28 10:51:01 UTC with exit status 0. Independent read-only review passed at 10:51:06 UTC with exit status 0, followed by [sign-off](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8147813599). The revised version covered all 9 gaps. The other 70 cases did not run again. The original run remains an overall failure at 70/72.
+
+|Identifier|Value|
+|---|---|
+|Revised test version|`e970830c915bfd6a49525d0dd43119c7bfe6d7b7`|
+|Shared `openskydive` tree|`8baf1b300d4220ffad9952d587210e4f1552c0df`|
+|Manifest of 6 source files|`49a2e9c3199d39319693a4cf4abcc0b6f6aa82c5213b0b87c00fea6c487cf23c`|
+|2 ordered names|`2c24c1a6fc88bb69ebad1617c32edc746b1a57a80459bc1eae5ab00fb58577e9`|
+|Supplementary receipt|`0d633fba43dc8ee7dfccd9c397385636db2e3e3db36a9e23c1c1064633e5a11c`|

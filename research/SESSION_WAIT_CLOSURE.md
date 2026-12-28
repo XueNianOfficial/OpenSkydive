@@ -51,7 +51,7 @@
 - `test_missing_reordered_or_foreign_evidence` 在第 152 行中断。此前已核对错误指纹；乱序入口和缺失末次检查的断言未执行。
 - `test_typed_clocks_and_intent_are_required` 在第 265 行中断。此前已核对非法 CPU 记录；7 种非法循环字段组合的断言未完成。
 
-上述 9 个缺口均不计通过。没有真实监控、进程创建或模型调用。人工核对无法证明实机上持续检查到超时或未启动尾部。
+上述 9 个缺口均不计入首轮通过。没有真实监控、进程创建或模型调用。人工核对无法证明实机上持续检查到超时或未启动尾部。
 
 |标识|值|
 |---|---|
@@ -59,3 +59,22 @@
 |24 件源码清单|`3dc7f3d7f60627e73d4fe3c8952332f9a4db3ccfeaa6d2abf4806d013e09f45c`|
 |72 个有序名称|`f193845800be402cac5b8d18607a7878c617410843d0e9ec176f6eb94349befe`|
 |原始失败回执|`e4e01fd24c43dfa1b12fe514048767ec137196907158a0987e1286e72e298902`|
+
+## 修订夹具后单独核对：2/2 通过
+
+按[补充许可](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8147392352)和[范围回报](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8147485458)，只修改[测试辅助函数](../tests/test_session_wait_initial.py)第 44 行，改为 `def edit(self, index, /, **changes):`。这样可用位置参数选择一条记录，并用关键字替换其中的 `index` 字段。两个测试方法的正文及整个 `openskydive` 目录都与首轮相同。
+
+|方法|这次执行到的断言|
+|---|---|
+|`test_missing_reordered_or_foreign_evidence`|拒绝乱序的循环入口及缺失的末次检查，共 2 处。|
+|`test_typed_clocks_and_intent_are_required`|拒绝布尔序号、浮点时刻、布尔游标、整数睡眠标志、缺采样、缺检查、未睡眠却带采样这 7 种组合。|
+
+[确认](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8147800068)后按预排顺序执行两个完整方法一次，也保留了方法内的指纹与 CPU 前置断言。2026-12-28 10:51:01 UTC 写完回执，退出 0；10:51:06 UTC 独立只读复核通过，退出 0，随后[签退](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8147813599)。9 处遗漏均已在新版本覆盖。其余 70 项未重跑，首轮仍为 70/72，整轮失败。
+
+|标识|值|
+|---|---|
+|修订测试版本|`e970830c915bfd6a49525d0dd43119c7bfe6d7b7`|
+|两版共用的 `openskydive` 树|`8baf1b300d4220ffad9952d587210e4f1552c0df`|
+|6 件源码清单|`49a2e9c3199d39319693a4cf4abcc0b6f6aa82c5213b0b87c00fea6c487cf23c`|
+|2 个有序名称|`2c24c1a6fc88bb69ebad1617c32edc746b1a57a80459bc1eae5ab00fb58577e9`|
+|补充检查回执|`0d633fba43dc8ee7dfccd9c397385636db2e3e3db36a9e23c1c1064633e5a11c`|

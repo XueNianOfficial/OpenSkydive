@@ -6,6 +6,10 @@
 
 Run these PowerShell commands from the repository root in an active Python 3.12 environment. Examples use a private sibling directory, `../desktop-study-v1`. Stage inputs and dependencies locally beforehand. Keep data, manifests, row indices, weights and predictions outside version control.
 
+[数据准备](DESKTOP_DATA.md)和[独立评测](DESKTOP_EVAL.md)里的盘符绝对路径是原机示例。复制命令时，把 `$Root` 换成自己的私有工作目录，把 `$Python` 换成已激活环境的 `python` 或其解释器路径。PowerShell 中小写变量名同义。保留冻结文件原样，正式复现按第 4 节执行。
+
+In the [data](DESKTOP_DATA.md) and [evaluation](DESKTOP_EVAL.md) examples, replace both absolute paths in your shell. Set `$Root` to your private study directory and `$Python` to `python` in the active environment or its interpreter path. PowerShell variable names are case-insensitive. Leave the frozen files intact and follow section 4 for registered runs.
+
 ## 1. 重建选片清单 · Recreate the selection
 
 来源为 Markov AI 的 [markov-ai/computer-use-large 固定版 / pinned revision](https://huggingface.co/datasets/markov-ai/computer-use-large/tree/b50aeccec6d24a56ed4f8fbb9f5b2a16846b46a9)，遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。保留署名、来源、许可及改动说明。本研究筛选录屏、按显示时间戳取帧、缩放并补边，不从视频推断操作标签。
@@ -118,6 +122,22 @@ foreach ($File in $ReportHashes.Keys) {
     if ($Digest.Hash -ne $ReportHashes[$File]) { throw "Unexpected digest for $File" }
 }
 ```
+
+### 原研究的像素核验 · Pixel checks in the original study
+
+2026-12-28（UTC），[准备审计](../openskydive/desktop_data/audit.py#L217-L238)于 06:57 完成，核对了工作集报告中两份完整矩阵的摘要。07:17 至 07:58 的 12 份训练记录均绑定上面两份报告。08:04 完成的[独立评测审计](../tools/desktop_eval_audit.py#L184-L220)在 `corpus` 字段引用同一工作集，复核了两份完整矩阵和逐帧指纹。
+
+On 2026-12-28 (UTC), the [preparation audit](../openskydive/desktop_data/audit.py#L217-L238) finished at 06:57 after checking both complete arrays against the working-set report. All 12 training records from 07:17 to 07:58 referenced the two reports above. The [independent evaluation audit](../tools/desktop_eval_audit.py#L184-L220) finished at 08:04. Its `corpus` field identified the same working set. It verified both complete arrays and individual frame fingerprints.
+
+| 相对工作目录的文件 / File under the study root | SHA-256 |
+|---|---|
+| `processed/agentnet/frames.npy` | `d12140d42939ff199797fb7e75ac757f7b2730a14a24b74c77ae8b502501a529` |
+| `processed/video/frames.npy` | `3651502778875746ad180657a2b69971082d9d589e07704f3883f3b53dc666e9` |
+| `eval/desktop-v1/audit.json` | `4e94e5a6abcfedb5093a64f6feca09eced2f49147498edf1498902fb2f1d27aa` |
+
+两次审计时的矩阵摘要一致。[训练入口](../openskydive/desktop_policy/train.py#L31-L42)只校验报告与所用分区清单的摘要，按索引读取[只读映射](../openskydive/desktop_policy/data.py#L32-L46)中的像素。只读映射不能阻止其他进程改写文件。没有独立文件系统快照，无法证明训练期间每次读取的像素都未改变。
+
+The array digests matched at both audits. The [trainer](../openskydive/desktop_policy/train.py#L31-L42) checked report and partition manifest hashes and read indexed pixels through a [read-only mapping](../openskydive/desktop_policy/data.py#L32-L46). This mapping cannot prevent writes by other processes. Without an independent filesystem snapshot, the audits cannot establish that every training read saw unchanged pixels.
 
 ## 3. 重新训练与原始成绩 · Retraining and historical scores
 

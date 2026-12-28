@@ -56,9 +56,11 @@ The Joint .05 intervals for extra recordings span zero at every size. The large 
 
 ### Failures and input dependence
 
+The [class tables](DESKTOP_CLASSES.md) give counts, precision and recall for all nine actions by model and seed. With seeds 51271 and 51272, the large mixed models predicted stop 30 and 48 times, with 19 and 22 correct. Precision was 63.33% and 45.83%, while recall was only 6.09% and 7.05%.
+
 Single clicks accounted for 4,047 of 5,961 steps. Across two runs on that same test set, large mixed predicted a single click 10,681 times out of 11,922 outputs. The runs identified 30 and 36 of 264 drags and 7 and 4 of 154 double clicks. Both missed every right click and pointer move, with only 89 and 7 examples respectively. Of 312 stop labels, 259 and 255 were predicted as single clicks in the respective runs. The stop label describes an action in a demonstration and cannot establish the reliability of an emergency stop system.
 
-The following interventions kept both large mixed checkpoints fixed. The shuffle cyclically reassigned distinct nonempty prefixes in a fixed order, preserving empty strings. Coordinate counts vary with input availability. The last two rows cover only steps with the immediately preceding screen. Differences are full input minus intervention.
+The following interventions kept both large mixed checkpoints fixed. The [shuffle](../tools/desktop_eval_data.py#L69-L81) cyclically reassigned distinct nonempty prefixes in a fixed order. It preserved empty-string positions and the set of nonempty prefixes, but prefix counts and word frequencies across rows could change. We use it only to diagnose dependence on instructions. Coordinate counts vary with input availability. The last two rows cover only steps with the immediately preceding screen. Differences are full input minus intervention.
 
 | Intervention | Labeled points | Full Joint .05, % | After, % | Difference and 95% interval, pp |
 |---|---:|---:|---:|---:|

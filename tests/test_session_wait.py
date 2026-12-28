@@ -210,11 +210,58 @@ class Qualification(TestCase):
         self.assertEqual(w.after_ready_ns, 29 * S + 25)
 
     def test_watch_cannot_ignore_outer_limit(self):
-        w = single(
-            rows(), Guard(EXIT + 2 * S, 43), b=replace(BASE, before=EXIT + 2 * S)
-        )
+        # The last row must precede the cap so the guard is the first to hit it.
+        limit = EXIT + 2 * S + 1
+        w = single(rows(), Guard(limit, 43), b=replace(BASE, before=limit))
         self.assertEqual(w.reasons, ("outer_limit",))
         self.assertEqual(w.final_span_ns, S)
+        self.assertEqual(w.elapsed_ns, 2 * S + 1)
+        self.assertEqual(w.observations, 2)
+        self.assertFalse(w.wrote_intent)
+
+    def test_limit_on_row_precedes_tied_and_later_guards(self):
+        b = replace(BASE, before=EXIT + 2 * S)
+        board = rows(2)
+        x = Interval(b, board[:41])
+        self.assertEqual(x.observe(board[41]).state, "wait")
+        stopped = x.observe(board[42])
+        self.assertEqual(stopped.state, "stop")
+        self.assertEqual(stopped.reasons, ("outer_limit",))
+        original = x.finish()
+        for lag in (0, 1):
+            for register_now in (False, True):
+                with self.assertRaisesRegex(ValueError, "terminal decision"):
+                    x.observe(Guard(b.before + lag, 43, register_now))
+                self.assertEqual(x.finish(), original)
+        checked = review(
+            board, (Witness(b, (), None),), (original,), start=0, end=b.before
+        )
+        self.assertEqual(checked.waits[0].elapsed_ns, 2 * S)
+        self.assertFalse(checked.waits[0].wrote_intent)
+
+    def test_watch_a_nanosecond_before_limit_does_not_hide_next_row(self):
+        b = replace(BASE, before=EXIT + 2 * S)
+        guard = Guard(b.before - 1, 42)
+        board = rows(2)
+        witness, trace = record(board, (guard,), b)
+        self.assertEqual([d.state for d in trace.decisions], ["wait", "wait", "stop"])
+        self.assertEqual(trace.decisions[-1].event, board[-1])
+        self.assertEqual(trace.decisions[-1].reasons, ("outer_limit",))
+        w = review(board, (witness,), (trace,), start=0, end=b.before).waits[0]
+        self.assertFalse(w.accepted)
+        self.assertEqual(w.overrun_ns, 0)
+
+    def test_registration_one_nanosecond_either_side_of_outer_limit(self):
+        b = replace(BASE, before=EXIT + 31 * S + 1)
+        for offset in (-1, 0, 1):
+            at = b.before + offset
+            g = Guard(at, 72, True, (), at if offset < 0 else None)
+            w = single(rows(), g, b=b)
+            self.assertEqual(w.ready_cursor, 72)
+            self.assertIs(w.wrote_intent, offset < 0)
+            self.assertIs(w.accepted, offset < 0)
+            self.assertEqual(w.reasons, () if offset < 0 else ("outer_limit",))
+            self.assertEqual(w.overrun_ns, max(0, offset))
 
     def test_exact_guard_limit_prevents_append(self):
         w = single(rows(59), Guard(EXIT + 60 * S, 100, True))

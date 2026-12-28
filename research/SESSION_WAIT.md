@@ -25,7 +25,7 @@
 
 ## 首版人工检查：61/62，退出 1
 
-2026-12-28 08:15 UTC，[协调](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8143924367)、[允许范围](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8143937639)、[签退](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8143979845)。物理 CPython 3.12.13，隔离模式、禁用站点和字节码，仅用标准库和 5 份新文件。全部 62 项启动；[顺序和边界](../tests/test_session_wait.py) 33/34、[独立证据和总额](../tests/test_session_wait_review.py) 28/28。1 项错误，断言失败、跳过和意外成功均 0。首版只执行 1 次。
+2026-12-28 08:15 UTC，[协调](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8143924367)、[允许范围](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8143937639)、[签退](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8143979845)。物理 CPython 3.12.13，隔离模式、禁用站点和字节码，仅用标准库和 5 份新文件。全部 62 项启动；[顺序和边界](https://github.com/XueNianOfficial/OpenSkydive/blob/1b9cf28b1c50d6dd89066494669343ec25f41de4/tests/test_session_wait.py) 33/34、[独立证据和总额](../tests/test_session_wait_review.py) 28/28。1 项错误，断言失败、跳过和意外成功均 0。首版只执行 1 次。
 
 `test_watch_cannot_ignore_outer_limit` 报 `ValueError: terminal decision`。退出后 2 秒，行 43 和守卫同刻触及外层上限。按同刻先看行的规则，行处理已终止。人工用例又调用守卫，遭到拒绝，未到达原本要核对的断言。这个用例没有验证到孤立守卫触顶的路径。
 
@@ -40,3 +40,21 @@
 |源文件及用例清单|`1af172c384475d868539d8d38a0efcb5e45ae747b1e7cde85e2ada0c10123561`|
 |预期与实际启动顺序|`5d206e712b1bad2fc8f33700bb5f3a19cc9a22329ed0436c344212839d8d4067`|
 |本机原始结果，含错误|`5713c429219bc0b369d04d1ead208df000624a9b3fd218ee90d86eef92420d91`|
+
+## 另批人工检查：65/65，退出 0
+
+[另批许可](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8144014357)只覆盖修正后的标准库样例。新版在 08:19 UTC 执行一次，随后[签退](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8144086718)。受测提交 `5669cb90047b941c0559a315589cdb10ab023491`。5 份文件中仅[边界用例](../tests/test_session_wait.py)改变。顺序和边界 37/37、独立证据和总额 28/28，预排、启动和成功顺序全等。失败、错误、跳过和意外成功均 0。首版错误仍保留；两批有重复覆盖，不能相加。
+
+|输入|独立核对结果|
+|---|---|
+|最后一行提前 1 ns，守卫正好触顶|由守卫终止，未写意向。|
+|行触顶后，同刻及晚 1 ns 再送守卫|普通检查和登记均被拒，保留原终态。|
+|守卫提前 1 ns，下一行触顶|守卫继续等待，下一行终止。|
+|已满足时长，登记检查相对外层上限分别为 −1、0、+1 ns|仅提前的登记被接受。|
+
+|新版材料|SHA-256|
+|---|---|
+|修改后的边界用例|`2c929778fa58cd8ecbce801eb11db8686693a35a5ff8e2adc96a211be7ce4d3d`|
+|源文件及用例清单|`844ec75305537652b2f8e5312da6e833cbb467a5feaae457a581ba4609763515`|
+|预排、启动与成功顺序|`45cf7bae3b14b442e4cee7071b767d3700ac8b57eecbd1d6fc740a1de3a617ac`|
+|本机结果|`d1f1e5441e7d45720f42219888421668694c55c81f9f35d650d6cd0ae8b944bc`|

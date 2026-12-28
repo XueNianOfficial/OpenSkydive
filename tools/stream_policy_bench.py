@@ -184,7 +184,8 @@ def benchmark(args):
     if gpu:
         torch.cuda.set_per_process_memory_fraction(.45, 0)
     report = aggregate(args.root)
-    check(read(args.report) == report, "training report changed")
+    # Integer training-step keys become strings in a JSON object.
+    check(read(args.report) == json.loads(json.dumps(report)), "training report changed")
     source = Path(model.__file__).resolve().parent
     check({p.name: sha(p) for p in source.glob("*.py")} == report["source"], "source changed")
     plan = make_schedule(256, np.random.default_rng(123), split="dev", tasks=TASKS)

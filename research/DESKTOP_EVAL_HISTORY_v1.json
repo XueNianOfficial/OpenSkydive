@@ -1,0 +1,21 @@
+{
+  "schema": "desktop-history-v1",
+  "main_sha256": "64340a6761d48ffd443ff9287855cfc05b879efd9461e2617f941bbed4f5eba2",
+  "status": "Separate prespecified sensitivity appendix. Does not change main study scoring.",
+  "cohort": "12 registered AgentNet test models at their formal last checkpoints. No selection.",
+  "population": "Maximal same-trajectory test sequences with step+1, index+1 and previous_index matching. Singletons only for coverage.",
+  "meaning": "Fixed human RGB. Sensitivity to own prior errors, no autonomous execution or outcome claim.",
+  "protocol": [
+    "Both arms reset at each gap, observe the same current RGB, available contiguous past RGB, sanitized instruction, zero dt.",
+    "Only strictly prior events in this segment, eight entries maximum. Left pad with zeros. No pre-gap events.",
+    "Reference arm uses preceding true human classes and their row canvas points. No box metadata or reprojection.",
+    "Self arm uses preceding own argmax classes and own points. Only spatial classes carry a point.",
+    "Separate identical network calls on the same batches with one segment per source per batch. Require depth zero agreement.",
+    "Depth 1, 2 or 3+ counts prior continuous steps, before truncating to eight. Report number at risk and first divergence per depth, never-divergent count, and first class divergence.",
+    "Divergence means unequal class or same spatial class with Euclidean point drift >1e-6.",
+    "Report class agreement, spatial drift when both predict a point, accuracy and joint hits at .05 and .10 per arm and self minus reference.",
+    "Coverage only when <30 rows or <10 joint components per depth. Joint hits require >=10 spatial labels. Drift requires >=10 paired spatial predictions.",
+    "2048 joint component draws with replacement seed 851272 per depth. Pair both arms and both training repeats. 95% descriptive percentiles.",
+    "Do not execute or send corpus content. No test-based optimization."
+  ]
+}

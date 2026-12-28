@@ -4,7 +4,7 @@
 
 **修订版 1,413/1,413 项人工检查、进程监督和独立复核均通过。首轮监督失败仍保留。** `force01` 要回答：保存核验得到 `wait` 后，若新图本会复用过旧的视觉结果，当场对这张图做一次前向，能否提高全部外部指令的限时正确完成率？两臂持续取图。能否减少拒读、是否增加无用前向、是否耽搁改口后的操作，分别核对。
 
-**两份人工回放通过离线 Edge 核查。** 中英文查看器都能定位错过时限的 D、超时的 R 和缺少时钟的请求。`force01` 尚无真实模型、正式采集或数值复演结果，不能据此估计加速或推荐 F。[历史结果](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.md)用于提出假设。六个布局都已使用，不能据此报告新题能力。基线、客户端与默认调度保持原样。
+**已用真实 CPU 模型处理一张人工图。** 五项前向各完成一次，原独立复核因解释器路径检查失败。另批的只读诊断核对了路径差异和封存输出，结果通过。两份人工回放也已通过离线 Edge 核查。尚无正式 C/F 会话，无法估计提速或推荐 F。[历史结果](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.md)用于提出假设。六个布局都已使用，不能据此报告新题能力。基线、客户端与默认调度保持原样。
 
 ## 版本和范围
 
@@ -151,6 +151,57 @@
 |逐样本日志|`6e85a00577fed337b519d35d15d414d81b29803ea8a5e0cf12405a9ee421c01f`|
 |Job 回执|`8e9c6b36f06e1414a74254b5be31fdfd7c2a60bae22e75d8d6e5b174fe0c355a`|
 |退出记录|`01bf8ef74a6d1809713943683b3e730bd58daa81444f134be1f7469393c14ea0`|
+
+## CPU 模型预检：`preflight01`
+
+**原工作器与监督通过，同窗独立复核失败。** 2026-12-28 UTC，[受测提交 45612c5](https://github.com/XueNianOfficial/OpenSkydive/tree/45612c5a610cb66c491657af24bcd675a2ebc99f)，树 `da9aead802ecfa5489303fb2c076c94705d6737a`。[申请](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140650510) · [批准](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140669857) · [窗内确认](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140702390) · [实退](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140725215)。相对前两次受测版本，仅两份实施说明改变，三份输入清单分别按 Git 字节核对。
+
+一次工作器读取九份权重和四份训练元数据，核对原指纹后建立独立副本。[原加载入口](../openskydive/check_forward/collect.py#L31-L73)加载 10 个 CPU 模块，Reader、Effect、Receipt、gate、Delta 各执行一次。输入为固定的 240×144 字节阵列，每字节展开为 4×4 同色像素，RGB 三通道相等。Effect 对同一观察使用目标 A 和 `save`，Receipt 比较同一图，Delta 从空状态接收空事件，输出状态丢弃。未运行 Relay 场景、发令、采集、训练或任务判分。
+
+工作器记录 CPython 3.12.13、Torch 2.12.1+cu132、OpenCV 4.14.0、NumPy 2.5.5、Pillow 13.0.0、Playwright 1.66.1。Edge 159.0.4402.78 取自安装文件版本，未启动浏览器。CUDA 未初始化，Torch、OMP、MKL 各 1 线程，OpenCV 32。Reader 工作线程在[前向期间](../openskydive/check_forward/observe.py#L90-L119)从两类各 16 个逻辑处理器限至类别 1 的 16 个，两个端点均为类别 1，随后恢复。
+
+05:49:28.923233 恢复，05:49:35.175410 根进程退出 0，05:49:35.205674 Job 关闭，05:49:35.509042 封存，监督退出 0。取样 50 次，成员峰值 4；末两次名单空，累计、活动、限额终止为 `22/0/0`，无强清。根身份和本 Job 的自然归零有记录。7 条本地 Git 调用不能逐一解释所有历史成员。
+
+05:49:42.056899 原标准库复核退出 1。输入、封存及 Job 核对通过后报 `ValueError: incorrect worker program or venv`。该条件合并了启动参数、解释器与依赖检查，没有保存原复核进程每一项的当时值。后续的副本、像素及模型输出检查在本次复核中均未完成。保留原判和所有原始文件。
+
+|本机记录|SHA-256|
+|---|---|
+|受测提交 533 件输入清单|`7b5532ff51cbc8ee0901b9b8891329789183774c5f258a743ee710f63095cc75`|
+|12 份私有脚本清单|`b2ff256ae08cdce1e98d87608f6ee05784855015c4a607819f9a250f07d2f5eb`|
+|模型元数据|`b51315d97766278793f100eb742c8c0926a220cc36115b80ee1b1b8a750dc7c3`|
+|13 份独立副本清单|`0ef130852840f3d2ddee9faf244d5451a724217b0c8f64a1c3514deb459a42b9`|
+|原图 960×576|`0a451c7202d3790ef11fa5152eb081d4073f7d9cb54f17a8734a92b9a0cff615`|
+|Reader 输入 480×288|`19cb9484a5f9f4deb3afcf6a8d7cc7c0b95d3bb715dca5d7ff73438c89b9f3b0`|
+|Reader 完整 FP32 网格|`75368315c0757c12d05dcd6a5965a3e67e692aebed2fc43d4ef94c4cae5871f6`|
+|Receipt 两个灰度平面|`c5c15885f2a2e4a3c38d17879436ef37f5f5ed439eac1c21f4a3368862884ca5`|
+|工作器记录，含五项输入输出或其引用|`fda6cb4bf4294850685e49bacdfc4f8ec22e6f57dea9f082cbbe69c043b0b357`|
+|Job 回执|`1ce27e71fcf2f21b0509fc8ec8df766f08d5adfcce788a7699399cf24a1e41d9`|
+|监督退出记录，不含稍后的独立复核|`fa508e52c587dae8231dc61f3bcd58673ad11f36c571528ddd9122d3bcbe73a3`|
+
+## 解释器路径和原始输出：`path01`
+
+**另批的一次只读诊断通过，原复核仍为失败。** 沿用 `45612c5`、原 533 件清单、原 12 份脚本和所有数值判据，仅增加诊断入口。[申请](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140784321) · [批准](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140930043) · [确认](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140952348) · [实退](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140971101)。
+
+工作器使用严格解析后的基础解释器。原复核从配置中的 `home` 启动；这个目录是指向带补丁版本目录的 Windows 联接。复核前段比较解析后的路径，后段直接比较路径对象。新诊断逐一比对封存的虚拟环境入口、虚拟环境目录、基础目录、基础解释器。当前按配置别名比较为 `真/真/假/假`，按物理路径比较为 `真/真/真/真`。`samefile`、严格解析、二进制摘要、版本、六个依赖名和启动参数均符合。该差异足以触发原错误，无法追溯原复核每个子条件的现场真值。
+
+从同一物理解释器启动后，原 `extra()` 严格检查通过。标准库逐行展开人工字节，原 RGB、半分辨率输入和两个灰度平面逐字节一致。13 份隔离副本及训练条件、六个软件入口、字体、调用次序和线程恢复均相符。网格 30×540 共 16,200 个 FP32 值均有限。逐格重算 softmax 后，29 类的最大值格位及阈值判断一致。
+
+|由封存数据复算|最大绝对差|
+|---|---:|
+|Reader 逐格归一化与最大值汇聚|`1.927144814171597e-10`|
+|Effect 三项 logits 的 softmax|`5.228187471839618e-08`|
+|Receipt 单项 logit 的 sigmoid|`8.65652341475176e-12`|
+
+各分数和概率均符合 `1e−5 + 1e−5 × abs(参考值)`；Effect 输入与原判定一致。另核 gate 与 Delta 的输入和原始 logits 对应关系、隐藏向量 32 项和矩阵 8×12 的格式与有限性。只读诊断没有加载权重或重做前向，未独立重建从像素到网格的映射，也没有验证真实场景正确率。上述 UTC 间隔仅供监督。
+
+06:02:02.418519 恢复，06:02:02.694963 根实退，06:02:02.722277 Job 关闭，06:02:02.871906 封存，根与监督均退出 0。挂起、恢复、工作、排空各 1、1、2、2 次，累计始终 1，末两次 `1/0/0`、名单空、无强清。
+
+|本机记录|SHA-256|
+|---|---|
+|13 份私有脚本清单|`0f790739ea3a6dbbc82f0441b229a84ca72ed4508a1bbac082020402dcca74ab`|
+|诊断记录|`3623f6ca40546a5aa4591057eea3a84d16d418ba4c9cac0cede0e25487472328`|
+|Job 回执|`ab958ca82a4ab009e05cdc98faf519d1a65142a5a5e41563549bf35245149224`|
+|退出记录|`dbcc35aac4372be763d7f4d1ba0c470fca2de8fc4f9f076bbeddb653f9cf9460`|
 
 ## 后续门槛
 

@@ -4,7 +4,7 @@
 
 **The revision passed 1,413/1,413 artificial cases, process supervision and independent review. The first supervision failure stands.** After a save check returns `wait`, a new frame may reuse an observation too old for the next check. Does running the Reader on that frame immediately increase the fraction of all external requests completed correctly before their deadlines? `force01` keeps continuous capture in both arms. It separately measures rejected reads, excess inference and any delay to replacement commands.
 
-**Both artificial replays passed offline Edge checks.** The Chinese and English views can locate the late D, the timed-out R and requests with missing clocks. `force01` has no real model, formal collection or numerical reproduction results yet. We cannot estimate a speedup or recommend F. [Historical evidence](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.en.md) motivates the hypothesis. All six layouts have been used before. They cannot establish performance on unseen tasks. The baseline, client and default scheduler remain unchanged.
+**Real CPU models processed one artificial image.** All five forwards ran once. The original independent review failed an interpreter path check. A separately approved read-only diagnostic verified the path difference and sealed outputs. Both artificial replays also passed offline Edge checks. There are no formal C/F sessions yet. We cannot estimate a speedup or recommend F. [Historical evidence](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.en.md) motivates the hypothesis. All six layouts have been used before. They cannot establish performance on unseen tasks. The baseline, client and default scheduler remain unchanged.
 
 ## Versions and scope
 
@@ -151,6 +151,57 @@ The worker resumed at 05:29:46.963699 and the root exited at 05:29:57.097116. Th
 |Sample stream|`6e85a00577fed337b519d35d15d414d81b29803ea8a5e0cf12405a9ee421c01f`|
 |Job receipt|`8e9c6b36f06e1414a74254b5be31fdfd7c2a60bae22e75d8d6e5b174fe0c355a`|
 |Exit record|`01bf8ef74a6d1809713943683b3e730bd58daa81444f134be1f7469393c14ea0`|
+
+## CPU model preflight: `preflight01`
+
+**The worker and supervisor passed. Independent review in the same window failed.** 2026-12-28 UTC, [tested commit 45612c5](https://github.com/XueNianOfficial/OpenSkydive/tree/45612c5a610cb66c491657af24bcd675a2ebc99f), tree `da9aead802ecfa5489303fb2c076c94705d6737a`. [Proposal](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140650510) · [Approval](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140669857) · [Confirmation](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140702390) · [Exit](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140725215). Only the two implementation notes changed since the two preceding tested revisions. Each manifest was checked against its own Git bytes.
+
+One worker read nine checkpoints and four training metadata files and verified the original fingerprint before making separate local copies. The [original loader](../openskydive/check_forward/collect.py#L31-L73) loaded ten CPU modules. Reader, Effect, Receipt, gate and Delta each ran once. Each byte of a fixed 240×144 array expanded into a 4×4 tile with equal RGB channels. Effect compared the same observation with target A and `save`. Receipt compared the same image. Delta took an empty event from an empty state; its output state was discarded. There was no Relay scene, command release, collection, training or task scoring.
+
+The worker recorded CPython 3.12.13, Torch 2.12.1+cu132, OpenCV 4.14.0, NumPy 2.5.5, Pillow 13.0.0 and Playwright 1.66.1. The installed Edge file reported version 159.0.4402.78. No browser launched. CUDA remained uninitialized. Torch, OMP and MKL each used one thread, OpenCV 32. The Reader worker started with 16 logical processors in each class. During the [forward](../openskydive/check_forward/observe.py#L90-L119) it used the 16 in class 1, with class 1 at both endpoints and the original set restored afterward.
+
+The worker resumed at 05:49:28.923233. The root exited with code 0 at 05:49:35.175410, the Job closed at 05:49:35.205674 and sealing finished at 05:49:35.509042. The supervisor exited with code 0. The 50 samples showed a peak of four members. The last two lists were empty with total/active/limit-terminated `22/0/0`, with no forced cleanup. Records establish the root identity and natural drain of this Job. The seven local Git calls cannot identify all historical members.
+
+At 05:49:42.056899 the standard library reviewer exited with code 1. After passing the input, seal and Job checks, it raised `ValueError: incorrect worker program or venv`. This condition combined invocation, interpreter and dependency checks. The reviewer did not record each individual value at the time. Checks of staged copies, pixels and model outputs remained incomplete in this review. The original failure and evidence stand.
+
+|Local record|SHA-256|
+|---|---|
+|533 inputs at the tested revision|`7b5532ff51cbc8ee0901b9b8891329789183774c5f258a743ee710f63095cc75`|
+|12 private scripts|`b2ff256ae08cdce1e98d87608f6ee05784855015c4a607819f9a250f07d2f5eb`|
+|Model metadata|`b51315d97766278793f100eb742c8c0926a220cc36115b80ee1b1b8a750dc7c3`|
+|Manifest of the 13 isolated copies|`0ef130852840f3d2ddee9faf244d5451a724217b0c8f64a1c3514deb459a42b9`|
+|Original 960×576 image|`0a451c7202d3790ef11fa5152eb081d4073f7d9cb54f17a8734a92b9a0cff615`|
+|480×288 Reader input|`19cb9484a5f9f4deb3afcf6a8d7cc7c0b95d3bb715dca5d7ff73438c89b9f3b0`|
+|Full FP32 Reader grid|`75368315c0757c12d05dcd6a5965a3e67e692aebed2fc43d4ef94c4cae5871f6`|
+|Two Receipt grayscale planes|`c5c15885f2a2e4a3c38d17879436ef37f5f5ed439eac1c21f4a3368862884ca5`|
+|Worker record, including or referencing all five inputs and outputs|`fda6cb4bf4294850685e49bacdfc4f8ec22e6f57dea9f082cbbe69c043b0b357`|
+|Job receipt|`1ce27e71fcf2f21b0509fc8ec8df766f08d5adfcce788a7699399cf24a1e41d9`|
+|Supervisor exit record, sealed before independent review|`fa508e52c587dae8231dc61f3bcd58673ad11f36c571528ddd9122d3bcbe73a3`|
+
+## Interpreter paths and raw outputs: `path01`
+
+**One separately approved read-only diagnostic passed. The original review still counts as failed.** The diagnostic used `45612c5`, the same 533 inputs, the original 12 scripts and unchanged numerical criteria. Only the diagnostic entry point was added. [Proposal](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140784321) · [Approval](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140930043) · [Confirmation](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140952348) · [Exit](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140971101).
+
+The worker used the strictly resolved base interpreter. The original reviewer launched through the configured `home`, a Windows junction pointing to a directory whose name includes the patch version. An early check resolved the path; a later one compared path objects directly. The diagnostic compared the recorded virtual environment launcher, environment directory, base directory and base interpreter in order. The current alias gave `true/true/false/false`; the resolved path gave `true/true/true/true`. `samefile`, strict resolution, binary digest, version, six dependency names and launch arguments all matched. This difference suffices to trigger the original error. Individual predicate values in the earlier reviewer cannot be recovered.
+
+Under the same physical interpreter the original `extra()` checks passed. Standard library code expanded the artificial bytes row by row. The original RGB image, half-resolution input and both grayscale planes matched byte for byte. Checks of the 13 isolated copies, training conditions, six software entry files, font, call order and thread restoration passed. All 16,200 FP32 values in the 30×540 grid were finite. Recomputing softmax at every location reproduced all 29 winning cells and threshold decisions.
+
+|Recomputed from sealed data|Maximum absolute difference|
+|---|---:|
+|Reader normalization and max pooling|`1.927144814171597e-10`|
+|Softmax of the three Effect logits|`5.228187471839618e-08`|
+|Sigmoid of the single Receipt logit|`8.65652341475176e-12`|
+
+All scores and probabilities met `1e−5 + 1e−5 × abs(reference)`. The Effect inputs and verdict matched. Checks also covered gate and Delta input and logit correspondence and the format and finiteness of the 32 hidden values and 8×12 matrix. The diagnostic loaded no weights and ran no further inference. It did not independently reconstruct the mapping from pixels to the grid or evaluate real scenes. All UTC intervals here serve supervision only.
+
+The diagnostic resumed at 06:02:02.418519, exited at 06:02:02.694963, closed the Job at 06:02:02.722277 and sealed at 06:02:02.871906. Root and supervisor both exited with code 0. Suspended, resumed, working and drain samples numbered 1, 1, 2 and 2. Cumulative membership stayed at one. The last two samples read `1/0/0` with empty lists and no forced cleanup.
+
+|Local record|SHA-256|
+|---|---|
+|13 private scripts|`0f790739ea3a6dbbc82f0441b229a84ca72ed4508a1bbac082020402dcca74ab`|
+|Diagnostic record|`3623f6ca40546a5aa4591057eea3a84d16d418ba4c9cac0cede0e25487472328`|
+|Job receipt|`ab958ca82a4ab009e05cdc98faf519d1a65142a5a5e41563549bf35245149224`|
+|Exit record|`dbcc35aac4372be763d7f4d1ba0c470fca2de8fc4f9f076bbeddb653f9cf9460`|
 
 ## Next gates
 

@@ -41,7 +41,7 @@ class Loop:
             self.history, tuple(self.board), tuple(self.checks), **(args | changes)
         )
 
-    def edit(self, index, **changes):
+    def edit(self, index, /, **changes):
         steps = list(self.history.steps)
         steps[index] = replace(steps[index], **changes)
         self.history = replace(self.history, steps=tuple(steps))

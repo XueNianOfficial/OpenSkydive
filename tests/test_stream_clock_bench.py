@@ -12,6 +12,7 @@ from openskydive.stream_clock.model import Policy, VARIANTS
 from openskydive.stream_policy.model import _encode
 from tools.stream_clock_bench import Capture, orders, plans, prewarm, save_run
 from tools.stream_clock_compare import replay
+from tools.stream_clock_pairs import paired
 from tools.stream_clock_report import verify_trace
 from tools.stream_policy_replay import frames
 
@@ -34,6 +35,16 @@ def test_williams_orders_and_development_only_schedule_balance():
     assert np.array_equal(np.sort(rows.ravel()), np.arange(len(main)))
     assert set(Counter(zip(main.task, main.hold_ms)).values()) == {7}
     assert set(Counter(zip(warm.task, warm.hold_ms)).values()) == {1}
+
+
+def test_matched_counts_keep_training_seeds_separate():
+    a = [[1, 1, 0, 1], [1, 0, 0, 0]]
+    b = [[1, 0, 0, 0], [1, 0, 0, 1]]
+    result = paired(a, b)
+    assert result["left_only"] == 2 and result["right_only"] == 1
+    assert result["both"] == 2 and result["neither"] == 3
+    assert result["delta_counts_by_seed"] == [2, -1]
+    assert result["delta_pp"] == 12.5
 
 
 def test_interleaved_capture_matches_online_and_keeps_cache_private(tmp_path):

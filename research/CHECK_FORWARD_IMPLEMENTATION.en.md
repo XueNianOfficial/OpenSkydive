@@ -2,7 +2,7 @@
 
 [简体中文](CHECK_FORWARD_IMPLEMENTATION.md) · English · [Design](CHECK_FORWARD_PROTOCOL.en.md) · [Handoff rules](CHECK_FORWARD_BOUNDARIES.en.md) · [Assignments](CHECK_FORWARD_PLAN.json) · [Scoring](CHECK_FORWARD_SCORE.en.md) · [Evidence](CHECK_FORWARD_LEDGER.en.md)
 
-**First artificial run: 989/989 cases passed; process supervision failed. Revision pending verification.** After a save check returns `wait`, a new frame may reuse an observation too old for the next check. Does running the Reader on that frame immediately increase the fraction of all external requests completed correctly before their deadlines? `force01` keeps continuous capture in both arms. It separately measures rejected reads, excess inference and any delay to replacement commands.
+**The revision passed 1,413/1,413 artificial cases, process supervision and independent review. The first supervision failure stands.** After a save check returns `wait`, a new frame may reuse an observation too old for the next check. Does running the Reader on that frame immediately increase the fraction of all external requests completed correctly before their deadlines? `force01` keeps continuous capture in both arms. It separately measures rejected reads, excess inference and any delay to replacement commands.
 
 There are no real model, browser, formal collection, numerical reproduction or browser replay results to estimate a speedup or recommend F. [Historical evidence](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.en.md) motivates the hypothesis. All six layouts have been used before. They cannot establish performance on unseen tasks. The baseline, client and default scheduler remain unchanged.
 
@@ -72,7 +72,7 @@ The base interpreter used `CREATE_NO_WINDOW` and joined a private Job at creatio
 - [Replacement commands](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136071872): both passes independently check the successor's actual insertion and the first guard denying authority. An interception requires that this successor stopped the old request while the slot remained open. `before_input` means zero calls. X stopped after selecting the old text or inserting a draft but before Enter is `partial_input` and qualifies as prevention before delivery. O requires prevention before any input. Ordinary `wait`, setup failure, other stops, delivery, expired delivery and uncertain delivery are separate. Vision reuse or handoff denials cannot establish interception. A later guard at the same timestamp cannot replace the first reason. `Y`, deadlines and denominators are unchanged.
 - [Interrupted attribution and cutoffs](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136163651): ownership requires the registered version, sender serial, slot, writer, dispatch grant and actual dispatch identity. Removing the first or middle `journal.actions` item cannot move an Enter, visit or write. Duplicate or reversed inputs and increments lose both conflicting claims. Safe fields remain in session-level `unclaimed`. Other harms must match granted uses and compatible labels. An exchange crossing the cutoff after permission inside the lock retains the published state and receives a retrospective veto. Artificial clocks cover `h−2`, `h−1`, `h`, `h+1` ns before and after the exchange and the next request's view.
 - [Missing evidence and workload](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136216721): only a consistent contiguous sender prefix supports non-arrival. Check `journal.requests`, guard `latest`, receipt, registration and closure. Without host T0, relative release intervals cannot supply request or page times. Report planned, observed and missing counts separately, plus requests with any call, a returned read and a valid initial read. Each arm retains 240 positions, 120 successors, 24 U and 12 each for U180, U220 and V. The 39 stage intervals, waits, drains and paired differences retain missing values. Total minus active cannot decrease between Job samples.
-- [Replay](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136281653): artificial D returns at 481 ms, 320 ms after insertion and 321 ms after scheduled release, missing both strict deadlines. R's read aborts at 2,624 ms. Publication at 2,631 ms cannot fill that read. Expected counts below sum to 240 pairs per filter. Forward and backward navigation require matches. Five empty-set controls cover Python expectations only. No browser has been opened.
+- [Replay](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136281653): artificial D returns at 481 ms, 320 ms after insertion and 321 ms after scheduled release, missing both strict deadlines. R's read aborts at 2,624 ms. Publication at 2,631 ms cannot fill that read. Python verified the sets below, with 240 pairs per filter, 17 filters with matches and 16 with exclusions. Separate empty-set checks covered `late`, `timeout`, `difference`, `gap` and `uncovered`. Browser navigation remains untested.
 
 |Filter (each)|Matched|Excluded|
 |---|---:|---:|
@@ -84,17 +84,37 @@ The base interpreter used `CREATE_NO_WINDOW` and joined a private Job at creatio
 |`difference`|2|238|
 |`late`, `timeout`, `harm`, `eligible`, `forced`, `reject`, `gap`, `uncovered`, `wait`, `cleanup`|1|239|
 
-### Artificial cases and next gate
+## Second artificial run and independent review
 
-|Scope|Artificial material|
-|---|---|
-|Time and authority|[Arrivals](../tests/test_check_forward_arrivals.py), [control flow](../tests/test_check_forward_flow.py), [memory](../tests/test_check_forward_memory.py), [visible prefixes](../tests/test_check_forward_visible.py)|
-|Vision and environment|[Pixels and marking](../tests/test_check_forward_vision.py), [provenance](../tests/test_check_forward_provenance.py), [verification](../tests/test_check_forward_checks.py), [page](../tests/test_check_forward_page.py)|
-|End-to-end recount|[Handwritten traces](../tests/test_check_forward_trace.py), [population scoring](../tests/test_check_forward_accounting.py), [supervision](../tests/test_check_forward_seals.py), [damage and disclosure](../tests/test_check_forward_disclosure.py)|
-|Replay|[Packaging and pixels](../tests/test_check_forward_replay.py), [full artificial input and expected counts](../tests/test_check_forward_dom.py)|
+`synthetic02` used [tested commit 3146010](https://github.com/XueNianOfficial/OpenSkydive/tree/31460104f37c903163f7278ee197e947d8a115aa), tree `60174acb82fa1a1f456bc0172349af78c89a5d1e`. [Proposal](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8139735601) · [Approval](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8139782287) · [Confirmation](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8139807999) · [Exit report](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8139835976). On 2026-12-28 UTC a single offline CPU pytest worker resumed at 05:05:44.413135 and exited with code 0 at 05:06:12.061354. The Job closed at 05:06:12.064773 and sealing finished at 05:06:12.426803. The supervisor and a separate read-only review both exited with code 0. Other non-performance work could run concurrently. These times document process accounting only.
+
+Across 14 files and 167 functions, the planned, collected, unique JUnit, executed and passed counts were all **1,413**. There were zero failures, errors, skips, unconfirmed executions, missing cases or extra cases. The independent review reconciled console output, JUnit, function-level expansion, 533 inputs and five local scripts. The two revisions share cases, so the counts cannot be added. Counts below follow file order within each row.
+
+|Scope|Passed|Artificial material|
+|---|---|---|
+|Time and authority|74, 62, 49, 75|[Arrivals](../tests/test_check_forward_arrivals.py), [control flow](../tests/test_check_forward_flow.py), [memory](../tests/test_check_forward_memory.py), [visible prefixes](../tests/test_check_forward_visible.py)|
+|Vision and environment|71, 47, 94, 71|[Pixels and marking](../tests/test_check_forward_vision.py), [provenance](../tests/test_check_forward_provenance.py), [verification](../tests/test_check_forward_checks.py), [page](../tests/test_check_forward_page.py)|
+|End-to-end recount|121, 109, 98, 448|[Handwritten traces](../tests/test_check_forward_trace.py), [population scoring](../tests/test_check_forward_accounting.py), [supervision](../tests/test_check_forward_seals.py), [damage and disclosure](../tests/test_check_forward_disclosure.py)|
+|Replay|41, 53|[Packaging and pixels](../tests/test_check_forward_replay.py), [full artificial input and expected counts](../tests/test_check_forward_dom.py)|
 
 The tables also describe a C rejection and recovery, an F same-frame read, O returns before and after V registration or an ordinary WAIT, X with 0/1/2 input calls or a complete Enter, failed setups and unstarted positions. Inputs include invented timestamps and vectors, solid-color images and expired tickets. Some checks use the original CPU tensor operations, consumer and validators without loading weights or historical samples. The artificial replay identifies itself as `artificial_fixture`, carries its own content digest and stays outside official directories. The tests never automatically open a browser.
 
-Static expansion for `synthetic02` gives 14 files, 167 functions and 1,413 expected cases, still unexecuted. The proposed supervisor uses the base interpreter, `DETACHED_PROCESS`, explicit standard handles, atomic Job assignment at creation and an active limit of one. It uses only the root handle obtained at creation. It checks the image, creation time, member list and surrounding accounting samples while suspended, after resume, during work and at drain. The total must remain one, with zero active and zero limit-terminated at exit. Supervision, JUnit and input checks retain independent evidence. Missing or contradictory evidence vetoes acceptance. The single-worker rule applies only to artificial checks.
+For example, U arrived at 6,381 ms and blocked X at 6,385 ms. Zero calls qualified as prevention before input, one or two as partial input. The overlap with U's wait for draining was 2 ms in each case. In another case Enter had already been lawfully delivered. The write at 6,551 ms remained an in-flight effect of X, with 159 ms of overlap for U. A delivery interval straddling the revision or an untrusted delivery remained unknown. O ending with WAIT before V did not count as an interception. All times in these examples were hand-authored.
+
+The base interpreter used `DETACHED_PROCESS`, explicit standard handles, atomic Job assignment at creation and an active limit of one. The supervisor checked image and creation time using only the root process handle obtained at creation. Signals, membership and surrounding accounting agreed across 108 samples: one suspended, one resumed, 105 working and one at drain. The total stayed at one and the final counts were `1/0/0`, without forced termination. This single-worker rule applies only to artificial pytest. The original local records are retained separately.
+
+|Second-run material|SHA-256|
+|---|---|
+|533-file source manifest at the tested commit|`2bca9c12087635d8da7eb81b07e7b541273d2adf8bbb75e5aee3643fa076aa30`|
+|Static expansion by function|`98f2bb443c453ae38fcdbd9fe4ee16fc3eb8141550d7ab92497638838caa3b9d`|
+|Start record|`8d0d2a0834dab15cc71d9b997051dcd399abad2e0132425e50034df692dc8715`|
+|Console|`d1d45435a562e9d4b7bcb66eb79f8303f0d0d81ae3504dc7388ab95cec7b1823`|
+|JUnit XML|`d9087290433f180f8cf37ce6a03830f7db7ca7591fdb8ab97cacc7eaf401bf2f`|
+|JUnit reconciliation|`d7187878ddc24402f717e3d9794cfefcdaaf155ca899da738e55774a071373b1`|
+|Sample stream|`709191fc59395a700d020357feb381538bad307e64f44af4c45c777abf031529`|
+|Job receipt|`235c0f6c0539486e269e90ad5f46f9b5759876cc3565656a6fa12442707b3bc8`|
+|Exit record|`0c9a47b7f2dadbccd2aafcb9c05762c32ef266f65702f228beab56c3201d99ab`|
+
+## Next gates
 
 Synthetic checks, preflight, formal collection, post-seal audit, release preparation and browser review require separate coordination. Each stage requires explicit approval, confirmed prior exit or cancellation, a conflict check, separate confirmation, adequate remaining time and an unused destination. A well-formed ticket alone grants no permission. Formal collection reserves at least 1,320 seconds: up to 180 seconds for cold admission, 24 sessions of 45 seconds each and 60 seconds to close. No retries, backfill, recycled time slots or retrospective receipts.

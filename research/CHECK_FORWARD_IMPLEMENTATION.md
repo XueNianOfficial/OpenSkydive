@@ -2,7 +2,7 @@
 
 简体中文 · [English](CHECK_FORWARD_IMPLEMENTATION.en.md) · [设计](CHECK_FORWARD_PROTOCOL.md) · [交接边界](CHECK_FORWARD_BOUNDARIES.md) · [预排表](CHECK_FORWARD_PLAN.json) · [判分](CHECK_FORWARD_SCORE.md) · [证据规范](CHECK_FORWARD_LEDGER.md)
 
-**首轮人工用例 989/989 通过，进程监督失败。修订版待验证。** `force01` 要回答：保存核验得到 `wait` 后，若新图本会复用过旧的视觉结果，当场对这张图做一次前向，能否提高全部外部指令的限时正确完成率？两臂持续取图。能否减少拒读、是否增加无用前向、是否耽搁改口后的操作，分别核对。
+**修订版 1,413/1,413 项人工检查、进程监督和独立复核均通过。首轮监督失败仍保留。** `force01` 要回答：保存核验得到 `wait` 后，若新图本会复用过旧的视觉结果，当场对这张图做一次前向，能否提高全部外部指令的限时正确完成率？两臂持续取图。能否减少拒读、是否增加无用前向、是否耽搁改口后的操作，分别核对。
 
 尚无真实模型、浏览器、正式采集、数值复演或浏览器回放结果，不能据此估计加速或推荐 F。[历史结果](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.md)用于提出假设。六个布局都已使用，不能据此报告新题能力。基线、客户端与默认调度保持原样。
 
@@ -72,7 +72,7 @@
 - [改口](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136071872)：两遍分别按后继实际入队和首个撤权守卫核对。只有明确由该后继阻止且仍在槽内，才记拦截。`before_input` 表示零次输入；X 选中旧文或写入草稿后未送回车，记 `partial_input`，也可算交付前阻止。O 只认首次输入前阻止。主动 `wait`、布置失败、其他停止、已交付、过期交付和交付未知分列。视觉复用或交接拒绝不能证明拦截，后一个同刻守卫不能替换首个原因。`Y`、时限和分母不变。
 - [中断归属和截止](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136163651)：用登记版本、发令序号、槽、写入者、获准派发和实际派发编号归属。删去 `journal.actions` 首项或中间项不能转移回车、访问或写入。重复或逆序的输入与增量取消冲突双方的认领，安全字段保留在会话 `unclaimed`。其他伤害逐项匹配获准用途及标签。锁内检查通过后跨截止的交换保留真实状态，另在事后否决；人工时钟覆盖交换前后 `h−2`、`h−1`、`h`、`h+1` ns 及下一请求所见状态。
 - [缺失和负载](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136216721)：只有无冲突的连续发令前缀才能证明未到达；核对 `journal.requests`、守卫 `latest`、接收、登记及关闭。缺主机 T0 仅保留发令相对间隔，禁止补请求和页面时刻。附表逐臂分列预排、观测、缺失，另列发起调用、实际读到及初读有效的请求数。每臂仍有 240 个位置、120 个后继、U 24 个、U180、U220 和 V 各 12 个。39 个阶段间隔、等待、排空和配对差均保留缺测。连续 Job 样本的累计减活动数不得倒退。
-- [回放](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136281653)：人工 D 在 481 ms 返回，按入队和计划分别为 320、321 ms，均未严格达标。R 的读取在 2,624 ms 中止，2,631 ms 才发布的结果不能补作实读。人工筛选预期如下，每项合计 240 对；有匹配时另核前后跳转。五个空集对照只核 Python 预期。尚未打开浏览器。
+- [回放](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136281653)：人工 D 在 481 ms 返回，按入队和计划分别为 320、321 ms，均未严格达标。R 的读取在 2,624 ms 中止，2,631 ms 才发布的结果不能补作实读。下表为 Python 已核对的人工筛选集合，每项合计 240 对；17 种有匹配，16 种有排除。另核 `late`、`timeout`、`difference`、`gap`、`uncovered` 的空集。浏览器跳转未测。
 
 |筛选（每一种）|匹配|排除|
 |---|---:|---:|
@@ -84,17 +84,37 @@
 |`difference`|2|238|
 |`late`、`timeout`、`harm`、`eligible`、`forced`、`reject`、`gap`、`uncovered`、`wait`、`cleanup`|1|239|
 
-### 人工反例和下一道门槛
+## 第二轮人工检查及独立复核
 
-|检查范围|人工材料|
-|---|---|
-|时序与权限|[到达](../tests/test_check_forward_arrivals.py)、[控制路径](../tests/test_check_forward_flow.py)、[内存](../tests/test_check_forward_memory.py)、[现场可见前缀](../tests/test_check_forward_visible.py)|
-|视觉与环境|[像素和标记](../tests/test_check_forward_vision.py)、[来源](../tests/test_check_forward_provenance.py)、[核验](../tests/test_check_forward_checks.py)、[页面](../tests/test_check_forward_page.py)|
-|端到端复算|[手写事件表](../tests/test_check_forward_trace.py)、[全量判分](../tests/test_check_forward_accounting.py)、[监督封存](../tests/test_check_forward_seals.py)、[损坏与公开](../tests/test_check_forward_disclosure.py)|
-|回放|[封装与图像](../tests/test_check_forward_replay.py)、[完整人工输入和预期计数](../tests/test_check_forward_dom.py)|
+`synthetic02` 使用[受测提交 3146010](https://github.com/XueNianOfficial/OpenSkydive/tree/31460104f37c903163f7278ee197e947d8a115aa)，树 `60174acb82fa1a1f456bc0172349af78c89a5d1e`。[申请](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8139735601) · [批准](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8139782287) · [执行确认](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8139807999) · [退出报告](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8139835976)。2026-12-28 UTC，单次离线 CPU pytest，05:05:44.413135 恢复工作器，05:06:12.061354 根退出 0，05:06:12.064773 关闭 Job，05:06:12.426803 封存。监督和单独只读复核均退出 0。允许其他非性能工作并行，以上时刻只用于核对出入账。
+
+14 份文件、167 个函数，预排、收集、JUnit 唯一记录、执行和通过均为 **1,413**；失败、错误、跳过、未证实执行、缺项和额外项均为 0。独立核对控制台、JUnit、逐函数展开、533 件输入和 5 份本机脚本一致。两版有重叠用例，不能将两轮通过数相加。下面每项计数对应右列同一顺序的文件。
+
+|检查范围|通过数|人工材料|
+|---|---|---|
+|时序与权限|74、62、49、75|[到达](../tests/test_check_forward_arrivals.py)、[控制路径](../tests/test_check_forward_flow.py)、[内存](../tests/test_check_forward_memory.py)、[现场可见前缀](../tests/test_check_forward_visible.py)|
+|视觉与环境|71、47、94、71|[像素和标记](../tests/test_check_forward_vision.py)、[来源](../tests/test_check_forward_provenance.py)、[核验](../tests/test_check_forward_checks.py)、[页面](../tests/test_check_forward_page.py)|
+|端到端复算|121、109、98、448|[手写事件表](../tests/test_check_forward_trace.py)、[全量判分](../tests/test_check_forward_accounting.py)、[监督封存](../tests/test_check_forward_seals.py)、[损坏与公开](../tests/test_check_forward_disclosure.py)|
+|回放|41、53|[封装与图像](../tests/test_check_forward_replay.py)、[完整人工输入和预期计数](../tests/test_check_forward_dom.py)|
 
 人工表还包含 C 拒读后恢复、F 同帧实读、O 在 V 登记前后分别迟到或主动 WAIT、X 的 0/1/2 次输入与完整回车、布置失败及未启动位置。输入为人工时刻、向量、恒色图和失效票据。部分检查沿用原 CPU 张量运算、消费者和校验函数，不读取权重或历史样本。人工回放标明 `artificial_fixture`，用自身内容摘要，目录远离正式档。测试不会自动打开浏览器。
 
-`synthetic02` 静态展开 14 份文件、167 个函数、1,413 个预期用例，尚未执行。新监督拟用基础解释器、`DETACHED_PROCESS`、显式标准句柄、创建时原子归属和同时活动上限 1。只用创建时持有的根句柄，核对映像、创建时刻、挂起、恢复、工作期及排空时的成员清单和前后记账。累计必须始终为 1，末端活动和限额终止均为 0。监督、JUnit 和输入核对独立留存，缺证或冲突均否决。此单工作器约束只适用于人工检查。
+例如，人工 X 于 6,385 ms 被阻止，晚于 U 的实际入队 6,381 ms。输入调用为 0 次时归为输入前阻止，1 或 2 次时归为部分输入，U 的排空等待交集均为 2 ms。另一组回车已合法交付，6,551 ms 才落笔，归 X 在途写入，U 的排空交集为 159 ms。区间跨改令或交付不可信则保留未知。O 在 V 前已自行 WAIT，不得计为拦截。以上均为手写时钟。
+
+本轮用基础解释器、`DETACHED_PROCESS`、显式标准句柄、创建时原子归属和同时活动上限 1。只用创建时持有的根进程句柄核对映像和创建时刻。挂起 1 次、恢复 1 次、工作期 105 次、排空 1 次，共 108 次，信号、成员清单与前后记账一致，累计恒 1，末端 `1/0/0`，无强制终止。此单工作器约束只适用于人工 pytest。原始本机材料独立留存。
+
+|第二轮材料|SHA-256|
+|---|---|
+|受测提交 533 件源码清单|`2bca9c12087635d8da7eb81b07e7b541273d2adf8bbb75e5aee3643fa076aa30`|
+|静态逐函数展开|`98f2bb443c453ae38fcdbd9fe4ee16fc3eb8141550d7ab92497638838caa3b9d`|
+|启动记录|`8d0d2a0834dab15cc71d9b997051dcd399abad2e0132425e50034df692dc8715`|
+|控制台|`d1d45435a562e9d4b7bcb66eb79f8303f0d0d81ae3504dc7388ab95cec7b1823`|
+|JUnit XML|`d9087290433f180f8cf37ce6a03830f7db7ca7591fdb8ab97cacc7eaf401bf2f`|
+|JUnit 对账|`d7187878ddc24402f717e3d9794cfefcdaaf155ca899da738e55774a071373b1`|
+|逐样本日志|`709191fc59395a700d020357feb381538bad307e64f44af4c45c777abf031529`|
+|Job 回执|`235c0f6c0539486e269e90ad5f46f9b5759876cc3565656a6fa12442707b3bc8`|
+|退出记录|`0c9a47b7f2dadbccd2aafcb9c05762c32ef266f65702f228beab56c3201d99ab`|
+
+## 后续门槛
 
 合成检查、运行前验证、正式采集、封存后审核、公开整理与浏览器核查须分别协调。每次先核对明确许可、前序实际退出或取消、无冲突、独立确认、剩余时限与未消费目录。形式正确的票据本身不提供许可。正式采集至少预留 1,320 秒：最多 180 秒冷启动准入、24 次各 45 秒和 60 秒收尾。禁止重试、补样、重用旧时段或为失败记录补造回执。

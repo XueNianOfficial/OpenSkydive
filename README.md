@@ -9,9 +9,17 @@
 
 用中文给出目标，让本地模型看着屏幕一步步操作。OpenSkydive 是一个独立的桌面智能体研究项目，重点研究三个问题：模型如何在执行中途接收新指令、如何跨窗口保留并更新记忆，以及如何在点错之前停下来。
 
-**[下载 OpenSkydive Native](https://github.com/XueNianOfficial/OpenSkydiveNative/releases/latest)**（Windows x64 独立客户端，未签名）。另行[配置并启动本机视觉服务](https://github.com/XueNianOfficial/OpenSkydiveNative/blob/main/README.md#本机视觉服务)后，AI 可在桌面透明层上绘制矢量图形和文字。点击仍传给下方应用，客户端执行的键鼠操作需逐项确认。下方数据仅适用于本仓库的研究实验。
+**[下载 OpenSkydive Native](https://github.com/XueNianOfficial/OpenSkydiveNative/releases/latest)**（Windows x64 独立客户端，未签名）。另行[配置并启动本机视觉服务](https://github.com/XueNianOfficial/OpenSkydiveNative/blob/main/README.md#本机视觉服务)后，AI 可在桌面透明层上绘制矢量图形和文字。点击仍传给下方应用，客户端执行的键鼠操作需逐项确认。
+
+从 v0.3.2 起，下次画板请求会把可见标注画进模型收到的图像。隐藏后仍会传递可编辑的图层信息，清空后两者都移除。
 
 **[下载 Relay 离线回放](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip)** · [从零复现](./docs/REPRODUCE.md) · [架构与消融](./research/RELAY.md) · [在爱发电赞助项目](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)
+
+**[桌面策略的 12 组对照](./research/DESKTOP_RESULTS.md)** · [开发集与缓存耗时](./research/DESKTOP_POLICY_DEV.md) · [取样及复现步骤](./research/DESKTOP_REPRODUCTION.md)
+
+在 [AgentNet](https://huggingface.co/datasets/xlangai/AgentNet) 的测试集中，4,923 步有目标坐标。动作类别正确且落点的归一化欧氏误差不超过 0.05 才算联合命中。只用 AgentNet 训练，把参数从 76.8 万增加到 2,465.6 万后，联合命中率由 15.27% 升至 18.19%。加入 [computer-use-large](https://huggingface.co/datasets/markov-ai/computer-use-large) 录屏后，大模型为 18.47%。这 0.28 个百分点的增幅可能来自抽样波动。模型仍经常把其他操作认成单击。联合命中只衡量单步表现，研究权重未接入客户端。
+
+[连续指令与记忆](./tools/stream_policy_blind.md)和[中文时长与改口](./tools/stream_clock_blind_results.md)在自建网格中另测。后者表现最好的原始策略完成了 87.41% 的任务，却在延长暂停的挑战中没能合规恢复。
 
 **[第十五阶段 · Duplex 审查与实验](./research/DUPLEX.md)**　主分支新增并发调度、计划校验和离线评分。优先视觉默认关闭，下载回放仍对应第十四阶段。
 

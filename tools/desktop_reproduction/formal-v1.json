@@ -1,0 +1,130 @@
+{
+  "activation": "FP32 parameters, CUDA bfloat16 autocast",
+  "classes": [
+    "click",
+    "double_click",
+    "right_click",
+    "drag",
+    "scroll",
+    "type",
+    "key",
+    "move",
+    "stop"
+  ],
+  "commit": "60ab9e3d3d535c288e5ab0d4e47824a22076a462",
+  "dev": "All dev rows and strict video triples. No test data. Inputs, labels and trace remain local. Report no-images, shuffled task, no-actions, absent predecessor, stale frame, reversed video context, current frame copy and constant intervals.",
+  "dev_sidecars": {
+    "agentnet": "2b30f9083b5c73af1af865028f135dd3aa2f7efa2dcb0eccb037ba8dbb0aa0ef",
+    "video": "d039b8e4846e210feeac3b681f356d7e090cf82c10d2a014a61f42ad642e3e39"
+  },
+  "evaluation_code": {
+    "bench.py": "80546512ed3f912c4a4c7c8c044c952c443054ec900ffdc8f390f24be05d447a",
+    "dev.py": "ae11c02cad97184b6c511264497cd5fc49736b8e81457523f841b2fb39626558"
+  },
+  "labels": "9 classes, valid canvas point, normalized 14x24 next RGB mean absolute difference",
+  "note": "All records are inert offline training material. No control over actual desktop.",
+  "optimizer": "AdamW decay .02, cosine from peak to .1x after linear warmup, clip norm 1",
+  "paired": "Unique trajectory per minibatch. Agent anchors draw by seed, video triples by seed+100000. Same ordered supervision for both modes. Mixed adds unlabeled video and computation. Both modes learn AgentNet change on valid successor pairs.",
+  "parameters": {
+    "large": 24655647,
+    "medium": 5034863,
+    "small": 768063
+  },
+  "primary": "Independent test evaluator only. No test access or selection by developer.",
+  "proofs": {
+    "audit.json": "ee4954db9ce228f2c335fbf3e59d7cc5d32cc3cf29d72555b7864936a802fac7",
+    "working-set.json": "91578fb94231b511beca54c3ac3a0f0f6b93c28fc0fafc33d77fb20f4b197d49"
+  },
+  "runs": [
+    {
+      "key": "desktop-v1-51271-small-plain",
+      "mode": "plain",
+      "seed": 51271,
+      "size": "small"
+    },
+    {
+      "key": "desktop-v1-51271-medium-mixed",
+      "mode": "mixed",
+      "seed": 51271,
+      "size": "medium"
+    },
+    {
+      "key": "desktop-v1-51271-large-plain",
+      "mode": "plain",
+      "seed": 51271,
+      "size": "large"
+    },
+    {
+      "key": "desktop-v1-51271-small-mixed",
+      "mode": "mixed",
+      "seed": 51271,
+      "size": "small"
+    },
+    {
+      "key": "desktop-v1-51271-medium-plain",
+      "mode": "plain",
+      "seed": 51271,
+      "size": "medium"
+    },
+    {
+      "key": "desktop-v1-51271-large-mixed",
+      "mode": "mixed",
+      "seed": 51271,
+      "size": "large"
+    },
+    {
+      "key": "desktop-v1-51272-large-mixed",
+      "mode": "mixed",
+      "seed": 51272,
+      "size": "large"
+    },
+    {
+      "key": "desktop-v1-51272-medium-plain",
+      "mode": "plain",
+      "seed": 51272,
+      "size": "medium"
+    },
+    {
+      "key": "desktop-v1-51272-small-mixed",
+      "mode": "mixed",
+      "seed": 51272,
+      "size": "small"
+    },
+    {
+      "key": "desktop-v1-51272-large-plain",
+      "mode": "plain",
+      "seed": 51272,
+      "size": "large"
+    },
+    {
+      "key": "desktop-v1-51272-medium-mixed",
+      "mode": "mixed",
+      "seed": 51272,
+      "size": "medium"
+    },
+    {
+      "key": "desktop-v1-51272-small-plain",
+      "mode": "plain",
+      "seed": 51272,
+      "size": "small"
+    }
+  ],
+  "scope": "primary",
+  "selection": "Final scheduled update, all models. Pilot 51386 is excluded from comparisons.",
+  "sidecars": {
+    "agentnet": "0a32ddc1ad61430201fea155b1a69ad26fa112d272c841d291e1af2b10f37539",
+    "video": "26edd1d3e36e5174d793ceaa4ce5e99ca28035417d7c657bca553aa86c25d5c8"
+  },
+  "source_sha256": "54f11226968ac5d9a44a42e2b3a4b32695a82c9679301695c6871ec31383ea25",
+  "timing": "Separate paired cache benchmark. 96 cases each of reset, adjacent steady, adjacent replacement instruction, and missing previous frame. Six-condition Williams order, balanced path order. Synchronized B1 host wall cost excludes screen acquisition, event injection, disk loading, and priming.",
+  "training": {
+    "batch": 32,
+    "lr": 0.0004,
+    "report": 100,
+    "save_every": 1000,
+    "steps": 3000,
+    "video_batch": 16,
+    "warmup": 180
+  },
+  "trajectory": "Strict previous action window of eight, unknown or invalid slots masked. At most one earlier RGB. Only historical video PTS. No loss batch statistics."
+}

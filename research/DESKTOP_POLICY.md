@@ -1,5 +1,7 @@
 # 真实桌面单步策略与录屏变化预测
 
+[离线重建指南 / Offline reproduction guide](DESKTOP_REPRODUCTION.md) 提供两份公开数据的固定版本、相对目录、选片校验、分区核对及本地 CPU 示例。
+
 本实验研究两个问题。增加从头训练的视觉网络和事件记忆的参数，能否提高下一步动作分类和鼠标定位？相同操作监督下，增加无动作录屏的预测损失，能否改善动作、定位或变化预测？这三个目标分别评价。
 
 这里的模型没有接入 Qwen、人工 OCR 模板、操作系统接口或预定义流程。训练与评分在已记录的轨迹片段上进行。缺少完整的交互轨迹和可重放应用，不能从单步预测推断闭环任务成功率、长程自主规划或真实桌面响应时间。
@@ -93,15 +95,15 @@ L = L_action + 0.65 L_cell + 0.25 L_offset + 0.20 L_agent_change + 0.35 L_video_
 在仓库根目录运行单元测试。测试构造小型输入，覆盖多步增量与完整重算的对齐、缓存失效、未来标注隔离、批内邻居隔离、未知历史与无坐标目标遮蔽、三档反向传播和计分边界。
 
 ```powershell
-$Python = 'F:/OpenSkydive/.venv/Scripts/python.exe'
+$Python = 'python'
 & $Python -B -m pytest -p no:cacheprovider -q tests/test_desktop_policy.py tests/test_desktop_policy_eval.py
 ```
 
-同一工作集上单组重新训练和开发评分的示例使用新的输出目录。用 `plain` 或 `mixed`、三个规模名和两个训练种子逐一替换即可重建所有模型。训练输出含元数据、分窗口训练日志和权重。训练日志的准确率和吞吐仅反映当前批次。
+以下示例沿用原研究的本地 CUDA 模式，程序启动时要求至少 24 GiB 空闲显存。使用通过核验的工作集和新的输出目录。按 `plain` 或 `mixed`、三种规模和两个训练种子逐一替换参数及目录名，可重复 12 组训练方法。重新训练的权重和分数可能不同。训练输出含元数据、分窗口训练日志和权重。训练日志的准确率和吞吐仅反映当前窗口。
 
 ```powershell
-$Root = 'F:/OpenSkydive/artifacts/stream-public-20261228'
-$Out = Join-Path $Root 'reproduction/51271-small-plain'
+$Root = '../desktop-study-v1'
+$Out = Join-Path $Root 'reproduction-cuda/desktop-v1-51271-small-plain'
 $env:CUDA_VISIBLE_DEVICES = '0'
 $env:OMP_NUM_THREADS = '1'
 $env:MKL_NUM_THREADS = '1'

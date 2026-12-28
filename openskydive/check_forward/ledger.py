@@ -6,6 +6,18 @@ from decimal import Decimal
 
 from . import MS, require
 
+# At delivery Actor.evidence freezes the capture list. The other six are
+# event-loop lists and can grow before VerifiedMemory validates a second time.
+VISIBLE = (
+    "requests",
+    "actions",
+    "boundaries",
+    "readings",
+    "reads",
+    "receipts",
+    "captures",
+)
+
 
 def ns(ms):
     value = Decimal(str(ms)) * MS

@@ -4,6 +4,7 @@ from dataclasses import asdict
 from itertools import pairwise
 
 from . import MS, require
+from .disclosure import GUARDS
 from .ledger import ns, overlap
 from .plan import anchored, schedule
 from .store import stable
@@ -91,12 +92,44 @@ def rows_by_id(events):
     previous = 0
     grouped = {i: [] for i in range(20)}
     grouped[None] = []
+    common = {"received", "registered"}
+    environment = {
+        "init_start",
+        "init_end",
+        "armed",
+        "finished",
+        "setup_start",
+        "setup_end",
+    }
+    writer = {
+        "setup_failed",
+        "worker_guard",
+        "unstarted",
+        "acquire",
+        "release",
+        "command",
+        "guard",
+        "proposal_aborted",
+        "withdrawn",
+        "unresolved",
+        "handled",
+        "timeout",
+        "settle_start",
+        "settle_end",
+        "dispatch_start",
+        "dispatch_return",
+        "validation",
+        "discard_command",
+        "discard_candidate",
+    }
     for i, event in enumerate(events):
         owner = event["request"]
         require(
             type(event["id"]) is int
             and event["id"] == i
             and (owner is None or type(owner) is int and 0 <= owner < 20)
+            and event["kind"] in common | (environment if owner is None else writer)
+            and (event["kind"] != "guard" or event["point"] in GUARDS)
             and ordered(previous, event["at"]),
             "broken event stream",
         )
@@ -117,6 +150,7 @@ class Timeline:
         self.by_owner = rows_by_id(self.events)
         self.by_version = {}
         self.positions = []
+        self.received = []
         agenda, assigned = schedule(spec, tuple(data["session"]))
         self.rows = [empty(task, "registered") for task in assigned]
         self.arrivals(tuple(anchored(agenda, self.t0)))
@@ -147,12 +181,26 @@ class Timeline:
     def arrivals(self, agenda):
         j = self.j
         armed = self.event(None, "armed")
+        init = self.event(None, "init_start")
+        done = self.event(None, "init_end")
+        finish = self.event(None, "finished")
         require(
-            self.event(None, "init_end")["at"]
+            init is self.events[0]
+            and finish is self.events[-1]
+            and init["at"] <= self.clock(j["requests"][0]["submitted_at"])
+            and self.clock(j["requests"][2]["registered_at"])
+            <= done["at"]
             <= armed["sender_ready"]
             <= armed["ready"]
             and self.t0 == armed["ready"] + 500 * MS == armed["t0"]
-            and ordered(armed["ready"], armed["at"], self.t0),
+            and ordered(
+                armed["ready"],
+                armed["at"],
+                self.t0,
+                self.t0 + 10_000 * MS,
+                finish["at"],
+                self.clock(j["end"]),
+            ),
             "different external origin",
         )
         versions = j["requests"]
@@ -186,16 +234,22 @@ class Timeline:
             request = item.value.request if item.kind == "request" else None
             require(
                 stable(asdict(item)) == stable(d["item"])
+                and type(d["serial"]) is type(e["serial"]) is int
                 and d["serial"] == e["serial"] == serial
                 and e["slot"] == item.slot
                 and e["request"] == request
                 and ordered(
-                    max(item.due, notified), d["wake"], d["inserted"], d["notified"]
+                    max(item.due, notified),
+                    d["wake"],
+                    d["inserted"],
+                    d["notified"],
+                    d["notify_end"],
                 )
                 and d["inserted"] <= e["at"],
                 "bad sender or loop delivery",
             )
-            notified = d["notified"]
+            self.received.append(e)
+            notified = d["notify_end"]
             if item.kind in ("setup", "end"):
                 continue
             reg = next(registered, None)
@@ -225,7 +279,8 @@ class Timeline:
                     "d": item.due,
                     "wake": d["wake"],
                     "arrival": d["inserted"],
-                    "notify": notified,
+                    "notify": d["notified"],
+                    "notify_end": notified,
                     "receive": e["at"],
                     "register_start": reg["start"],
                     "submit": self.clock(v["submitted_at"]),
@@ -234,7 +289,12 @@ class Timeline:
                     "close": item.value.close,
                     "invalidated": self.clock(v["invalidated_at"]),
                 }
-        require(next(registered, None) is None and version == 33, "orphan registration")
+        require(
+            next(registered, None) is None
+            and version == 33
+            and notified <= finish["at"],
+            "orphan registration or sender still active",
+        )
         for i, row in enumerate(self.rows):
             t = row["times"]
             following = self.rows[i + 1]["times"] if i % 2 == 0 else None
@@ -248,6 +308,7 @@ class Timeline:
         ends = self.group(None, "setup_end")
         require(len(starts) == len(ends) == 10, "incomplete setups")
         cursor = self.t0
+        last_event = self.event(None, "armed")["id"]
         n = 0
         intervals = []
         for k, (start, end) in enumerate(zip(starts, ends, strict=True)):
@@ -257,6 +318,9 @@ class Timeline:
             require(
                 k == start["slot"] == end["slot"]
                 and ordered(first["inserted"], start["at"], end["at"])
+                and max(last_event, self.received[4 * k]["id"])
+                < start["id"]
+                < end["id"]
                 and cursor <= start["at"],
                 "setup before delivery or drain",
             )
@@ -278,6 +342,7 @@ class Timeline:
                     "unconfirmed setup",
                 )
                 cursor = end["ack"]
+            last_event = end["id"]
             for i in (2 * k, 2 * k + 1):
                 row, t = self.rows[i], self.rows[i]["times"]
                 row.update(
@@ -298,8 +363,11 @@ class Timeline:
                     if e["kind"] in ("setup_failed", "unstarted", "acquire")
                 ]
                 out = one(outcomes, "missing work outcome")
+                entry = self.event(i, "registered")
                 require(
-                    max(t["register_end"], end["at"], cursor) <= out["at"], "early work"
+                    max(t["register_end"], end["at"], cursor) <= out["at"]
+                    and max(entry["id"], last_event) < out["id"],
+                    "early work",
                 )
                 if failure:
                     require(
@@ -311,6 +379,7 @@ class Timeline:
                     gate = self.event(i, "worker_guard")
                     require(
                         gate["version"] == row["version"]
+                        and max(entry["id"], last_event) < gate["id"] < out["id"]
                         and ordered(
                             max(t["register_end"], end["at"], cursor),
                             gate["checked"],
@@ -318,16 +387,28 @@ class Timeline:
                             out["at"],
                         )
                         and out["kind"]
-                        == ("unstarted" if gate["reasons"] else "acquire"),
+                        == ("unstarted" if gate["reasons"] else "acquire")
+                        and (
+                            not gate["reasons"]
+                            or (
+                                out["reasons"] == gate["reasons"]
+                                and out["checked"] == gate["checked"]
+                            )
+                        ),
                         "wrong worker gate",
                     )
                 if out["kind"] != "acquire":
                     require(
-                        not self.group(i, "guard")
-                        and not self.group(i, "handled")
-                        and not self.group(i, "release"),
+                        [e["kind"] for e in self.by_owner[i]]
+                        == [
+                            "received",
+                            "registered",
+                            *([] if failure else ["worker_guard"]),
+                            out["kind"],
+                        ],
                         "inactive writer used",
                     )
+                    last_event = out["id"]
                     row["status"] = out["kind"]
                     t["blocked"] = out.get("checked")
                 else:
@@ -348,10 +429,29 @@ class Timeline:
                         == release["version"]
                         == done["version"]
                         == row["version"]
-                        and done["first"]
-                        == n
-                        <= done["last"]
-                        <= len(self.j["actions"]),
+                        and done["first"] == n <= done["last"] <= len(self.j["actions"])
+                        and out["id"] < done["id"]
+                        and self.by_owner[i][-4:] == parts
+                        and all(
+                            out["id"] < e["id"] < done["id"]
+                            for e in self.by_owner[i]
+                            if e["kind"]
+                            not in (
+                                "received",
+                                "registered",
+                                "worker_guard",
+                                "acquire",
+                                "handled",
+                                "settle_start",
+                                "settle_end",
+                                "release",
+                            )
+                        )
+                        and sum(
+                            len(self.group(i, kind))
+                            for kind in ("withdrawn", "timeout", "unresolved")
+                        )
+                        <= 1,
                         "overlapping writer or action range",
                     )
                     row["actions"] = list(range(n, done["last"]))
@@ -364,6 +464,7 @@ class Timeline:
                         release=release["at"],
                     )
                     cursor = release["at"]
+                    last_event = release["id"]
                     for ordinal in row["actions"]:
                         action = self.j["actions"][ordinal]
                         require(
@@ -392,6 +493,8 @@ class Timeline:
                     intervals.append((i, t["settle_start"], t["settle_end"]))
         require(
             n == len(self.j["actions"])
+            and max(last_event, self.received[-1]["id"])
+            < self.event(None, "finished")["id"]
             and cursor <= self.event(None, "finished")["at"],
             "unowned actions or missing termination",
         )
@@ -416,7 +519,7 @@ class Timeline:
                 require(
                     p["owner"] == row["version"]
                     and p["request"] == i
-                    and not p["stopped"]
+                    and p["stopped"] is False
                     and p["close"] == t["close"]
                     and ordered(t["work"], start, end, e["at"], t["handled"]),
                     "wrong writer at use",
@@ -446,4 +549,4 @@ class Timeline:
             elif e.get("point") in ("command_state", "commit"):
                 committing = e["point"] == "commit"
                 key = f"commit:{e['action']}" if committing else f"state:{e['id']}"
-                fence(row, key, start, end, planned=committing)
+                fence(row, key, start, end, planned=True)

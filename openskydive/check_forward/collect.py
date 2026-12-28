@@ -15,6 +15,7 @@ import torch
 
 from ..online.models import cpu_models
 from ..relay.environment import desktop
+from ..transient.process import creation_ticks, runtime_identity
 from . import ADDENDUM, DESIGN, FORMAT, require
 from .actor import StudyActor
 from .authority import Mailbox
@@ -110,7 +111,8 @@ class Trial:
                 "ticket": self.data["ticket"],
                 "pid": os.getpid(),
                 "parent": os.getppid(),
-                "runtime": self.ticket["runtime"],
+                "created_ticks": creation_ticks(),
+                "runtime": runtime_identity(),
             },
         )
         temp.rename(self.folder / "clock.json")
@@ -179,21 +181,32 @@ class Trial:
             data["t0"] = self.driver.t0
             if self.driver.sender:
                 data["deliveries"] = [
-                    {**asdict(arrival), "notified": notified}
-                    for arrival, notified in self.driver.sender.deliveries
+                    {**asdict(arrival), "notified": notified, "notify_end": end}
+                    for arrival, notified, end in self.driver.sender.deliveries
                 ]
-        write(self.folder / "events.json", data)
-        store = Store(self.folder)
-        raw = {}
+        failures, raw = {}, {}
         try:
-            if self.grabs:
-                raw["captures"] = self.grabs.save(store)
-            if self.hooks:
-                raw["models"] = self.hooks.save(store)
-            if self.desk:
-                raw["draws"] = drawings(self.desk, store)
-        finally:
-            write(self.folder / "evidence.json", {**raw, "inventory": store.inventory})
+            write(self.folder / "events.json", data)
+        except Exception:  # noqa: BLE001 - salvage the remaining streams before failing
+            failures["events"] = traceback.format_exc()
+        store = Store(self.folder)
+        # Fail independently: a truncated JPEG must not erase available
+        # model outputs, scene evidence or the already written event log.
+        for name, source, save in (
+            ("captures", self.grabs, lambda obj: obj.save(store)),
+            ("models", self.hooks, lambda obj: obj.save(store)),
+            ("draws", self.desk, lambda obj: drawings(obj, store)),
+        ):
+            if source is None:
+                continue
+            try:
+                raw[name] = save(source)
+            except Exception:  # noqa: BLE001 - private typed traceback; never score this child
+                failures[name] = traceback.format_exc()
+        if failures:
+            raw["failures"] = failures
+        write(self.folder / "evidence.json", {**raw, "inventory": store.inventory})
+        require(not failures, "one or more evidence streams were incomplete")
         return {
             key: digest(self.folder / key)
             for key in ("events.json", "evidence.json", "clock.json")
@@ -203,7 +216,17 @@ class Trial:
 
 def collect(folder, ticket):
     """A started directory is consumed even if imports, setup or collection fail."""
-    write(folder / "started.json", {"ticket": fingerprint(ticket), "at": now()})
+    write(
+        folder / "started.json",
+        {
+            "ticket": fingerprint(ticket),
+            "at": now(),
+            "pid": os.getpid(),
+            "parent": os.getppid(),
+            "created_ticks": creation_ticks(),
+            "runtime": runtime_identity(),
+        },
+    )
     trial = Trial(folder, ticket)
     try:
         asyncio.run(trial.run())
@@ -214,14 +237,13 @@ def collect(folder, ticket):
         }
         raise
     finally:
-        files = trial.save()
-        write(
-            folder / "sealed.json",
-            {
-                "files": files,
-                "at": now(),
-                "complete": trial.data["complete"],
-                "ticket": fingerprint(ticket),
-                "cuda_initialized": torch.cuda.is_initialized(),
-            },
-        )
+        seal = {"complete": False, "ticket": fingerprint(ticket)}
+        try:
+            seal["files"] = trial.save()
+            seal["complete"] = trial.data["complete"]
+        except BaseException:
+            seal["failure"] = traceback.format_exc()
+            raise
+        finally:
+            seal.update(at=now(), cuda_initialized=torch.cuda.is_initialized())
+            write(folder / "sealed.json", seal)

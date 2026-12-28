@@ -8,8 +8,9 @@ from ctypes import wintypes as wt
 from datetime import UTC, datetime
 from time import perf_counter_ns as now
 from time import sleep
+from types import SimpleNamespace
 
-from ..transient.process import interpreter
+from ..transient.process import creation_ticks, interpreter
 from . import MS, require
 from .store import fingerprint, read
 
@@ -118,9 +119,10 @@ class Job:
         checked(self.contains(process, self.handle, ct.byref(present)))
         require(bool(present.value), "no job membership")
 
-    def drain(self, end):
+    def drain(self, end, records):
         while True:
             state = self.account()
+            records.append(state)
             if not state["active"]:
                 return state
             require(now() < end, "owned descendants still running")
@@ -161,13 +163,33 @@ def _create(directory, arguments, env):
         )
 
 
+def anchor_matches(anchor, ticket, receipt, parent):
+    return (
+        anchor["ticket"] == fingerprint(ticket)
+        and anchor["name"] == ticket["name"]
+        and type(anchor["pid"]) is type(anchor["parent"]) is type(receipt["pid"]) is int
+        and type(parent) is type(ticket["parent"]) is int
+        and 0 < anchor["pid"] == receipt["pid"] != parent
+        and parent > 0
+        and anchor["parent"] == parent == ticket["parent"]
+        and type(anchor["created_ticks"]) is type(receipt["created_ticks"]) is int
+        and 0 < anchor["created_ticks"] == receipt["created_ticks"] < 2**64
+        and anchor["runtime"] == ticket["runtime"]
+    )
+
+
 def run(directory, arguments, env, ticket, stop, receipt):
     """No retries. An exception keeps the receipt and stops the series."""
     import _winapi
 
     job = Job()
     receipt.update(
-        limits=LIMITS, member=False, forced_exit=False, samples=[], closed=False
+        limits=LIMITS,
+        member=False,
+        forced_exit=False,
+        samples=[],
+        drain=[],
+        closed=False,
     )
     process = thread = None
     hard = deadline(stop)
@@ -179,7 +201,11 @@ def run(directory, arguments, env, ticket, stop, receipt):
         process, thread, pid, _ = _create(directory, arguments, env)
         receipt.update(pid=pid, suspended=now())
         job.attach(process)
-        receipt.update(assigned=now(), member=True, initial=job.account())
+        receipt.update(assigned=now(), member=True)
+        receipt.update(
+            created_ticks=creation_ticks(SimpleNamespace(_handle=process)),
+            initial=job.account(),
+        )
         initial = receipt["initial"]
         require(
             initial["total"] == initial["active"] == 1
@@ -200,11 +226,8 @@ def run(directory, arguments, env, ticket, stop, receipt):
         anchor = read(clock)
         t0 = receipt["t0"] = anchor["t0"]
         require(
-            anchor["ticket"] == fingerprint(ticket)
-            and anchor["name"] == ticket["name"]
-            and anchor["pid"] == pid
-            and anchor["parent"] == os.getpid()
-            and anchor["runtime"] == ticket["runtime"]
+            anchor_matches(anchor, ticket, receipt, os.getpid())
+            and type(t0) is int
             and now() < t0
             and t0 + 10_000 * MS < cutoff,
             "unusable or late CPU anchor",
@@ -213,15 +236,23 @@ def run(directory, arguments, env, ticket, stop, receipt):
             while (remaining := target - now()) > 0:
                 sleep(remaining / 1_000_000_000)
             receipt["samples"].append(job.account())
+            sample = receipt["samples"][-1]
+            require(
+                sample["total"] >= sample["active"] >= 1 and sample["terminated"] == 0,
+                "session left the Job before a CPU endpoint",
+            )
         millis = min(cutoff, deadline(stop) - 5_000 * MS) - now()
         require(
             millis > 0 and _winapi.WaitForSingleObject(process, millis // MS) == 0,
             "child timeout",
         )
         receipt.update(exited=now(), status=_winapi.GetExitCodeProcess(process))
-        receipt["final"] = job.drain(cutoff)
+        receipt["final"] = job.drain(cutoff, receipt["drain"])
         require(
-            receipt["status"] == 0 and receipt["final"]["terminated"] == 0,
+            receipt["status"] == 0
+            and receipt["final"]["terminated"] == 0
+            and receipt["final"]["total"] >= 2
+            and now() < cutoff,
             "unsuccessful session exit",
         )
     finally:
@@ -231,7 +262,7 @@ def run(directory, arguments, env, ticket, stop, receipt):
                     if job.account()["active"]:
                         receipt["forced_exit"] = True
                         checked(job.terminate(job.handle, 124))
-                    receipt["final"] = job.drain(hard)
+                    receipt["final"] = job.drain(hard, receipt["drain"])
                 else:
                     # Assignment failed before the primary thread was resumed.
                     receipt["forced_exit"] = True
@@ -242,10 +273,14 @@ def run(directory, arguments, env, ticket, stop, receipt):
                 )
                 receipt.update(status=_winapi.GetExitCodeProcess(process), exited=now())
         finally:
-            if job.handle:
-                checked(job.close(job.handle))
-            if thread:
-                _winapi.CloseHandle(thread)
-            if process:
-                _winapi.CloseHandle(process)
+            try:
+                if job.handle:
+                    checked(job.close(job.handle))
+            finally:
+                try:
+                    if thread:
+                        _winapi.CloseHandle(thread)
+                finally:
+                    if process:
+                        _winapi.CloseHandle(process)
             receipt["closed"] = True

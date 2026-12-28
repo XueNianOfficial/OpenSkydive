@@ -10,6 +10,7 @@ from ..duplex.streams import DuplexEyes, Mode, Observation, frame_delta_fast
 from ..paired.bridge import Instrumented
 from ..paired.publication import Publication
 from ..paired.record import Journal, Passive, RecordedVision
+from ..relay import APPS
 from . import require
 from .ledger import Expired, ns
 from .marker import Marker, blockers
@@ -209,6 +210,8 @@ class CacheGate(DuplexEyes):
 
 
 class StudyEyes(Instrumented, CacheGate):
+    priority_targets = frozenset(APPS)
+
     def __init__(self, source, vision, journal, ledger, arm):
         require(arm in ("C", "F"), "invalid treatment")
         self.arm, self.ledger = arm, ledger

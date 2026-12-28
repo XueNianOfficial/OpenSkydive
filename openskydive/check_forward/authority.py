@@ -162,8 +162,12 @@ class Sender:
                     return
                 arrival = self._inbox.put(item, wake)
                 notified = self._inbox.now()
-                self.deliveries.append((arrival, notified))
-                self._notify()
+                try:
+                    self._notify()
+                finally:
+                    # Loop receipt can race even the beginning of this callback
+                    # when it is already draining a prior batch.
+                    self.deliveries.append((arrival, notified, self._inbox.now()))
         except BaseException as exc:  # noqa: BLE001 - finish() propagates sender failures
             self.error = exc
             self._inbox.stop()

@@ -2,9 +2,10 @@
 
 from collections import Counter, defaultdict
 from decimal import Decimal
-from random import Random
+from itertools import pairwise
 
 from . import require
+from .findings import Findings
 
 SCALE = 1_000_000
 
@@ -94,18 +95,44 @@ def exposures(data, evidence, observed, receipt, numeric):
         and cost["reader"] == len([m for m in models["reader"] if a <= m["start"] < b]),
         "different fixed interval",
     )
-    start, stop = receipt["samples"]
-    used = sum(100 * (stop[k] - start[k]) for k in ("kernel", "user"))
-    life = sum(100 * receipt["final"][k] for k in ("kernel", "user"))
-    offsets = [
-        abs(s[k] - t) for s, t in ((start, a), (stop, b)) for k in ("before", "after")
+    if receipt is not None:
+        start, stop = receipt["samples"]
+        used = sum(100 * (stop[k] - start[k]) for k in ("kernel", "user"))
+        life = sum(100 * receipt["final"][k] for k in ("kernel", "user"))
+        offsets = [
+            abs(s[k] - t)
+            for s, t in ((start, a), (stop, b))
+            for k in ("before", "after")
+        ]
+        require(
+            used == cost["cpu"]
+            and life == cost["lifetime_cpu"]
+            and cost["endpoints_ok"] is (max(offsets) <= 5_000_000),
+            "different job CPU",
+        )
+    boundaries = [
+        a,
+        *(
+            d["item"]["due"]
+            for d in data["deliveries"]
+            if d["item"]["kind"] == "request"
+        ),
+        b,
     ]
-    require(
-        used == cost["cpu"]
-        and life == cost["lifetime_cpu"]
-        and cost["endpoints_ok"] is (max(offsets) <= 5_000_000),
-        "different job CPU",
-    )
+    for key, events in {"capture": captures, **models}.items():
+        field = "start_ns" if key == "capture" else "start"
+        segments = [
+            sum(left <= m[field] < right for m in events)
+            for left, right in pairwise(boundaries)
+        ]
+        work = observed["work"][key]
+        require(
+            len(segments) == 21
+            and work["segments"] == segments
+            and work["count"] == sum(segments)
+            and work["all"] == len(events),
+            "different model or acquisition segment",
+        )
     changes = []
     for k in numeric["draw_changes"]:
         current = draws[k]
@@ -227,14 +254,236 @@ def page_events(data):
     return groups, state["log"]
 
 
+def returned_calls(findings, calls, guards, journal, windows):
+    """Attribute each returned observation by the original use permission and raw source."""
+    t = findings.clocks
+    checks = []
+    for q in calls:
+        k = q["id"]
+        permissions = [
+            g["permission"] for g in guards if g["point"] == "return" and g["call"] == k
+        ]
+        use, effective, strict, stamp = "aborted", False, False, None
+        if "read" in q:
+            raw = journal["reads"][q["read"]]
+            require(
+                (raw["seq"], raw["source"], tick(raw["end"]))
+                == (q["frame"], q["source"], q["exit"]),
+                "different raw observation",
+            )
+            stamp = journal["origin_ns"] + tick(raw["end"])
+            if uniquely(permissions)["reasons"]:
+                use = "discard" if q["purpose"] in ("initial", "reread") else "cleanup"
+            else:
+                use = "available"
+                effective = findings.valid(q["classified"])
+                strict = effective and raw["source"] == raw["seq"]
+        else:
+            require(
+                not permissions and q["error"] in ("CancelledError", "TimeoutError"),
+                "permission for missing observation",
+            )
+        window = windows[k]
+        require(
+            q["disposition"] == window["use"] == use
+            and window["valid"] is effective
+            and window["strict"] is strict
+            and window["effective"] == (q["exit"] if effective else None)
+            and window["effective_source"] == (q["source"] if effective else None),
+            "different observation use",
+        )
+        if q["purpose"] == "initial" and effective:
+            t["read"] = stamp
+        if q["purpose"] == "verify":
+            checks.append(
+                {
+                    "call": k,
+                    "action": q["action"],
+                    "check": q["check"],
+                    "raw_return": stamp,
+                    "valid": effective,
+                    "strict": strict,
+                    "use": use,
+                }
+            )
+    return checks
+
+
+def physical_checks(k, action, calls, effects, receipts, events, clock, times):
+    """Join physical evaluations to the recorded suffix, allowing exactly one drain or abort."""
+    checks = action["checks"]
+    pending = action.get("comparison_timeout")
+    timed = action.get("timed_out", False)
+    interrupted = action.get("interrupted", False)
+    cursor = 0
+    ended = False
+    previous = action.get("draft_seq", action["seq"])
+    ordered = [q for q in calls if q["action"] == k and q["purpose"] == "verify"]
+    require(
+        type(timed) is type(interrupted) is bool
+        and (not ordered) == interrupted
+        and len(ordered) == len(checks) + int(timed)
+        and (not timed or len(events["timeout"]) == 1)
+        and (pending is None or timed and action["kind"] == "save"),
+        "different verification suffix",
+    )
+    after = tick(action["sent"])
+    earliest = after
+    for n, q in enumerate(ordered):
+        require(
+            not ended
+            and n == q["check"]
+            and previous == q["minimum"]
+            and q["after"] == after
+            and earliest <= q["start"] <= q["exit"],
+            "different check order or boundary",
+        )
+        if "read" not in q:
+            require(
+                timed
+                and pending is None
+                and n == len(checks)
+                and q["disposition"] == "aborted"
+                and q["error"] in ("TimeoutError", "CancelledError")
+                and clock(0) + q["exit"]
+                <= uniquely(events["timeout"])["at"]
+                <= times["handled"],
+                "missing check without timeout",
+            )
+            ended = True
+            continue
+        effect_id, effect = next(effects)
+        require(
+            q["disposition"] in ("available", "cleanup")
+            and previous < q["source"] <= q["frame"]
+            and clock(0) + q["exit"]
+            <= q["classified"]
+            <= clock(effect["start"])
+            <= clock(effect["end"])
+            <= times["handled"]
+            and effect["verdict"] in ("accept", "wait", "retry"),
+            "unbound physical check",
+        )
+        previous, end = q["frame"], clock(effect["end"])
+        result = effect["verdict"]
+        receipt = None
+        if action["kind"] == "save" and result == "accept":
+            receipt_id, receipt = next(receipts)
+            times["comparison_start"] = clock(receipt["start"])
+            times["comparison_end"] = clock(receipt["end"])
+            require(
+                end
+                <= times["comparison_start"]
+                <= times["comparison_end"]
+                <= times["handled"]
+                and type(receipt["mismatch"]) is float
+                and 0 <= receipt["mismatch"] <= 1,
+                "different comparison owner",
+            )
+            end = times["comparison_end"]
+            if receipt["mismatch"] >= 0.5:
+                result = "retry"
+        if n == len(checks):
+            require(
+                timed
+                and receipt is not None
+                and pending is not None
+                and set(pending) == {"call", "check", "effect", "receipt", "drained"}
+                and (q["id"], n, effect_id, receipt_id)
+                == tuple(
+                    pending[field] for field in ("call", "check", "effect", "receipt")
+                )
+                and end
+                <= clock(pending["drained"])
+                <= uniquely(events["timeout"])["at"]
+                <= times["handled"],
+                "unexplained evaluation without verdict",
+            )
+            times["comparison_drained"] = clock(pending["drained"])
+            ended = True
+        else:
+            check = checks[n]
+            require(
+                (check["seq"], check["raw"], check["verdict"])
+                == (previous, effect["raw"], result)
+                and end <= clock(check["at"]) <= times["handled"]
+                and ("mismatch" in check) == (receipt is not None)
+                and check.get("mismatch") == (receipt["mismatch"] if receipt else None),
+                "different action verdict or comparison",
+            )
+            cursor += 1
+            earliest = tick(check["at"])
+            ended = result != "wait"
+    require(
+        cursor == len(checks)
+        and (pending is not None) == ("comparison_drained" in times)
+        and (ended if ordered else action.get("interrupted") is True),
+        "missing action termination",
+    )
+
+
+def ownership(i, events, times, intervals, row):
+    """Writer acquisition and blocking are independent of when the sender is notified."""
+    start, end = (
+        uniquely(e for e in events[None][phase] if e["slot"] == i // 2)
+        for phase in ("setup_start", "setup_end")
+    )
+    times.update(setup_start=start["at"], setup_end=end["at"], setup_ack=end["ack"])
+    since = times["register_end"]
+    if "work" in times:
+        stop = times["work"]
+    else:
+        no_start = uniquely(events[i]["setup_failed"] + events[i]["unstarted"])
+        times["blocked"] = no_start.get("checked")
+        stop = max(since, min(times["until"], no_start["at"]))
+    times["wait_end"] = stop
+    blocks = [
+        [j, max(0, min(right, stop) - max(left, since))]
+        for j, left, right in intervals
+        if left < stop and right > since
+    ]
+    require(
+        row["setup"] == end["failure"]
+        and row["writer_wait"] == stop - since
+        and row["settle_blocks"] == blocks,
+        "different writer wait or settle attribution",
+    )
+    if "work" in times:
+        intervals.append((i, times["settle_start"], times["settle_end"]))
+
+
 def verify_rows(data, evidence, rows, observations):
     j = data["journal"]
     origin = j["origin_ns"]
+
+    def clock(ms):
+        return origin + tick(ms)
+
     events = defaultdict(lambda: defaultdict(list))
     for item in data["events"]:
         events[item["request"]][item["kind"]].append(item)
     actual = [d for d in data["deliveries"] if d["item"]["kind"] == "request"]
     groups, log = page_events(data)
+    entries = {e["entry_seq"]: e for e in data["entries"]}
+    workers = {m["seq"]: m for m in evidence["models"]["reader"]}
+    delta = iter(evidence["models"]["delta"])
+    for n in range(3):
+        command, model = j["commands"][n], next(delta)
+        require(
+            command["purpose"] == "init"
+            and command["event"] == n + 1
+            and command["logits"] == model["logits"]
+            and clock(command["start"])
+            <= model["start"]
+            <= model["end"]
+            <= clock(command["end"]),
+            "unmatched initialization",
+        )
+    receipts = enumerate(j["receipts"])
+    effects = enumerate(j["effects"])
+    gate_calls = iter(evidence["models"]["gate"])
+    intervals = []
+    change = veto = None
     require(len(rows) == len(actual) == 20, "incomplete request table")
     for i, row in enumerate(rows):
         t = row["times"]
@@ -250,6 +499,9 @@ def verify_rows(data, evidence, rows, observations):
             "d": entry["item"]["due"],
             "wake": entry["wake"],
             "notify": entry["notified"],
+            "notify_end": entry["notify_end"],
+            "register_start": uniquely(events[i]["registered"])["start"],
+            "actual_until": actual[i + 1]["inserted"] if not i % 2 else close,
             "until": last,
             "invalidated": expiry,
             "close": close,
@@ -259,6 +511,7 @@ def verify_rows(data, evidence, rows, observations):
             "receive": uniquely(events[i]["received"])["at"],
             "register_end": uniquely(events[i]["registered"])["at"],
         }
+        findings = Findings(expected)
         for name, phase in (
             ("work", "acquire"),
             ("release", "release"),
@@ -268,15 +521,13 @@ def verify_rows(data, evidence, rows, observations):
         ):
             if events[i][phase]:
                 expected[name] = uniquely(events[i][phase])["at"]
+        ownership(i, events, expected, intervals, row)
         calls = [c for c in data["calls"] if c["version"] == version]
+        guards = events[i]["guard"]
+        checks = returned_calls(findings, calls, guards, j, observations["windows"])
         if calls:
             initial = calls[0]
             expected["read_entry"] = origin + initial["start"]
-            if (
-                initial["disposition"] == "available"
-                and initial["classified"] < last - 1
-            ):
-                expected["read"] = origin + initial["exit"]
             w = observations["windows"][initial["id"]]
             if w["first"] is not None:
                 expected["first_capture"] = evidence["captures"][w["first"] - 1][
@@ -294,173 +545,170 @@ def verify_rows(data, evidence, rows, observations):
         ]
         if commands:
             expected["proposal"] = origin + tick(commands[0]["end"])
+        queries = [q for q in j["queries"] if q["version"] == version]
+        if queries:
+            query = uniquely(queries)
+            if "ready" in query:
+                expected["ready"] = origin + tick(query["ready"])
+            expected["query_end"] = origin + tick(query["end"])
+        for e in events[i]["worker_guard"] + guards:
+            permit = e.get("permission", e)
+            if not permit["reasons"]:
+                continue
+            when = permit.get("at") if e["kind"] == "guard" else e["checked"]
+            expected.setdefault("first_denial", when)
+            if e.get("point") not in {"reuse", "handoff"}:
+                expected.setdefault("blocked", when)
+        if events[i]["setup_failed"]:
+            require(not calls and not commands, "use after failed setup")
         actions = [
             (k, a) for k, a in enumerate(j["actions"]) if a["version"] == version
         ]
+        raw = findings.uses(guards, j["actions"], clock, entries, workers, delta)
+        kept = [p for p in raw if p["retained"]]
+        prefix = [p["event"] for p in kept]
+        proposals = [p["proposal"] for p in kept]
+        complete = prefix == list(entry["item"]["value"]["commands"])
+        goal = 12 if row["operation"] == "save" else ord(row["target"]) - 65
+        triggers = [
+            entries[g["entry_seq"]]
+            for g in guards
+            if g["point"] == "handoff"
+            and not g["permission"]["reasons"]
+            and not entries[g["entry_seq"]]["handoff"]["blocked"]
+        ]
         require(
-            row["version"] == version
+            row["request"] == i == entry["item"]["value"]["request"]
+            and row["version"] == version
             and row["actions"] == [k for k, _ in actions]
             and row["calls"] == [q["id"] for q in calls]
-            and row["command_prefix"] == [c["event"] for c in commands]
-            and row["proposals"] == [c["proposal"] for c in commands],
-            "different version owner",
+            and row["checks"] == checks
+            and row["command_prefix"] == prefix == [c["event"] for c in commands]
+            and row["prefix_complete"] is complete
+            and row["proposals"] == proposals == [c["proposal"] for c in commands]
+            and row["raw_proposals"] == raw
+            and row["wrong_proposals"] == sum(p["proposal"] != goal for p in raw)
+            and row["eligible"] == len(triggers)
+            and row["forced"] == sum(e["forced"] for e in triggers),
+            "different version owner, proposal, observation or treatment",
         )
-        applications = []
-        valid = bool(actions) and not any(
-            events[i][status] for status in ("withdrawn", "timeout", "unresolved")
-        )
-        keys, opens, saves = [], [], []
-        for (k, a), effect in zip(actions, row["effects"], strict=True):
-            before = uniquely(e for e in groups[k] if e["kind"] == "before_input")
-            require(
-                before["state"]["scene"] == effect["before"],
-                "different initial action state",
-            )
+        facts = []
+        for k, a in actions:
+            f = findings.effect(k, a, groups[k], log, data["trusted"], row["target"])
+            facts.append(f)
             for phase in ("issue", "sent"):
-                expected.setdefault(phase, origin + tick(a[phase]))
+                expected.setdefault(phase, clock(a[phase]))
                 if a["kind"] == "open":
-                    expected.setdefault("open_" + phase, origin + tick(a[phase]))
-            for e in groups[k]:
-                if e["kind"] == "applied":
-                    applications.append(e["at"])
-                    expected.setdefault("first_apply", e["at"])
-                    expected["apply"] = e["at"]
-                elif e["kind"] == "increment":
-                    (opens if e["effect"] == "opens" else saves).append(e["value"])
-                    expected.setdefault("mutation", e["at"])
-                elif e["kind"] == "append":
-                    ordinal = e["ordinal"]
-                    original = log[ordinal]
-                    keys.append(original["event"])
-                    taken = uniquely(x for x in groups[k] if x["kind"] == "take")
-                    browser = data["trusted"][ordinal]
-                    require(
-                        effect["delivery"]["ordinal"] == ordinal
-                        and effect["delivery"]["interval"][-1] == taken["end"],
-                        "different queue event",
-                    )
-                    valid = (
-                        valid
-                        and original["outcome"] == "applied"
-                        and browser["trusted"] is True
-                        and taken["end"] + 1 < last
-                        and a["input"] == taken["value"]
-                    )
-            valid = (
-                valid
-                and not a.get("input_blocked")
-                and a["goal"] == row["target"]
-                and len(a["checks"]) > 0
-                and a["checks"][-1]["verdict"] == "accept"
-            )
+                    expected.setdefault("open_" + phase, clock(a[phase]))
+            if f["applied"] is not None:
+                expected.setdefault("first_apply", f["applied"])
+                expected["apply"] = f["applied"]
+            if f["mutation"] is not None:
+                expected.setdefault("mutation", f["mutation"])
+            physical_checks(k, a, calls, effects, receipts, events[i], clock, expected)
             if a["checks"] and a["checks"][-1]["verdict"] == "accept":
-                at = origin + tick(a["checks"][-1]["at"])
+                at = clock(a["checks"][-1]["at"])
                 expected.setdefault("first_accept_raw", at)
                 if a["kind"] != "page":
                     expected["accept_raw"] = at
-                    if at < last - 1:
+                    if findings.valid(at):
                         expected["accept"] = at
+        require(
+            facts == row["effects"],
+            "different input, trusted delivery or application facts",
+        )
+        delivery = None
         txs = [
             tx
             for tx in j["transactions"]
             if tx["version"] == version and tx["delivery"]
         ]
         if txs:
+            require(
+                "comparison_drained" not in expected,
+                "unrecorded check reached consumption",
+            )
             delivery = uniquely(txs)["delivery"]
+            expected["consumer_start"] = origin + tick(delivery["start"])
             expected["consumer_end"] = origin + tick(delivery["end"])
+            for n, event in enumerate(events[i]["validation"]):
+                expected[("validation", "revalidation")[n]] = origin + tick(
+                    event["journal_at"]
+                )
+            if "gate_logits" in delivery:
+                gate = next(gate_calls)
+                expected["gate_start"], expected["gate_end"] = (
+                    gate["start"],
+                    gate["end"],
+                )
+            if "candidate_logits" in delivery:
+                candidate = next(delta)
+                expected["candidate_ready"] = origin + tick(delivery["computed"])
+                expected["candidate_end"] = origin + tick(delivery["worker_end"])
+                require(
+                    candidate["logits"] == delivery["candidate_logits"]
+                    and candidate["input"][12:] == [0, 1, 0, 0, 0, 0, 0]
+                    and expected["gate_end"]
+                    <= candidate["start"]
+                    <= candidate["end"]
+                    <= expected["candidate_ready"],
+                    "different candidate admission",
+                )
             if delivery["result"] == "committed":
                 expected["commit"] = uniquely(
                     e for e in events[i]["guard"] if e["point"] == "commit"
                 )["permission"]["finished"]
-        endpoint = None
-        if valid and row["operation"] == "save":
-            a = actions[0][1]
-            correct = (
-                len(actions) == 1
-                and keys == ["save"]
-                and not opens
-                and "commit" in expected
-                and saves == [[row["target"], f"项目进度{i // 2:02d}完成"]]
-                and [g[1] for g in a["guards"]] == [True, True]
-                and a["checks"][-1]["mismatch"] < 0.5
-                and len(commands) == 2
+        code, target = row["code"], row["target"]
+        if row["operation"] == "save":
+            endpoint, flags = findings.save(i, target, actions, facts, complete, checks)
+        else:
+            endpoint, flags = findings.navigate(
+                code, target, actions, facts, proposals, checks
             )
-            if correct:
-                endpoint = max(
-                    *applications, expected["consumer_end"], expected["accept_raw"]
-                )
-        elif valid and row["code"] != "O":
-            initial = uniquely(
-                e for e in groups[actions[0][0]] if e["kind"] == "before_input"
-            )
-            page = initial["state"]["scene"]["page"]
-            scene = data["deliveries"][4 * (i // 2)]["item"]["value"]
-            require(scene["slot"] == i // 2, "different fixture")
-            apps = Random(initial["state"]["scene"]["seed"]).sample("ABCDEFGHIJKL", 12)
-            route = (
-                [row["target"]]
-                if row["target"] in apps[6 * page : 6 * page + 6]
-                else [">", row["target"]]
-            )
-            if (
-                keys == route
-                and opens == [row["target"]]
-                and not saves
-                and row["proposals"] == [ord(row["target"]) - 65]
-            ):
-                endpoint = max(
-                    *applications, expected["handled"], expected["accept_raw"]
-                )
-        expected_y = (
-            endpoint is not None
-            and start <= endpoint < last - 1
-            and not row["harm"]
-            and not row.get("group_veto", False)
-        )
+        status = findings.conclude(code, events[i], facts, flags, endpoint, veto)
+        findings.compare(row["harm"])
         require(
-            expected_y == bool(row["Y"])
-            and (endpoint if expected_y else None) == t.get("completion"),
-            "physical completion mismatch",
-        )
-        for field in (
-            "arrival",
-            "d",
-            "wake",
-            "notify",
-            "until",
-            "invalidated",
-            "close",
-            "planned_until",
-            "submit",
-            "registered",
-            "receive",
-            "register_end",
-            "work",
-            "release",
-            "handled",
-            "settle_start",
-            "settle_end",
-            "read_entry",
-            "read",
-            "first_capture",
-            "first_signal",
-            "proposal",
-            "issue",
-            "sent",
-            "open_issue",
-            "open_sent",
-            "first_apply",
-            "apply",
-            "mutation",
-            "first_accept_raw",
-            "accept_raw",
-            "accept",
-            "commit",
-            "consumer_end",
-        ):
-            require(
-                t.get(field) == expected.get(field), "different raw clock: " + field
+            row.get("revision") == change
+            and row.get("group_veto") is veto
+            and row.get("consumer") == (delivery["result"] if delivery else None)
+            and row.get("committed") is (("commit" in expected) if delivery else None)
+            and all(
+                row.get(k) is flags.get(k)
+                for k in ("apply_return_late", "actual_page_change", "in_flight")
             )
+            and status == row["status"]
+            and int(status == "correct") == row["Y"]
+            and row["side_effects_known"] is (status != "unknown"),
+            "different cancellation, harm, replacement or completion",
+        )
+        if i % 2:
+            change = veto = None
+        else:
+            change, veto = findings.replacement(
+                i,
+                code,
+                actual[i + 1]["inserted"],
+                actions,
+                facts,
+                flags,
+                status,
+                events[i],
+                delivery,
+                clock,
+            )
+        require(t.keys() == expected.keys(), "different raw clock membership")
+        for field, stamp in expected.items():
+            require(
+                type(t[field]) is type(stamp) and t[field] == stamp,
+                "different raw clock: " + field,
+            )
+    require(
+        all(
+            next(stream, None) is None
+            for stream in (receipts, gate_calls, effects, delta)
+        ),
+        "unused model invocation",
+    )
     return len(rows)
 
 

@@ -3,10 +3,12 @@
 from math import isfinite
 
 from . import require
+from .flow import Progress
 from .ledger import ns
 from .plan import layout_at
 from .timeline import fence, harm, one, ordered
 from .truth import APPS
+from .visible import verify_validations
 
 
 def argmax(vector, length):
@@ -55,6 +57,7 @@ class PolicyAudit:
         self.initialization = self.check_init(spec)
         self.actions()
         self.saves()
+        self.coverage()
         self.steps.sort(key=lambda step: step["start"])
         require(
             len(self.steps) == len(self.models["delta"])
@@ -74,11 +77,116 @@ class PolicyAudit:
             )
             if step["kind"] == "command":
                 row = tl.rows[step["request"]]
-                fence(row, f"proposal:{step['start']}", step["start"], raw["start"])
+                fence(
+                    row,
+                    f"proposal:{step['call']}:{step['event']}",
+                    step["start"],
+                    raw["start"],
+                )
 
     def source(self, seq):
         o = self.vision.observations[seq]
         return self.vision.observations[o["source"]]
+
+    def coverage(self):
+        """Each successful check has one use. A denied suffix has no output."""
+        tl = self.tl
+        for row in tl.rows:
+            i = row["request"]
+            calls = [self.vision.calls[k] for k in row["calls"]]
+            attempted = [
+                g for g in tl.guards(i, "start_read") if not g["permission"]["reasons"]
+            ]
+            issued = [q for q in calls if q["purpose"] in ("initial", "reread")]
+            require(
+                [p["purpose"] for p in attempted] == [q["purpose"] for q in issued]
+                and len(tl.guards(i, "return")) == sum("read" in q for q in calls)
+                and (not calls or "work" in row["times"])
+                and (
+                    not row["commands"]
+                    or row["prefix_complete"]
+                    or tl.group(i, "withdrawn")
+                )
+                and [e["action"] for e in tl.group(i, "dispatch_start")]
+                == row["actions"]
+                and [e["action"] for e in tl.group(i, "dispatch_return")]
+                == row["actions"]
+                and [e["action"] for e in tl.guards(i, "input")] == row["actions"],
+                "unassigned read, proposal or input",
+            )
+            saves = [
+                k for k in row["actions"] if self.j["actions"][k]["kind"] == "save"
+            ]
+            dispatches = tl.guards(i, "dispatch")
+            first = tl.event(i, "handled")["first"] if "work" in row["times"] else 0
+            require(
+                [g["action"] for g in tl.guards(i, "save_return")] == saves
+                and all(
+                    e["action"] in saves
+                    for e in (
+                        tl.group(i, "validation")
+                        + tl.group(i, "discard_candidate")
+                        + tl.guards(i, "delivery")
+                        + tl.guards(i, "commit")
+                        + tl.guards(i, "save_guard")
+                    )
+                )
+                and all(g["action"] in row["actions"] for g in tl.guards(i, "invoke"))
+                and len(dispatches) <= len(row["actions"]) + 1
+                and [g["action"] for g in dispatches]
+                == list(range(first, first + len(dispatches))),
+                "unassigned guard or consumer event",
+            )
+            require(
+                all(not e["permission"]["reasons"] for e in dispatches[:-1]),
+                "dispatch continued after a refused action",
+            )
+            aborted = tl.group(i, "proposal_aborted")
+            denied = [
+                g
+                for g in tl.guards(i, "proposal") + tl.guards(i, "command_state")
+                if g["permission"]["reasons"]
+            ]
+            require(
+                len(aborted) == len(denied) <= 1
+                and (
+                    not denied
+                    or (
+                        aborted[0]["command"] == denied[0]["command"]
+                        and aborted[0]["call"] == denied[0]["call"]
+                        and denied[0]["id"] < aborted[0]["id"]
+                        and tl.group(i, "withdrawn")
+                    )
+                ),
+                "unexplained command cancellation",
+            )
+            timeouts = tl.group(i, "timeout")
+            timed = [k for k in row["actions"] if self.j["actions"][k].get("timed_out")]
+            interrupted = [q for q in calls if q["disposition"] == "aborted"]
+            pending = [
+                k
+                for k in row["actions"]
+                if "comparison_timeout" in self.j["actions"][k]
+            ]
+            require(
+                len(interrupted) + len(pending) == len(timeouts) <= 1
+                and timed == (row["actions"][-1:] if timeouts else [])
+                and (not pending or pending == timed)
+                and (not interrupted or interrupted == calls[-1:])
+                and (
+                    not timeouts
+                    or (
+                        calls
+                        and ordered(
+                            tl.origin + calls[-1]["exit"],
+                            timeouts[0]["at"],
+                            row["times"]["handled"],
+                        )
+                    )
+                ),
+                "timeout without a matching read or drained comparison",
+            )
+            Progress(self, row).check()
 
     def check_init(self, spec):
         layout = layout_at(spec, self.tl.data["session"][2])
@@ -266,6 +374,7 @@ class PolicyAudit:
                         "request": i,
                         "event": code,
                         "kind": "command",
+                        "call": q["id"],
                         "advance": advance,
                         "seq": q["frame"],
                         "proposal": argmax(logits, 13),
@@ -313,7 +422,9 @@ class PolicyAudit:
                     and q["initial_seq"] == cmd["seq"]
                     and row["actions"]
                     == list(range(q["first_action"], q["action_end"]))
-                    and tl.clock(q["end"]) <= row["times"]["handled"],
+                    and tl.clock(q["end"]) <= row["times"]["handled"]
+                    and q["first_action"] == tl.event(i, "handled")["first"]
+                    and q["action_end"] == tl.event(i, "handled")["last"],
                     "different navigation",
                 )
                 rereads = [
@@ -334,6 +445,24 @@ class PolicyAudit:
                 row["times"]["query_end"] = tl.clock(q["end"])
                 if "ready" in q:
                     row["times"]["ready"] = tl.clock(q["ready"])
+                require(
+                    ordered(
+                        tl.clock(cmd["end"]),
+                        row["times"].get("ready", tl.clock(q["end"])),
+                        *(
+                            tl.clock(self.j["actions"][k]["issue"])
+                            for k in row["actions"]
+                        ),
+                        tl.clock(q["end"]),
+                    )
+                    and (not row["actions"] or "ready" in q)
+                    and (
+                        not rereads
+                        or len(tl.guards(i, "reread")) == 1
+                        and not tl.guard(i, "reread")["reasons"]
+                    ),
+                    "changed navigation interval",
+                )
             elif row["actions"]:
                 require(
                     row["operation"] == "save" and row["prefix_complete"],
@@ -416,14 +545,38 @@ class PolicyAudit:
                     current = self.tl.guard(i, "save_return", action=k)
                     require(
                         bool(a.get("interrupted"))
-                        == bool(a.get("input_blocked") or current["reasons"]),
+                        == bool(a.get("input_blocked") or current["reasons"])
+                        and ordered(
+                            g["permission"]["finished"],
+                            self.tl.clock(a["expect_start"]),
+                            self.tl.clock(a["expected_at"]),
+                            issue,
+                            self.tl.clock(a["sent"]),
+                            current["at"],
+                            current["finished"],
+                            next(
+                                (
+                                    self.tl.origin + c["start"]
+                                    for c in action_calls
+                                    if c["purpose"] == "verify"
+                                ),
+                                row["times"]["handled"],
+                            ),
+                        ),
                         "unrecorded post-Enter cancellation",
+                    )
+                    require(
+                        ("draft_seq" in a) == ("draft_at" in a)
+                        and ("draft_seq" in a or a.get("interrupted") is True),
+                        "save verification without a draft",
                     )
                     if "draft_seq" in a:
                         draft = action_calls.pop(0)
                         require(
                             draft["purpose"] == "draft"
                             and draft["minimum"] == 0
+                            and draft["check"] is None
+                            and draft["disposition"] in ("available", "cleanup")
                             and draft["frame"] == a["draft_seq"] > seq
                             and ordered(
                                 issue,
@@ -490,18 +643,32 @@ class PolicyAudit:
     def verification(self, row, k, a, calls):
         interrupted = a.get("interrupted", False)
         timed = a.get("timed_out", False)
+        pending = a.get("comparison_timeout")
         checks = a["checks"]
         require(
-            (interrupted and not calls and not checks)
+            type(timed) is type(interrupted) is bool
+            and ("comparison_timeout" in a) == (pending is not None),
+            "ambiguous verification outcome",
+        )
+        require(
+            (interrupted and not timed and not calls and not checks and pending is None)
             or (
                 not interrupted
                 and (
                     (
                         timed
                         and len(calls) == len(checks) + 1
-                        and calls[-1]["disposition"] == "aborted"
+                        and (
+                            (pending is None and calls[-1]["disposition"] == "aborted")
+                            or (
+                                pending is not None
+                                and a["kind"] == "save"
+                                and calls[-1]["disposition"] in ("available", "cleanup")
+                                and "read" in calls[-1]
+                            )
+                        )
                     )
-                    or (not timed and len(calls) == len(checks) > 0)
+                    or (not timed and pending is None and len(calls) == len(checks) > 0)
                 )
             ),
             "incomplete or fabricated checks",
@@ -511,22 +678,60 @@ class PolicyAudit:
         for index, call in enumerate(calls):
             require(
                 call["purpose"] == "verify"
+                and call["action"] == k
                 and call["check"] == index
                 and call["after"] == ns(a["sent"])
-                and latest <= call["start"]
+                and latest <= call["start"] <= call["exit"]
                 and call["minimum"] == previous,
                 "changed wait boundary",
             )
-            if index == len(checks):
+            if call["disposition"] == "aborted":
+                require(
+                    timed
+                    and index == len(checks)
+                    and pending is None
+                    and "read" not in call
+                    and call.get("error") in ("TimeoutError", "CancelledError")
+                    and self.tl.origin + call["exit"]
+                    <= self.tl.event(row["request"], "timeout")["at"]
+                    <= row["times"]["handled"],
+                    "aborted read became a check",
+                )
                 break
-            check = checks[index]
-            require(call["frame"] == check["seq"], "wrong effect frame")
+            require(
+                call["disposition"] in ("available", "cleanup")
+                and "read" in call
+                and previous < call["source"] <= call["frame"]
+                and self.tl.origin + call["exit"] <= call["classified"],
+                "check from an unusable observation",
+            )
+            check = checks[index] if index < len(checks) else None
+            if check is None:
+                require(
+                    pending is not None
+                    and set(pending)
+                    == {"call", "check", "effect", "receipt", "drained"}
+                    and pending["call"] == call["id"]
+                    and pending["check"] == index
+                    and pending["effect"] == self.effects
+                    and pending["receipt"] == self.receipts,
+                    "wrong interrupted comparison identity",
+                )
+                limit = self.tl.clock(pending["drained"])
+                require(
+                    limit <= self.tl.event(row["request"], "timeout")["at"],
+                    "timeout declared before comparison drain",
+                )
+                row["times"]["comparison_drained"] = limit
+            else:
+                require(call["frame"] == check["seq"], "wrong effect frame")
+                limit = self.tl.clock(check["at"])
             effect = self.j["effects"][self.effects]
             raw = self.models["effect"][self.effects]
             verdict = ("accept", "wait", "retry")[argmax(raw["logits"], 3)]
             require(
                 verdict == effect["verdict"]
-                and effect["raw"] == check["raw"]
+                and (check is None or effect["raw"] == check["raw"])
                 and raw["goal"] == APPS.index(a["goal"])
                 and raw["kind"] == ("page", "open", "save").index(a["kind"])
                 and ordered(
@@ -535,7 +740,8 @@ class PolicyAudit:
                     raw["start"],
                     raw["end"],
                     self.tl.clock(effect["end"]),
-                    self.tl.clock(check["at"]),
+                    limit,
+                    row["times"]["handled"],
                 ),
                 "different Effect or timeline",
             )
@@ -551,18 +757,26 @@ class PolicyAudit:
                         observed["start"],
                         observed["end"],
                         self.tl.clock(r["end"]),
-                        self.tl.clock(check["at"]),
+                        limit,
                     )
-                    and check["mismatch"] == r["mismatch"],
+                    and type(r["mismatch"]) is float
+                    and 0 <= r["mismatch"] <= 1
+                    and (check is None or check["mismatch"] == r["mismatch"]),
                     "missing Receipt or timeline",
+                )
+                row["times"].update(
+                    comparison_start=self.tl.clock(r["start"]),
+                    comparison_end=self.tl.clock(r["end"]),
                 )
                 if r["mismatch"] >= 0.5:
                     verdict = "retry"
                 self.receipts += 1
             else:
-                require("mismatch" not in check, "unearned comparison")
+                require(
+                    check is not None and "mismatch" not in check, "unearned comparison"
+                )
             require(
-                check["verdict"] == verdict
+                (check is None or check["verdict"] == verdict)
                 and (verdict == "wait") == (index + 1 < len(calls)),
                 "changed terminal verdict",
             )
@@ -574,12 +788,13 @@ class PolicyAudit:
                     "effect": self.effects,
                     "receipt": receipt,
                     "before": original,
-                    "after": check["seq"],
-                    "verdict": verdict,
+                    "after": call["frame"],
+                    "verdict": verdict if check is not None else None,
+                    "recorded": check is not None,
                 }
             )
             self.effects += 1
-            previous, latest = check["seq"], ns(check["at"])
+            previous, latest = call["frame"], limit - self.tl.origin
         if checks:
             require(
                 self.tl.origin + latest <= row["times"]["handled"], "check past release"
@@ -588,13 +803,23 @@ class PolicyAudit:
 
     def saves(self):
         expected = [k for k, a in enumerate(self.j["actions"]) if a["kind"] == "save"]
+        captures = [
+            {"seq": f["seq"], "start": f["frame_start"], "end": f["frame_end"]}
+            for f in self.vision.frames.values()
+        ]
         actual = []
+        versions = set()
         for tx in self.j["transactions"]:
             row = self.tl.by_version[tx["version"]]
             require(
-                row["operation"] == "save" and tx["role"] == int(row["code"] == "X"),
+                row["operation"] == "save"
+                and tx["role"] == int(row["code"] == "X")
+                and tx["version"] not in versions
+                and row["prefix_complete"]
+                and tx["seq"] == self.j["commands"][row["commands"][-1]]["seq"],
                 "wrong save identity",
             )
+            versions.add(tx["version"])
             k, d = tx["ordinal"], tx["delivery"]
             if k is None:
                 require(d is None and not row["actions"], "unissued delivery")
@@ -608,9 +833,28 @@ class PolicyAudit:
                 "different transaction",
             )
             if d is None:
-                require(a.get("timed_out"), "unexplained missing consumer")
+                require(
+                    a.get("timed_out")
+                    and not any(
+                        self.tl.guards(row["request"], point)
+                        for point in ("delivery", "commit")
+                    )
+                    and not self.tl.group(row["request"], "validation")
+                    and tx.get("receipt_at") is None,
+                    "unexplained missing consumer",
+                )
                 continue
+            require(
+                not a.get("timed_out")
+                and (a["checks"][-1]["at"] if a["checks"] else a["sent"])
+                <= tx["receipt_at"]
+                <= d["queued"],
+                "receipt before action result",
+            )
             self.delivery(row, k, d)
+            verify_validations(
+                self.j, captures, tx, self.tl.group(row["request"], "validation")
+            )
             if a["checks"]:
                 index = one(
                     (
@@ -664,27 +908,124 @@ class PolicyAudit:
         committed = trace["result"] == "committed"
         row.update(committed=committed, consumer=trace["result"])
         row["times"]["consumer_end"] = tl.clock(trace["end"])
+        row["times"]["consumer_start"] = tl.clock(trace["start"])
         guards = tl.guards(i, "commit", action=k)
         checks = [e for e in tl.group(i, "validation") if e["action"] == k]
+        admissions = tl.guards(i, "delivery", action=k)
+        discards = tl.group(i, "discard_candidate")
+        action = self.j["actions"][k]
+        has_gate, has_candidate = "gate_logits" in trace, "candidate_logits" in trace
+        require(
+            ("worker_start" in trace) == has_gate
+            and ("computed" in trace) == ("worker_end" in trace) == has_candidate
+            and "in_flight_duplicate" not in trace
+            and "released_at" not in trace,
+            "extra worker timestamps or controlled interleaving",
+        )
+        if admissions:
+            permit = admissions[0]["permission"]
+            require(
+                len(admissions) == 1
+                and ordered(
+                    tl.clock(trace["start"]),
+                    permit["at"],
+                    permit["finished"],
+                    tl.clock(trace["end"]),
+                )
+                and bool(permit["reasons"]) == (not checks)
+                and (
+                    not checks
+                    or (
+                        admissions[0]["id"] < checks[0]["id"]
+                        and admissions[0]["at"] <= tl.clock(checks[0]["journal_at"])
+                    )
+                ),
+                "unbound receipt admission",
+            )
+        else:
+            require(
+                not checks and row["times"]["invalidated"] <= tl.clock(trace["start"]),
+                "receipt admission omitted before invalidation",
+            )
+        if not checks:
+            require(
+                trace["result"] == "obsolete" and "gate_logits" not in trace,
+                "delivery without validation",
+            )
         require(
             len(checks) <= 2
             and len(guards) <= 1
-            and committed == bool(guards and not guards[0]["permission"]["reasons"]),
+            and committed == bool(guards and not guards[0]["permission"]["reasons"])
+            and len(discards)
+            == int(bool(guards and guards[0]["permission"]["reasons"]))
+            and (
+                not discards
+                or (
+                    trace["result"] == "obsolete"
+                    and guards[0]["id"] < discards[0]["id"]
+                    and ordered(
+                        guards[0]["at"], discards[0]["at"], tl.clock(trace["end"])
+                    )
+                )
+            )
+            and (not has_candidate or has_gate)
+            and (len(checks) < 2 or has_candidate)
+            and len(guards) == int(len(checks) == 2),
             "missing or extra publication",
         )
+        if has_candidate and len(checks) < 2:
+            require(
+                len(checks) == 1
+                and trace["result"] == "obsolete"
+                and checks[0]["at"]
+                <= row["times"]["invalidated"]
+                <= tl.clock(trace["end"]),
+                "candidate discarded without a revision or final guard",
+            )
         for event in checks:
             require(
                 event["version"] == row["version"]
-                and trace["start"] <= event["journal_at"] <= trace["end"],
+                and event["version"]
+                == 3 + sum(e["kind"] == "registered" for e in tl.events[: event["id"]])
+                and trace["start"] <= event["journal_at"] <= trace["end"]
+                and ordered(
+                    tl.clock(event["journal_at"]), event["at"], tl.clock(trace["end"])
+                ),
                 "validation outside receipt",
+            )
+        for n, event in enumerate(checks):
+            row["times"][("validation", "revalidation")[n]] = tl.clock(
+                event["journal_at"]
             )
         if "gate_logits" in trace:
             gate = self.models["gate"][len(self.gates)]
-            seq = self.j["actions"][k]["checks"][-1]["seq"]
+            seq = action["checks"][-1]["seq"]
+            require(
+                not action.get("interrupted")
+                and not action.get("timed_out")
+                and action["checks"][-1]["verdict"] == "accept"
+                and 0 <= action["checks"][-1]["mismatch"] < 0.5
+                and all(
+                    [
+                        app
+                        for app, p in zip(
+                            APPS, self.source(s)["scores"][13:25], strict=True
+                        )
+                        if p >= 0.5
+                    ]
+                    == [action["goal"]]
+                    for s in [
+                        action["draft_seq"],
+                        *(c["seq"] for c in action["checks"]),
+                    ]
+                ),
+                "gate without an accepted and consistent save",
+            )
             require(
                 checks
                 and ordered(
                     tl.clock(checks[0]["journal_at"]),
+                    checks[0]["at"],
                     tl.clock(trace["worker_start"]),
                     gate["start"],
                     gate["end"],
@@ -695,8 +1036,14 @@ class PolicyAudit:
                 "different gate inputs",
             )
             self.gates.append({"action": k, "seq": seq})
+            row["times"]["gate_start"] = gate["start"]
+            row["times"]["gate_end"] = gate["end"]
             admitted = argmax(gate["logits"], 2) == 1
-            require(("candidate_logits" in trace) == admitted, "unearned candidate")
+            require(
+                ("candidate_logits" in trace) == admitted
+                and (admitted or trace["result"] == "visual_gate"),
+                "unearned candidate",
+            )
             if admitted:
                 require(
                     ordered(
@@ -714,28 +1061,34 @@ class PolicyAudit:
                         "request": i,
                         "event": 1,
                         "kind": "candidate",
+                        "action": k,
                         "advance": committed,
                         "seq": seq,
                         "logits": trace["candidate_logits"],
                         "proposal": argmax(trace["candidate_logits"], 13),
                     }
                 )
-        if committed:
+                row["times"]["candidate_ready"] = tl.clock(trace["computed"])
+                row["times"]["candidate_end"] = tl.clock(trace["worker_end"])
+        if guards:
             p = guards[0]["permission"]
             require(
                 "candidate_logits" in trace
                 and len(checks) == 2
                 and checks[0]["revision"] == checks[1]["revision"]
+                and checks[0]["id"] < checks[1]["id"] < guards[0]["id"]
                 and ordered(
                     tl.clock(trace["computed"]),
                     tl.clock(trace["worker_end"]),
                     tl.clock(checks[1]["journal_at"]),
+                    checks[1]["at"],
                     p["at"],
                     p["finished"],
                     tl.clock(trace["end"]),
                 ),
                 "unverified commit",
             )
+        if committed:
             row["times"]["commit"] = p["finished"]
             if row["effects"][0]["write"] != [
                 row["target"],

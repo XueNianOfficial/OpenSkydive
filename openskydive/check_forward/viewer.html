@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src @@IMAGES@@; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenSkydive · Relay / force01</title>
+<style>
+:root {
+  color-scheme:light; --ink:#142938; --muted:#516575; --line:#cad6df; --bg:#f1f5f8;
+  --c:#28589d; --f:#006d61; --accent:#153f5c; --tint:#e9f1f7; --good:#07664f;
+  --bad:#a23f1d; --warm:#ffefe3; --ok:#e0f4ed; --unknown:#704889; --violet:#f3eafb;
+}
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);background:var(--bg);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main {max-width:1720px;margin:auto;padding:18px clamp(12px,2.6vw,44px) 30px}
+h1,h2,h3,h4,p,figure,dl,dd,pre {margin:0}
+h1 {font-size:clamp(22px,2.15vw,33px);letter-spacing:-.02em;line-height:1.35}
+h2 {font-size:18px} h3 {font-size:15px} h4 {font-size:14px}
+button,select,input {font:inherit;max-width:100%;color:var(--ink);accent-color:var(--accent)}
+button,select,input[type=number] {background:white;border:1px solid #adbfcb;border-radius:7px;padding:5px 10px;min-height:34px}
+button,select,input[type=range],summary {cursor:pointer}
+button:hover,select:hover {background:#eaf2f8;border-color:#718e9f}
+button:disabled {background:#f1f4f6;color:#748592;cursor:default;border-color:var(--line)}
+button.primary:enabled {background:var(--accent);color:white;border-color:var(--accent)}
+:focus-visible {outline:3px solid #e49643;outline-offset:3px}
+[hidden] {display:none!important}
+.flex,.spread,.bar,.range,.legend {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread,.bar {justify-content:space-between}
+.bar {margin-bottom:10px;color:var(--accent);font-size:12px;letter-spacing:.09em;font-weight:650}
+.bar b {display:inline-block;background:var(--ink);color:white;padding:3px 8px;border-radius:5px;margin-right:6px}
+.intro {color:var(--muted);max-width:1180px;margin:5px 0 13px}
+.panel,article {background:white;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.panel {margin:12px 0}
+.subtle,small,footer,label,.legend,figcaption {color:var(--muted);font-size:12px}
+.subtle,figcaption,footer,dd,code,h2,h3,summary {overflow-wrap:anywhere}
+.cards {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.card {background:white;border-radius:10px;border:1px solid var(--line);padding:10px 13px;min-width:0}
+.card strong {font-size:18px}
+.c {color:var(--c)} .f {color:var(--f)}
+.bad,.ok,.unknown,.neutral,.warning {border-radius:5px;padding:3px 7px;font-weight:600}
+.bad,.warning {background:var(--warm);color:var(--bad)}
+.ok {background:var(--ok);color:var(--good)}
+.unknown {background:var(--violet);color:var(--unknown)}
+.neutral {background:var(--tint);color:#3d596b}
+.warning {padding:9px 12px;margin:9px 0;overflow-wrap:anywhere}
+.controls label {display:flex;align-items:center;gap:6px}
+.controls select {font-size:14px;min-width:0}
+#pair {min-width:150px}
+#filter {max-width:270px}
+#position {margin-top:11px;font-size:13px;font-weight:600}
+#requests {display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin:8px 0}
+.request {padding:6px 0;line-height:1.4;font-size:12px}
+.request span {display:block}
+.request i {font-style:normal;border-radius:4px;padding:1px 4px;font-size:12px;margin:0 1px}
+.request[aria-pressed=true] {border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px;background:#eef6fa}
+.request:nth-child(2n) {margin-right:4px}
+.legend {gap:5px 12px}
+.range {padding-top:10px}
+#clock {flex:1 1 220px;min-width:50px}
+output {font-weight:650;font-family:Consolas,monospace;font-size:14px}
+#rails {margin:8px 0}
+.track {display:grid;grid-template-columns:1.5em minmax(0,1fr);gap:7px;align-items:center;margin:6px 0}
+.track strong {font-size:16px}
+.lane {height:39px;border-radius:5px;position:relative;background:#edf2f6}
+.lane .block {position:absolute;height:7px;min-width:1px;border-radius:2px;pointer-events:none}
+.capture {background:#a8bbc9} .forward {background:#117d75} .force {background:#9b48be}
+.input {background:#3d67b5} .judge {background:#cc761b} .drain {background:#6d7582}
+.lane .stamp {position:absolute;width:2px;top:0;bottom:0;background:#475e70}
+.lane .limit {border-left:2px dashed #ae411b;background:none}
+.lane .expiry {width:3px;background:#7b456e}
+.lane .cursor {background:#101b26;z-index:2;box-shadow:0 0 0 1px white}
+.lane .cursor::before {content:"";position:absolute;left:-3px;top:-4px;border-top:6px solid #101b26;border-left:4px solid transparent;border-right:4px solid transparent}
+.legend i {display:inline-block;width:12px;height:8px;vertical-align:middle;border-radius:1px;margin-right:4px}
+.legend .limit {border-left:2px dashed #ae411b;width:3px;height:12px}
+.legend .expiry {background:#7b456e;width:3px;height:12px}
+#comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+article {border-top:4px solid var(--arm)}
+article[data-arm=C] {--arm:var(--c)}
+article[data-arm=F] {--arm:var(--f)}
+article h2,.kicker {color:var(--arm)}
+article h3 {margin:11px 0 5px}
+article h4 {margin:8px 0 4px}
+.metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0}
+.metric {padding:6px 9px;background:#f2f6f9;border-radius:6px;overflow-wrap:anywhere}
+.metric b {display:block;font-size:15px}
+.metric small {display:block}
+.screen {display:grid;place-items:center;position:relative;border-radius:7px;overflow:hidden;background:#e8eff4;aspect-ratio:5/3;margin:8px 0}
+.screen img,.still {display:block;width:100%;height:auto}
+.screen img {cursor:zoom-in}
+.screen .empty {max-width:85%;text-align:center;color:var(--muted);overflow-wrap:anywhere}
+.screen .overlay {position:absolute;inset:auto 9px 9px 9px;background:#132d40ed;color:white;border-radius:5px;padding:5px 9px;font:12px/1.5 Consolas,monospace;pointer-events:none;overflow-wrap:anywhere}
+.framebox {padding:9px 0 2px;border-top:1px solid var(--line);margin-top:10px}
+.tagline {font-size:13px;color:var(--muted);margin:5px 0}
+.smallbtn,.jump {font-size:12px;padding:3px 7px;min-height:27px;white-space:nowrap}
+.jump {background:#eef4f8;color:var(--accent);border:1px solid #cfdee8;max-width:100%;border-radius:5px}
+.jump:hover {background:#dceaf2}
+.jumps {display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:5px 0}
+.framebox input[type=number] {width:88px;min-height:28px;font-size:13px;padding:3px 6px}
+.kv {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:3px 12px;font-size:13px;margin:6px 0}
+dt {color:var(--muted)} dd {text-align:right;font-weight:600}
+details {border-top:1px solid #d9e3e9;margin-top:10px;padding-top:8px;min-width:0}
+details details {border-top:0;border-left:2px solid #dce7ed;padding:0 0 0 9px}
+summary {color:var(--accent);font-weight:650;min-height:24px}
+.scroll {overflow-x:auto;max-height:390px;overflow-y:auto}
+table {border-collapse:separate;border-spacing:0;width:100%;font-size:12px;margin-top:5px}
+th,td {text-align:right;vertical-align:middle;border-bottom:1px solid #e0e7ed;padding:5px 4px;overflow-wrap:anywhere}
+th {color:var(--muted);font-weight:600;position:sticky;top:0;background:white;z-index:1}
+th:first-child,td:first-child {text-align:left}
+tr.current {background:#e7f4ee}
+.log {padding:7px 9px;background:#f3f7f9;border-radius:7px;margin:7px 0;overflow-wrap:anywhere}
+.log details {margin-top:4px}
+.check {border-left:2px solid var(--arm);padding:4px 0 6px 10px;margin:7px 0}
+pre,code {font-family:Consolas,monospace;font-size:12px}
+pre {padding:10px;margin:6px 0;background:#f5f7fa;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:380px}
+dialog {width:min(97vw,1030px);border:1px solid var(--line);border-radius:10px;padding:14px}
+dialog::backdrop {background:#0d2333c7}
+dialog img {display:block;max-width:100%;margin:8px auto 0}
+footer {margin-top:12px}.spaced {margin-top:8px}
+@media(max-width:1250px) {#requests {grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:940px) {#comparison {grid-template-columns:minmax(0,1fr)}.cards {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px) {
+  main {padding:11px} article,.panel {padding:11px}
+  #requests {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .card strong {font-size:15px}.card {padding:8px}
+  .metric b {font-size:13px}.metric {padding:5px 6px}
+  .controls,.controls label,.controls #filter {max-width:100%}
+  .controls label,.controls #pair {min-width:0}
+  #clock {flex-basis:100%;order:5} .range {gap:6px}
+  .request:nth-child(2n) {margin-right:0} .bar {letter-spacing:0}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="bar"><span><b>OpenSkydive</b> RELAY / FORCE01</span><button id="language" type="button">English</button></header>
+  <h1 id="headline"></h1>
+  <p class="intro" id="intro"></p>
+  <p id="notice" class="warning" role="status" hidden></p>
+  <div id="totals" class="cards"></div>
+  <section class="panel" aria-labelledby="navigator">
+    <div class="spread">
+      <h2 id="navigator"></h2>
+      <div class="flex controls">
+        <label><span id="pairLabel"></span><select id="pair"></select></label>
+        <label><span id="filterLabel"></span><select id="filter"></select></label>
+        <button id="previous" type="button"></button>
+        <button id="next" type="button" class="primary"></button>
+      </div>
+    </div>
+    <div id="position" aria-live="polite"></div>
+    <div id="requests"></div>
+    <div id="keys" class="legend"></div>
+  </section>
+  <section class="panel" aria-labelledby="timeline">
+    <div class="spread">
+      <h2 id="timeline"></h2>
+      <div class="flex controls">
+        <label><span id="anchorLabel"></span><select id="anchor"></select></label>
+        <label><input id="full" type="checkbox"><span id="fullLabel"></span></label>
+      </div>
+    </div>
+    <div id="rails"></div>
+    <div id="legend" class="legend"></div>
+    <div class="range">
+      <button id="back" type="button">◀</button>
+      <button id="play" type="button" class="primary"></button>
+      <button id="forward" type="button">▶</button>
+      <button id="zero" type="button">0 ms</button>
+      <input type="range" id="clock" min="0" max="1" step="1" value="0">
+      <output id="elapsed" for="clock"></output>
+    </div>
+    <p class="subtle spaced" id="timeNote"></p>
+  </section>
+  <div id="comparison"></div>
+  <section class="panel" id="summary"></section>
+  <footer id="credits"></footer>
+  <noscript>离线回放需要启用 JavaScript。 · JavaScript is required for this offline replay.</noscript>
+</main>
+<dialog id="zoom">
+  <div class="spread"><strong id="caption"></strong><button type="button" id="close">×</button></div>
+  <img id="large" alt="">
+</dialog>
+<script type="application/json" id="evidence">@@DATA@@</script>
+<script>@@PROGRAM@@</script>
+</body>
+</html>

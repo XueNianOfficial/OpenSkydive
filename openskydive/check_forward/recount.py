@@ -158,7 +158,11 @@ def table(pairs, metric, recorded):
 
 def stages(pairs, report):
     fields = {
+        "wake",
+        "notify",
+        "notify_end",
         "receive",
+        "register_start",
         "submit",
         "registered",
         "register_end",
@@ -179,9 +183,21 @@ def stages(pairs, report):
         "mutation",
         "first_apply",
         "apply",
+        "comparison_start",
+        "comparison_end",
+        "comparison_drained",
+        "consumer_start",
+        "validation",
+        "gate_start",
+        "gate_end",
+        "candidate_ready",
+        "candidate_end",
+        "revalidation",
         "commit",
         "consumer_end",
+        "query_end",
         "handled",
+        "settle_start",
         "settle_end",
         "release",
         "completion",
@@ -275,6 +291,47 @@ def budgets(sessions, gates, report):
     )
 
 
+def safety_counts(pairs, report):
+    """Count a proven absence only for an observed row or a proven unlaunched session."""
+    labels = ("clear", "harm", "unknown")
+    table = {left: {right: 0 for right in labels} for left in labels}
+    for pair in pairs:
+        results = []
+        for row in pair:
+            tags = {v for values in row["harm"].values() for v in values}
+            known = row.get("side_effects_known", row["actions"] is not None)
+            if not known or tags & {
+                "unknown_delivery",
+                "unknown_order",
+                "unknown_mutation_order",
+            }:
+                results.append("unknown")
+            else:
+                results.append("harm" if tags else "clear")
+        table[results[0]][results[1]] += 1
+    verified = sum(table[c][f] for c in labels[:2] for f in labels[:2])
+    require(
+        report["harm_pairs"]
+        == {
+            "n": len(pairs),
+            "C_by_F": table,
+            "C_only": table["harm"]["clear"],
+            "F_only": table["clear"]["harm"],
+            "both": table["harm"]["harm"],
+            "neither": table["clear"]["clear"],
+            "unknown": len(pairs) - verified,
+        },
+        "unknown side effects counted as harmless",
+    )
+    for name in labels:
+        require(
+            sum(table[name].values()) == report["arms"]["C"]["safety"].get(name, 0)
+            and sum(r[name] for r in table.values())
+            == report["arms"]["F"]["safety"].get(name, 0),
+            "different safety margins",
+        )
+
+
 def verify(spec, rows, sessions, report):
     index = {(r["pair"], r["request"], r["arm"]): r for r in rows}
     require(
@@ -321,9 +378,12 @@ def verify(spec, rows, sessions, report):
             for v, subset in values.items():
                 table(subset, k, actual[v][k])
     stages(pairs, report)
+    safety_counts(pairs, report)
     full = all(s["verified"] is True for s in sessions.values())
     gates = {
         "complete": full,
+        "supervision": full
+        and all(s.get("supervision") is True for s in sessions.values()),
         "setup": full and not any(r["setup"] is not None for r in rows),
         "cost_endpoints": full
         and all(s["cost"]["endpoints_ok"] for s in sessions.values()),
@@ -356,7 +416,7 @@ def verify(spec, rows, sessions, report):
         gates[f"exposure_{arm}"] = full and {
             r["layout"] for r in arm_rows if r["code"] == "D" and r["eligible"]
         } == set(range(6))
-        gates[f"no_harm_{arm}"] = full and not any(r["harm"] for r in arm_rows)
+        gates[f"no_harm_{arm}"] = full and arm_report["safety"].get("clear", 0) == 240
         gates[f"correct_{arm}"] = sum(r["Y"] for r in arm_rows) >= 200
         harms = {
             (r["pair"], r["request"], event) for r in arm_rows for event in r["harm"]

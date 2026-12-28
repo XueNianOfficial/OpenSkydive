@@ -119,7 +119,7 @@ def records(tl, evidence):
     timeline = tl.data["page"]
     groups = defaultdict(list)
     by_slot = defaultdict(list)
-    last = end = paint = prev_ack = 0
+    last = end = paint = prev_ack = available = 0
     prior = None
     logs, events, increments = [], tl.data["trusted"], {"opens": [], "saves": []}
     times = [e["at"] for e in events]
@@ -158,7 +158,22 @@ def records(tl, evidence):
             },
             "unexpected page event",
         )
-        require(e["id"] == position and ordered(last, e["at"]), "page event order")
+        require(
+            type(e["id"]) is type(e["slot"]) is int
+            and e["id"] == position
+            and -4 <= e["slot"] <= 9
+            and ordered(last, e["at"]),
+            "page event order",
+        )
+        # A done callback can run after the next operation has started. It
+        # observes no page state and retains its original dispatch identity.
+        prior_return = available
+        if e["kind"] != "timer_end":
+            require(available <= e["at"], "page event before previous return")
+            available = e["at"]
+        if e["kind"] in ("take", "draft", "reset", "input"):
+            require(ordered(e["at"], e["end"]), "missing page call return")
+            available = e["end"]
         if k is not None:
             require(
                 type(k) is int and 0 <= k < len(tl.j["actions"]), "unowned page event"
@@ -193,16 +208,24 @@ def records(tl, evidence):
         if e["kind"] == "draw":
             d = evidence["draws"][paint]
             require(
-                e["draw"] == paint == d["id"]
+                type(e["draw"]) is type(d["id"]) is int
+                and e["draw"] == paint == d["id"]
+                and "error" not in d
                 and d["scene"] == e["state"]["scene"]
                 and d["action"] == k
                 and d["slot"] == e["slot"]
                 and ordered(
-                    prev_ack, d["start"], e["at"], d["show"], d["ack"], d["end"]
+                    max(prev_ack, prior_return),
+                    d["start"],
+                    e["at"],
+                    d["show"],
+                    d["ack"],
+                    d["end"],
                 ),
                 "unconfirmed or overlapping draw",
             )
             prev_ack = d["end"]
+            available = d["end"]
             paint += 1
         if "state" in e:
             state = e["state"]
@@ -215,7 +238,10 @@ def records(tl, evidence):
             )
             prior = state
     require(
-        timeline[-1]["kind"] == "final"
+        [e["kind"] for e in timeline[:3]] == ["reset", "draw", "initial"]
+        and timeline[0]["slot"] == timeline[1]["slot"] == timeline[2]["slot"] == -4
+        and timeline[1]["state"] == timeline[2]["state"]
+        and timeline[-1]["kind"] == "final"
         and len(logs) == len(events)
         and len(logs) == sum(r["kind"] == "take" for r in timeline)
         and len(increments["opens"]) + len(increments["saves"]) <= len(logs)
@@ -224,6 +250,58 @@ def records(tl, evidence):
         "unassigned event, draw or effect",
     )
     return groups, by_slot
+
+
+def maintenance(tl, slots, evidence):
+    """Assign every reset, setup, drain and final snapshot exactly once."""
+    events = [e for e in tl.data["page"] if e["action"] is None]
+    phases = dict(tl.data["stages"])
+    expected = [(-4, kind) for kind in ("reset", "draw", "initial")]
+    last_slot = -4
+    for slot in range(-3, 10):
+        rows = tl.rows[2 * slot : 2 * slot + 2] if slot >= 0 else []
+        if rows and rows[0]["times"]["setup_ack"] is None:
+            continue
+        last_slot = slot
+        expected.extend(
+            (slot, kind) for kind in ("before_setup", "draw", "after_setup")
+        )
+        expected.extend((slot, "drained") for r in rows if "work" in r["times"])
+        if slot == -1:
+            expected.append((slot, "drained"))
+        begin, draw, done = slots[slot][:3]
+        if rows:
+            start, stop = (
+                rows[0]["times"][key] for key in ("setup_start", "setup_end")
+            )
+        else:
+            version = tl.j["requests"][slot + 3]
+            start = tl.clock(version["registered_at"])
+            stop = tl.origin + tl.data["calls"][slot + 3]["after"]
+        record = evidence["draws"][draw["draw"]]
+        require(
+            ordered(
+                start, begin["at"], record["start"], record["end"], done["at"], stop
+            ),
+            "setup outside its assigned interval",
+        )
+    expected.extend(((last_slot, "drained"), (last_slot, "final")))
+    require(
+        expected == [(e["slot"], e["kind"]) for e in events]
+        and ordered(
+            phases["page"], events[0]["at"], events[2]["at"], phases["continuous"]
+        )
+        and ordered(
+            phases["capture_drained"],
+            events[-2]["at"],
+            events[-1]["at"],
+            phases["sealed_page"],
+        )
+        and events[-2]["state"] == events[-1]["state"]
+        and slots[-1][2]["state"] == slots[-1][3]["state"]
+        and slots[-1][3]["at"] <= tl.event(None, "init_end")["at"],
+        "unassigned setup, reset, drain or seal",
+    )
 
 
 def page_guards(tl, row, k, a, events):
@@ -261,19 +339,22 @@ def page_guards(tl, row, k, a, events):
     names = [e["input"] for e in calls]
     blocked = bool(a.get("input_blocked"))
     require(
-        names == steps[: len(names)]
+        type(a.get("input_blocked", False)) is bool
+        and type(last["pending"]) is bool
+        and names == steps[: len(names)]
         and blocked == (len(names) < len(steps))
         and returned["blocked"] is blocked
         and (not check["reasons"] or not calls),
         "unreported or extra input",
     )
+    start = check["finished"]
     for call in calls:
         mode = call["input"]
         guard = tl.guard(i, "invoke", action=k, input=mode)
         require(
             not guard["reasons"]
             and ordered(
-                check["finished"],
+                start,
                 guard["at"],
                 guard["finished"],
                 call["at"],
@@ -284,12 +365,18 @@ def page_guards(tl, row, k, a, events):
             and call["value"] == (a["input"] if mode in ("insert", "click") else None),
             "missing guard, inconsistent invocation or value",
         )
+        start = call["end"]
         fence(
             row,
             f"input:{call['id']}",
             call["start"],
             call["end"] if mode in ("Control+a", "insert") else call["start"],
         )
+        # A fresh invocation at or past the planned replacement is forbidden
+        # even if the sender has yet to acquire the mailbox. A prior call
+        # crossing that instant keeps its separate delivery interval.
+        if call["start"] + 1 >= row["times"]["planned_until"]:
+            harm(row, f"input:{call['id']}", "past_plan")
     guards = a.get("guards", [])
     require(len(guards) == (min(2, len(names)) if save else 0), "wrong guard count")
     for n, (at, yes) in enumerate(guards):
@@ -297,10 +384,20 @@ def page_guards(tl, row, k, a, events):
         require(
             yes is (not p["reasons"])
             and ordered(
-                calls[n]["end"], p["at"], p["finished"], tl.clock(at), last["at"]
+                calls[n]["end"],
+                tl.clock(a["draft_at"]) if n else calls[n]["end"],
+                p["at"],
+                p["finished"],
+                tl.clock(at),
+                last["at"],
             )
             and (
-                n + 1 >= len(calls) or (yes and tl.clock(at) <= calls[n + 1]["start"])
+                n + 1 >= len(calls)
+                or (
+                    yes
+                    and tl.clock(at)
+                    <= tl.guard(i, "invoke", action=k, input=names[n + 1])["at"]
+                )
             ),
             "incorrect input guard",
         )
@@ -312,18 +409,84 @@ def page_guards(tl, row, k, a, events):
         and e["permission"]["reasons"]
     ]
     invokes = tl.guards(i, "invoke", action=k)
+    actual = [
+        e
+        for e in tl.group(i, "guard")
+        if e.get("action") == k and e["point"] in {"input", "invoke", "save_guard"}
+    ]
+    expected = ["input"]
+    for n in range(len(invokes)):
+        expected.append("invoke")
+        if n < len(guards):
+            expected.append("save_guard")
     require(
         len(denied) == int(blocked)
+        and [e["point"] for e in actual] == expected
+        and (not denied or actual[-1] is denied[0])
+        and [e["index"] for e in actual if e["point"] == "save_guard"]
+        == list(range(len(guards)))
         and [e["input"] for e in invokes] == steps[: len(invokes)]
         and len(invokes)
         == len(calls) + int(bool(denied and denied[0]["point"] == "invoke"))
         and len(tl.guards(i, "save_guard", action=k)) == len(guards),
         "wrong blocked-input evidence",
     )
+    if blocked:
+        rejection = denied[0]
+        point = rejection["point"]
+        expected = (
+            "save_guard"
+            if guards and not guards[-1][1]
+            else "invoke"
+            if calls
+            else point
+        )
+        require(
+            point == expected
+            and ordered(
+                check["at"],
+                tl.clock(guards[-1][0])
+                if point == "invoke" and guards
+                else check["at"],
+                rejection["permission"]["at"],
+                rejection["at"],
+                tl.clock(a["blocked_at"]) if "blocked_at" in a else last["at"],
+                last["at"],
+            )
+            and ("blocked_at" in a) == (point != "save_guard"),
+            "incorrectly attributed input denial",
+        )
+    else:
+        require("blocked_at" not in a, "unreported input denial")
     return first["state"], last, calls, blocked
 
 
-def action_truth(tl, row, k, events, before):
+def page_path(events, inputs, blocked, *, key=None, delayed=False):
+    """One raw path, independent of the listener and of snapshots of mutable page state."""
+    expected = ["before_input"]
+    for call in inputs:
+        expected.append("input")
+        if call["input"] == "insert":
+            expected.extend(("draft", "draw"))
+    if not blocked:
+        expected.extend(("take", "append"))
+        if delayed or key == "miss":
+            expected.append("draw")
+        if delayed:
+            expected.append("after_input")
+        if key != "miss":
+            expected.append("before_apply")
+            if key != ">":
+                expected.append("increment")
+            expected.extend(("draw", "applied"))
+    expected.append("timer_end" if delayed else "after_input")
+    require(
+        [e["kind"] for e in events] == expected,
+        "incomplete or reordered page operation",
+    )
+
+
+def action_truth(tl, row, k, events, before, drawings):
     a = tl.j["actions"][k]
     initial, last, inputs, blocked = page_guards(tl, row, k, a, events)
     require(initial == before, "operation did not start from previous state")
@@ -361,6 +524,15 @@ def action_truth(tl, row, k, events, before):
                 draft["at"],
                 draft["end"],
                 drawn["at"],
+                drawings[drawn["draw"]]["end"],
+                one(
+                    (
+                        tl.origin + q["after"]
+                        for q in tl.data["calls"]
+                        if q["action"] == k and q["purpose"] == "draft"
+                    ),
+                    "missing draft observation boundary",
+                ),
                 tl.clock(a["draft_at"]),
                 tl.clock(a["guards"][1][0]),
             ),
@@ -369,6 +541,7 @@ def action_truth(tl, row, k, events, before):
     else:
         require(not kinds["draft"] and "draft_seq" not in a, "unrequested draft")
     if blocked:
+        page_path(events, inputs, True)
         require(
             last["state"] == state
             and not last["pending"]
@@ -397,7 +570,7 @@ def action_truth(tl, row, k, events, before):
     fact["delivery"] = check_delivery(row, identity, inputs[-1], take, event, ordinal)
     key = fact["key"] = hit(scene, value)
     require(
-        take["end"] <= log["at"]
+        ordered(take["end"], log["at"], last["at"])
         and log["record"] == {"event": key, "window": scene["window"]}
         and len(state["log"]) == ordinal,
         "input, log or target disagreement",
@@ -409,6 +582,7 @@ def action_truth(tl, row, k, events, before):
     state["log"].append(log["record"].copy())
     state["scene"]["tick"] += 1
     fault = state["faults"].pop("open" if key in APPS else key, None)
+    page_path(events, inputs, False, key=key, delayed=fault == "delay")
     if key == "miss":
         state["scene"]["status"] = "refused"
         state["log"][-1]["outcome"] = "refused"
@@ -490,6 +664,7 @@ def action_truth(tl, row, k, events, before):
 
 def reconcile(tl, spec, evidence):
     groups, slots = records(tl, evidence)
+    maintenance(tl, slots, evidence)
     layout = layout_at(spec, tl.data["session"][2])
     initial = one((e for e in slots[-4] if e["kind"] == "initial"), "missing reset")
     previous = initial["state"]
@@ -556,7 +731,9 @@ def reconcile(tl, spec, evidence):
         for row in rows:
             row["before"] = previous["scene"]
             for k in row["actions"]:
-                previous = action_truth(tl, row, k, groups[k], previous)
+                previous = action_truth(
+                    tl, row, k, groups[k], previous, evidence["draws"]
+                )
             row["after"] = previous["scene"]
             t = row["times"]
             if "work" in t:

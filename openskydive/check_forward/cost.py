@@ -51,6 +51,8 @@ def cpu(receipt, t0):
     return {
         "cpu": total(stop) - total(start),
         "lifetime_cpu": total(final),
+        "cpu_parts": [(stop[k] - start[k]) * 100 for k in ("user", "kernel")],
+        "lifetime_parts": [final[k] * 100 for k in ("user", "kernel")],
         "endpoint_errors": errors,
         "endpoints_ok": all(abs(value) <= 5 * MS for pair in errors for value in pair),
         "job_processes": final["total"],
@@ -61,10 +63,13 @@ def cpu(receipt, t0):
 
 
 def intervals(spans):
-    total = union = right = 0
+    total = union = 0
+    right = None
     for start, end in sorted(spans):
         require(ordered(start, end), "reversed work interval")
         total += end - start
+        if right is None:
+            right = start
         union += max(0, end - max(right, start))
         right = max(right, end)
     return {"sum": total, "union": union}
@@ -203,6 +208,7 @@ def candidates(q, vision, changed):
         "gap": bool(different and not signals),
         "published_not_used": bool(signals and q.get("source") not in signals),
         "used": q.get("source"),
+        "effective_source": q.get("source") if read["valid"] else None,
         "strict": read["strict"],
         "valid": read["valid"],
         "effective": q["exit"] if read["valid"] else None,
@@ -264,6 +270,10 @@ def rejection_details(vision):
         seq = r["seq"]
         q = vision.calls[vision.rejections[seq]]
         entry = indexed[seq]
+        require(
+            entry["result"] == seq and entry["cache"]["changed"] is False,
+            "rejected cache was not the original same-frame result",
+        )
         following = vision.frames.get(seq + 1)
         stamp = ns(r["end"])
         result.append(
@@ -280,6 +290,9 @@ def rejection_details(vision):
                 "entry_to_reject": stamp - entry["entry"],
                 "result": q.get("source"),
                 "reject_to_return": q["exit"] - stamp if "read" in q else None,
+                "reject_to_valid": q["exit"] - stamp
+                if vision.reads[q["id"]]["valid"]
+                else None,
                 "missing": q.get("error"),
                 "use": q["disposition"],
                 "next_start": ns(following["frame_start"]) - stamp
@@ -294,6 +307,11 @@ def rejection_details(vision):
 
 
 def analyze(tl, evidence, vision, numeric, receipt):
+    return measure(tl, evidence, vision, numeric, cpu(receipt, tl.t0))
+
+
+def measure(tl, evidence, vision, numeric, resources):
+    """The private Job receipt and the disclosed component sums have separate checks."""
     work = workload(tl, vision, evidence["models"])
     draws = paints(tl, evidence, numeric)
     changed = set(numeric["changed"])
@@ -310,7 +328,7 @@ def analyze(tl, evidence, vision, numeric, receipt):
                 signal = vision.observations[w["first_real"]]["published_at"]
                 row["times"]["first_signal"] = tl.clock(signal)
     cost = {
-        **cpu(receipt, tl.t0),
+        **resources,
         "reader": work["reader"]["count"],
         "capture": work["capture"]["count"],
         "paint_changes": len(draws),
@@ -319,6 +337,14 @@ def analyze(tl, evidence, vision, numeric, receipt):
         "changed_checks": sum(bool(w["changes"]) for w in checks),
         "unpublished": sum(w["gap"] for w in checks),
         "distinct_changes": len({seq for w in checks for seq in w["changes"]}),
+        "distinct_published": len(
+            {seq for w in checks for seq in w["published_changes"]}
+        ),
+        "gap_frames": len({seq for w in checks if w["gap"] for seq in w["changes"]}),
+        "published_not_used": sum(w["published_not_used"] for w in checks),
+        "cleanup": sum(w["use"] == "cleanup" for w in checks),
+        "strict": sum(w["strict"] for w in checks),
+        "effective": sum(w["valid"] for w in checks),
     }
     return {
         "cost": cost,

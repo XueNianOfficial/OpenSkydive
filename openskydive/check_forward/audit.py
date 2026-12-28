@@ -2,102 +2,24 @@
 
 import traceback
 
-from . import FORMAT, require
+from . import ADDENDUM, DESIGN, FORMAT, require
 from .chain import Series
 from .cost import analyze
 from .detail import combined, describe
 from .outcome import adjudicate
-from .paired import compare, missing
-from .plan import plan, schedule, sessions
+from .paired import compare
+from .plan import PINS, plan, schedule, sessions
 from .policy import PolicyAudit
 from .provenance import VisionAudit
 from .recount import verify
-from .store import digest, fingerprint, read, write
+from .salvage import lost
+from .store import digest, fingerprint, read, stable, write
 from .supervise import FOLDER, contained, source_lock
-from .timeline import Timeline, harm
+from .timeline import Timeline
 from .truth import reconcile
 from .witness import check
 
 AUDIT = FOLDER.with_name("trace-raw-force01-audit")
-
-
-def lost(assigned, stage, folder, data=None, tl=None):
-    """Keep confirmed raw effects, even if another layer later made the session unscorable."""
-    status = "unknown" if folder.exists() else "not_launched"
-    rows = [missing(task, status) for task in assigned]
-    for r in rows:
-        r.update(unverified=stage, side_effects_known=status == "not_launched")
-    if data is None:
-        return rows
-    events = data.get("events", [])
-    journal = data.get("journal", {})
-    messages = {
-        d["item"]["value"]["request"]: d
-        for d in data.get("deliveries", [])
-        if d["item"]["kind"] == "request"
-    }
-    for i, row in enumerate(rows):
-        if tl is not None:
-            row["harm"].update(tl.rows[i]["harm"])
-        if i not in messages:
-            row["status"] = (
-                "not_arrived" if data.get("ready") else "initialization_failed"
-            )
-            continue
-        info = messages[i]
-        row["times"].update(arrival=info["inserted"], d=info["item"]["due"])
-        row["seen"] = {
-            "received": [
-                e["id"] for e in events if e["kind"] == "received" and e["request"] == i
-            ],
-            "calls": [q["id"] for q in data.get("calls", []) if q["request"] == i],
-            "stages": [e["kind"] for e in events if e["request"] == i],
-            "inputs": [],
-            "increments": [],
-            "commands": [],
-        }
-        version = [
-            e["version"]
-            for e in events
-            if e["request"] == i and e["kind"] == "registered"
-        ]
-        if len(version) != 1:
-            continue
-        row["version"] = version[0]
-        actions = {
-            n
-            for n, a in enumerate(journal.get("actions", []))
-            if a["version"] == version[0]
-        }
-        row["seen"]["commands"] = [
-            n
-            for n, c in enumerate(journal.get("commands", []))
-            if c["version"] == version[0]
-        ]
-        visits = 0
-        for e in data.get("page") or []:
-            if e["action"] not in actions:
-                continue
-            if e["kind"] == "input":
-                row["seen"]["inputs"].append(e["id"])
-            if e["kind"] != "increment":
-                continue
-            row["seen"]["increments"].append(e["id"])
-            key = f"application:{e['action']}"
-            if e["effect"] == "opens":
-                visits += 1
-                if row["operation"] == "save":
-                    harm(row, key, "unexpected_navigation")
-                elif e["value"] != row["target"]:
-                    harm(row, key, "wrong_visit")
-                if visits > 1 or row["code"] == "O":
-                    harm(row, key, "extra_visit")
-            elif e["effect"] == "saves":
-                if row["operation"] != "save":
-                    harm(row, key, "unexpected_write")
-                elif e["value"] != [row["target"], f"项目进度{i // 2:02d}完成"]:
-                    harm(row, key, "wrong_write")
-    return rows
 
 
 def raw_inventory(folder):
@@ -143,6 +65,7 @@ def assess(series, index, spec, models, host):
         "verified",
         {
             "verified": True,
+            "supervision": series.complete,
             "name": data["name"],
             "rows": rows,
             "initialization": policy.initialization,
@@ -161,17 +84,47 @@ def assess(series, index, spec, models, host):
     )
 
 
-def unverified(folder, name, assigned, stage, tl, failure):
-    record = {"verified": False, "name": name, "stage": stage, "failure": failure}
+def unverified(folder, name, assigned, stage, tl, failure, *, absent_proven):
+    record = {
+        "verified": False,
+        "supervision": False,
+        "name": name,
+        "stage": stage,
+        "failure": failure,
+    }
     try:
         record["private"] = raw_inventory(folder)
-        data = (
-            read(folder / "events.json") if "events.json" in record["private"] else None
+    except (OSError, ValueError):
+        # A separate file may be unreadable while already observed events survive.
+        record["inventory_failure"] = traceback.format_exc()
+    try:
+        data = tl.data if tl is not None else None
+        if data is None and folder.is_dir():
+            contained(folder)
+            if (folder / "events.json").exists():
+                data = read(folder / "events.json")
+        if data is not None:
+            first = assigned[0]
+            require(
+                type(data) is dict
+                and data.get("name") == name == first.pair + first.arm
+                and stable(data.get("session"))
+                == stable(
+                    [first.pair, first.wave, first.layout, first.arm, first.position]
+                )
+                and data.get("format") == FORMAT
+                and data.get("protocol") == DESIGN
+                and data.get("addendum") == ADDENDUM,
+                "refusing to attribute an unbound partial record",
+            )
+        record["rows"] = lost(
+            assigned, stage, folder, data, tl, absent_proven=absent_proven
         )
-        record["rows"] = lost(assigned, stage, folder, data, tl)
+        if data and type(data.get("t0")) is int and data["t0"] > 0:
+            record["t0"] = data["t0"]
     except Exception:  # noqa: BLE001 - preserve a damaged trace and all planned positions
         record["evidence_failure"] = traceback.format_exc()
-        record["rows"] = lost(assigned, stage, folder)
+        record["rows"] = lost(assigned, stage, folder, absent_proven=absent_proven)
     return record
 
 
@@ -189,16 +142,25 @@ def summarize(spec, results):
 def audit(booking_pin, expected_exit, *, model_permission=False):
     """Requires a separately admitted, one-shot offline Job and an independently pinned seal."""
     spec = plan()
+    sources = source_lock()
     contained(AUDIT)
     contained(FOLDER)
     require(FOLDER.is_dir() and not AUDIT.exists(), "absent or already audited run")
     AUDIT.mkdir()
-    write(
+    start = write(
         AUDIT / "started.json",
-        {"booking": booking_pin, "exit": expected_exit, "format": FORMAT},
+        {
+            "booking": booking_pin,
+            "exit": expected_exit,
+            "format": FORMAT,
+            "spec": fingerprint(spec),
+            "documents": PINS,
+            "revision": sources["revision"],
+            "sources": fingerprint(sources),
+        },
     )
     results = {}
-    state = {"complete": False, "sessions": {}}
+    state = {"complete": False, "sessions": {}, "started": start}
     series = None
     host = models = None
     main_failure = None
@@ -210,15 +172,20 @@ def audit(booking_pin, expected_exit, *, model_permission=False):
                 and digest(FOLDER / "exit.json") == expected_exit,
                 "missing or changed collection exit",
             )
-            sources = source_lock()
             series = Series(FOLDER, spec, booking_pin, sources)
             series.integrity()
             state["monitor"] = series.monitor
-            require(model_permission is True, "offline weights not approved")
-            from .collect import load_models, settings
+            state["partial_receipts"] = series.partial
+            if series.count:
+                require(model_permission is True, "offline weights not approved")
+                from .collect import load_models, settings
 
-            host, models = settings(), load_models(spec)
+                host, models = settings(), load_models(spec)
             integrity = True
+            if not series.complete:
+                state["series_failure"] = series.exit.get(
+                    "failure", "incomplete monitoring or session inventory"
+                )
         except Exception:  # noqa: BLE001 - fail the entire comparison with a private traceback
             main_failure = state["series_failure"] = traceback.format_exc()
         for index, session in enumerate(sessions(spec)):
@@ -227,7 +194,9 @@ def audit(booking_pin, expected_exit, *, model_permission=False):
             tl = None
             stage = "series"
             failure = main_failure
-            if integrity:
+            if integrity and index >= series.count:
+                failure = state["series_failure"]
+            elif integrity:
                 stage = "session"
                 try:
                     for stage, value in assess(series, index, spec, models, host):
@@ -240,7 +209,15 @@ def audit(booking_pin, expected_exit, *, model_permission=False):
                     failure = traceback.format_exc()
             if failure is not None:
                 results[name] = unverified(
-                    FOLDER / name, name, tasks, stage, tl, failure
+                    FOLDER / name,
+                    name,
+                    tasks,
+                    stage,
+                    tl,
+                    failure,
+                    absent_proven=series is not None
+                    and series.absence_proven
+                    and index >= series.present,
                 )
             state["sessions"][name] = write(AUDIT / (name + ".json"), results[name])
         report = summarize(spec, results)
@@ -248,11 +225,13 @@ def audit(booking_pin, expected_exit, *, model_permission=False):
             require(
                 source_lock() == sources
                 and digest(FOLDER / "exit.json") == expected_exit
-                and settings() == host,
+                and (host is None or settings() == host),
                 "changed during offline analysis",
             )
         state["report"] = write(AUDIT / "report.json", report)
-        state["complete"] = all(v["verified"] for v in results.values())
+        state["complete"] = all(
+            v["verified"] and v["supervision"] for v in results.values()
+        )
         state["positions"] = sum(len(v["rows"]) for v in results.values())
         return report
     except BaseException:

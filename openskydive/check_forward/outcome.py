@@ -219,7 +219,13 @@ def revision(old, new, timeline):
         ("read_entry", "reading"),
         ("proposal", "proposed"),
         ("issue", "issued"),
+        ("comparison_start", "comparing"),
+        ("comparison_end", "compared"),
+        ("consumer_start", "consuming"),
         ("accept_raw", "accepted"),
+        ("gate_start", "gate"),
+        ("candidate_ready", "candidate_ready"),
+        ("revalidation", "revalidating"),
         ("commit", "committed"),
         ("completion", "completed"),
     ]
@@ -230,9 +236,9 @@ def revision(old, new, timeline):
         a = timeline.j["actions"][f["action"]]
         if not a.get("interrupted") and timeline.clock(a["sent"]) + 1 < actual:
             observed.append((timeline.clock(a["sent"]), "verifying"))
-    for e in timeline.group(old["request"], "validation"):
+    for n, e in enumerate(timeline.group(old["request"], "validation")):
         if e["at"] + 1 < actual:
-            observed.append((e["at"], "validating"))
+            observed.append((e["at"], "revalidating" if n else "validating"))
     for tx in timeline.j["transactions"]:
         if tx["version"] == old["version"] and tx["delivery"]:
             d = tx["delivery"]
@@ -256,6 +262,14 @@ def revision(old, new, timeline):
         ),
         "in_flight": old.get("in_flight", False),
         "already_complete": bool(old["Y"]),
+        "comparison_active": (
+            "comparison_start" in t
+            and t["comparison_start"] + 1 < actual <= t["comparison_end"] + 1
+        ),
+        "consumer_active": (
+            "consumer_start" in t
+            and t["consumer_start"] + 1 < actual <= t["consumer_end"] + 1
+        ),
     }
 
 
@@ -266,4 +280,5 @@ def adjudicate(tl, vision):
         if row["request"] % 2:
             row["revision"] = revision(tl.rows[row["request"] - 1], row, tl)
         endpoints_by_clock(row, at)
+        row["side_effects_known"] = row["status"] != "unknown"
     return tl.rows

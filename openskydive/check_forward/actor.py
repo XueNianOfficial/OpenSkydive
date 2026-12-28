@@ -1,5 +1,6 @@
 """Additional expiry fences around the original Delta actor and verified consumer."""
 
+from asyncio import CancelledError
 from copy import copy
 from threading import get_ident
 from time import perf_counter
@@ -9,7 +10,7 @@ from ..recall import COMMANDS, WAIT
 from ..recall.verified import ONLINE_PUBLICATION, VerifiedMemory
 from ..relay import APPS
 from . import require
-from .ledger import Expired
+from .ledger import VISIBLE, Expired
 
 
 class GuardedMemory(ObservedMemory):
@@ -19,6 +20,7 @@ class GuardedMemory(ObservedMemory):
         self.ledger = ledger
         self._state = None
         self._ticket = None
+        self._live = None
         loop_thread = get_ident()
 
         def observed_clock():
@@ -32,6 +34,8 @@ class GuardedMemory(ObservedMemory):
                     journal_at=at,
                     revision=self.revision,
                     version=self.version,
+                    visible={k: len(self._live[k]) for k in VISIBLE if k in self._live},
+                    terminal="producer_end" in self._live,
                 )
             return at
 
@@ -63,12 +67,14 @@ class GuardedMemory(ObservedMemory):
 
     async def consume(self, ticket, journal):
         require(self._ticket is None, "overlapping consumer")
-        if self.pending is ticket and not self.ledger.allowed(
-            "delivery", action=ticket.ordinal
+        if (
+            self.pending is not None
+            and self.pending is ticket
+            and not self.ledger.allowed("delivery", action=ticket.ordinal)
         ):
             self.pending = None
             return "obsolete"
-        self._ticket = ticket
+        self._ticket, self._live = ticket, journal
         try:
             return await super().consume(ticket, journal)
         except Expired:
@@ -76,7 +82,7 @@ class GuardedMemory(ObservedMemory):
             self.ledger.event("discard_candidate", action=ticket.ordinal)
             return "obsolete"
         finally:
-            self._ticket = None
+            self._ticket = self._live = None
 
     def command(self, scores, message):
         if self.ledger.boot:
@@ -149,8 +155,32 @@ class StudyActor(Actor):
         return result
 
     async def verify_issued(self, action, before, sent):
+        first = len(self.j.receipts)
         with self.ledger.reading("verify", len(self.j.actions) - 1):
-            return await super().verify(action, before, sent)
+            try:
+                return await super().verify(action, before, sent)
+            except TimeoutError as exc:
+                # Actor.verify drains its off-loop comparison even on cancellation.
+                # A finished model call need not have reached the action's checks.
+                if len(self.j.receipts) != first:
+                    last = self.ledger.calls[-1]
+                    require(
+                        isinstance(exc.__cause__, CancelledError)
+                        and len(self.j.receipts) == first + 1
+                        and action["kind"] == "save"
+                        and last["action"] == self.ledger.action
+                        and "read" in last
+                        and last["check"] == len(action["checks"]),
+                        "ambiguous interrupted comparison",
+                    )
+                    action["comparison_timeout"] = {
+                        "call": last["id"],
+                        "check": last["check"],
+                        "effect": len(self.j.effects) - 1,
+                        "receipt": first,
+                        "drained": self.j.at(),
+                    }
+                raise
 
     async def send(self, action, value, guard, preview=None):
         ordinal = len(self.j.actions) - 1

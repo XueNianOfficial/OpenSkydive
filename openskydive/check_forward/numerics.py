@@ -12,15 +12,16 @@ import numpy as np
 import torch
 
 from ..recall import COMMANDS, Session
-from ..recall.verified import ONLINE_PUBLICATION, Rejected, Ticket, validate
+from ..recall.verified import ONLINE_PUBLICATION, Rejected, Ticket, _validate
 from ..relay.desk import Scene, render
 from ..relay.model import RESULTS, read_grid, shrink
 from ..relay.receipt import gray
 from ..studio.capture import decode
 from . import require
 from .policy import argmax
-from .store import blob, verify_files
+from .store import blob, sha, verify_files
 from .truth import buttons
+from .visible import snapshot
 
 
 def difference(previous, current):
@@ -74,9 +75,8 @@ def features(before, after, target, kind):
 
 def validate_consumers(tl, vision):
     """Re-check the original contract at the recorded clocks, without shutdown evidence."""
-    journal = dict(tl.j)
-    journal.pop("producer_end")
-    journal["captures"] = [
+    journal = tl.j
+    captures = [
         {"seq": f["seq"], "start": f["frame_start"], "end": f["frame_end"]}
         for f in vision.frames.values()
     ]
@@ -106,13 +106,15 @@ def validate_consumers(tl, vision):
             admissions and not admissions[0]["permission"]["reasons"],
             "candidate bypass",
         )
+        prior = None
         for idx, event in enumerate(events):
+            visible = snapshot(journal, captures, tx, event)
             try:
-                scores = validate(
-                    journal,
+                scores, proof, lifecycle = _validate(
+                    visible,
                     ticket,
                     event["journal_at"],
-                    publication_schema=ONLINE_PUBLICATION,
+                    ONLINE_PUBLICATION,
                 )
             except Rejected as exc:
                 require(
@@ -122,6 +124,12 @@ def validate_consumers(tl, vision):
                     "different rejected evidence",
                 )
                 break
+            if prior is not None:
+                require(
+                    torch.equal(scores, prior[0]) and (proof, lifecycle) == prior[1:],
+                    "receipt publication proof changed between checks",
+                )
+            prior = (scores, proof, lifecycle)
             final = journal["actions"][k]["checks"][-1]
             observation = vision.observations[final["seq"]]
             same(vision.observations[observation["source"]]["scores"], scores.tolist())
@@ -155,6 +163,7 @@ class Local:
         self.folder = folder
         self.used = {kind: set() for kind in evidence["inventory"]}
         self.draw_changes, self.changed = set(), set()
+        self.draw_rgb = []
         self.rgb = lru_cache(maxsize=6)(self._rgb)
 
     def get(self, kind, key):
@@ -190,6 +199,7 @@ class Local:
             )
             if last is not None and not np.array_equal(last, pixels):
                 self.draw_changes.add(d["id"])
+            self.draw_rgb.append(sha(pixels[:, :, ::-1].tobytes(order="C")))
             last = pixels
             self.counts["paints"] += 1
         entries = {e["entry_seq"]: e["cache"] for e in self.tl.data["entries"]}
@@ -291,7 +301,12 @@ class Local:
         same([mismatch], logits.sigmoid().tolist())
         self.error("mismatch", mismatch, 1 / (1 + exp(-float(logits[0]))))
         require(
-            check["verdict"] == ("retry" if mismatch >= 0.5 else "accept"),
+            check["verdict"]
+            == (
+                ("retry" if mismatch >= 0.5 else "accept")
+                if check["recorded"]
+                else None
+            ),
             "changed mismatch override",
         )
         self.counts["receipt"] += 1
@@ -335,5 +350,6 @@ class Local:
             "counts": dict(self.counts),
             "errors": dict(self.errors),
             "draw_changes": sorted(self.draw_changes),
+            "draw_rgb": self.draw_rgb,
             "changed": sorted(self.changed),
         }

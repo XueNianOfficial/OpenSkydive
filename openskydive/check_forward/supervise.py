@@ -61,6 +61,7 @@ def source_lock():
             "--",
             "openskydive/*.py",
             "openskydive/*.html",
+            "openskydive/check_forward/*.js",
             "tests/test_check_forward*.py",
             "research/CHECK_FORWARD*",
             "pyproject.toml",
@@ -80,7 +81,6 @@ def source_lock():
         ),
         "incomplete source lock",
     )
-    files = {name: digest(ROOT / name) for name in sources}
     objects = git("ls-tree", "-r", "-z", "HEAD").split(b"\0")
     entries = {
         parts[1].decode(): parts[0].split()[-1]
@@ -90,8 +90,39 @@ def source_lock():
     }
     from hashlib import sha1
 
+    expected = {
+        name
+        for name in entries
+        if name == "pyproject.toml"
+        or name.startswith("research/CHECK_FORWARD")
+        or name.startswith("tests/test_check_forward")
+        and name.endswith(".py")
+        or name.startswith("openskydive/")
+        and name.endswith((".py", ".html"))
+        or name.startswith("openskydive/check_forward/")
+        and name.endswith(".js")
+    }
+    checked = {
+        p.relative_to(ROOT).as_posix()
+        for directory, mask in (
+            ("openskydive", "**/*.py"),
+            ("openskydive", "**/*.html"),
+            ("openskydive/check_forward", "**/*.js"),
+            ("tests", "test_check_forward*.py"),
+            ("research", "CHECK_FORWARD*"),
+        )
+        for p in (ROOT / directory).glob(mask)
+        if p.is_file()
+    }
+    require(
+        set(sources) == expected == checked | {"pyproject.toml"},
+        "incomplete package or unexpected source",
+    )
+    files = {}
     for name in sources:
+        contained(ROOT / name)
         raw = (ROOT / name).read_bytes()
+        files[name] = digest(ROOT / name)
         require(
             sha1(f"blob {len(raw)}\0".encode() + raw, usedforsecurity=False)
             .hexdigest()
@@ -131,7 +162,7 @@ def source_lock():
     }
 
 
-def authorized(record, pin, stage, sources):
+def booking_window(record, pin, stage, sources):
     require(
         stage == STAGE
         and fingerprint(record) == pin
@@ -143,21 +174,37 @@ def authorized(record, pin, stage, sources):
         and record["scope"] == "owned_relay_headless_cpu_only"
         and record["idle_monitor"] is True
         and record["single_use"] is True
+        and len(
+            {
+                record[k]
+                for k in ("synthetic_receipt", "preflight_receipt", "discussion")
+            }
+        )
+        == 3
         and all(
-            re.fullmatch("[0-9a-f]{64}", record[k])
+            type(record[k]) is str and re.fullmatch("[0-9a-f]{64}", record[k])
             for k in ("synthetic_receipt", "preflight_receipt", "discussion")
         ),
         "missing separate formal authorization or frozen receipts",
     )
-    ids = [int(record[k]) for k in ("proposal", "approval", "confirmation")]
+    ids = [record[k] for k in ("proposal", "approval", "confirmation")]
     require(
-        8117706011 < ids[0] < ids[1] < ids[2], "design review cannot release a session"
+        all(type(v) is int for v in ids) and 8117706011 < ids[0] < ids[1] < ids[2],
+        "design review cannot release a session",
     )
     start, stop = (datetime.fromisoformat(record[k]) for k in ("open", "stop"))
     require(
         start.utcoffset() == stop.utcoffset() == timedelta(0)
-        and start <= clock()
-        and clock() + timedelta(seconds=RESERVE) <= stop,
+        and stop - start >= timedelta(seconds=RESERVE),
+        "invalid formal slot",
+    )
+    return start, stop
+
+
+def authorized(record, pin, stage, sources):
+    start, stop = booking_window(record, pin, stage, sources)
+    require(
+        start <= clock() and clock() + timedelta(seconds=RESERVE) <= stop,
         "outside formal slot or insufficient budget",
     )
     return stop
@@ -177,9 +224,23 @@ def args(name, ticket):
 
 def contained(path):
     require(
-        path.resolve() == path and not path.is_symlink() and not path.is_junction(),
+        path.is_absolute()
+        and path.resolve() == path
+        and not path.is_symlink()
+        and not (sys.platform == "win32" and path.is_junction()),
         "output leaves private root",
     )
+
+
+def attempt_files(folder, names):
+    """Bind every attempted directory, including a child that died before sealing."""
+    result = {}
+    for name in names:
+        root = folder / name
+        contained(root)
+        if root.is_dir():
+            result[name] = {p.name: digest(p) for p in root.iterdir() if p.is_file()}
+    return result
 
 
 def session(index, name, ticket, stop):
@@ -248,7 +309,12 @@ def collect_series(booking, pinned_booking):
     }
     write(FOLDER / "manifest.json", manifest)
     chain = [fingerprint(manifest)]
-    exit_record = {"chain": chain, "complete": False}
+    exit_record = {
+        "chain": chain,
+        "intents": [],
+        "complete": False,
+        "supervisor": os.getpid(),
+    }
     try:
         with (
             (FOLDER / "board.jsonl").open("xb") as board,
@@ -288,6 +354,9 @@ def collect_series(booking, pinned_booking):
                     "scope": booking["scope"],
                     "booking": pinned_booking,
                 }
+                # Bound the attempted prefix independently of directory survival.
+                # A failure even before mkdir leaves this position uncertain.
+                exit_record["intents"].append(name)
                 chain.append(session(index, name, ticket, cutoff))
                 monitor.check("exit", index)
             monitor.finish()
@@ -300,8 +369,17 @@ def collect_series(booking, pinned_booking):
         exit_record["failure"] = traceback.format_exc()
         raise
     finally:
-        exit_record.update(
-            end=clock().isoformat(),
-            files={p.name: digest(p) for p in FOLDER.iterdir() if p.is_file()},
-        )
-        write(FOLDER / "exit.json", exit_record)
+        try:
+            exit_record.update(
+                files={p.name: digest(p) for p in FOLDER.iterdir() if p.is_file()},
+                attempts=attempt_files(FOLDER, names),
+            )
+            require(clock() < stop, "series seal past cutoff")
+        except BaseException:
+            exit_record["complete"] = False
+            exit_record.setdefault("failure", traceback.format_exc())
+            exit_record["seal_failure"] = traceback.format_exc()
+            raise
+        finally:
+            exit_record["end"] = clock().isoformat()
+            write(FOLDER / "exit.json", exit_record)

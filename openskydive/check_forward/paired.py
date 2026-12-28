@@ -13,7 +13,11 @@ KEYS = ("Y", "T_a", "T_d")
 LIMITS = (30, 100, 160, 180, 250, 320, 400)
 COSTS = ("capture", "reader", "cpu", "lifetime_cpu", "uncovered", "unpublished")
 STAGES = (
+    "wake",
+    "notify",
+    "notify_end",
     "receive",
+    "register_start",
     "submit",
     "registered",
     "register_end",
@@ -34,9 +38,21 @@ STAGES = (
     "mutation",
     "first_apply",
     "apply",
+    "comparison_start",
+    "comparison_end",
+    "comparison_drained",
+    "consumer_start",
+    "validation",
+    "gate_start",
+    "gate_end",
+    "candidate_ready",
+    "candidate_end",
+    "revalidation",
     "commit",
     "consumer_end",
+    "query_end",
     "handled",
+    "settle_start",
     "settle_end",
     "release",
     "completion",
@@ -178,6 +194,30 @@ def counts(group):
     return {key: cells(group, key) for key in (*KEYS, "first30_a", "first30_d")}
 
 
+def safety(row):
+    """Do not turn an unavailable trace or an unresolved delivery into a clean request."""
+    if not row.get("side_effects_known", row["actions"] is not None):
+        return "unknown"
+    if any(tag.startswith("unknown") for tags in row["harm"].values() for tag in tags):
+        return "unknown"
+    return "harm" if row["harm"] else "clear"
+
+
+def harm_pairs(paired):
+    """Always expose all nine cells, including the one-sided unknowns."""
+    labels = ("harm", "clear", "unknown")
+    matrix = Counter((safety(c), safety(f)) for c, f in paired)
+    return {
+        "n": len(paired),
+        "C_by_F": {c: {f: matrix[c, f] for f in labels} for c in labels},
+        "both": matrix["harm", "harm"],
+        "C_only": matrix["harm", "clear"],
+        "F_only": matrix["clear", "harm"],
+        "neither": matrix["clear", "clear"],
+        "unknown": sum(n for pair, n in matrix.items() if "unknown" in pair),
+    }
+
+
 def partitions(paired):
     methods = {
         "pair": lambda c: c["pair"],
@@ -209,7 +249,7 @@ def summary(rows):
     events = [
         (r["pair"], r["request"], identity, tags)
         for r in rows
-        for identity, tags in r["harm"].items()
+        for identity, tags in sorted(r["harm"].items())
     ]
     counts_by_layout = [
         sum((r["eligible"] or 0) for r in rows if r["layout"] == i and r["code"] == "D")
@@ -217,6 +257,7 @@ def summary(rows):
     ]
     return {
         "status": dict(Counter(r["status"] for r in rows)),
+        "safety": dict(Counter(safety(r) for r in rows)),
         "unobserved": sum(r["actions"] is None for r in rows),
         "harm": {
             "events": len(events),
@@ -242,6 +283,9 @@ def compare(spec, rows, sessions_by_name):
     require(set(names) == set(sessions_by_name), "unassigned or missing session")
     complete = all(sessions_by_name[name].get("verified") is True for name in names)
     gates["complete"] = complete
+    gates["supervision"] = complete and all(
+        s.get("supervision") is True for s in sessions_by_name.values()
+    )
     gates["initialization"] = complete and all(
         s["initialization"]["correct"] for s in sessions_by_name.values()
     )
@@ -271,6 +315,7 @@ def compare(spec, rows, sessions_by_name):
         )
         gates["no_harm_" + arm] = (
             complete
+            and not arm_report[arm]["safety"].get("unknown")
             and arm_report[arm]["harm"]["events"] <= g["max_harm_events_per_arm"]
         )
         gates["correct_" + arm] = total["Y"][arm] >= g["min_correct_per_arm"]
@@ -358,13 +403,7 @@ def compare(spec, rows, sessions_by_name):
         "clocks": times,
         "release": paired_times(delayed),
         "max_pair_release_difference": max(differences, default=None),
-        "harm_pairs": cells(
-            [
-                ({"h": int(bool(c["harm"]))}, {"h": int(bool(f["harm"]))})
-                for c, f in paired
-            ],
-            "h",
-        ),
+        "harm_pairs": harm_pairs(paired),
         "costs": costs,
         "no_extra_work": strict if complete else None,
         "gates": gates,

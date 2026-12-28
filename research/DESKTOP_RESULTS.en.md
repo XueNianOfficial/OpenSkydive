@@ -1,5 +1,7 @@
 # Desktop policy V1 independent evaluation
 
+[简体中文](DESKTOP_RESULTS.md) · English · [Reproduction](DESKTOP_REPRODUCTION.md) · [Study commands](../tools/desktop_reproduction/README.md) · [Training](DESKTOP_POLICY.md) · [Evaluation protocol](DESKTOP_EVAL.md)
+
 **Scaling the model improved joint action and point accuracy. Extra recordings helped locate future visual changes, with no consistent gain in joint action and point accuracy.** The large mixed model got both the class and point right on 18.47% of steps with coordinates. Its two training runs recognized just 19 and 22 of 312 stop labels. These results do not support unattended control of a real desktop.
 
 ## What the evaluation measures

@@ -1,6 +1,6 @@
 # Relay · 哪些证据能证明首次准入超时？
 
-简体中文 · [English](SESSION_WAIT_INITIAL.en.md) · [预排](SESSION_WAIT_PROTOCOL.md) · [收行与守卫](SESSION_WAIT_RECEIVER.md)
+简体中文 · [English](SESSION_WAIT_INITIAL.en.md) · [预排](SESSION_WAIT_PROTOCOL.md) · [收行与守卫](SESSION_WAIT_RECEIVER.md) · [中断范围与人工结果](SESSION_WAIT_CLOSURE.md)
 
 **静态分析。** [审阅意见](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8145004113)指出了两个不同问题。第一，收行完整不能证明检查循环一直在推进。第二，初次联合准入前，短暂的不健康与检查时仍然不健康有不同的处理方式。下列例子均为人工构造，没有读设备或以前的监控。它们不计入首版的 61 项人工结果。
 

@@ -1,6 +1,6 @@
 # Relay · What proves an initial admission timeout?
 
-[简体中文](SESSION_WAIT_INITIAL.md) · English · [Schedule](SESSION_WAIT_PROTOCOL.en.md) · [Readings and guards](SESSION_WAIT_RECEIVER.en.md)
+[简体中文](SESSION_WAIT_INITIAL.md) · English · [Schedule](SESSION_WAIT_PROTOCOL.en.md) · [Readings and guards](SESSION_WAIT_RECEIVER.en.md) · [Interruption and artificial results](SESSION_WAIT_CLOSURE.en.md)
 
 **Static analysis.** The [review](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8145004113) raised two separate questions. First, a complete stream of board readings cannot show whether the check loop kept advancing. Second, before initial joint admission, a transient health violation has different consequences from one still visible at the next check. All examples here are artificial. No device or historical monitor record was accessed. These examples are outside the 61 artificial results for the first revision.
 

@@ -135,9 +135,15 @@ Invoke-DesktopStudyPython -m openskydive.desktop_policy.dev --root $Root --check
 
 Use a fresh output directory for each combination of size (`small / medium / large`), supervision (`plain / mixed`) and seed (`51271 / 51272`). Compare only step 3,000. Development scores go to `dev/scores.json`. They establish neither held-out performance nor closed-loop success.
 
-以下为原始登记文件的摘要。训练的可选 `--lock` 要求原始源码摘要映射。上面的命令可以重建方法，无法恢复原始登记文件或权重。精确核验原始成绩还需匹配的工作集、12 个末步检查点、独立评测程序及其回执。独立评测版本为 `8809e21820c6f0ebb55407d979051965083d52b9`，本指南不运行封存评测。
+## 4. 正式方案与运行回执 · Registered plan and run receipts
 
-The table records the historical registration hashes. The optional training flag `--lock` expects the original source hash mapping. The commands reproduce the method without recovering those original files or weights. Exact verification requires the matching working set, 12 final checkpoints, independent evaluator and receipts. The evaluator revision is `8809e21820c6f0ebb55407d979051965083d52b9`. This procedure leaves held-out scoring separate.
+[正式训练和独立评测指南](../tools/desktop_reproduction/README.md)保留了原登记中的两份纯方法文件 [source-v1.json](../tools/desktop_reproduction/source-v1.json) 和 [formal-v1.json](../tools/desktop_reproduction/formal-v1.json)，字节与下表摘要一致。正式流程在全新的私有目录中，用已核验的工作集重新生成独立评测协议，逐次训练并核对 12 组末步。上面的单组 CPU 示例不计入正式比较。
+
+新登记、模块返回回执和汇总只记录本次复现。核验历史成绩仍需原始运行回执、匹配工作集、12 个原始末步检查点和独立评测证据。评测源码版本为 `8809e21820c6f0ebb55407d979051965083d52b9`。封存评分须单独授权和执行。
+
+The [registered training and evaluation guide](../tools/desktop_reproduction/README.md) includes byte-identical copies of the original source hash mapping and training plan. A fresh run regenerates the independent protocol from the audited working set and verifies all 12 final checkpoints. The single CPU example above stays separate from the registered comparison.
+
+New registrations, module-return receipts and summaries document the new run only. Verifying historical scores still requires the original run receipts, matching working set, 12 original final checkpoints and independent evaluation evidence. The evaluator revision is `8809e21820c6f0ebb55407d979051965083d52b9`. Held-out scoring is a separate, explicitly authorized stage.
 
 | 原始登记 / Original registration | SHA-256 |
 |---|---|

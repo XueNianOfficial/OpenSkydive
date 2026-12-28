@@ -1,0 +1,10 @@
+{
+  "desktop_data/__init__.py": "a17e1732004f6ee4a6ad7684b4e49021c178c6723976d9a8dbfc9d27d9ec6640",
+  "desktop_data/actions.py": "9bba41172221abea91d61622379ed0717224fa19230235a77d57acdb5c2f6418",
+  "desktop_data/common.py": "0cbd3bb814fb91204b53bcbfa5d2ab88cd2f8dcc7e2c86e407a811aa896bd2a0",
+  "desktop_policy/__init__.py": "0a2fd0b7b7258b03e06d802fab72a46a1b5b4f703bb5d631b3dc7e1c223a0d87",
+  "desktop_policy/data.py": "16f802b15199c0d204253d8a130fbe3fcb1a3f10364a29a27654066063f5f895",
+  "desktop_policy/loss.py": "d99355f4fcd4aa2c3c2a066fcbf24d1aa83d3a6a3631163c14eefeee9b1dfa2e",
+  "desktop_policy/model.py": "18a176625bf6f410b7e8fe5e23479bad29b65ad7c687b10e9140b1fb54095b57",
+  "desktop_policy/train.py": "e3e0d86c79d807814d87511915129174a0ab42f99cda1622b08cc42e5a3bdc02"
+}

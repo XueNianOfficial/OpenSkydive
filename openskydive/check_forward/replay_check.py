@@ -178,11 +178,16 @@ def ticks(s):
 def totals(sessions):
     """Per language; both alignments show the same evidence but step over different times."""
     verified = [s for s in sessions if s["verified"]]
+    senders = [s["sender"] for s in sessions if not s["verified"] and "sender" in s]
     actions = [a for s in verified for a in s["actions"]]
     frames = [f for s in verified for f in s["frames"]]
     return {
         "panels": 2 * 480,
         "partial": 40 * (24 - len(verified)),
+        "unclaimed": 2
+        * sum(len(s["unclaimed"]) for s in sessions if not s["verified"]),
+        "sender_prefixes": 2 * len(senders),
+        "sender_messages": 2 * sum(len(proof["releases"]) for proof in senders),
         "filters": len(FILTERS),
         "clocks": 2 * 480 * len(TIMES),
         "actions": 2 * len(actions),
@@ -267,6 +272,10 @@ def expectations(bundle):
     return {
         "pairs": pairs,
         "filters": filters,
+        "filter_cases": {
+            k: {"matched": len(v), "excluded": 240 - len(v), "navigated": bool(v)}
+            for k, v in filters.items()
+        },
         "clocks": sorted(TIMES),
         "ticks": stamps,
         "counts": counts,
@@ -413,6 +422,10 @@ async def exercise(
                     and len(page.frames) == 1
                     and len(results) == 2
                     and [r["lang"] for r in results] == ["zh-CN", "en"]
+                    and all(
+                        stable(r["filter_cases"]) == stable(expected["filter_cases"])
+                        for r in results
+                    )
                     and all(
                         type(row[key]) is int and row[key] == n
                         for row in results

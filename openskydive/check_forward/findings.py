@@ -335,8 +335,54 @@ class Findings:
             return "withdrawn"
         return "wrong" if facts else "not_dispatched"
 
+    def interruption(self, i, cutoff, facts, events, proposals):
+        """Distinguish revocation from an ordinary no-op using the observed guards."""
+        t = self.clocks
+        orders = []
+        for f in facts:
+            receipt = f["delivery"]
+            if receipt is not None:
+                start, end = receipt["interval"]
+                if not receipt["trusted"] or self.valid(start) != self.valid(end):
+                    return "delivery_unknown"
+                orders.append(self.valid(end))
+        if orders:
+            return "delivered" if all(orders) else "expired_delivery"
+        if self.tags:
+            return "unsafe"
+        if events["setup_failed"]:
+            return "setup_failed"
+        denied = [
+            (g["checked"], g["latest"], g["reasons"])
+            for g in events["worker_guard"]
+            if g["reasons"]
+        ]
+        for g in events["guard"]:
+            p = g["permission"]
+            if g["point"] not in {"reuse", "handoff"} and p["reasons"]:
+                denied.append((p["at"], p["latest"], p["reasons"]))
+        if not denied:
+            if proposals == [12] and not facts and t.get("ready") is not None:
+                return "wait"
+            return "no_block"
+        stamp, latest, reasons = denied[0]
+        if (
+            cutoff <= stamp <= t["close"] - 2
+            and latest - i == 1
+            and "superseded" in reasons
+        ):
+            if not any(f["inputs"] for f in facts):
+                return "before_input"
+            if (
+                len(facts) == 1
+                and facts[0]["blocked"]
+                and len(facts[0]["inputs"]) in (1, 2)
+            ):
+                return "partial_input"
+        return "other_stop"
+
     def replacement(
-        self, i, code, cutoff, actions, facts, flags, status, events, trace, clock
+        self, i, code, cutoff, actions, facts, flags, proposals, events, trace, clock
     ):
         """Freeze the most advanced observed event before the next actual insertion."""
         t = self.clocks
@@ -379,6 +425,8 @@ class Findings:
                 and t[name + "_start"] <= cutoff - 2 < t[name + "_end"]
             )
 
+        stop = self.interruption(i, cutoff, facts, events, proposals)
+        successes = {"X": {"before_input", "partial_input"}, "O": {"before_input"}}
         return {
             "prior": i,
             "stage": seen[-1][1] if seen else "unsent",
@@ -387,8 +435,10 @@ class Findings:
             "handled": t.get("handled"),
             "settled": t.get("settle_end"),
             "released": t.get("release"),
-            "before_input": not (self.tags or delivered)
-            and (t.get("blocked") is not None or status in ("unstarted", "withdrawn")),
+            "input_calls": len([k for f in facts for k in f["inputs"]]),
+            "interruption": stop,
+            "before_input": stop == "before_input",
+            "intercepted": stop in successes[code] if code in successes else None,
             "in_flight": flags.get("in_flight", False),
             "already_complete": "completion" in t,
             "comparison_active": active("comparison"),

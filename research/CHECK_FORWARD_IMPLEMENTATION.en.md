@@ -2,9 +2,9 @@
 
 [简体中文](CHECK_FORWARD_IMPLEMENTATION.md) · English · [Design](CHECK_FORWARD_PROTOCOL.en.md) · [Handoff rules](CHECK_FORWARD_BOUNDARIES.en.md) · [Assignments](CHECK_FORWARD_PLAN.json) · [Scoring](CHECK_FORWARD_SCORE.en.md) · [Evidence](CHECK_FORWARD_LEDGER.en.md)
 
-**Static implementation awaiting independent review.** After a save check returns `wait`, a new frame may reuse an observation too old for the next check. Does running the Reader on that frame immediately increase the fraction of all external requests completed correctly before their deadlines? `force01` keeps continuous capture in both arms. It separately measures rejected reads, excess inference and any delay to replacement commands.
+**First artificial run: 989/989 cases passed; process supervision failed. Revision pending verification.** After a save check returns `wait`, a new frame may reuse an observation too old for the next check. Does running the Reader on that frame immediately increase the fraction of all external requests completed correctly before their deadlines? `force01` keeps continuous capture in both arms. It separately measures rejected reads, excess inference and any delay to replacement commands.
 
-This revision supplies source and proposed artificial cases. It has no results from synthetic checks, model or browser validation, formal collection, numerical reproduction or replay. [Historical evidence](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.en.md) motivates the hypothesis. All six layouts have been used before. They cannot establish performance on unseen tasks. The baseline, client and default scheduler remain unchanged.
+There are no real model, browser, formal collection, numerical reproduction or browser replay results to estimate a speedup or recommend F. [Historical evidence](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.en.md) motivates the hypothesis. All six layouts have been used before. They cannot establish performance on unseen tasks. The baseline, client and default scheduler remain unchanged.
 
 ## Versions and scope
 
@@ -53,7 +53,38 @@ Combine both rounds per layout, enumerate 46,656 ordered resamples with replacem
 - [replay.py](../openskydive/check_forward/replay.py) separates the public-field viewer from the private local image edition. Metadata mode opens no raw pictures. Image mode references only verified sessions and checks each lossless PNG. Each edition has an exclusive directory and read-only review. Images, complete grids, replay ZIPs, raw machine telemetry, paths, command lines, identifiers and weights stay local.
 - The [bilingual viewer](../openskydive/check_forward/viewer.js) offers session and request selection, 17 filters and two origins. Arrow keys step by timestamp; P/N changes requests. Frame and source links lead to pictures, 29-class outputs and raw events. Unverified sessions disable time navigation. The [independent checker](../openskydive/check_forward/replay_check.py) compares assignments, counts and the [DOM](../openskydive/check_forward/replay_check.js) in a separately admitted offline headless browser.
 
-## Artificial cases and next gate
+## First artificial run and supervision failure
+
+On 2026-12-28 UTC, `synthetic01` ran the [first implementation](https://github.com/XueNianOfficial/OpenSkydive/tree/8eee5b214f25729b2385b7e13a6b937f5764ebee) under [one-time approval](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8135982641). The worker resumed at 01:56:29.293997, exited with code 0 at 01:57:04.223705 and the supervisor sealed the record at 01:57:04.237776. A function-level JUnit and source recount found 14 files, 118 functions, 989 unique cases and zero failures, errors, skips or unrun cases. The original estimate of 977 missed two `*VISIBLE` expansions, six cases each. After correction there were no missing or extra cases. The supervisor failed before the JUnit comparison. A separate read-only review supplied the counts.
+
+The base interpreter used `CREATE_NO_WINDOW` and joined a private Job at creation with an active limit of one. Total, active and limit-terminated counts were `1/1/0` while suspended and `2/0/0` in both post-exit samples and at cleanup. The supervisor exited with code 1 on `ValueError: unverified natural exit`. It closed the handle without forced termination, with `natural=false` and `passed=false`. The [original failure](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136124574) stands. The [accounting definition](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_accounting_information) allows a rejected attempt to increase the total. The identity of the second entry and whether it ran application code remain unknown. [Independent empty launches](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8137202941) informed the next supervision design; they cannot identify that entry.
+
+|Local first-run material|SHA-256|
+|---|---|
+|533-file source manifest|`6c0a07715ea6ed0d4e1f91339775e9ea25122a0f33f90ef7d65affffa56bfdc0`|
+|Start record|`737f269f327db8626fdab022e82ff94da1eae79001ce853f2d0ca8e9d9f3b14d`|
+|Console|`a20bbf7cc4d8f87af52009f165699e2b136e0cd40120da0b458fc11a8d2276e5`|
+|JUnit|`79e8391657fa38231f996a34e26aab6dd8d5f25544ad984df508c880aa01eb9a`|
+|Exit record|`1aee40dd034f8a04ff2739482806b61708359f93f1a44ecafa97dc5272830b6f`|
+
+## Checks in the revision
+
+- [Replacement commands](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136071872): both passes independently check the successor's actual insertion and the first guard denying authority. An interception requires that this successor stopped the old request while the slot remained open. `before_input` means zero calls. X stopped after selecting the old text or inserting a draft but before Enter is `partial_input` and qualifies as prevention before delivery. O requires prevention before any input. Ordinary `wait`, setup failure, other stops, delivery, expired delivery and uncertain delivery are separate. Vision reuse or handoff denials cannot establish interception. A later guard at the same timestamp cannot replace the first reason. `Y`, deadlines and denominators are unchanged.
+- [Interrupted attribution and cutoffs](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136163651): ownership requires the registered version, sender serial, slot, writer, dispatch grant and actual dispatch identity. Removing the first or middle `journal.actions` item cannot move an Enter, visit or write. Duplicate or reversed inputs and increments lose both conflicting claims. Safe fields remain in session-level `unclaimed`. Other harms must match granted uses and compatible labels. An exchange crossing the cutoff after permission inside the lock retains the published state and receives a retrospective veto. Artificial clocks cover `h−2`, `h−1`, `h`, `h+1` ns before and after the exchange and the next request's view.
+- [Missing evidence and workload](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136216721): only a consistent contiguous sender prefix supports non-arrival. Check `journal.requests`, guard `latest`, receipt, registration and closure. Without host T0, relative release intervals cannot supply request or page times. Report planned, observed and missing counts separately, plus requests with any call, a returned read and a valid initial read. Each arm retains 240 positions, 120 successors, 24 U and 12 each for U180, U220 and V. The 39 stage intervals, waits, drains and paired differences retain missing values. Total minus active cannot decrease between Job samples.
+- [Replay](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136281653): artificial D returns at 481 ms, 320 ms after insertion and 321 ms after scheduled release, missing both strict deadlines. R's read aborts at 2,624 ms. Publication at 2,631 ms cannot fill that read. Expected counts below sum to 240 pairs per filter. Forward and backward navigation require matches. Five empty-set controls cover Python expectations only. No browser has been opened.
+
+|Filter (each)|Matched|Excluded|
+|---|---:|---:|
+|`all`|240|0|
+|`failed`, `missing`|239|1|
+|`partial`|220|20|
+|`revisions`|72|168|
+|`unknown`|20|220|
+|`difference`|2|238|
+|`late`, `timeout`, `harm`, `eligible`, `forced`, `reject`, `gap`, `uncovered`, `wait`, `cleanup`|1|239|
+
+### Artificial cases and next gate
 
 |Scope|Artificial material|
 |---|---|
@@ -62,6 +93,8 @@ Combine both rounds per layout, enumerate 46,656 ordered resamples with replacem
 |End-to-end recount|[Handwritten traces](../tests/test_check_forward_trace.py), [population scoring](../tests/test_check_forward_accounting.py), [supervision](../tests/test_check_forward_seals.py), [damage and disclosure](../tests/test_check_forward_disclosure.py)|
 |Replay|[Packaging and pixels](../tests/test_check_forward_replay.py), [full artificial input and expected counts](../tests/test_check_forward_dom.py)|
 
-The tables describe a C rejection and recovery, an F same-frame read, O returns before and after V registration, setup failures and unstarted positions. Inputs include invented timestamps and vectors, solid-color images and expired tickets. Some checks use the original CPU tensor operations, consumer and validators without loading weights or historical samples. The artificial replay identifies itself as `artificial_fixture`, carries its own content digest and stays outside official directories. The tests never automatically open a browser. These are proposed checks; no pass count is available.
+The tables also describe a C rejection and recovery, an F same-frame read, O returns before and after V registration or an ordinary WAIT, X with 0/1/2 input calls or a complete Enter, failed setups and unstarted positions. Inputs include invented timestamps and vectors, solid-color images and expired tickets. Some checks use the original CPU tensor operations, consumer and validators without loading weights or historical samples. The artificial replay identifies itself as `artificial_fixture`, carries its own content digest and stays outside official directories. The tests never automatically open a browser.
+
+Static expansion for `synthetic02` gives 14 files, 167 functions and 1,413 expected cases, still unexecuted. The proposed supervisor uses the base interpreter, `DETACHED_PROCESS`, explicit standard handles, atomic Job assignment at creation and an active limit of one. It uses only the root handle obtained at creation. It checks the image, creation time, member list and surrounding accounting samples while suspended, after resume, during work and at drain. The total must remain one, with zero active and zero limit-terminated at exit. Supervision, JUnit and input checks retain independent evidence. Missing or contradictory evidence vetoes acceptance. The single-worker rule applies only to artificial checks.
 
 Synthetic checks, preflight, formal collection, post-seal audit, release preparation and browser review require separate coordination. Each stage requires explicit approval, confirmed prior exit or cancellation, a conflict check, separate confirmation, adequate remaining time and an unused destination. A well-formed ticket alone grants no permission. Formal collection reserves at least 1,320 seconds: up to 180 seconds for cold admission, 24 sessions of 45 seconds each and 60 seconds to close. No retries, backfill, recycled time slots or retrospective receipts.

@@ -13,7 +13,15 @@ from . import MS, require
 from .chain import PHASES
 from .cost import measure
 from .detail import describe
-from .disclosure import WINDOW, duration, integer
+from .disclosure import (
+    WINDOW,
+    duration,
+    harm_records,
+    integer,
+    partial_dispatch,
+    partial_page,
+    partial_use,
+)
 from .ledger import ns
 from .outcome import adjudicate
 from .paired import missing
@@ -582,7 +590,307 @@ def vectors(public, policy):
     }
 
 
-def partial_claims(row, task, owners):
+def dispatch_links(seen, task, version, owners, ceiling):
+    """A surviving action needs an independent grant and dispatch in this writer turn."""
+    ids, stages = seen["stage_ids"], seen["stages"]
+    require(
+        type(ids) is list
+        and len(ids) == len(stages)
+        and all(type(n) is int and 0 <= n < 100_000 for n in ids)
+        and ids == sorted(set(ids))
+        and type(seen["dispatches"]) is list,
+        "ambiguous partial control sequence",
+    )
+    stream = dict(zip(ids, stages, strict=True))
+    require(
+        [k for k, name in stream.items() if name == "received"] == seen["received"],
+        "reassigned partial receipt",
+    )
+    registration = None
+    if version is not None:
+        slot = task.request // 2
+        registration = {
+            "id": ids[stages.index("registered")],
+            "version": version,
+            "slot": slot,
+            "serial": task.request + 2 * slot + 1,
+        }
+    require(
+        "registration" in seen and stable(seen["registration"]) == stable(registration),
+        "different partial registration or sender serial",
+    )
+    for k in ids:
+        require(("event", k) not in owners, "partial ledger identity repeated")
+        owners["event", k] = task.request
+    budget = 1 if task.operation == "save" else 3
+    require(len(seen["dispatches"]) <= budget, "excess partial dispatches")
+    for d in seen["dispatches"]:
+        require(stable(partial_dispatch(d)) == stable(d), "unknown dispatch field")
+        a, b, c, e = (d[k] for k in ("registered", "acquire", "guard", "start"))
+        i, action = task.request, d["action"]
+        require(
+            a < b < c < e
+            and [stream.get(n) for n in (a, b, c, e)]
+            == ["registered", "acquire", "guard", "dispatch_start"]
+            and stages.count("acquire") == 1
+            and stages.count("handled") == int("handled" in d)
+            and d["version"] == d["owner"] == d["current"] == version
+            and d["request"] == d["guard_request"] == d["latest"] == i
+            and d["guard_action"] == action < ceiling
+            and d["operation"]
+            in (("save",) if task.operation == "save" else ("page", "open")),
+            "different partial dispatch or version",
+        )
+        if "handled" in d:
+            require(
+                stream.get(d["handled"]) == "handled"
+                and e < d["handled"]
+                and d["first"] <= action < d["last"] <= ceiling
+                and d["last"] - d["first"] <= budget,
+                "partial dispatch outside writer's action range",
+            )
+        previous = owners.get(("last", "dispatch"))
+        require(
+            previous is None or (previous["action"] < action and previous["start"] < c),
+            "partial dispatch order",
+        )
+        if previous is not None:
+            if previous["request"] == i:
+                require(
+                    all(
+                        d.get(k) == previous.get(k)
+                        for k in ("handled", "first", "last")
+                    ),
+                    "different handled ranges in one writer turn",
+                )
+            else:
+                require(
+                    previous["request"] < i
+                    and previous.get("handled", previous["start"]) < b
+                    and previous.get("last", previous["action"] + 1)
+                    <= d.get("first", action),
+                    "overlapping partial writers",
+                )
+        owners["last", "dispatch"] = d
+        owners["dispatch", action] = d
+
+
+def partial_stamp(e, *, unbound=False):
+    safe = partial_page(e, None, unbound=unbound)
+    fields = ("at", "start", "end") if e["kind"] == "input" else ("before", "at")
+    require(
+        stable({k: v for k, v in e.items() if k not in fields}) == stable(safe)
+        and (all(k in e for k in fields) or all(k not in e for k in fields))
+        and ordered(-WINDOW, *(e[k] for k in fields if k in e), WINDOW),
+        "partial page event time",
+    )
+
+
+def check_unclaimed(p, owners):
+    """Account for every safe event once, including events with no supportable owner."""
+    entries = [
+        (e, r["request"]) for r in p["rows"] for e in r.get("seen", {}).get("page", [])
+    ]
+    previous = -1
+    for e in p["unclaimed"]:
+        partial_stamp(e, unbound=True)
+        require(e["id"] > previous, "unclaimed events out of order")
+        require(
+            "sender" not in p
+            or (
+                e["slot"] is not None
+                and p["rows"][2 * e["slot"] + 1]["status"] == "unknown"
+            ),
+            "unclaimed observation contradicts sender prefix",
+        )
+        previous = e["id"]
+        entries.append((e, None))
+    require(
+        len({e["id"] for e, _ in entries}) == len(entries), "duplicate page identity"
+    )
+    candidates = []
+    invoked = {}
+    dependent = {}
+    observed = {}
+    positions = {}
+    first_terminal = {}
+    for e, _ in entries:
+        if e["kind"] == "increment":
+            group, rank = ("list", e["effect"]), e["index"]
+        else:
+            link = owners.get(("dispatch", e["action"]))
+            if not link or e["slot"] != link["request"] // 2:
+                continue
+            inputs = (
+                ("Control+a", "insert", "Enter")
+                if link["operation"] == "save"
+                else ("click",)
+            )
+            if e["input"] not in inputs:
+                continue
+            if e["input"] == inputs[-1]:
+                key = e["action"]
+                first_terminal[key] = min(e["id"], first_terminal.get(key, 100_000))
+            group, rank = ("calls", e["action"]), inputs.index(e["input"])
+        observed.setdefault(group, []).append((rank, e["id"]))
+    for group in observed.values():
+        # Recover each list in append/invocation order, then check its page
+        # identities. A repeated ordinal or either side of a reversal is unsafe.
+        by_rank = {}
+        for rank, identity in group:
+            by_rank.setdefault(rank, []).append(identity)
+        bound = -1
+        for rank in sorted(by_rank):
+            ids = by_rank[rank]
+            for identity in ids:
+                positions[identity] = len(ids) == 1 and identity > bound
+            bound = max(bound, max(ids))
+        bound = 100_000
+        for rank in sorted(by_rank, reverse=True):
+            ids = by_rank[rank]
+            for identity in ids:
+                positions[identity] &= identity < bound
+            bound = min(bound, min(ids))
+    for e, i in sorted(entries, key=lambda pair: pair[0]["id"]):
+        d = owners.get(("dispatch", e["action"]))
+        if (
+            d is None
+            or e["slot"] != d["request"] // 2
+            or (
+                e["kind"] == "input"
+                and (e["input"] != "click") != (d["operation"] == "save")
+            )
+        ):
+            require(i is None, "claimed page without compatible dispatch")
+            continue
+        if e["kind"] == "input" and e["input"] in ("click", "Enter"):
+            invoked[e["action"]] = e["id"]
+        if e["kind"] == "increment" and e["id"] < first_terminal.get(e["action"], -1):
+            require(i is None, "claimed increment before the action's input")
+            continue
+        if e["kind"] == "increment" and (e["effect"] == "opens") == (
+            d["operation"] == "save"
+        ):
+            if e["action"] not in invoked:
+                require(i is None, "claimed conflicting effect without prior input")
+                continue
+            dependent[len(candidates)] = invoked[e["action"]]
+        candidates.append((e["action"], i, d["request"], positions[e["id"]]))
+    # In action order, compare each group with every earlier and later ordinal.
+    bounds = {}
+    for pos, (k, _, _, _) in enumerate(candidates):
+        left, _ = bounds.get(k, (pos, pos))
+        bounds[k] = left, pos
+    for pos, (k, i, owner, unique) in enumerate(candidates):
+        ambiguous = any(
+            first < pos and other > k or last > pos and other < k
+            for other, (first, last) in bounds.items()
+        )
+        supported = (
+            pos not in dependent or owners.get(("page", dependent[pos])) == owner
+        )
+        require(
+            i == (owner if unique and supported and not ambiguous else None),
+            "incorrect unclaimed action order",
+        )
+
+
+def use_links(row, task, owners):
+    """Start at the disclosed guards, then enumerate which harm keys they can own."""
+    seen = row["seen"]
+    proofs = seen["uses"]
+    require(type(proofs) is list, "missing partial use evidence")
+    if not proofs:
+        return set()
+    stream = dict(zip(seen["stage_ids"], seen["stages"], strict=True))
+    for name in ("registered", "acquire"):
+        require(seen["stages"].count(name) == 1, "unbound partial use")
+    start, acquired = (
+        next(k for k, stage in stream.items() if stage == name)
+        for name in ("registered", "acquire")
+    )
+    ends = [k for k, stage in stream.items() if stage == "handled"]
+    require(start < acquired and len(ends) <= 1, "unbound partial writer")
+    previous = acquired
+    expected = set()
+    for proof in proofs:
+        require(
+            type(proof) is dict and stable(partial_use(proof)) == stable(proof),
+            "unknown partial use field",
+        )
+        point, k = proof["point"], proof["guard"]
+        require(
+            previous < k < (ends[0] if ends else 100_000)
+            and stream.get(k) == "guard"
+            and k not in {d["guard"] for d in seen["dispatches"]}
+            and proof["request"] == proof["latest"] == task.request
+            and proof["owner"] == proof["version"] == row["version"],
+            "different partial use or writer",
+        )
+        previous = k
+        if point == "commit":
+            action = proof["action"]
+            link = owners.get(("dispatch", action))
+            require(
+                link
+                and link["operation"] == "save"
+                and link["request"] == task.request
+                and link["start"] < k,
+                "unbound partial commit",
+            )
+            key = f"commit:{action}"
+        else:
+            call = proof["call"]
+            require(
+                call in seen["calls"] and proof["call_version"] == row["version"],
+                "partial use from another read",
+            )
+            if point == "handoff":
+                seq = proof["entry_seq"]
+                link = owners.get(("dispatch", proof["action"]))
+                require(
+                    link
+                    and link["request"] == task.request
+                    and link["start"] < k
+                    and task.arm == "F"
+                    and 0 < proof["check"] < proof["minimum"] < seq
+                    and call >= 4 + proof["check"]
+                    and 0 < proof["prior"] == proof["cache_source"] <= proof["minimum"]
+                    and proof["waiting"] == call
+                    and seq == proof["result"] == proof["source"] == proof["newest"],
+                    "unbound partial force",
+                )
+                key = f"force:{seq}"
+            else:
+                command = proof["command"]
+                ordinal = sum(
+                    v == "command" for stamp, v in stream.items() if stamp < k
+                )
+                require(
+                    call >= 3
+                    and call == seen["calls"][0]
+                    and not any(
+                        s < k and v == "dispatch_start" for s, v in stream.items()
+                    )
+                    and ordinal < len(row["expected_commands"])
+                    and command == row["expected_commands"][ordinal],
+                    "unassigned partial command or observation",
+                )
+                key = (
+                    f"state:{k}"
+                    if point == "command_state"
+                    else f"proposal:{call}:{command}"
+                )
+        require(
+            key in row["harm"] and ("use", key) not in owners,
+            "unclaimed or duplicate partial use",
+        )
+        owners["use", key] = task.request
+        expected.add(key)
+    return expected
+
+
+def partial_claims(row, task, owners, ceiling):
     """Cross-check the surviving indices without granting credit for an unverified trace."""
     seen = row["seen"]
     version = row["version"]
@@ -596,9 +904,43 @@ def partial_claims(row, task, owners):
             or type(version) is int
             and version == 4 + 3 * (task.request // 2) + task.request % 2
         )
-        and (version is not None or not (seen["commands"] or seen["page"])),
+        and (
+            version is not None
+            or not (seen["commands"] or seen["page"] or seen["dispatches"])
+        ),
         "unbound partial registration",
     )
+    dispatch_links(seen, task, version, owners, ceiling)
+    dispatch_ids = {d["action"] for d in seen["dispatches"]}
+    use_ids = use_links(row, task, owners)
+    inputs = {e["id"]: e["input"] for e in seen["page"] if e["kind"] == "input"}
+    for key, labels in harm_records(row["harm"]).items():
+        kind, identity, *_ = key.split(":")
+        if kind in ("application", "issue"):
+            require(int(identity) in dispatch_ids, "partial harm from another writer")
+        elif kind == "input":
+            mode = inputs.get(int(identity))
+            require(
+                mode is not None and int(identity) in seen["inputs"],
+                "partial harm from another input",
+            )
+            require(
+                (
+                    mode == "click"
+                    or not {"extra_click", "extra_flip"}.intersection(labels)
+                )
+                and (
+                    mode in ("Enter", "click")
+                    or not {
+                        "unknown_delivery",
+                        "misdirected_input",
+                        "wrong_value",
+                    }.intersection(labels)
+                ),
+                "partial harm requires a terminal input or click",
+            )
+        else:
+            require(key in use_ids, "partial harm without its own use")
     for key in ("received", "commands", "calls"):
         values = seen[key]
         require(
@@ -609,21 +951,21 @@ def partial_claims(row, task, owners):
             require((key, value) not in owners, "partial identity assigned twice")
             owners[key, value] = task.request
     visits = writes = 0
+    expected = {}
     for e in seen["page"]:
         action = e["action"]
-        stamps = ("at", "start", "end") if e["kind"] == "input" else ("before", "at")
+        partial_stamp(e)
         require(
-            (all(k in e for k in stamps) or all(k not in e for k in stamps))
-            and ordered(-WINDOW, *(e[k] for k in stamps if k in e), WINDOW)
-            and e["slot"] == task.request // 2
+            e["slot"] == task.request // 2
             and ("page", e["id"]) not in owners
-            and owners.setdefault(("action", action), task.request) == task.request,
+            and owners.get(("dispatch", action), {}).get("request") == task.request,
             "partial page event out of order, reassigned or owned twice",
         )
         owners["page", e["id"]] = task.request
         if e["kind"] != "increment":
             continue
-        labels = set()
+        key = f"application:{action}"
+        labels = expected.setdefault(key, set())
         if e["effect"] == "opens":
             visits += 1
             if task.operation == "save":
@@ -640,33 +982,129 @@ def partial_claims(row, task, owners):
                 labels.add("unexpected_write")
             elif e["value"] != [task.target, f"项目进度{task.request // 2:02d}完成"]:
                 labels.add("wrong_write")
+            elif "unknown_mutation_order" in row["harm"].get(key, ()):
+                labels.add("unknown_mutation_order")
+    require(
+        {k: tags for k, tags in expected.items() if tags}
+        == {k: set(v) for k, v in row["harm"].items() if k.startswith("application:")},
+        "partial harm differs from observed increments",
+    )
+
+
+def sender_evidence(agenda, p, prefix):
+    """Verify each observed release, with no host timestamps inferred from a lost T0."""
+    require(type(p.get("has_origin")) is bool, "missing session clock origin flag")
+    if not p["has_origin"]:
         require(
-            labels <= set(row["harm"].get(f"application:{action}", ())),
-            "observed adverse increment lost during disclosure",
+            all(not r["times"] for r in p["rows"])
+            and all(
+                not {"at", "start", "end", "before"}.intersection(event)
+                for pages in (
+                    p["unclaimed"],
+                    *(r.get("seen", {}).get("page", []) for r in p["rows"]),
+                )
+                for event in pages
+            ),
+            "a missing T0 cannot anchor a request or page event",
         )
+    if prefix is None:
+        require("sender" not in p, "orphan sender history")
+        return {}
+    proof = p.get("sender")
+    require(
+        type(proof) is dict
+        and set(proof) == {"anchored", "releases"}
+        and proof["anchored"] is p["has_origin"]
+        and type(proof["releases"]) is list
+        and len(proof["releases"]) == prefix,
+        "missing sender prefix evidence",
+    )
+    end = 0
+    for serial, event in enumerate(proof["releases"]):
+        planned = agenda[serial]
+        require(
+            type(event) is dict
+            and set(event)
+            == {
+                "serial",
+                "slot",
+                "kind",
+                "due",
+                "wake",
+                "inserted",
+                "notified",
+                "notify_end",
+            }
+            and type(event["serial"]) is type(event["slot"]) is int
+            and (event["serial"], event["slot"], event["kind"], event["due"])
+            == (serial, planned.slot, planned.kind, planned.due)
+            and ordered(
+                event["due"],
+                event["wake"],
+                event["inserted"],
+                event["notified"],
+                event["notify_end"],
+                WINDOW,
+            )
+            and end <= event["wake"],
+            "inconsistent sender prefix evidence",
+        )
+        end = event["notify_end"]
+        if planned.kind == "request":
+            times = p["rows"][planned.value.request]["times"]
+            expected = (
+                {"d": planned.due, "arrival": event["inserted"]}
+                if proof["anchored"]
+                else {}
+            )
+            require(
+                stable(times) == stable(expected),
+                "partial clock conflicts with sender prefix",
+            )
+    return proof
 
 
 def failure(spec, session, p):
     """Salvaged observations do not bring back action credit or known absence of harm."""
     require(
-        p["supervision"] is False and p["stage"] not in ("verified", None),
+        p["supervision"] is False
+        and p["stage"] not in ("verified", None)
+        and type(p["rows"]) is list
+        and len(p["rows"]) == 20,
         "partial session claims supervision",
     )
     statuses = {r["status"] for r in p["rows"]}
+    require(
+        type(p.get("unclaimed")) is list
+        and (not p["unclaimed"] or "unknown" in statuses),
+        "unattributed events with no uncertain positions",
+    )
     require(
         (
             not statuses.intersection(
                 {"not_launched", "missing_session", "initialization_failed"}
             )
-            or len(statuses) == 1
+            or (len(statuses) == 1 and p.get("has_origin") is False)
         )
         and ("not_launched" not in statuses or p["stage"] == "series")
         and not {"not_arrived", "initialization_failed"} <= statuses,
         "inconsistent session availability",
     )
     rows, owners = [], {}
+    prefix = p["rows"][0].get("sender_prefix")
+    require(
+        (prefix is None and "not_arrived" not in statuses)
+        or (type(prefix) is int and 0 <= prefix <= 41),
+        "nonarrival without a sender prefix",
+    )
     tail = False
-    for r, task in zip(p["rows"], schedule(spec, session)[1], strict=True):
+    last_receiver = -1
+    ceiling = 0
+    last_arrival = 0
+    agenda, tasks = schedule(spec, session)
+    sender = sender_evidence(agenda, p, prefix)
+    for r, task in zip(p["rows"], tasks, strict=True):
+        ceiling += 1 if task.operation == "save" else 3
         status = r["status"]
         require(not tail or status == "not_arrived", "interrupted sender prefix")
         tail = status == "not_arrived"
@@ -684,10 +1122,35 @@ def failure(spec, session, p):
         )
         row = missing(task, status)
         row.update(side_effects_known=r["side_effects_known"])
+        if prefix is not None:
+            sent = 4 * (task.request // 2) + task.request % 2 + 1 < prefix
+            require(
+                type(r.get("sender_prefix")) is int
+                and r["sender_prefix"] == prefix
+                and status == ("unknown" if sent else "not_arrived")
+                and ("seen" in r) is sent,
+                "partial request disagrees with sender prefix",
+            )
+            row["sender_prefix"] = prefix
         if status == "unknown":
             row.update(**select(r, "seen", "version", "harm"))
             if "seen" in row:
-                partial_claims(r, task, owners)
+                partial_claims(r, task, owners, ceiling)
+                if prefix is not None:
+                    # The receiver registers synchronously before taking the
+                    # next message. Missing events are allowed; reversals are not.
+                    seen = r["seen"]
+                    received = seen["received"]
+                    registered = seen["registration"]
+                    control = received + ([registered["id"]] if registered else [])
+                    require(
+                        len(received) <= 1
+                        and ordered(last_receiver, *control)
+                        and (not control or last_receiver < control[0]),
+                        "receiver contradicts sender prefix",
+                    )
+                    if control:
+                        last_receiver = control[-1]
                 row["seen"] = {
                     **r["seen"],
                     "page": [
@@ -705,18 +1168,26 @@ def failure(spec, session, p):
                 require(
                     set(t) == {"arrival", "d"}
                     and t["d"] == task.due
-                    and ordered(t["d"], t["arrival"], WINDOW),
+                    and ordered(t["d"], t["arrival"], WINDOW)
+                    and last_arrival <= t["arrival"],
                     "partial clock",
                 )
+                last_arrival = t["arrival"]
                 row["times"] = convert(t, host, "arrival", "d")
         rows.append(row)
+    check_unclaimed(p, owners)
     return {
         "verified": False,
         "name": session[0] + session[3],
         "stage": p["stage"],
         "supervision": False,
-        "t0": T0,
+        "t0": T0 if p["has_origin"] else None,
         "rows": rows,
+        "sender": sender,
+        "unclaimed": [
+            {**e, **convert(e, host, "at", "before", "start", "end")}
+            for e in p["unclaimed"]
+        ],
     }
 
 

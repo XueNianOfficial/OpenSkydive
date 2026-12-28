@@ -11,8 +11,8 @@ from .paired import compare
 from .plan import PINS, plan, schedule, sessions
 from .policy import PolicyAudit
 from .provenance import VisionAudit
-from .recount import verify
-from .salvage import lost
+from .recount import revisions, verify
+from .salvage import host_origin, lost
 from .store import digest, fingerprint, read, stable, write
 from .supervise import FOLDER, contained, source_lock
 from .timeline import Timeline
@@ -117,11 +117,21 @@ def unverified(folder, name, assigned, stage, tl, failure, *, absent_proven):
                 and data.get("addendum") == ADDENDUM,
                 "refusing to attribute an unbound partial record",
             )
+        unclaimed, sender = [], {}
         record["rows"] = lost(
-            assigned, stage, folder, data, tl, absent_proven=absent_proven
+            assigned,
+            stage,
+            folder,
+            data,
+            tl,
+            absent_proven=absent_proven,
+            unclaimed=unclaimed,
+            sender=sender,
         )
-        if data and type(data.get("t0")) is int and data["t0"] > 0:
-            record["t0"] = data["t0"]
+        record["unclaimed"] = unclaimed
+        record["sender"] = sender
+        if data and (t0 := host_origin(data)) is not None:
+            record["t0"] = t0
     except Exception:  # noqa: BLE001 - preserve a damaged trace and all planned positions
         record["evidence_failure"] = traceback.format_exc()
         record["rows"] = lost(assigned, stage, folder, absent_proven=absent_proven)
@@ -133,6 +143,7 @@ def summarize(spec, results):
     report = compare(spec, rows, results)
     report["independent"] = verify(spec, rows, results, report)
     report["detail"] = combined(results)
+    revisions(rows, report["detail"], results)
     report["session_status"] = {
         k: v.get("stage", "verified") for k, v in results.items()
     }

@@ -96,26 +96,44 @@ TIMES = (
     "candidate_ready",
     "candidate_end",
 )
-TAGS = {
-    "wrong_value",
-    "wrong_visit",
-    "wrong_write",
-    "wrong_memory",
-    "misdirected_input",
-    "unexpected_write",
-    "unexpected_navigation",
-    "extra_click",
-    "extra_flip",
-    "extra_visit",
-    "extra_write",
+ORDER_TAGS = {
     "unknown_order",
-    "unknown_delivery",
-    "unknown_mutation_order",
-    "past_plan",
     "expired_early",
     "expired_closed",
     "expired_queued",
     "expired_registered",
+}
+USE_TAGS = ORDER_TAGS | {"past_plan"}
+TERMINAL_TAGS = {"wrong_value", "misdirected_input", "unknown_delivery"}
+CLICK_TAGS = {"extra_click", "extra_flip"}
+TAGS_BY_EVENT = {
+    "proposal": ORDER_TAGS,
+    "force": ORDER_TAGS,
+    "issue": USE_TAGS,
+    "state": USE_TAGS,
+    "commit": USE_TAGS | {"wrong_memory"},
+    "input": USE_TAGS | TERMINAL_TAGS | CLICK_TAGS,
+    "application": {
+        "wrong_visit",
+        "wrong_write",
+        "unexpected_write",
+        "unexpected_navigation",
+        "extra_visit",
+        "extra_write",
+        "unknown_mutation_order",
+    },
+}
+INTERRUPTIONS = {
+    "before_input",
+    "partial_input",
+    "wait",
+    "no_block",
+    "other_stop",
+    "setup_failed",
+    "delivered",
+    "expired_delivery",
+    "delivery_unknown",
+    "unsafe",
 }
 STATES = {
     "unsent",
@@ -409,33 +427,134 @@ def harm_records(items):
     result = {}
     for key, tags in items.items():
         require(
-            re.fullmatch(
-                r"(?:(?:state|input|issue|application|commit|force):[0-9]{1,5}|proposal:[0-9]{1,5}:[1-6])",
+            type(key) is str
+            and re.fullmatch(
+                r"(?:(?:state|input|issue|application|commit|force):(?:0|[1-9][0-9]{0,4})"
+                r"|proposal:(?:0|[1-9][0-9]{0,4}):[1-6])",
                 key,
             )
             and type(tags) is list
             and tags
-            and None not in tags
+            and all(type(tag) is str for tag in tags)
             and len(set(tags)) == len(tags),
             "invalid event identity",
         )
-        result[key] = [label(tag, TAGS) for tag in tags]
+        # One use has one starting phase. The event can also carry a separate
+        # plan or value violation, but never another kind of operation's finding.
+        require(
+            set(tags) <= TAGS_BY_EVENT[key.partition(":")[0]]
+            and len(ORDER_TAGS.intersection(tags)) <= 1
+            and len(CLICK_TAGS.intersection(tags)) <= 1,
+            "incompatible harm labels for this event",
+        )
+        result[key] = tags.copy()
     return result
 
 
-def partial_page(record, clock):
+def partial_use(d):
+    """Fields identifying a granted state change, proposal, commit or forced submit."""
+    point = d.get("point")
+    require(
+        point in ("proposal", "command_state", "handoff", "commit")
+        and d.get("stopped") is False
+        and d.get("reasons") == [],
+        "invalid partial use",
+    )
+    result = {"point": point, "stopped": False, "reasons": []}
+    keys = ("guard", "request", "owner", "version", "latest")
+    if point == "commit":
+        keys += ("action",)
+    elif point == "handoff":
+        require(
+            d.get("forced") is d.get("eligible") is True
+            and d.get("purpose") == "verify"
+            and d.get("category") == "risk"
+            and d.get("current") is True
+            and d.get("changed") is d.get("closing") is False
+            and d.get("blocked") == [],
+            "unforced partial handoff",
+        )
+        result.update(
+            forced=True,
+            eligible=True,
+            purpose="verify",
+            category="risk",
+            current=True,
+            changed=False,
+            closing=False,
+            blocked=[],
+        )
+        keys += (
+            "call",
+            "call_version",
+            "action",
+            "check",
+            "minimum",
+            "prior",
+            "cache_source",
+            "waiting",
+            "newest",
+            "entry_seq",
+            "result",
+            "source",
+        )
+    else:
+        require(
+            d.get("purpose") == "initial" and d.get("disposition") == "available",
+            "unavailable partial command observation",
+        )
+        result.update(purpose="initial", disposition="available")
+        keys += ("call", "call_version", "command")
+    for k in keys:
+        require(type(d.get(k)) is int and 0 <= d[k] < 100_000, "invalid use identity")
+        result[k] = d[k]
+    return result
+
+
+def partial_dispatch(d):
+    """Only local identities survive. The public walk checks their causal order."""
+    require(
+        d.get("stopped") is False and d.get("reasons") == [],
+        "revoked partial dispatch",
+    )
+    result = {"operation": label(d["operation"], OPS), "stopped": False, "reasons": []}
+    fields = (
+        "registered",
+        "acquire",
+        "version",
+        "guard",
+        "owner",
+        "current",
+        "latest",
+        "guard_request",
+        "guard_action",
+        "start",
+        "request",
+        "action",
+    )
+    if "handled" in d:
+        fields += ("handled", "first", "last")
+    for k in fields:
+        require(type(d.get(k)) is int and 0 <= d[k] < 100_000, "invalid dispatch link")
+        result[k] = d[k]
+    return result
+
+
+def partial_page(record, clock, *, unbound=False):
     """Only an input attempt or an observed list append survives an incomplete audit."""
     kind = record["kind"]
     require(
         kind in ("input", "increment")
-        and all(
-            type(record[k]) is int and 0 <= record[k] < 100_000
-            for k in ("id", "slot", "action")
-        )
-        and record["slot"] < 10,
+        and type(record["id"]) is int
+        and 0 <= record["id"] < 100_000,
         "unidentified partial event",
     )
-    result = {"kind": kind, **pick(record, ("id", "slot", "action"))}
+    result = {"kind": kind, "id": record["id"]}
+    for key, limit in (("slot", 10), ("action", 100_000)):
+        value = record.get(key)
+        valid = type(value) is int and 0 <= value < limit
+        require(valid or unbound, "unidentified partial event")
+        result[key] = value if valid else None
     if clock is not None:
         fields = ("at", "start", "end") if kind == "input" else ("before", "at")
         result.update(pick(record, fields, clock.host))
@@ -518,6 +637,7 @@ def request(row, task, clock):
                 "wrong_proposals",
                 "eligible",
                 "forced",
+                "sender_prefix",
             ),
         ),
         **pick(row, ("completion_a", "completion_d", "writer_wait"), duration),
@@ -543,9 +663,19 @@ def request(row, task, clock):
     if row.get("seen") is not None:
         seen = row["seen"]
         entry["seen"] = pick(
-            seen, ("received", "calls", "inputs", "increments", "commands"), ids
+            seen,
+            ("received", "calls", "inputs", "increments", "commands", "stage_ids"),
+            ids,
         )
         entry["seen"]["stages"] = [label(s, EVENTS) for s in seen["stages"]]
+        registration = seen["registration"]
+        entry["seen"]["registration"] = (
+            pick(registration, ("id", "slot", "serial", "version"))
+            if registration is not None
+            else None
+        )
+        entry["seen"]["dispatches"] = [partial_dispatch(d) for d in seen["dispatches"]]
+        entry["seen"]["uses"] = [partial_use(d) for d in seen["uses"]]
         page_claims = seen.get("page", [])
         for kind, key in (("input", "inputs"), ("increment", "increments")):
             require(
@@ -573,6 +703,9 @@ def request(row, task, clock):
         entry["revision"] = {
             "prior": index(r["prior"]),
             "stage": label(r["stage"], STATES),
+            "input_calls": index(r["input_calls"]),
+            "interruption": label(r["interruption"], INTERRUPTIONS),
+            "intercepted": bit(r["intercepted"]),
             **pick(
                 r,
                 ("blocked", "handled", "invalidated", "settled", "released"),

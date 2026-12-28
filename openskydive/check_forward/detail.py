@@ -16,6 +16,21 @@ ACTION_ENDS = (
     "comparison_end",
     "comparison_drained",
 )
+REVISION_ENDS = (
+    "invalidated",
+    "blocked",
+    "old_done",
+    "old_settle",
+    "old_release",
+    "old_apply",
+    "old_comparison",
+    "old_comparison_drained",
+    "old_consumer",
+    "work",
+    "issue",
+    "open",
+    "finish",
+)
 
 
 def elapsed(end, start):
@@ -170,6 +185,7 @@ def revision_clocks(tl):
             "open": t.get("open_issue"),
             "finish": t.get("completion"),
         }
+        require(tuple(stages) == REVISION_ENDS, "revision clock mismatch")
         results.append(
             {
                 **record,
@@ -291,7 +307,7 @@ def stratify(tl, observations, actions):
     }
 
 
-def request_groups(rows, actions):
+def request_groups(rows, actions, windows):
     """Descriptive denominators only. Never use actual treatment or route for pairing."""
     table = defaultdict(Counter)
     for row in rows:
@@ -310,7 +326,11 @@ def request_groups(rows, actions):
         for label in labels:
             c = table[label]
             c["assigned"] += 1
-            c["observed"] += int(bool(row["calls"]))
+            c["with_call"] += int(bool(row["calls"]))
+            c["with_read"] += int(
+                any(windows[k]["use"] != "aborted" for k in row["calls"])
+            )
+            c["valid_initial"] += int("read" in row["times"])
             c["dispatched"] += int(bool(row["actions"]))
             c["rejected"] += int(any(a["rejects"] for a in group))
             c["committed"] += int(row.get("committed", False))
@@ -334,7 +354,7 @@ def describe(tl, vision, observations):
         "actions": actions,
         "waits": waits,
         "revisions": revision_clocks(tl),
-        "requests": request_groups(tl.rows, actions),
+        "requests": request_groups(tl.rows, actions, observations["windows"]),
         **stratify(tl, observations, actions),
     }
 
@@ -379,12 +399,12 @@ def combined(sessions):
             ]
             by_action[kind] = includes(group, keys, nested=True)
         revisions = {}
-        for code, gap in (
-            ("U", None),
-            ("V", None),
-            ("U", 180),
-            ("U", 220),
-            ("all", None),
+        for code, gap, planned in (
+            ("U", None, 24),
+            ("V", None, 12),
+            ("U", 180, 12),
+            ("U", 220, 12),
+            ("all", None, 120),
         ):
             group = [
                 r
@@ -394,25 +414,50 @@ def combined(sessions):
             ]
             if gap is not None:
                 code = f"{code}:{gap}"
+            missing = planned - len(group)
+            require(missing >= 0, "too many revision rows")
+            absent = [None] * missing
             revisions[code] = {
-                "n": len(group),
+                "planned": planned,
+                "observed": len(group),
+                "missing": missing,
                 "stages": dict(Counter(r["stage"] for r in group)),
+                "interruption": dict(Counter(r["interruption"] for r in group)),
+                "input_calls": dict(Counter(str(r["input_calls"]) for r in group)),
+                "intercepted": sum(r["intercepted"] is True for r in group),
                 "in_flight": sum(r["in_flight"] for r in group),
                 "before_input": sum(r["before_input"] for r in group),
                 "already_complete": sum(r["already_complete"] for r in group),
                 "comparison_active": sum(r["comparison_active"] for r in group),
                 "consumer_active": sum(r["consumer_active"] for r in group),
-                "writer_wait": distribution([r["wait"] for r in group]),
-                "drain": distribution([r["drain"] for r in group]),
-                "intervals": (
-                    includes(group, group[0]["durations"], nested=True) if group else {}
-                ),
+                "writer_wait": distribution([r["wait"] for r in group] + absent),
+                "drain": distribution([r["drain"] for r in group] + absent),
+                "intervals": {
+                    f"{origin}_{end}": distribution(
+                        [r["durations"][f"{origin}_{end}"] for r in group] + absent
+                    )
+                    for origin in ("arrival", "d", "registered")
+                    for end in REVISION_ENDS
+                },
             }
+        observed = len(available) * 20
+        require(
+            requests["all"]["assigned"] == rates["requests"] == observed,
+            "request coverage mismatch",
+        )
+        coverage = {"planned": 240, "observed": observed, "missing": 240 - observed}
+        requests["all"]["assigned"] = 240
+        requests["all"].update(coverage)
+        for key in ("with_call", "with_read", "valid_initial"):
+            requests["all"].setdefault(key, 0)
+        rates["requests"] = 240
+        missing_sessions = [None] * (12 - len(available))
         summary[arm] = {
             "sessions": len(available),
+            "coverage": coverage,
             "frames": {k: dict(v) for k, v in sums.items()},
             "requests": {k: dict(v) for k, v in requests.items()},
-            "rates": {**rates, "by_use": dict(counts)},
+            "rates": {**rates, "coverage": coverage, "by_use": dict(counts)},
             "actions": by_action,
             "revisions": revisions,
             "waits": includes(merged["waits"], ("wait_read", "enter_read")),
@@ -426,8 +471,12 @@ def combined(sessions):
                     "next_return",
                 ),
             ),
-            "startup": distribution([s["cost"]["startup"] for s in available]),
-            "shutdown": distribution([s["cost"]["shutdown"] for s in available]),
+            "startup": distribution(
+                [s["cost"]["startup"] for s in available] + missing_sessions
+            ),
+            "shutdown": distribution(
+                [s["cost"]["shutdown"] for s in available] + missing_sessions
+            ),
         }
     pairs = sorted({name[:-1] for name in sessions})
     result = {}

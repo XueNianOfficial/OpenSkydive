@@ -215,6 +215,20 @@ def receipt_fixture():
     }
 
 
+@pytest.mark.parametrize("where", ["sample", "drain", "late_drain"])
+def test_active_count_can_increase_only_with_enough_new_members(where):
+    r = receipt_fixture()
+    points = [r["samples"][1], *r["drain"]]
+    start = {"sample": 0, "drain": 1, "late_drain": 2}[where]
+    points[start]["active"] = 3
+    with pytest.raises(ValueError, match="Job accounting regressed"):
+        drained(r)
+    for point_record in points[start:]:
+        point_record["total"] = 5
+    r["final"] = deepcopy(points[-1])
+    drained(r)
+
+
 @pytest.mark.parametrize(
     "change",
     [

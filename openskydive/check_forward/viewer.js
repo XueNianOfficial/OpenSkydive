@@ -51,6 +51,18 @@
   };
   const use = {available:["返回可用","Available"], init:["初始化","Initialization"], aborted:["中止","Aborted"],
     discard:["迟到丢弃","Late discard"], cleanup:["仅在途清理","Cleanup only"]};
+  const interruption = {
+    before_input:["输入前阻止","Blocked before any input"],
+    partial_input:["已有输入，回车前阻止","Partial input, blocked before Enter"],
+    wait:["正常等待，未拦截","WAIT without interception"],
+    no_block:["无拦截证据","No evidence of interception"],
+    other_stop:["其他停止原因","Other stop"],
+    setup_failed:["布置失败","Setup failed"],
+    delivered:["有效期内交付","Delivered within authority"],
+    expired_delivery:["越界交付","Delivery outside authority"],
+    delivery_unknown:["交付或先后未知","Delivery or order unknown"],
+    unsafe:["有害或顺序不明","Harm or uncertain order"]
+  };
   const kinds = {open:["打开","Open"], page:["翻页","Flip"], save:["保存","Save"], navigate:["导航","Navigate"]};
   const commands = [
     ["空闲","Idle"], ["记为工作窗口","Remember work"], ["记为备用窗口","Remember alternate"],
@@ -350,6 +362,18 @@
     grid(summary, ["C × F", ...Object.values(labels).map(label => `F · ${label}`)],
       Object.keys(labels).map(k => [`C · ${labels[k]}`, matrix[k].harm, matrix[k].clear, matrix[k].unknown])).dataset.safety = "C_by_F";
     add(summary, "p", t("九格按请求配对。任一臂未知时，不能把该对计入双方无害。","Each request pair occupies one cell. Unknown evidence on either arm excludes the pair from clear/clear."), "subtle");
+    add(summary, "h3", t("改令前的输入与交付","Input and delivery at replacement"));
+    grid(summary, [t("改令","Pair"), t("预排","Planned"), t("已审核","Verified"), t("未审核","Unverified"),
+      t("零输入拦截","Blocked before input"), t("部分输入后拦截","Blocked after partial input"),
+      "WAIT", t("交付未知","Unknown delivery"), t("按方案拦截成功","Interceptions")],
+      arms.flatMap(arm => ["U","V"].map(code => {
+        const group = report.detail.arms[arm].revisions[code];
+        const n = group.interruption;
+        return [`${arm} · ${code === "U" ? "X → U" : "O → V"}`, group.planned, group.observed, group.missing,
+          group.before_input, n.partial_input ?? 0, n.wait ?? 0, n.delivery_unknown ?? 0, group.intercepted];
+      }))).dataset.replacements = "all";
+    add(summary, "p", t("X 须在回车交付前拦截，O 须在首次输入前拦截。正常等待、未审核和交付先后未知均不记成功。撤销不给完成分。",
+      "X requires a block before Enter delivery; O requires a block before any input. WAIT, unverified cases and uncertain delivery do not count. Cancellation earns no completion credit."), "subtle");
     distributions(summary);
     raw(summary, t("配对、分层、敏感性、时钟与否决项","Pairs, strata, sensitivity, clocks and vetoes"), report, "report");
     raw(summary, t("协议与文件摘要","Protocol and file identities"),
@@ -554,12 +578,15 @@
     if (r.revision) {
       const rev = r.revision;
       const el = add(v.el, "div", null, "log");
+      el.dataset.interruption = rev.interruption;
       const bar = add(el, "div", null, "spread");
       add(bar, "strong", `r${pad(rev.prior)} → r${pad(r.request)} · ${rev.stage}`);
       button(bar, t("查看前一请求","View previous request"), () => select(display.index - 1));
       facts(el, [
         [t("前一请求已完成","Previous request complete"),yes(rev.already_complete)],
-        [t("输入前阻止","Blocked before input"),yes(rev.before_input)],
+        [t("实际输入调用数","Input calls"),rev.input_calls],
+        [t("前一请求的结局","Previous input outcome"),translated(interruption,rev.interruption)],
+        [t("按改令标准拦截成功","Interception under the protocol"),yes(rev.intercepted)],
         [t("在途写入","Write in flight"),yes(rev.in_flight)],
         [t("比较中 / 消费中","Comparing / consuming"),`${yes(rev.comparison_active)} / ${yes(rev.consumer_active)}`],
         [t("写入者等待 / 与排空重叠","Writer wait / settle overlap"),
@@ -722,6 +749,27 @@
     }
     raw(box, t("逐事件原字段","Raw events"), list, key);
   }
+  function partialSender(v) {
+    const {s,r,el} = v;
+    const sender = s.sender;
+    if (!sender) return;
+    const releases = sender.releases;
+    const box = details(el, `${t("会话发令前缀","Session release prefix")} · ${releases.length}/41`);
+    box.dataset.sender = sender.anchored ? "T0" : "relative";
+    add(box, "p", sender.anchored
+      ? t("时间相对于本会话 T0，单位为毫秒。","Times in ms from the session T0.")
+      : t("缺少主机 T0。下表只保留相对第一条布置计划的间隔，不能补出请求到达或页面时刻。",
+          "Host T0 is missing. Offsets from the first planned setup cannot supply request or page timestamps."), "subtle");
+    if (r.request !== 0) {
+      button(box, t("在首个请求查看完整前缀","View the full prefix at the first request"),
+        () => select(display.index - r.request)).dataset.senderLink = s.name;
+      return;
+    }
+    grid(box, [t("序号","Serial"), t("槽","Slot"), t("类型","Kind"), t("计划","Due"),
+      t("唤醒","Wake"), t("入队","Enqueued"), t("通知","Notify"), t("通知结束","Notify end")],
+      releases.map(e => [e.serial, e.slot, e.kind, ...["due","wake","inserted","notified","notify_end"].map(k => time(e[k],6))]));
+    raw(box, t("发令原字段 · 纳秒","Release fields · ns"), sender, "sender");
+  }
   function evidence(v) {
     const {s,r} = v;
     const own = e => e.version === r.version;
@@ -814,10 +862,22 @@
     if (r.group_veto) add(root, "p", t("旧导航触发 O → V 整组否决。","Old navigation vetoed the O → V group."), "warning");
     for (const [identity, tags] of Object.entries(r.harm)) add(root, "p", `${identity} · ${tags.join(", ")}`, "warning");
     if (!s.verified) {
+      root.dataset.hostOrigin = s.has_origin ? "T0" : "missing";
       add(root, "p", r.status === "not_launched"
         ? t("监督记录证明该会话未启动。保留原位置，不计完成。","Supervision confirms this session was never launched. It keeps its assigned positions with no credit.")
         : t("未核验会话：保留原位置和可筛选的部分事实。不能从缺失记录推断耗时或没有副作用。","Unverified session. Planned positions and surviving claims are retained. Missing records do not establish latency or absence of effects."), "warning");
+      partialSender(v);
+      if (!s.sender && r.status === "unknown" && !s.has_origin)
+        add(root, "p", t("缺少主机 T0，无法核对请求和页面时刻。","Host T0 is missing. Request and page times are unavailable."), "subtle");
       if (r.seen) eventList(root, v, r.seen.page, "partial", t("剩余页面记录，未核验","Surviving page records, unverified"));
+      if (s.unclaimed.length) {
+        if (r.request === 0) {
+          eventList(root, v, s.unclaimed, "unclaimed",
+            t("整个会话 · 无法归属到请求的页面事件","Whole session · page events with no proven owner"));
+        } else {
+          button(root, t("查看全会话未认领的事件","View session events without an owner"), () => select(display.index - r.request));
+        }
+      }
     } else {
       const links = add(root, "div", null, "jumps");
       for (const key of ["arrival","read","issue","accept","commit","completion","until"]) {

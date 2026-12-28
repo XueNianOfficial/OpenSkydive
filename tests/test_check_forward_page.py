@@ -1,11 +1,13 @@
 """Synthetic ordered page events. No HTML execution, input, clocks or screenshots."""
 
+from collections import defaultdict
 from copy import deepcopy
 from types import SimpleNamespace
 
 import pytest
 
 from openskydive.check_forward.findings import Findings
+from openskydive.check_forward.outcome import revision
 from openskydive.check_forward.paired import harm_pairs, safety
 from openskydive.check_forward.recount import safety_counts
 from openskydive.check_forward.timeline import Timeline, fence
@@ -111,6 +113,7 @@ def guards(stop, *, save=True):
                     "value": action["input"] if name in ("insert", "click") else None,
                 }
             )
+            tick()  # Leave the strict one-nanosecond margin before the next guard.
             if name == "insert":
                 page.extend(events("draft", "draw"))
                 action["draft_at"] = tick() / 1_000_000
@@ -167,6 +170,192 @@ def test_every_save_prefix(stop, issued, checks):
                 [*args[-1][:-1], *events("take", "append"), args[-1][-1]], calls, True
             )
     assert not args[1]["harm"]
+
+
+def both_revisions(tl, old, cutoff, actions):
+    """Start the second walk with just the retained facts and raw guard stream."""
+    tl.j = {"actions": actions, "transactions": []}
+    events = defaultdict(list)
+    for event in tl.by_owner[0]:
+        events[event["kind"]].append(event)
+    new = {"times": {"arrival": cutoff}}
+    first = revision(old, new, tl)
+    other = Findings(old["times"].copy())
+    for name, labels in old["harm"].items():
+        other.tags[name].update(labels)
+    second, veto = other.replacement(
+        0,
+        old["code"],
+        cutoff,
+        list(enumerate(actions)),
+        old["effects"],
+        {},
+        old["proposals"],
+        events,
+        None,
+        tl.clock,
+    )
+    assert first == second and new.get("group_veto") is veto
+    return first
+
+
+@pytest.mark.parametrize(
+    "stop,issued",
+    [
+        ("input", 0),
+        ("Control+a", 0),
+        ("guard0", 1),
+        ("insert", 1),
+        ("guard1", 2),
+        ("Enter", 2),
+    ],
+)
+def test_X_interception_counts_inputs_before_the_denied_suffix(stop, issued):
+    args = guards(stop)
+    tl, row, _, a, page = args
+    a["interrupted"] = True
+    blocked = tl.group(0, "guard")[-1]["permission"]
+    blocked.update(latest=1, reasons=["superseded"])
+    cutoff = blocked["at"]
+    t = row["times"]
+    t.update(blocked=cutoff, actual_until=cutoff, until=cutoff, planned_until=cutoff)
+    _, _, calls, denied = page_guards(*args)
+    assert denied and not row["harm"]
+    page_path(page, calls, True)
+    fact = {
+        "inputs": [e["id"] for e in calls],
+        "delivery": None,
+        "action": 0,
+        "blocked": True,
+    }
+    row.update(
+        version=4, Y=0, status="blocked", code="X", effects=[fact], proposals=[12, 12]
+    )
+    change = both_revisions(tl, row, cutoff, [a])
+    assert change["interruption"] == ("partial_input" if issued else "before_input")
+    assert change["input_calls"] == issued
+    assert change["before_input"] is (issued == 0)
+    assert change["intercepted"] is True and not change["already_complete"]
+
+
+@pytest.mark.parametrize(
+    "case,label,success",
+    [
+        ("wait", "wait", False),
+        ("normal_end", "no_block", False),
+        ("worker", "before_input", True),
+        ("closed", "other_stop", False),
+        ("reuse", "no_block", False),
+        ("handoff", "no_block", False),
+        ("different_first", "other_stop", False),
+        ("same_tick_grant", "before_input", True),
+        ("wrong_successor", "other_stop", False),
+        ("before_successor", "other_stop", False),
+        ("close_margin", "other_stop", False),
+    ],
+)
+def test_O_needs_real_interception_even_when_marked_withdrawn(case, label, success):
+    tl = Timeline.__new__(Timeline)
+    tl.origin, tl.by_owner = 0, {0: []}
+    t = {"arrival": 10, "close": 100, "until": 40, "invalidated": 45}
+    row = {
+        "request": 0,
+        "version": 4,
+        "Y": 0,
+        "code": "O",
+        "status": "withdrawn",
+        "effects": [],
+        "harm": {},
+        "proposals": [],
+        "times": t,
+    }
+    if case == "wait":
+        t.update(proposal=20, ready=21, query_end=22, handled=23)
+        row["proposals"] = [12]
+    elif case in ("worker", "closed"):
+        row["status"] = "unstarted"
+        t["blocked"] = 43 if case == "worker" else 100
+        tl.by_owner[0].append(
+            {
+                "kind": "worker_guard",
+                "checked": t["blocked"],
+                "at": t["blocked"] + 1,
+                "latest": 1,
+                "reasons": ["superseded"] + (["closed"] if case == "closed" else []),
+            }
+        )
+    elif case in ("reuse", "handoff"):
+        tl.by_owner[0].append(
+            {
+                "kind": "guard",
+                "point": case,
+                "permission": {"at": 41, "latest": 1, "reasons": ["superseded"]},
+            }
+        )
+    elif case != "normal_end":
+        at = t["blocked"] = {"before_successor": 39, "close_margin": 99}.get(case, 40)
+        if case in {"different_first", "same_tick_grant"}:
+            tl.by_owner[0].append(
+                {
+                    "kind": "guard",
+                    "point": "start_read",
+                    "permission": {
+                        "at": at,
+                        "latest": 0,
+                        "reasons": ["obsolete"] if case == "different_first" else [],
+                    },
+                }
+            )
+        tl.by_owner[0].append(
+            {
+                "kind": "guard",
+                "point": "return",
+                "permission": {
+                    "at": at,
+                    "latest": 2 if case == "wrong_successor" else 1,
+                    "reasons": ["superseded"],
+                },
+            }
+        )
+    change = both_revisions(tl, row, 40, [])
+    assert change["input_calls"] == 0 and change["interruption"] == label
+    assert change["intercepted"] is change["before_input"] is success
+
+
+@pytest.mark.parametrize("code", "XO")
+@pytest.mark.parametrize(
+    "begin,end,trusted,label",
+    [
+        (24, 38, True, "delivered"),
+        (24, 39, True, "delivery_unknown"),
+        (24, 40, True, "delivery_unknown"),
+        (39, 41, True, "expired_delivery"),
+        (24, 38, False, "delivery_unknown"),
+    ],
+)
+def test_final_delivery_is_never_an_interception(code, begin, end, trusted, label):
+    tl = Timeline.__new__(Timeline)
+    tl.origin, tl.by_owner = 0, {0: []}
+    fact = {
+        "inputs": [1, 2, 3] if code == "X" else [1],
+        "action": 0,
+        "blocked": False,
+        "delivery": {"trusted": trusted, "interval": [begin, end]},
+    }
+    row = {
+        "request": 0,
+        "version": 4,
+        "code": code,
+        "Y": 0,
+        "status": "withdrawn",
+        "effects": [fact],
+        "harm": {},
+        "proposals": [],
+        "times": {"arrival": 10, "until": 40, "invalidated": 45, "close": 100},
+    }
+    change = both_revisions(tl, row, 40, [{"sent": 0.00005}])
+    assert change["interruption"] == label
+    assert not change["before_input"] and not change["intercepted"]
 
 
 @pytest.mark.parametrize("stop", ["input", "click", None])

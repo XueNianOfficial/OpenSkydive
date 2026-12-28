@@ -691,7 +691,7 @@ def verify_rows(data, evidence, rows, observations):
                 actions,
                 facts,
                 flags,
-                status,
+                proposals,
                 events[i],
                 delivery,
                 clock,

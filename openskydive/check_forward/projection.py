@@ -22,6 +22,7 @@ from .disclosure import (
     label,
     number,
     page,
+    partial_page,
     pick,
     request,
     sha,
@@ -623,6 +624,33 @@ def projected(spec, session, summary, data=None, evidence=None):
         ],
     }
     if not checked:
+        # Keep the existence of the host origin independent of prefix survival.
+        # A damaged sender can still leave separately attributable page facts.
+        result["has_origin"] = clock is not None
+        sender = summary.get("sender")
+        if sender:
+            require(
+                sender["anchored"] is result["has_origin"],
+                "different sender and session clock origins",
+            )
+            result["sender"] = {
+                "anchored": bit(sender["anchored"]),
+                "releases": [
+                    {
+                        **pick(d, ("serial", "slot")),
+                        "kind": label(d["kind"], {"request", "setup", "close", "end"}),
+                        **pick(
+                            d,
+                            ("due", "wake", "inserted", "notified", "notify_end"),
+                            duration,
+                        ),
+                    }
+                    for d in sender["releases"]
+                ],
+            }
+        result["unclaimed"] = [
+            partial_page(e, clock, unbound=True) for e in summary.get("unclaimed", [])
+        ]
         return result
     require(
         data["name"] == name

@@ -2,9 +2,9 @@
 
 简体中文 · [English](CHECK_FORWARD_IMPLEMENTATION.en.md) · [设计](CHECK_FORWARD_PROTOCOL.md) · [交接边界](CHECK_FORWARD_BOUNDARIES.md) · [预排表](CHECK_FORWARD_PLAN.json) · [判分](CHECK_FORWARD_SCORE.md) · [证据规范](CHECK_FORWARD_LEDGER.md)
 
-**静态实现，待独立评审。** `force01` 要回答：保存核验得到 `wait` 后，若新图本会复用过旧的视觉结果，当场对这张图做一次前向，能否提高全部外部指令的限时正确完成率？两臂持续取图。能否减少拒读、是否增加无用前向、是否耽搁改口后的操作，分别核对。
+**首轮人工用例 989/989 通过，进程监督失败。修订版待验证。** `force01` 要回答：保存核验得到 `wait` 后，若新图本会复用过旧的视觉结果，当场对这张图做一次前向，能否提高全部外部指令的限时正确完成率？两臂持续取图。能否减少拒读、是否增加无用前向、是否耽搁改口后的操作，分别核对。
 
-本版提供源码和待运行的人工反例。合成检查、模型与浏览器验证、正式采集、数值复演和回放均没有本版运行成绩。[历史结果](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.md)用于提出假设。六个布局都已使用，不能据此报告新题能力。基线、客户端与默认调度保持原样。
+尚无真实模型、浏览器、正式采集、数值复演或浏览器回放结果，不能据此估计加速或推荐 F。[历史结果](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.md)用于提出假设。六个布局都已使用，不能据此报告新题能力。基线、客户端与默认调度保持原样。
 
 ## 版本和范围
 
@@ -53,7 +53,38 @@
 - [replay.py](../openskydive/check_forward/replay.py) 分离公开字段版与仅限本机的图像版。无图模式不打开原图。图像模式只引用通过审核的会话，逐张核对无损 PNG。两个版本均独占目录，复查只读。图像、完整网格、回放 ZIP、整机原始遥测、路径、命令行、标识符和权重留在本机。
 - [双语查看器](../openskydive/check_forward/viewer.js) 可选会话对、请求、17 种筛选和两个起点。方向键逐时刻，P/N 切换请求，帧号与来源链接定位图片、29 类输出及原始事件。未审核会话禁用时间跳转。[独立核查器](../openskydive/check_forward/replay_check.py) 对照预排、计数和 [DOM](../openskydive/check_forward/replay_check.js)，仅在另行许可后使用离线无头浏览器。
 
-## 人工反例和下一道门槛
+## 首轮人工检查与监督失败
+
+2026-12-28 UTC，[首轮实现](https://github.com/XueNianOfficial/OpenSkydive/tree/8eee5b214f25729b2385b7e13a6b937f5764ebee)按[单次许可](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8135982641)运行 `synthetic01`。01:56:29.293997 恢复工作器，01:57:04.223705 工作器退出 0，01:57:04.237776 封存。JUnit 与源码逐函数核对：14 份文件、118 个函数、989 个唯一用例，失败、错误、跳过和未运行各 0。预估的 977 漏算了两处 `*VISIBLE`，每处少 6 项；更正后无缺项或额外项。首次监督在核对 JUnit 前失败，计数由事后只读复查得到。
+
+基础解释器使用 `CREATE_NO_WINDOW`，创建时即归入独立 Job，同时活动上限 1。挂起时累计、活动、限额终止为 `1/1/0`，根退出后两次取样及清理时均为 `2/0/0`。原监督因 `ValueError: unverified natural exit` 退出 1，未强制终止，句柄已关闭，`natural=false`、`passed=false`。[原始结论](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136124574)保持失败。按[统计定义](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_accounting_information)，受限且未成功加入的尝试也可能增加累计数。第二项身份及是否执行了业务代码均未知。[独立空启动对照](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8137202941)只支持修改下次监督方式，无法补证首轮。
+
+|首轮本机材料|SHA-256|
+|---|---|
+|533 件源码清单|`6c0a07715ea6ed0d4e1f91339775e9ea25122a0f33f90ef7d65affffa56bfdc0`|
+|启动记录|`737f269f327db8626fdab022e82ff94da1eae79001ce853f2d0ca8e9d9f3b14d`|
+|控制台|`a20bbf7cc4d8f87af52009f165699e2b136e0cd40120da0b458fc11a8d2276e5`|
+|JUnit|`79e8391657fa38231f996a34e26aab6dd8d5f25544ad984df508c880aa01eb9a`|
+|退出记录|`1aee40dd034f8a04ff2739482806b61708359f93f1a44ecafa97dc5272830b6f`|
+
+## 修订版的检查范围
+
+- [改口](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136071872)：两遍分别按后继实际入队和首个撤权守卫核对。只有明确由该后继阻止且仍在槽内，才记拦截。`before_input` 表示零次输入；X 选中旧文或写入草稿后未送回车，记 `partial_input`，也可算交付前阻止。O 只认首次输入前阻止。主动 `wait`、布置失败、其他停止、已交付、过期交付和交付未知分列。视觉复用或交接拒绝不能证明拦截，后一个同刻守卫不能替换首个原因。`Y`、时限和分母不变。
+- [中断归属和截止](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136163651)：用登记版本、发令序号、槽、写入者、获准派发和实际派发编号归属。删去 `journal.actions` 首项或中间项不能转移回车、访问或写入。重复或逆序的输入与增量取消冲突双方的认领，安全字段保留在会话 `unclaimed`。其他伤害逐项匹配获准用途及标签。锁内检查通过后跨截止的交换保留真实状态，另在事后否决；人工时钟覆盖交换前后 `h−2`、`h−1`、`h`、`h+1` ns 及下一请求所见状态。
+- [缺失和负载](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136216721)：只有无冲突的连续发令前缀才能证明未到达；核对 `journal.requests`、守卫 `latest`、接收、登记及关闭。缺主机 T0 仅保留发令相对间隔，禁止补请求和页面时刻。附表逐臂分列预排、观测、缺失，另列发起调用、实际读到及初读有效的请求数。每臂仍有 240 个位置、120 个后继、U 24 个、U180、U220 和 V 各 12 个。39 个阶段间隔、等待、排空和配对差均保留缺测。连续 Job 样本的累计减活动数不得倒退。
+- [回放](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136281653)：人工 D 在 481 ms 返回，按入队和计划分别为 320、321 ms，均未严格达标。R 的读取在 2,624 ms 中止，2,631 ms 才发布的结果不能补作实读。人工筛选预期如下，每项合计 240 对；有匹配时另核前后跳转。五个空集对照只核 Python 预期。尚未打开浏览器。
+
+|筛选（每一种）|匹配|排除|
+|---|---:|---:|
+|`all`|240|0|
+|`failed`、`missing`|239|1|
+|`partial`|220|20|
+|`revisions`|72|168|
+|`unknown`|20|220|
+|`difference`|2|238|
+|`late`、`timeout`、`harm`、`eligible`、`forced`、`reject`、`gap`、`uncovered`、`wait`、`cleanup`|1|239|
+
+### 人工反例和下一道门槛
 
 |检查范围|人工材料|
 |---|---|
@@ -62,6 +93,8 @@
 |端到端复算|[手写事件表](../tests/test_check_forward_trace.py)、[全量判分](../tests/test_check_forward_accounting.py)、[监督封存](../tests/test_check_forward_seals.py)、[损坏与公开](../tests/test_check_forward_disclosure.py)|
 |回放|[封装与图像](../tests/test_check_forward_replay.py)、[完整人工输入和预期计数](../tests/test_check_forward_dom.py)|
 
-人工表包含 C 拒读后恢复、F 同帧实读、O 在 V 登记前后分别迟到、布置失败及未启动位置。输入为人工时刻、向量、恒色图和失效票据。部分检查沿用原 CPU 张量运算、消费者和校验函数，不读取权重或历史样本。人工回放标明 `artificial_fixture`，用自身内容摘要，目录远离正式档。测试不会自动打开浏览器。以上都是拟核对的条件，尚无通过数。
+人工表还包含 C 拒读后恢复、F 同帧实读、O 在 V 登记前后分别迟到或主动 WAIT、X 的 0/1/2 次输入与完整回车、布置失败及未启动位置。输入为人工时刻、向量、恒色图和失效票据。部分检查沿用原 CPU 张量运算、消费者和校验函数，不读取权重或历史样本。人工回放标明 `artificial_fixture`，用自身内容摘要，目录远离正式档。测试不会自动打开浏览器。
+
+`synthetic02` 静态展开 14 份文件、167 个函数、1,413 个预期用例，尚未执行。新监督拟用基础解释器、`DETACHED_PROCESS`、显式标准句柄、创建时原子归属和同时活动上限 1。只用创建时持有的根句柄，核对映像、创建时刻、挂起、恢复、工作期及排空时的成员清单和前后记账。累计必须始终为 1，末端活动和限额终止均为 0。监督、JUnit 和输入核对独立留存，缺证或冲突均否决。此单工作器约束只适用于人工检查。
 
 合成检查、运行前验证、正式采集、封存后审核、公开整理与浏览器核查须分别协调。每次先核对明确许可、前序实际退出或取消、无冲突、独立确认、剩余时限与未消费目录。形式正确的票据本身不提供许可。正式采集至少预留 1,320 秒：最多 180 秒冷启动准入、24 次各 45 秒和 60 秒收尾。禁止重试、补样、重用旧时段或为失败记录补造回执。

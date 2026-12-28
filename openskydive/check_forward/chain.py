@@ -284,6 +284,7 @@ def drained(receipt):
         if prev is not None:
             require(
                 prev["after"] <= sample["before"]
+                and prev["total"] - prev["active"] <= sample["total"] - sample["active"]
                 and all(prev[k] <= sample[k] for k in ("total", "user", "kernel")),
                 "Job accounting regressed",
             )

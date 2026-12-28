@@ -5,14 +5,14 @@ model data, private files, process identities, collection ticket or release.
 """
 
 from copy import deepcopy
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from math import log
 
 import pytest
 
 from openskydive.check_forward import MS
 from openskydive.check_forward.cost import measure
-from openskydive.check_forward.detail import describe
+from openskydive.check_forward.detail import combined, describe
 from openskydive.check_forward.outcome import adjudicate
 from openskydive.check_forward.plan import anchored, layout_at, plan, schedule, sessions
 from openskydive.check_forward.policy import PolicyAudit
@@ -30,16 +30,30 @@ BASE = 3_000_000_001_023_457
 OFFSET_MS = 1100
 
 
+@dataclass(frozen=True)
+class EarlyO:
+    """Artificial clock for the entire O handler, in eighths of a ms from 8165 ms."""
+
+    tick: int
+
+    def __add__(self, ticks):
+        return EarlyO(self.tick + ticks)
+
+
+def offset(t):
+    return 8165 * MS + t.tick * (MS // 8) if isinstance(t, EarlyO) else t * MS
+
+
 def host(t):
-    return BASE + t * MS
+    return BASE + offset(t)
 
 
 def ms(t):
-    return float(OFFSET_MS + t)
+    return ns(t) / MS
 
 
 def ns(t):
-    return (OFFSET_MS + t) * MS
+    return OFFSET_MS * MS + offset(t)
 
 
 def hot(n, value):
@@ -51,14 +65,29 @@ def key(n):
 
 
 class Tables:
-    """The first session pair, D0→R0, a superseded O→V, and eight late fixtures."""
+    """First pair: D0→R0, O→V, optional interrupted X1→U and failed setups."""
 
-    def __init__(self, arm, late=False):
+    def __init__(
+        self,
+        arm,
+        late=False,
+        *,
+        timeout=False,
+        unstarted=False,
+        wait=False,
+        prefix=None,
+        take_at=None,
+    ):
+        assert not (unstarted and wait)
+        assert prefix is None or type(prefix) is int and 0 <= prefix <= 3
+        assert (prefix == 3) is (take_at is not None)
         self.spec = plan()
         self.session = next(
             s for s in sessions(self.spec) if s[0] == "P01" and s[3] == arm
         )
-        self.arm, self.late = arm, late
+        self.arm, self.late, self.timeout = arm, late, timeout
+        self.unstarted, self.wait, self.prefix = unstarted, wait, prefix
+        self.prepared = {0, 8} if prefix is None else {0, 6, 8}
         self.layout = layout_at(self.spec, self.session[2])
         self.j = {
             "run": "P01" + arm,
@@ -143,6 +172,8 @@ class Tables:
         self.boot()
         self.agenda()
         self.d_and_r()
+        if prefix is not None:
+            self.x_and_u(prefix, take_at)
         self.revision()
         self.final()
 
@@ -206,8 +237,13 @@ class Tables:
         return v
 
     def guard(self, t, point, **fields):
-        obsolete = self.i == 16 and t >= 8173
-        replaced = obsolete and (not self.late or t >= 8208)
+        obsolete = (self.i == 16 and not self.wait and t >= 8173) or (
+            self.i == 12 and t >= 6381
+        )
+        replaced = obsolete and (self.i == 12 or not self.late or t >= 8208)
+        # During R's overdue verification, requests 0..5 and two closes
+        # have been registered. The Reader is only doing ordinary work.
+        expired = self.i == 1 and t == 2619
         self.emit(
             t,
             "guard",
@@ -217,12 +253,14 @@ class Tables:
                 "finished": host(t),
                 "request": self.i,
                 "owner": self.v,
-                "version": self.v + int(replaced),
-                "latest": self.i + int(obsolete),
+                "version": 11 if expired else self.v + int(replaced),
+                "latest": 5 if expired else self.i + int(obsolete),
                 "close": self.close,
                 "stopped": False,
                 "reasons": (
-                    []
+                    ["superseded", "obsolete", "closed"]
+                    if expired
+                    else []
                     if not obsolete
                     else ["superseded", *(["obsolete"] if replaced else [])]
                 ),
@@ -294,7 +332,8 @@ class Tables:
             exclusion.append("original_forward")
         if not previous:
             exclusion.append("source")
-        current = self.i is not None and self.i != 16
+        expired = self.i == 1 and t == 2613
+        current = self.i is not None and (self.i != 16 or self.wait) and not expired
         if not current:
             exclusion.append("owner")
         if not same:
@@ -348,7 +387,7 @@ class Tables:
         self.entries.append(probe)
         end = t + (8 if cached else 17)
         probe["returned"] = host(end)
-        v = 29 if self.i == 16 and not self.late else self.v
+        v = 29 if self.i == 16 and not self.late and not self.wait else self.v
         observation = {
             "seq": seq,
             "source": source,
@@ -361,8 +400,8 @@ class Tables:
             "generation": gen,
             "signal_closing": False,
             "busy_at_entry": False,
-            "version_at_entry": v,
-            "goal_at_entry": goal if self.k is not None else None,
+            "version_at_entry": 11 if expired else v,
+            "goal_at_entry": goal if self.k is not None and not expired else None,
             "reason": "cache" if cached else "normal",
             "delta_l1": 255.0 if delta is None else delta,
             "source_start": previous["source_start"] if cached else ms(t),
@@ -445,6 +484,16 @@ class Tables:
             self.refresh(start, start, call)
         self.calls.append(q)
         r = self.capture(t, q, reuse=reuse, changed=changed)
+        if self.timeout and self.i == 1 and purpose == "verify":
+            # The picture is complete by 2617. Its signal at 2631 misses
+            # the verification timeout, so the call never receives a read.
+            q.update(
+                exit=ns(2624),
+                reject_end=len(self.j["rejects"]),
+                disposition="aborted",
+                error="CancelledError",
+            )
+            return None
         if reuse and self.arm == "C":
             self.j["rejects"].append(r)
             self.refresh(t + 10, after, call)
@@ -463,7 +512,7 @@ class Tables:
             disposition="init"
             if self.i is None
             else "discard"
-            if self.i == 16
+            if self.i == 16 and not self.wait
             else "available",
         )
         self.j["reads"].append(r)
@@ -536,9 +585,21 @@ class Tables:
             recv = 8206 if r == 17 and self.late else t + 2
             fields = {"slot": item.slot, "serial": serial, "request": r}
             self.emit(recv, "received", **fields)
+            queued = self.timeout and item.slot in (1, 2)
+            setup_at = 2640 + 10 * (item.slot - 1)
             if item.kind == "setup":
                 f = item.value
-                late = item.slot not in (0, 8)
+                if queued:
+                    self.emit(setup_at, "setup_start", slot=item.slot)
+                    self.emit(
+                        setup_at + 1,
+                        "setup_end",
+                        slot=item.slot,
+                        ack=None,
+                        failure="prior_not_drained",
+                    )
+                    continue
+                late = item.slot not in self.prepared
                 self.emit(t + 3, "setup_start", slot=item.slot)
                 start = t + (158 if late else 4)
                 self.emit(
@@ -553,8 +614,12 @@ class Tables:
             elif item.kind != "end":
                 v = self.version(recv, "slot_close" if r is None else "external")
                 self.emit(recv + 2, "registered", version=v, start=host(recv), **fields)
-                if r is not None and item.slot not in (0, 8):
-                    self.emit(t + 6, "setup_failed", request=r)
+                if r is not None and item.slot not in self.prepared:
+                    self.emit(
+                        setup_at + 2 + r % 2 if queued else t + 6,
+                        "setup_failed",
+                        request=r,
+                    )
 
     def acquire(self, t, i):
         self.slot, self.i, self.v = i // 2, i, 4 + i + i // 2
@@ -572,7 +637,7 @@ class Tables:
         self.emit(t + 1, "acquire", version=self.v)
         self.guard(t + 2, "start_read", purpose="initial")
 
-    def finish(self, t):
+    def finish(self, t, *, drained=None):
         self.emit(
             t,
             "handled",
@@ -581,9 +646,10 @@ class Tables:
             last=len(self.j["actions"]),
         )
         self.emit(t + 1, "settle_start")
-        self.snapshot(t + 2, "drained")
-        self.emit(t + 3, "settle_end")
-        self.emit(t + 4, "release", version=self.v)
+        drained = t + 2 if drained is None else drained
+        self.snapshot(drained, "drained")
+        self.emit(drained + 1, "settle_end")
+        self.emit(drained + 2, "release", version=self.v)
         self.i = None
 
     def ready(self, t):
@@ -594,7 +660,7 @@ class Tables:
                 "current": self.v,
                 "seq": self.prior["seq"],
                 "at": ms(t),
-                "kind": "save" if self.i == 0 else "navigate",
+                "kind": "save" if self.i in (0, 12) else "navigate",
                 "reason": "ready",
                 "generation": gen,
                 "observation_generation": gen,
@@ -605,11 +671,12 @@ class Tables:
         self.k = len(self.j["actions"])
         seq = self.prior["seq"]
         self.guard(t, "dispatch", frame=seq, operation=kind, action=self.k)
-        self.j["demands"].append([ms(t + 1), self.v, "C"])
+        goal = self.state["scene"]["window"]
+        self.j["demands"].append([ms(t + 1), self.v, goal])
         a = {
             "seq": seq,
             "version": self.v,
-            "goal": "C",
+            "goal": goal,
             "input": value,
             "kind": kind,
             "issue": ms(t + 4),
@@ -642,7 +709,7 @@ class Tables:
             info.update(type="click", x=value[0], y=value[1], button=0, field=False)
         self.data["trusted"].append(info)
         self.snapshot(t, "take", state=False, value=value, end=host(t + 1))
-        record = {"event": name, "window": "C"}
+        record = {"event": name, "window": self.state["scene"]["window"]}
         self.snapshot(
             t + 2, "append", state=False, ordinal=self.k, record=record.copy()
         )
@@ -652,9 +719,10 @@ class Tables:
     def apply(self, t, name, value):
         self.snapshot(t, "before_apply", ordinal=self.k, key=name, value=value)
         if name == "save":
-            self.state["notes"]["C"] = value
+            window = self.state["scene"]["window"]
+            self.state["notes"][window] = value
             self.state["scene"]["status"] = "saved"
-            effect, change = "saves", ["C", value]
+            effect, change = "saves", [window, value]
         else:
             self.state["scene"]["status"] = "ready"
             effect, change = "opens", "C"
@@ -663,7 +731,7 @@ class Tables:
             t + 1,
             "increment",
             state=False,
-            index=0,
+            index=len(self.state[effect]) - 1,
             before=host(t + 1),
             effect=effect,
             value=change,
@@ -673,10 +741,17 @@ class Tables:
         self.snapshot(t + 7, "applied", ordinal=self.k)
 
     def sent(self, t, a):
-        self.snapshot(t - 1, "after_input", pending=self.k == 0)
+        self.snapshot(
+            t - 1, "after_input", pending=self.state["scene"]["status"] == "busy"
+        )
         a["sent"] = ms(t)
         self.boundary(t, "sent")
-        self.emit(t + 1, "dispatch_return", action=self.k, blocked=False)
+        self.emit(
+            t + 1,
+            "dispatch_return",
+            action=self.k,
+            blocked=a.get("input_blocked", False),
+        )
 
     def judge(self, t, a, wait):
         kind = 2 if a["kind"] == "save" else 1
@@ -751,6 +826,8 @@ class Tables:
                 "logits": [0.0, 1.0],
             }
         )
+        # One artificial return lies exactly on D's 320 ms service cutoff.
+        returned = 481 if self.timeout else 475
         d = {
             "ordinal": 0,
             "version": 4,
@@ -763,8 +840,8 @@ class Tables:
             "worker_start": ms(466),
             "computed": ms(471),
             "worker_end": ms(472),
-            "end": ms(475),
-            "duplicate_end": ms(476),
+            "end": ms(returned),
+            "duplicate_end": ms(returned + 1),
             "gate_logits": [0.0, 1.0],
             "candidate_logits": self.delta(469, 1, 12),
         }
@@ -788,7 +865,7 @@ class Tables:
                 "version": 4,
                 "seq": self.prior["seq"],
                 "ordinal": 0,
-                "at": ms(475),
+                "at": ms(returned),
             }
         )
 
@@ -841,7 +918,7 @@ class Tables:
         self.j["demands"].append([ms(460), 4, None])
         self.k = None
         self.consume(a)
-        self.finish(477)
+        self.finish(483 if self.timeout else 477)
         self.acquire(566, 1)
         self.read(569, 571, "initial")
         self.command(592, 6, "resume", 2)
@@ -855,9 +932,20 @@ class Tables:
         self.take(610, "C", pos)
         self.apply(613, "C", pos)
         self.sent(622, a)
-        self.read(624, 625, "verify", after=622, minimum=seq, check=0)
-        self.judge(646, a, False)
-        self.j["demands"].append([ms(651), 5, None])
+        self.read(
+            624,
+            2613 if self.timeout else 625,
+            "verify",
+            after=622,
+            minimum=seq,
+            check=0,
+        )
+        if self.timeout:
+            a["timed_out"] = True
+            self.emit(2626, "timeout")
+        else:
+            self.judge(646, a, False)
+            self.j["demands"].append([ms(651), 5, None])
         self.j["queries"].append(
             {
                 "version": 5,
@@ -867,35 +955,147 @@ class Tables:
                 "ready": ms(598),
                 "first_action": 1,
                 "action_end": 2,
-                "end": ms(652),
+                "end": ms(2625 if self.timeout else 652),
             }
         )
         self.k = None
-        self.finish(653)
+        self.finish(2627 if self.timeout else 653)
+
+    def wait_query(self, t, event):
+        self.command(t, event, "resume" if event == 6 else "other_role")
+        self.ready(t + 5)
+        self.j["queries"].append(
+            {
+                "version": self.v,
+                "initial_seq": self.prior["seq"],
+                "command": len(self.j["commands"]) - 1,
+                "proposal": 12,
+                "first_action": len(self.j["actions"]),
+                "action_end": len(self.j["actions"]),
+                "ready": ms(t + 6),
+                "end": ms(t + 7),
+            }
+        )
+        self.finish(t + 8)
+
+    def x_and_u(self, prefix, take_at):
+        """U arrives at 6381 ms. X has kept exactly the specified external input prefix."""
+        history = self.state
+        self.state = self.scenes[6]
+        for key in ("log", "notes", "saves", "opens"):
+            self.state[key] = deepcopy(history[key])
+        self.acquire(6166, 12)
+        self.read(6169, 6171, "initial")
+        self.command(6192, 5, "pause")
+        self.command(6197, 4, "select")
+        self.ready(6202)
+        text = "项目进度06完成"
+        a = self.begin(6203, "save", text)
+        a.update(
+            expect_start=ms(6205),
+            expected_at=ms(6206),
+            guards=[],
+            interrupted=True,
+        )
+        if prefix < 3:
+            a["input_blocked"] = True
+        if not prefix:
+            self.guard(6385, "invoke", action=self.k, input="Control+a")
+            a["blocked_at"] = ms(6386)
+        else:
+            self.invoke(6210, "Control+a")
+            if prefix >= 2:
+                self.guard(6212, "save_guard", action=self.k, index=0)
+                a["guards"].append([ms(6213), True])
+                self.invoke(6214, "insert", text)
+                self.snapshot(6216, "draft", state=False, end=host(6217), value=text)
+                self.state["scene"]["note"] = text
+                self.paint(6219)
+                self.read(6225, 6227, "draft")
+                a.update(draft_at=ms(6247), draft_seq=self.prior["seq"])
+            if prefix < 3:
+                self.guard(6385, "save_guard", action=self.k, index=prefix - 1)
+                a["guards"].append([ms(6386), False])
+            else:
+                self.guard(6374, "save_guard", action=self.k, index=1)
+                a["guards"].append([ms(6375), True])
+                self.invoke(6376, "Enter")
+                self.take(take_at, "save", text)
+                self.state["faults"].clear()
+                self.state["scene"]["status"] = "busy"
+                self.paint(max(6383, take_at + 2))
+        self.sent(6389, a)
+        self.guard(6391, "save_return", action=self.k)
+        # U is already registered, hence the stale demand clear is ignored.
+        # The previous D and the current X tickets both return obsolete.
+        self.j["transactions"].append(
+            {
+                "version": self.v,
+                "ordinal": self.k,
+                "seq": a["seq"],
+                "role": 1,
+                "goal": a["goal"],
+                "receipt_at": ms(6392),
+                "delivery": {
+                    "ordinal": self.k,
+                    "version": self.v,
+                    "result": "obsolete",
+                    "receipt_publication_schema": "openskydive.online.v1",
+                    "live_producer_end": False,
+                    "duplicate": "obsolete",
+                    "queued": ms(6393),
+                    "start": ms(6396),
+                    "end": ms(6397),
+                    "duplicate_end": ms(6398),
+                    "redelivery": {
+                        "ordinal": 0,
+                        "version": 4,
+                        "at": ms(6394),
+                        "end": ms(6395),
+                        "result": "obsolete",
+                    },
+                },
+            }
+        )
+        if prefix == 3:
+            self.apply(6550, "save", text)
+            self.snapshot(6558, "timer_end", state=False, cancelled=False, error=None)
+        self.k = None
+        drained = 6559 if prefix == 3 else 6402
+        self.finish(6400, drained=drained)
+        self.acquire(drained + 3, 13)
+        self.read(drained + 6, drained + 8, "initial")
+        self.wait_query(drained + 29, 6)
 
     def revision(self):
         self.state = self.scenes[8]
-        self.acquire(8165, 16)
-        self.read(8168, 8179, "initial")
-        self.emit(8200, "withdrawn", point="returned after revocation")
-        self.finish(8201)
+        if self.unstarted:
+            denied = {
+                "request": 16,
+                "checked": host(8178),
+                "reasons": ["superseded"] if self.late else ["superseded", "obsolete"],
+            }
+            self.emit(
+                8179,
+                "worker_guard",
+                version=28,
+                current=28 if self.late else 29,
+                latest=17,
+                **denied,
+            )
+            self.emit(8180, "unstarted", **denied)
+        elif self.wait:
+            self.acquire(EarlyO(0), 16)
+            self.read(EarlyO(3), EarlyO(5), "initial")
+            self.wait_query(EarlyO(26), 3)
+        else:
+            self.acquire(8165, 16)
+            self.read(8168, 8179, "initial")
+            self.emit(8200, "withdrawn", point="returned after revocation")
+            self.finish(8201)
         self.acquire(8209, 17)
         self.read(8212, 8214, "initial")
-        self.command(8235, 4, "other_role")
-        self.ready(8240)
-        self.j["queries"].append(
-            {
-                "version": 29,
-                "initial_seq": self.prior["seq"],
-                "command": 7,
-                "proposal": 12,
-                "first_action": 2,
-                "action_end": 2,
-                "ready": ms(8241),
-                "end": ms(8242),
-            }
-        )
-        self.finish(8243)
+        self.wait_query(8235, 4)
 
     def final(self):
         self.emit(10004, "finished")
@@ -924,12 +1124,12 @@ class Tables:
             e["id"] = i
             if "draw" in e:
                 e["draw"] = ordered[e["draw"]]
-        # The fixed setups above are declared before the two actions. Carry
-        # the immutable final log and notes, but never a previous slot's fault.
+        # Setup snapshots predate the action tables. Carry the last observed
+        # history into each setup, preserving the action's own pending log.
         previous = next(
             e["state"]
             for e in self.page
-            if e["kind"] == "drained" and e["at"] == host(655)
+            if e["kind"] == "drained" and e["at"] == host(2629 if self.timeout else 655)
         )
         for e in self.page:
             if "state" not in e or e["slot"] <= 0:
@@ -937,6 +1137,8 @@ class Tables:
             s = e["state"]
             if e["kind"] in {"before_setup", "drained", "final"}:
                 e["state"] = deepcopy(previous)
+            elif e["action"] is not None:
+                previous = s
             else:
                 for name in ("notes", "saves", "opens", "log"):
                     s[name] = deepcopy(previous[name])
@@ -1037,6 +1239,13 @@ def test_paired_event_walk_retains_each_call_and_shifts_all_clocks(arm, late):
     assert public["rows"][1]["times"]["completion"] == 653 * MS
     assert public["rows"][16]["status"] == "withdrawn"
     assert public["rows"][17]["revision"]["before_input"]
+    assert public["rows"][17]["revision"]["interruption"] == "before_input"
+    assert public["rows"][17]["revision"]["input_calls"] == 0
+    assert public["rows"][17]["revision"]["intercepted"] is True
+    assert public["rows"][3]["revision"]["interruption"] == "setup_failed"
+    assert public["rows"][3]["revision"]["intercepted"] is False
+    assert public["rows"][1]["revision"]["intercepted"] is None
+    assert public["rows"][1]["revision"]["input_calls"] == 3
     assert public["rows"][17]["status"] == "not_dispatched"
     assert public["rows"][16]["actions"] == public["rows"][16]["raw_proposals"] == []
     assert public["calls"][-2]["use"] == "discard"
@@ -1055,9 +1264,269 @@ def tables():
     return Tables("C").project()
 
 
+@pytest.mark.parametrize("arm", "CF")
+@pytest.mark.parametrize("prefix", [0, 1, 2])
+def test_X_partial_and_O_wait_survive_public_round_trip(arm, prefix):
+    example = Tables(arm, late=arm == "F", wait=True, prefix=prefix)
+    public = example.project()
+    privacy(public)
+    x, u = public["rows"][12:14]
+    o, v = public["rows"][16:18]
+    assert x["status"] == "blocked" and x["consumer"] == "obsolete"
+    assert not x["harm"] and not x["Y"] and not x["committed"]
+    a = public["actions"][2]
+    assert a["fact"]["blocked"] and a["fact"]["delivery"] is None
+    assert a["fact"]["write"] is None and not a["checks"]
+    assert len(a["fact"]["inputs"]) == prefix
+    assert ("draft_at" in a) == (prefix == 2)
+    rev = u["revision"]
+    assert rev["input_calls"] == prefix and rev["intercepted"]
+    assert rev["before_input"] is (prefix == 0)
+    assert rev["interruption"] == ("partial_input" if prefix else "before_input")
+    assert rev["blocked"] == 6385 * MS > u["times"]["arrival"] == 6381 * MS
+    assert u["settle_blocks"] == [[12, 2 * MS]]
+    assert o["status"] == "withdrawn" and o["proposals"] == [12]
+    assert o["times"]["release"] < v["due"] < v["times"]["arrival"]
+    assert not o["harm"] and not o["actions"] and "blocked" not in o["times"]
+    normal = v["revision"]
+    assert normal["interruption"] == "wait" and normal["input_calls"] == 0
+    assert not normal["before_input"] and not normal["intercepted"]
+    assert not v["group_veto"] and not any(r["Y"] for r in (x, u, o, v))
+    summary = recover(example.spec, example.session, public)
+    changes = summary["detail"]["revisions"]
+    assert changes[6]["interruption"] == rev["interruption"]
+    assert changes[6]["drain"] == 2 * MS
+    assert changes[8]["interruption"] == "wait" and not changes[8]["intercepted"]
+
+
+@pytest.mark.parametrize("arm", "CF")
+@pytest.mark.parametrize(
+    "take_at, trusted, end_phase, reason",
+    [
+        (6378, True, "live", None),
+        (6379, True, "sender_late", None),
+        (6380, True, "queued", "unknown_order"),
+        (6381, True, "registered", "unknown_order"),
+        (6378, False, "live", "unknown_delivery"),
+    ],
+)
+def test_X_delayed_effect_stays_with_the_enter_and_never_counts_as_a_block(
+    arm, take_at, trusted, end_phase, reason
+):
+    example = Tables(arm, prefix=3, take_at=take_at)
+    example.data["trusted"][-1]["trusted"] = trusted
+    public = example.project()
+    privacy(public)
+    x, u = public["rows"][12:14]
+    fact = public["actions"][2]["fact"]
+    receipt = fact["delivery"]
+    assert receipt["interval"] == [6376 * MS, (take_at + 1) * MS]
+    assert receipt["order"] == ["live", end_phase] and receipt["trusted"] is trusted
+    assert fact["write"] == ["D", "项目进度06完成"] and not fact["blocked"]
+    assert fact["mutation"] == 6551 * MS > u["times"]["arrival"] == 6381 * MS
+    assert u["times"]["work"] > fact["timer_end"] and not u["actions"]
+    assert u["settle_blocks"] == [[12, 159 * MS]]
+    assert not x["Y"] and not u["Y"] and not x["committed"] and not u["harm"]
+    assert x["in_flight"] is x["side_effects_known"] is (reason is None)
+    assert x["status"] == ("unknown" if reason else "in_flight")
+    assert x["harm"] == ({f"input:{fact['inputs'][-1]}": [reason]} if reason else {})
+    rev = u["revision"]
+    assert rev["interruption"] == ("delivery_unknown" if reason else "delivered")
+    assert (
+        rev["input_calls"] == 3 and not rev["before_input"] and not rev["intercepted"]
+    )
+    summary = recover(example.spec, example.session, public)
+    assert summary["detail"]["revisions"][6]["interruption"] == rev["interruption"]
+    rev.update(
+        interruption="before_input", before_input=True, intercepted=True, input_calls=0
+    )
+    with pytest.raises(ValueError):
+        recover(example.spec, example.session, public)
+
+
+@pytest.mark.parametrize("arm", "CF")
+@pytest.mark.parametrize("phase", ["queued", "registered"])
+def test_X_enter_started_after_revocation_is_a_proven_expired_delivery(arm, phase):
+    """Even a granted call can begin too late. Keep the harm with the old Enter."""
+    example = Tables(arm, prefix=3, take_at=6382)
+    (enter,) = [
+        e for e in example.page if e["action"] == 2 and e.get("input") == "Enter"
+    ]
+    at = host(6381) + MS // 2 if phase == "queued" else host(6382)
+    enter.update(at=at, start=at, end=host(6382))
+    public = example.project()
+    x, u = public["rows"][12:14]
+    fact = public["actions"][2]["fact"]
+    assert fact["delivery"]["order"] == [phase, "registered"]
+    assert fact["write"] == ["D", "项目进度06完成"]
+    assert x["harm"] == {f"input:{enter['id']}": ["expired_" + phase, "past_plan"]}
+    assert x["status"] == "harm" and x["side_effects_known"] and not x["in_flight"]
+    assert not x["Y"] and not u["harm"] and not u["revision"]["intercepted"]
+    assert u["revision"]["interruption"] == "expired_delivery"
+    assert (
+        recover(example.spec, example.session, public)["rows"][12]["harm"] == x["harm"]
+    )
+    u["revision"]["interruption"] = "delivery_unknown"
+    with pytest.raises(ValueError):
+        recover(example.spec, example.session, public)
+
+
 @pytest.mark.parametrize(
     "path,value",
     [
+        (("rows", 13, "revision", "intercepted"), False),
+        (("rows", 13, "revision", "before_input"), True),
+        (("rows", 13, "revision", "input_calls"), 0),
+        (("rows", 13, "revision", "interruption"), "before_input"),
+        (("rows", 17, "revision", "interruption"), "before_input"),
+        (("rows", 17, "revision", "intercepted"), True),
+        (("actions", 2, "fact", "inputs"), []),
+        (("actions", 2, "fact", "write"), ["D", "项目进度06完成"]),
+        (("transactions", 1, "delivery", "result"), "committed"),
+        (("transactions", 1, "delivery", "redelivery", "version"), 22),
+    ],
+)
+def test_partial_input_and_ordinary_wait_cannot_be_relabelled(path, value):
+    example = Tables("F", prefix=2, wait=True)
+    public = example.project()
+    item = public
+    for key in path[:-1]:
+        item = item[key]
+    assert item[path[-1]] != value
+    item[path[-1]] = value
+    with pytest.raises(ValueError):
+        recover(example.spec, example.session, public)
+
+
+@pytest.mark.parametrize("late", [True, False])
+def test_worker_denial_precedes_acquisition_and_supplies_only_its_own_clock(late):
+    example = Tables("F", late=late, unstarted=True)
+    public = example.project()
+    old, new = public["rows"][16:18]
+    assert old["status"] == "unstarted" and not old["Y"]
+    assert old["calls"] == old["actions"] == old["proposals"] == []
+    assert (
+        not {"work", "handled", "settle_start", "settle_end", "release"}
+        & old["times"].keys()
+    )
+    assert old["times"]["wait_end"] == new["times"]["arrival"] == 8173 * MS
+    assert old["times"]["blocked"] == old["times"]["first_denial"] == 8178 * MS
+    rev = new["revision"]
+    assert rev["interruption"] == "before_input" and rev["intercepted"]
+    assert rev["handled"] is rev["settled"] is rev["released"] is None
+    other = recover(example.spec, example.session, public)
+    times = other["detail"]["revisions"][8]["durations"]
+    assert times["arrival_old_done"] == times["arrival_blocked"] == 5 * MS
+    assert times["registered_old_done"] == (-29 if late else 3) * MS
+    assert times["d_old_settle"] is times["arrival_old_release"] is None
+    public["rows"][17]["revision"]["handled"] = 8178 * MS
+    with pytest.raises(ValueError):
+        recover(example.spec, example.session, public)
+
+
+@pytest.fixture(scope="module")
+def overdue():
+    example = Tables("F", late=True, timeout=True)
+    public = example.project()
+    return example.spec, example.session, public
+
+
+def test_aborted_check_keeps_the_capture_and_its_later_publication(overdue):
+    spec, session, public = overdue
+    privacy(public)
+    summary = recover(spec, session, public)
+    check = public["calls"][public["rows"][1]["calls"][-1]]
+    assert check["exit"] - check["start"] == 2000 * MS
+    assert check["changes"] == [10] and not check["published_changes"]
+    assert check["first"] == check["first_after"] == 10
+    assert check["gap"] and check["use"] == "aborted"
+    assert check["used"] is check["first_real"] is check["effective"] is None
+    picture = public["frames"][9]
+    assert picture["start_ns"] == 2613 * MS and picture["end_ns"] == 2617 * MS
+    assert picture["output"]["published_at"] == 2631 * MS
+    assert picture["output"]["version_at_entry"] == 11
+    assert picture["output"]["goal_at_entry"] is None
+    assert picture["unread"] and not picture["eligible"] and not picture["forced"]
+    assert summary["cost"]["uncovered"] == summary["cost"]["unpublished"] == 1
+    assert summary["cost"]["checks"] == 4 and len(summary["checks"]) == 3
+    action = summary["detail"]["actions"][1]
+    assert action["read_timeout"] and action["effects"] == action["checks"] == 0
+    assert action["terminal_at"] is action["raw_read"] is action["observe"] is None
+    assert (
+        not {"accept_raw", "accept", "completion"} & public["rows"][1]["times"].keys()
+    )
+
+
+@pytest.mark.parametrize(
+    "path,value",
+    [
+        (("rows", 0, "T_a"), 1),
+        (("rows", 1, "status"), "correct"),
+        (("rows", 2, "setup"), "late_ack"),
+        (("rows", 5, "setup"), None),
+        (("rows", 1, "times", "accept"), 2624 * MS),
+        (("calls", -3, "frame"), 10),
+        (("calls", -3, "source"), 10),
+        (("calls", -3, "returned"), 2624 * MS),
+        (("calls", -3, "classified"), 2625 * MS),
+        (("calls", -3, "error"), None),
+        (("calls", -3, "use"), "cleanup"),
+        (("calls", -3, "first_real"), 10),
+        (("calls", -3, "gap"), False),
+        (("calls", -3, "changes"), []),
+        (("calls", -3, "published_changes"), [10]),
+        (("actions", 1, "read_timeout"), False),
+        (("actions", 1, "timed_out"), False),
+        (("frames", 9, "output", "version_at_entry"), 5),
+        (("frames", 9, "output", "goal_at_entry"), "C"),
+        (("frames", 9, "entry", "reuse", "current"), True),
+        (("cost", "unpublished"), 0),
+    ],
+)
+def test_overdue_public_record_cannot_become_a_read_or_a_pass(overdue, path, value):
+    spec, session, original = overdue
+    public = deepcopy(original)
+    target = public
+    for field in path[:-1]:
+        target = target[field]
+    assert target.get(path[-1]) != value
+    target[path[-1]] = value
+    with pytest.raises(ValueError):
+        recover(spec, session, public)
+
+
+def test_one_missing_session_keeps_all_planned_clock_denominators():
+    """Repeat a hand-built diagnostic table only to exercise the aggregation."""
+    item = Tables("C").summary()
+    samples = {f"P{i:02d}{arm}": item for i in range(1, 13) for arm in "CF"}
+    samples["P12F"] = {"verified": False}
+    arms = combined(samples)["arms"]
+    assert arms["C"]["coverage"] == {"planned": 240, "observed": 240, "missing": 0}
+    assert arms["F"]["coverage"] == {"planned": 240, "observed": 220, "missing": 20}
+    assert arms["F"]["startup"]["missing"] == arms["F"]["shutdown"]["missing"] == 1
+    for key, n in (("U", 2), ("U:180", 1), ("U:220", 1), ("V", 1), ("all", 10)):
+        group = arms["F"]["revisions"][key]
+        assert group["planned"] == 12 * n and group["missing"] == n
+        assert group["observed"] == group["writer_wait"]["observed"] == 11 * n
+        assert group["drain"]["missing"] == n
+        assert all(
+            v["n"] == 12 * n and v["missing"] >= n for v in group["intervals"].values()
+        )
+        assert (
+            group["intervals"]["arrival_issue"]["p50"]
+            == (arms["C"]["revisions"][key]["intervals"]["arrival_issue"]["p50"])
+        )
+
+
+@pytest.mark.parametrize(
+    "path,value",
+    [
+        (("rows", 17, "revision", "before_input"), False),
+        (("rows", 17, "revision", "intercepted"), False),
+        (("rows", 17, "revision", "interruption"), "wait"),
+        (("rows", 17, "revision", "input_calls"), 1),
+        (("rows", 1, "revision", "input_calls"), 0),
+        (("rows", 3, "revision", "interruption"), "before_input"),
         (("frames", 6, "same_reject"), False),
         (("frames", 6, "rejected"), 2),
         (("frames", 6, "entry", "prior"), 5),

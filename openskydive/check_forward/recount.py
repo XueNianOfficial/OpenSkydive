@@ -40,25 +40,38 @@ def quantile(values, percent):
     return Decimal(sample[lower]) + (n - lower) * Decimal(sample[upper] - sample[lower])
 
 
-def check_times(values, actual):
+def check_times(values, actual, *, elapsed=True):
     times = [x for x in values if x is not None]
+    fields = {"n", "observed", "missing", "min", "max", "p50", "p95"}
+    if elapsed:
+        fields.add("under30")
     require(
-        len(values) == actual["n"]
+        type(actual) is dict
+        and actual.keys() == fields
+        and all(type(v) is int for v in times)
+        and all(type(actual[k]) is int for k in ("n", "observed", "missing"))
+        and len(values) == actual["n"]
         and len(times) == actual["observed"]
         and actual["missing"] == values.count(None)
+        and all(
+            type(actual[k]) is (int if times else type(None)) for k in ("min", "max")
+        )
         and actual["min"] == min(times, default=None)
         and actual["max"] == max(times, default=None),
         "different conditional clock population",
     )
-    if "under30" in actual:
+    if elapsed:
         require(
-            actual["under30"] == sum(0 <= v < 30_000_000 for v in times),
+            type(actual["under30"]) is int
+            and actual["under30"] == sum(0 <= v < 30_000_000 for v in times),
             "different first response",
         )
     for p in (50, 95):
         value = actual["p" + str(p)]
         require(
-            (Decimal(str(value)) if value is not None else None) == quantile(times, p),
+            (value is None or type(value) in (float, int))
+            and (Decimal(str(value)) if value is not None else None)
+            == quantile(times, p),
             "conditional interpolation",
         )
 
@@ -230,7 +243,7 @@ def stages(pairs, report):
                     if left and right
                     else None
                 )
-            check_times(diff, cell["delta"])
+            check_times(diff, cell["delta"], elapsed=False)
             require(
                 [cell[k] for k in ("C_only", "F_only", "neither")]
                 == [only[True, False], only[False, True], only[False, False]],
@@ -332,6 +345,239 @@ def safety_counts(pairs, report):
         )
 
 
+def same_counts(actual, expected):
+    """Python's True == 1 is not a valid count attestation."""
+    if type(expected) is dict:
+        return (
+            type(actual) is dict
+            and actual.keys() == expected.keys()
+            and all(same_counts(actual[k], v) for k, v in expected.items())
+        )
+    return type(actual) is int and actual == expected
+
+
+def revision_times(pairs, recorded, index):
+    ends = {
+        "invalidated": "invalidated",
+        "blocked": "blocked",
+        "old_done": "handled",
+        "old_settle": "settle_end",
+        "old_release": "release",
+        "old_apply": "apply",
+        "old_comparison": "comparison_end",
+        "old_comparison_drained": "comparison_drained",
+        "old_consumer": "consumer_end",
+        "work": "work",
+        "issue": "issue",
+        "open": "open_issue",
+        "finish": "completion",
+    }
+    values = defaultdict(list)
+    for old, new in pairs:
+        observed = new.get("revision") is not None
+        wait = drain = None
+        if observed:
+            t = new["times"]
+            begin, stop = t["register_end"], t["wait_end"]
+            require(
+                type(begin) is type(stop) is int
+                and begin <= stop
+                and ("work" not in t or stop == t["work"]),
+                "invalid successor wait",
+            )
+            wait = stop - begin
+            blocks = []
+            for i in range(new["request"]):
+                prior = index[new["pair"], new["arm"], i]["times"]
+                start, end = prior.get("settle_start"), prior.get("settle_end")
+                require(
+                    (start is None and end is None and "work" not in prior)
+                    or (
+                        type(start) is type(end) is int
+                        and start <= end
+                        and "work" in prior
+                    ),
+                    "incomplete settle interval",
+                )
+                if start is not None and start < stop and end > begin:
+                    blocks.append([i, max(0, min(stop, end) - max(begin, start))])
+            drain = sum(length for _, length in blocks)
+            require(
+                same_counts(new["writer_wait"], wait)
+                and blocks == new["settle_blocks"]
+                and all(type(v) is int for part in new["settle_blocks"] for v in part)
+                and drain <= wait,
+                "different replacement handoff",
+            )
+        values["writer_wait"].append(wait)
+        values["drain"].append(drain)
+        for label, field in ends.items():
+            row = new if label in {"work", "issue", "open", "finish"} else old
+            stamp = row["times"].get(field)
+            if label == "old_done" and old["status"] == "unstarted":
+                stamp = old["times"]["blocked"]
+            for start in ("registered", "arrival", "d"):
+                values[f"{start}_{label}"].append(
+                    stamp - new["times"][start]
+                    if observed and stamp is not None
+                    else None
+                )
+    for name in ("writer_wait", "drain"):
+        check_times(values.pop(name), recorded[name])
+    require(values.keys() == recorded["intervals"].keys(), "missing revision clocks")
+    for name, sample in values.items():
+        check_times(sample, recorded["intervals"][name])
+
+
+def revisions(rows, detail, sessions):
+    """Use all fixed successor rows, independently of the per-session diagnostics."""
+    index = {(r["pair"], r["arm"], r["request"]): r for r in rows}
+    require(
+        len(rows) == len(index) == 480
+        and len(sessions) == 24
+        and set(sessions) == {p + side for p, side, _ in index},
+        "incomplete replacement population",
+    )
+    for arm in "CF":
+        side_report = detail["arms"][arm]
+        totals = side_report["revisions"]
+        groups = {key: [] for key in ("U", "U:180", "U:220", "V", "all")}
+        for (pair, side, i), new in index.items():
+            if arm != side or i % 2 == 0:
+                continue
+            old = index[pair, side, i - 1]
+            groups["all"].append((old, new))
+            if old["code"] in ("X", "O"):
+                groups[new["code"]].append((old, new))
+                if old["code"] == "X":
+                    gap = new["due"] - old["due"]
+                    require(gap in (180 * M, 220 * M), "wrong replacement gap")
+                    groups[f"U:{gap // M}"].append((old, new))
+        require(totals.keys() == groups.keys(), "missing replacement arm")
+        available = [
+            s for name, s in sessions.items() if name[-1] == arm and s["verified"]
+        ]
+        covered = 20 * len(available)
+        require(
+            len(groups["all"]) == 120
+            and all(
+                (r.get("revision") is not None) is sessions[r["pair"] + arm]["verified"]
+                for _, r in groups["all"]
+            ),
+            "wrong successor coverage",
+        )
+        for key in ("startup", "shutdown"):
+            sample = [s["cost"][key] for s in available] + [None] * (
+                12 - len(available)
+            )
+            check_times(sample, side_report[key])
+        coverage = {"planned": 240, "observed": covered, "missing": 240 - covered}
+        all_rows = side_report["requests"]["all"]
+        with_call = with_read = valid_initial = 0
+        for s in available:
+            windows = s["calls"] if "calls" in s else s["observations"]["windows"]
+            for r in s["rows"]:
+                calls = [windows[k] for k in r["calls"]]
+                with_call += bool(calls)
+                with_read += any(c["used"] is not None for c in calls)
+                initial = any(c["purpose"] == "initial" and c["valid"] for c in calls)
+                require(
+                    initial == (r["times"].get("read") is not None),
+                    "different valid initial read",
+                )
+                valid_initial += initial
+        require(
+            same_counts(side_report["coverage"], coverage)
+            and same_counts(side_report["rates"]["coverage"], coverage)
+            and same_counts(side_report["rates"]["requests"], 240)
+            and same_counts(side_report["sessions"], len(available))
+            and all(
+                same_counts(all_rows[k], n)
+                for k, n in {
+                    **coverage,
+                    "assigned": 240,
+                    "with_call": with_call,
+                    "with_read": with_read,
+                    "valid_initial": valid_initial,
+                }.items()
+            )
+            and 0 <= valid_initial <= with_read <= with_call <= covered,
+            "different request coverage",
+        )
+        for key, planned in groups.items():
+            values = [
+                new["revision"] for _, new in planned if new.get("revision") is not None
+            ]
+            expected = {
+                "planned": len(planned),
+                "observed": len(values),
+                "missing": len(planned) - len(values),
+                "stages": dict(Counter(v["stage"] for v in values)),
+                "interruption": dict(Counter(v["interruption"] for v in values)),
+                "input_calls": dict(Counter(str(v["input_calls"]) for v in values)),
+                **{
+                    field: sum(v[field] is True for v in values)
+                    for field in (
+                        "before_input",
+                        "intercepted",
+                        "in_flight",
+                        "already_complete",
+                        "comparison_active",
+                        "consumer_active",
+                    )
+                },
+            }
+            require(
+                totals[key].keys()
+                == expected.keys() | {"writer_wait", "drain", "intervals"}
+                and all(same_counts(totals[key][k], v) for k, v in expected.items()),
+                "different replacement diagnostics",
+            )
+            revision_times(planned, totals[key], index)
+    # Pair the successors by request identity; missing either endpoint must
+    # also remove the difference, even when one arm still has a measurement.
+    require(set(detail["revision_to_issue"]) == {"U", "V"}, "missing paired revision")
+    for code in ("U", "V"):
+        timings = detail["revision_to_issue"][code]
+        positions = sorted(
+            (p, i)
+            for (p, side, i), r in index.items()
+            if side == "C" and r["code"] == code
+        )
+        samples = {}
+        for arm in "CF":
+            sample = []
+            for p, i in positions:
+                row = index[p, arm, i]
+                require(row["code"] == code, "different paired successor")
+                t = row["times"]
+                sample.append(
+                    t["issue"] - t["arrival"]
+                    if row.get("revision") is not None and t.get("issue") is not None
+                    else None
+                )
+            check_times(sample, timings[arm])
+            samples[arm] = sample
+        pairs = list(zip(samples["C"], samples["F"], strict=True))
+        check_times(
+            [b - a if None not in (a, b) else None for a, b in pairs],
+            timings["delta"],
+            elapsed=False,
+        )
+        require(
+            same_counts(
+                timings["C_only"], sum(a is not None and b is None for a, b in pairs)
+            )
+            and same_counts(
+                timings["F_only"], sum(b is not None and a is None for a, b in pairs)
+            )
+            and same_counts(
+                timings["neither"], sum(a is None and b is None for a, b in pairs)
+            ),
+            "different missing paired revisions",
+        )
+
+
 def verify(spec, rows, sessions, report):
     index = {(r["pair"], r["request"], r["arm"]): r for r in rows}
     require(
@@ -430,7 +676,7 @@ def verify(spec, rows, sessions, report):
         f - c if None not in (f, c) else None
         for c, f in zip(lags["C"], lags["F"], strict=True)
     ]
-    check_times(gaps, report["release"]["delta"])
+    check_times(gaps, report["release"]["delta"], elapsed=False)
     gates["release_pair"] = all(v is not None and abs(v) <= 5 * M for v in gaps)
     require(
         report["max_pair_release_difference"]

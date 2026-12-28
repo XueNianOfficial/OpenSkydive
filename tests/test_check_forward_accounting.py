@@ -275,7 +275,7 @@ def test_authorized_extra_O_visit_vetoes_V():
             {
                 "action": 0,
                 "key": "L",
-                "delivery": {"interval": [125, 130]},
+                "delivery": {"interval": [125, 130], "trusted": True},
                 "write": None,
                 "open": "L",
                 "flip": False,
@@ -295,6 +295,7 @@ def test_authorized_extra_O_visit_vetoes_V():
     new["times"].update(arrival=215, d=201, issue=217, until=400, planned_until=400)
     status = revision(old, new, tl)
     assert not status["before_input"] and new["group_veto"]
+    assert status["interruption"] == "delivered" and not status["intercepted"]
     endpoints_by_clock(new, 270)
     assert new["Y"] == 0
 

@@ -100,6 +100,15 @@ async input => {
       for (let i = 0; i < 20; i++) fromRows[safety(c[i])][safety(f[i])]++;
     }
     same(matrix, fromRows, "safety grid differs from individual requests");
+    const changes = arms.flatMap(arm => ["U","V"].map(code => {
+      const assigned = expected.pairs.flatMap(p => byName[p + arm].rows.filter(r => r.code === code));
+      const known = assigned.map(r => r.revision).filter(present);
+      const hits = tag => known.filter(r => r.interruption === tag).length;
+      const count = hits("before_input") + (code === "U" ? hits("partial_input") : 0);
+      return [`${arm} · ${code === "U" ? "X → U" : "O → V"}`, assigned.length, known.length, assigned.length - known.length,
+        hits("before_input"), hits("partial_input"), hits("wait"), hits("delivery_unknown"), count].map(String);
+    }));
+    same(rows(id("summary"), "[data-replacements]"), changes, "revision summary vs. scheduled rows");
     if (data.bundle.sessions.every(s => s.verified)) {
       const table = rows(id("summary"), "[data-costs]");
       const keys = ["capture","cpu","lifetime_cpu","reader","uncovered","unpublished"];
@@ -144,8 +153,15 @@ async input => {
         id("previous").click();
         check(index() === current, `wrong filter predecessor: ${name}`);
       }
+      const field = id("position").dataset.matches;
+      const n = field ? field.split(",").length : 0;
+      const item = count.filter_cases[name] = {matched:n, excluded:expected.pairs.length * 20 - n, navigated:n > 0};
+      const reference = expected.filter_cases[name];
+      check(item.matched === reference.matched && item.excluded === reference.excluded &&
+        item.navigated === reference.navigated, `filter positive and negative cases: ${name}`);
       count.filters++;
     }
+    same(Object.keys(count.filter_cases).sort(), Object.keys(expected.filter_cases).sort(), "filter coverage");
     choose("filter", "all");
     keyboardWalk();
   }
@@ -203,10 +219,41 @@ async input => {
     clocks(root, s, r);
     count.panels++;
     if (!s.verified) {
+      check(typeof s.has_origin === "boolean" && root.dataset.hostOrigin === (s.has_origin ? "T0" : "missing"),
+        "wrong unverified host origin");
+      if (!s.has_origin) check(!Object.keys(r.times).length, "unanchored request clock");
       check(!root.querySelector(".framebox,img,[data-frame],[data-action],[data-call],[data-raw=models]"),
         "partial result has playback or model claims");
       check(!r.Y && !r.T_a && !r.T_d && !root.querySelector("[data-at]:enabled"), "unverified credit or seek");
+      if (s.sender) {
+        const box = get(root, "details[data-sender]");
+        const anchored = s.sender.anchored;
+        check(anchored === s.has_origin && box.dataset.sender === (anchored ? "T0" : "relative") &&
+          r.sender_prefix === s.sender.releases.length, "different release anchor or length");
+        const english = document.documentElement.lang === "en";
+        const message = anchored ? (english ? "session T0" : "本会话 T0") :
+          (english ? "Host T0 is missing" : "缺少主机 T0");
+        check(get(box, "p").textContent.includes(message), "misleading release clock");
+        check(!box.querySelector("[data-at],[data-frame]"), "partial releases gained a seek");
+        if (r.request === 0) {
+          same(raw(box, "sender"), s.sender, "partial release evidence");
+          same(rows(box, "table"), s.sender.releases.map(d => [
+            String(d.serial), String(d.slot), d.kind,
+            ...[d.due,d.wake,d.inserted,d.notified,d.notify_end].map(v => (v / 1000000).toFixed(6))
+          ]), "release order or clock precision");
+          count.sender_prefixes++;
+          count.sender_messages += s.sender.releases.length;
+        } else {
+          check(!box.querySelector("table,[data-raw=sender]") &&
+            get(box, "[data-sender-link]").dataset.senderLink === s.name, "misplaced session release history");
+        }
+      } else check(!root.querySelector("[data-sender],[data-raw=sender]"), "invented partial release history");
       if (r.seen) events(root, "partial", r.seen.page);
+      if (s.unclaimed.length && r.request === 0) {
+        events(root, "unclaimed", s.unclaimed);
+        count.unclaimed += s.unclaimed.length;
+      }
+      else check(!root.querySelector("[data-events=unclaimed]"), "unowned event presented as a request");
       count.partial++;
       return;
     }
@@ -232,6 +279,24 @@ async input => {
       const change = raw(root, "revision");
       same(change.revision, r.revision, "revision evidence");
       same(change.settle_blocks, r.settle_blocks, "writer overlap");
+      const old = s.rows[r.request - 1], rev = r.revision;
+      const calls = s.pages.filter(e => old.actions.includes(e.action) && e.kind === "input");
+      const info = get(root, "[data-interruption]");
+      const values = all(info, "dl.kv dd").map(el => el.textContent);
+      const en = document.documentElement.lang === "en";
+      const success = old.code === "X" ? ["before_input","partial_input"].includes(rev.interruption) :
+        old.code === "O" ? rev.interruption === "before_input" : null;
+      check(info.dataset.interruption === rev.interruption && calls.length === rev.input_calls &&
+        values[1] === String(calls.length) && rev.intercepted === success &&
+        values[3] === (success === null ? "—" : success ? (en ? "Yes" : "是") : (en ? "No" : "否")),
+        "different input count or interception");
+      const text = {
+        before_input:en ? "Blocked before any input" : "输入前阻止",
+        partial_input:en ? "Partial input, blocked before Enter" : "已有输入，回车前阻止",
+        wait:en ? "WAIT without interception" : "正常等待，未拦截",
+        delivery_unknown:en ? "Delivery or order unknown" : "交付或先后未知"
+      }[rev.interruption];
+      if (text) same(values[2], text, "wrong intervention label");
     }
     if (r.request === 0) {
       const session = raw(root, "session");
@@ -256,6 +321,12 @@ async input => {
       const box = get(root, `[data-call="${q.id}"]`);
       const info = raw(box, "call");
       same(info.call, q, "read or rejection record");
+      if (q.use === "aborted") {
+        check(q.raw === null && !["returned","classified","read","source","frame"].some(k => k in q)
+          && !q.valid && !q.strict && q.effective === null && q.effective_source === null,
+          "aborted call gained a return");
+        check(all(box, ".warning").some(el => el.textContent === q.error), "missing read timeout warning");
+      }
       same(info.wait, s.waits.find(w => w.next_call === q.id) ?? null, "wait assignment");
       same(info.generations, s.generations.filter(g => g.call === q.id), "refresh attribution");
       same(attr(box, "risk").map(Number), s.frames.filter(f => f.call === q.id && f.category === "risk").map(f => f.seq),
@@ -437,7 +508,8 @@ async input => {
     "wrong viewer mode");
   const passes = [];
   for (const lang of ["zh-CN", "en"]) {
-    count = {lang, panels:0, filters:0, clocks:0, events:0, calls:0, raw:0, actions:0, effects:0, delta:0,
+    count = {lang, panels:0, filters:0, filter_cases:{}, unclaimed:0, sender_prefixes:0, sender_messages:0,
+      clocks:0, events:0, calls:0, raw:0, actions:0, effects:0, delta:0,
       gate:0, partial:0, links:0, seeks:0, steps:0, cursors:0, frames:0, classes:0};
     if (document.documentElement.lang !== lang) id("language").click();
     overview(lang);

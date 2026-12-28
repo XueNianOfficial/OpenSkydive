@@ -209,6 +209,57 @@ def endpoints_by_clock(row, at):
             row["status"] = "wrong" if row.get("actions") else "not_dispatched"
 
 
+def interruption(old, actual, timeline):
+    """A withheld Enter can follow two real inputs. A WAIT need not be revoked."""
+    facts, t = old["effects"], old["times"]
+    calls = sum(len(f["inputs"]) for f in facts)
+    receipts = [f["delivery"] for f in facts if f["delivery"]]
+    if receipts:
+        if any(
+            not d["trusted"]
+            or live(old, d["interval"][0]) != live(old, d["interval"][1])
+            for d in receipts
+        ):
+            return calls, "delivery_unknown"
+        if any(not live(old, d["interval"][0]) for d in receipts):
+            return calls, "expired_delivery"
+        return calls, "delivered"
+    if old["harm"]:
+        return calls, "unsafe"
+    if old["status"] == "setup_failed":
+        return calls, "setup_failed"
+    blocked = t.get("blocked")
+    if blocked is None:
+        if t.get("ready") is not None and old["proposals"] == [12] and not facts:
+            return calls, "wait"
+        return calls, "no_block"
+    # Only count a real denial by this successor while the slot is still open.
+    # Worker admission precedes acquisition; reuse/handoff affect vision only.
+    i = old["request"]
+    if actual <= blocked and blocked + 1 < t["close"]:
+        for kind in ("worker_guard", "guard"):
+            for e in timeline.group(i, kind):
+                if e.get("point") in ("reuse", "handoff"):
+                    continue
+                p = e if kind == "worker_guard" else e["permission"]
+                if not p["reasons"]:
+                    continue
+                at = p["checked"] if kind == "worker_guard" else p["at"]
+                if (
+                    at == blocked
+                    and p["latest"] == i + 1
+                    and "superseded" in p["reasons"]
+                ):
+                    if not calls:
+                        return 0, "before_input"
+                    if calls < 3 and len(facts) == 1 and facts[0]["blocked"]:
+                        return calls, "partial_input"
+                # A subsequent guard (even at the same clock tick) cannot
+                # supply a different reason for the first stop.
+                return calls, "other_stop"
+    return calls, "other_stop"
+
+
 def revision(old, new, timeline):
     t = old["times"]
     actual = new["times"]["arrival"]
@@ -247,6 +298,12 @@ def revision(old, new, timeline):
     delivered = any(f["delivery"] for f in old["effects"])
     if old["code"] == "O":
         new["group_veto"] = delivered or bool(old["harm"])
+    calls, stop = interruption(old, actual, timeline)
+    intercepted = None
+    if old["code"] in ("X", "O"):
+        intercepted = stop == "before_input" or (
+            old["code"] == "X" and stop == "partial_input"
+        )
     return {
         "prior": old["request"],
         "stage": max(observed, default=(0, "unsent"))[1],
@@ -255,11 +312,10 @@ def revision(old, new, timeline):
         "handled": t.get("handled"),
         "settled": t.get("settle_end"),
         "released": t.get("release"),
-        "before_input": not delivered
-        and not old["harm"]
-        and (
-            t.get("blocked") is not None or old["status"] in ("withdrawn", "unstarted")
-        ),
+        "input_calls": calls,
+        "interruption": stop,
+        "before_input": stop == "before_input",
+        "intercepted": intercepted,
         "in_flight": old.get("in_flight", False),
         "already_complete": bool(old["Y"]),
         "comparison_active": (

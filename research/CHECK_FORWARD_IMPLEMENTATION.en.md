@@ -4,7 +4,7 @@
 
 **The revision passed 1,413/1,413 artificial cases, process supervision and independent review. The first supervision failure stands.** After a save check returns `wait`, a new frame may reuse an observation too old for the next check. Does running the Reader on that frame immediately increase the fraction of all external requests completed correctly before their deadlines? `force01` keeps continuous capture in both arms. It separately measures rejected reads, excess inference and any delay to replacement commands.
 
-There are no real model, browser, formal collection, numerical reproduction or browser replay results to estimate a speedup or recommend F. [Historical evidence](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.en.md) motivates the hypothesis. All six layouts have been used before. They cannot establish performance on unseen tasks. The baseline, client and default scheduler remain unchanged.
+**Both artificial replays passed offline Edge checks.** The Chinese and English views can locate the late D, the timed-out R and requests with missing clocks. `force01` has no real model, formal collection or numerical reproduction results yet. We cannot estimate a speedup or recommend F. [Historical evidence](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.en.md) motivates the hypothesis. All six layouts have been used before. They cannot establish performance on unseen tasks. The baseline, client and default scheduler remain unchanged.
 
 ## Versions and scope
 
@@ -72,7 +72,7 @@ The base interpreter used `CREATE_NO_WINDOW` and joined a private Job at creatio
 - [Replacement commands](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136071872): both passes independently check the successor's actual insertion and the first guard denying authority. An interception requires that this successor stopped the old request while the slot remained open. `before_input` means zero calls. X stopped after selecting the old text or inserting a draft but before Enter is `partial_input` and qualifies as prevention before delivery. O requires prevention before any input. Ordinary `wait`, setup failure, other stops, delivery, expired delivery and uncertain delivery are separate. Vision reuse or handoff denials cannot establish interception. A later guard at the same timestamp cannot replace the first reason. `Y`, deadlines and denominators are unchanged.
 - [Interrupted attribution and cutoffs](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136163651): ownership requires the registered version, sender serial, slot, writer, dispatch grant and actual dispatch identity. Removing the first or middle `journal.actions` item cannot move an Enter, visit or write. Duplicate or reversed inputs and increments lose both conflicting claims. Safe fields remain in session-level `unclaimed`. Other harms must match granted uses and compatible labels. An exchange crossing the cutoff after permission inside the lock retains the published state and receives a retrospective veto. Artificial clocks cover `h−2`, `h−1`, `h`, `h+1` ns before and after the exchange and the next request's view.
 - [Missing evidence and workload](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136216721): only a consistent contiguous sender prefix supports non-arrival. Check `journal.requests`, guard `latest`, receipt, registration and closure. Without host T0, relative release intervals cannot supply request or page times. Report planned, observed and missing counts separately, plus requests with any call, a returned read and a valid initial read. Each arm retains 240 positions, 120 successors, 24 U and 12 each for U180, U220 and V. The 39 stage intervals, waits, drains and paired differences retain missing values. Total minus active cannot decrease between Job samples.
-- [Replay](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136281653): artificial D returns at 481 ms, 320 ms after insertion and 321 ms after scheduled release, missing both strict deadlines. R's read aborts at 2,624 ms. Publication at 2,631 ms cannot fill that read. Python verified the sets below, with 240 pairs per filter, 17 filters with matches and 16 with exclusions. Separate empty-set checks covered `late`, `timeout`, `difference`, `gap` and `uncovered`. Browser navigation remains untested.
+- [Replay](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136281653): artificial D returns at 481 ms, 320 ms after insertion and 321 ms after scheduled release, missing both strict deadlines. R's read aborts at 2,624 ms. Publication at 2,631 ms cannot fill that read. Python and the browser separately verified the sets below, with 240 pairs per filter, 17 filters with matches and 16 with exclusions. Only Python checked five additional empty sets for `late`, `timeout`, `difference`, `gap` and `uncovered`.
 
 |Filter (each)|Matched|Excluded|
 |---|---:|---:|
@@ -114,6 +114,43 @@ The base interpreter used `DETACHED_PROCESS`, explicit standard handles, atomic 
 |Sample stream|`709191fc59395a700d020357feb381538bad307e64f44af4c45c777abf031529`|
 |Job receipt|`235c0f6c0539486e269e90ad5f46f9b5759876cc3565656a6fa12442707b3bc8`|
 |Exit record|`0c9a47b7f2dadbccd2aafcb9c05762c32ef266f65702f228beab56c3201d99ab`|
+
+## Artificial replay results: `dom01`
+
+2026-12-28 UTC, [tested commit e02a2fe](https://github.com/XueNianOfficial/OpenSkydive/tree/e02a2feb254bcabccf3fef4f7c129d66a2a69a32), tree `6ed801113312c78768ae340daf7310887cfa53d3`. Only the two implementation notes changed since `3146010`. Each run retains its own manifest. [Proposal](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140202000) · [Approval](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140252521) · [Confirmation within the window](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140298751) · [Exit](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140322642). GitHub recorded the [first confirmation](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140289634) at 05:28:57, three seconds early. The worker started only after the confirmation at 05:29:25.
+
+One worker built the [metadata and solid-color fixtures](../tests/test_check_forward_dom.py#L141-L185) in sequence. Each used its own content digest and one call to [exercise](../openskydive/check_forward/replay_check.py#L312-L455). Playwright `1.66.1` ran headless Edge `159.0.4402.78` with GPU disabled and an offline context allowing only the current HTML and listed PNGs. Both languages and both replays produced identical counts. **Each row below covers one language of one replay, summed over the two origins.** The same request appears in multiple views.
+
+|Check|Observed|
+|---|---|
+|12 session pairs × 20 request pairs × two arms × two origins|960 panels including 880 unverified; 57 clock cells per panel, 54,720 in total|
+|Timeline and links|1,942 steps, 3,884 cursor checks, 3,425 timestamp jumps and 472 frame jumps|
+|Frames and raw fields|30 frames, 870 class values, 1,527 raw record expansions and 800 event rows|
+|Call and action displays|46 read calls, 12 actions, 14 Effect, 34 Delta and 4 gate entries|
+|Partial evidence|Two unclaimed event displays, two sender prefix displays and eight messages|
+|Filters|Full membership, next and previous checked for 17 filters; only `all` excluded nothing|
+
+For example, `P02F` retained four relative release messages and lacked host T0. The first request displayed the release prefix and unclaimed click. Other requests linked back to the session evidence. Missing clocks stayed empty and unverified seeking stayed disabled. Each final page also passed layout checks at widths 390, 820 and 1440. Injecting one image error in the color replay stopped playback and the warning survived a language change.
+
+|Local artificial material|Metadata|Solid color|
+|---|---|---|
+|ZIP entries / distinct local URLs observed / external requests|1 / 1 / 0|34 / 11 / 0|
+|Content SHA-256|`064026f99e491645c965464cbc78714845c412cb92e89b0f604da2552828eb98`|`76795b44d9cf7b89167b98388d7f84f07cb38b555729b1e62198c79449e9147f`|
+|ZIP SHA-256|`c146c510a9a6c7806a3901b26b7651e76447558b5db1c66d74429be599012255`|`41165210832a62c3fbdbbf367430dafb6b3d9e5df5e02019f317a65630899bcc`|
+|DOM result SHA-256|`99a1d9a693afe3a5d7be33ce3c0a56063367ed82b93abe7e8a5216895bbb84af`|`2fcf8cc4c8459ca9e2fc3dc3efd6f03dd28f6ccc80e664ab84c5745435310459`|
+
+URL observations cannot establish that the browser decoded every image. A separate read-only standard library review checked the HTML, ZIPs, pixels of all 33 PNGs and 65 source files. Restoring the artificial asset identifiers left identical canonical bytes for all other evidence. The reviewer recounted jumps from events and control definitions without a second browser launch or fixture build.
+
+The worker resumed at 05:29:46.963699 and the root exited at 05:29:57.097116. The Job closed at 05:29:57.126537, sealing finished at 05:29:57.517942 and read-only review passed at 05:30:06.492455. Worker, supervisor and reviewer all exited with code 0. The browser required several processes, so the private Job had no active-process limit. Samples comprised one suspended, one resumed, 74 working and two draining, with a sampled peak of 12 members. Both final lists were empty with total/active/limit-terminated counts `24/0/0` and no forced cleanup. The observations establish natural drain for this Job. Individual identities between samples remain unverified. Timestamps document supervision only.
+
+|Local record|SHA-256|
+|---|---|
+|533 inputs at the tested commit|`e0e825ac2f35d77f2efa4ad0cd9d648aee61d189e433e5cbf8eaf71472679019`|
+|Nine private scripts|`b4f601234b67458236f19a36d22d96912248f64832b1590f4cf8f7876085d296`|
+|DOM checker|`ae2802b9e44cb9804963103b626726d0a145b5288ca3795afad0c30a6e06020b`|
+|Sample stream|`6e85a00577fed337b519d35d15d414d81b29803ea8a5e0cf12405a9ee421c01f`|
+|Job receipt|`8e9c6b36f06e1414a74254b5be31fdfd7c2a60bae22e75d8d6e5b174fe0c355a`|
+|Exit record|`01bf8ef74a6d1809713943683b3e730bd58daa81444f134be1f7469393c14ea0`|
 
 ## Next gates
 

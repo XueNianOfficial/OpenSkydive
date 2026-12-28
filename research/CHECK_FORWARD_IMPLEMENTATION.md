@@ -4,7 +4,7 @@
 
 **修订版 1,413/1,413 项人工检查、进程监督和独立复核均通过。首轮监督失败仍保留。** `force01` 要回答：保存核验得到 `wait` 后，若新图本会复用过旧的视觉结果，当场对这张图做一次前向，能否提高全部外部指令的限时正确完成率？两臂持续取图。能否减少拒读、是否增加无用前向、是否耽搁改口后的操作，分别核对。
 
-尚无真实模型、浏览器、正式采集、数值复演或浏览器回放结果，不能据此估计加速或推荐 F。[历史结果](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.md)用于提出假设。六个布局都已使用，不能据此报告新题能力。基线、客户端与默认调度保持原样。
+**两份人工回放通过离线 Edge 核查。** 中英文查看器都能定位错过时限的 D、超时的 R 和缺少时钟的请求。`force01` 尚无真实模型、正式采集或数值复演结果，不能据此估计加速或推荐 F。[历史结果](https://github.com/XueNianOfficial/OpenSkydive/blob/d203aae7edc54728bf6aef8b2f9108b3ced0c634/research/CHECK_ROUTING.md)用于提出假设。六个布局都已使用，不能据此报告新题能力。基线、客户端与默认调度保持原样。
 
 ## 版本和范围
 
@@ -72,7 +72,7 @@
 - [改口](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136071872)：两遍分别按后继实际入队和首个撤权守卫核对。只有明确由该后继阻止且仍在槽内，才记拦截。`before_input` 表示零次输入；X 选中旧文或写入草稿后未送回车，记 `partial_input`，也可算交付前阻止。O 只认首次输入前阻止。主动 `wait`、布置失败、其他停止、已交付、过期交付和交付未知分列。视觉复用或交接拒绝不能证明拦截，后一个同刻守卫不能替换首个原因。`Y`、时限和分母不变。
 - [中断归属和截止](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136163651)：用登记版本、发令序号、槽、写入者、获准派发和实际派发编号归属。删去 `journal.actions` 首项或中间项不能转移回车、访问或写入。重复或逆序的输入与增量取消冲突双方的认领，安全字段保留在会话 `unclaimed`。其他伤害逐项匹配获准用途及标签。锁内检查通过后跨截止的交换保留真实状态，另在事后否决；人工时钟覆盖交换前后 `h−2`、`h−1`、`h`、`h+1` ns 及下一请求所见状态。
 - [缺失和负载](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136216721)：只有无冲突的连续发令前缀才能证明未到达；核对 `journal.requests`、守卫 `latest`、接收、登记及关闭。缺主机 T0 仅保留发令相对间隔，禁止补请求和页面时刻。附表逐臂分列预排、观测、缺失，另列发起调用、实际读到及初读有效的请求数。每臂仍有 240 个位置、120 个后继、U 24 个、U180、U220 和 V 各 12 个。39 个阶段间隔、等待、排空和配对差均保留缺测。连续 Job 样本的累计减活动数不得倒退。
-- [回放](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136281653)：人工 D 在 481 ms 返回，按入队和计划分别为 320、321 ms，均未严格达标。R 的读取在 2,624 ms 中止，2,631 ms 才发布的结果不能补作实读。下表为 Python 已核对的人工筛选集合，每项合计 240 对；17 种有匹配，16 种有排除。另核 `late`、`timeout`、`difference`、`gap`、`uncovered` 的空集。浏览器跳转未测。
+- [回放](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8136281653)：人工 D 在 481 ms 返回，按入队和计划分别为 320、321 ms，均未严格达标。R 的读取在 2,624 ms 中止，2,631 ms 才发布的结果不能补作实读。下表为 Python 和浏览器分别核对的人工筛选集合，每项合计 240 对；17 种有匹配，16 种有排除。`late`、`timeout`、`difference`、`gap`、`uncovered` 的五组额外空集仅在 Python 中核对。
 
 |筛选（每一种）|匹配|排除|
 |---|---:|---:|
@@ -114,6 +114,43 @@
 |逐样本日志|`709191fc59395a700d020357feb381538bad307e64f44af4c45c777abf031529`|
 |Job 回执|`235c0f6c0539486e269e90ad5f46f9b5759876cc3565656a6fa12442707b3bc8`|
 |退出记录|`0c9a47b7f2dadbccd2aafcb9c05762c32ef266f65702f228beab56c3201d99ab`|
+
+## 人工回放实测：`dom01`
+
+2026-12-28 UTC，[受测提交 e02a2fe](https://github.com/XueNianOfficial/OpenSkydive/tree/e02a2feb254bcabccf3fef4f7c129d66a2a69a32)，树 `6ed801113312c78768ae340daf7310887cfa53d3`。相对 `3146010` 仅两份实施说明改变。各次运行使用各自的清单。[申请](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140202000) · [批准](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140252521) · [窗内确认](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140298751) · [实退](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140322642)。[首次确认](https://github.com/XueNianOfficial/OpenSkydive/issues/2#issuecomment-8140289634)在 GitHub 记为 05:28:57，早于窗口 3 秒。工作器在 05:29:25 的窗内确认后才启动。
+
+一次工作器依次生成[无图和恒色图两份人工输入](../tests/test_check_forward_dom.py#L141-L185)，各以自身内容摘要调用一次 [exercise](../openskydive/check_forward/replay_check.py#L312-L455)。Playwright `1.66.1`、无头 Edge `159.0.4402.78`，禁 GPU、离线上下文，仅允许当前 HTML 和列明的 PNG。两种语言、两份回放的计数逐项相同。**下表每行均为一份回放的一种语言，两起点合计**；同一请求在不同视图重复显示。
+
+|核查内容|实测|
+|---|---|
+|12 对会话 × 20 对请求 × 两臂 × 两起点|960 面板，其中 880 个未审核；每面板 57 格，共 54,720 格|
+|时间轴与链接|1,942 步、3,884 次光标检查、3,425 次时刻跳转、472 次帧跳转|
+|逐帧与原字段|30 帧、870 个类别值、1,527 次原字段展开、800 条事件|
+|调用与动作展示|46 次读取调用、12 个动作、14 次 Effect、34 次 Delta、4 次 gate|
+|部分证据|2 次未认领事件展示、2 次发令前缀展示、8 条消息|
+|筛选|17 种逐项核对完整位置集合、前进和后退；`all` 是唯一没有排除项的筛选|
+
+例如 `P02F` 只剩四条相对发令消息，缺少主机 T0。首个请求展示发令前缀和未认领的点击，其余请求保留会话链接；没有补时钟或启用未审核的跳转。每份最终页面另核 390、820、1440 三种宽度。有图版还主动触发一次图片错误，确认停播并在切换语言后保留警告。
+
+|本机人工材料|无图|恒色图|
+|---|---|---|
+|ZIP 成员 / 观测到的不同本地 URL / 外部请求|1 / 1 / 0|34 / 11 / 0|
+|内容 SHA-256|`064026f99e491645c965464cbc78714845c412cb92e89b0f604da2552828eb98`|`76795b44d9cf7b89167b98388d7f84f07cb38b555729b1e62198c79449e9147f`|
+|ZIP SHA-256|`c146c510a9a6c7806a3901b26b7651e76447558b5db1c66d74429be599012255`|`41165210832a62c3fbdbbf367430dafb6b3d9e5df5e02019f317a65630899bcc`|
+|DOM 结果 SHA-256|`99a1d9a693afe3a5d7be33ce3c0a56063367ed82b93abe7e8a5216895bbb84af`|`2fcf8cc4c8459ca9e2fc3dc3efd6f03dd28f6ccc80e664ab84c5745435310459`|
+
+观测到的 URL 不能证明浏览器解码了全部图片。另一次标准库只读复核逐项比对 HTML、ZIP、33 张 PNG 的像素与 65 个源文件。还原人工资产标识后，两份非图像证据的规范字节相同。独立复核从事件和控件规则重算跳转次数，全程没有再启动浏览器或生成夹具。
+
+05:29:46.963699 恢复，05:29:57.097116 根进程实退，05:29:57.126537 关闭 Job，05:29:57.517942 封存，05:30:06.492455 只读复核通过。工作器、监督和复核均退出 0。浏览器需要多个进程，本次私有 Job 未设同时活动上限。挂起、恢复、工作、排空各 1、1、74、2 次，取样峰值 12 个成员，末两次名单空，累计、活动、限额终止均 `24/0/0`，未强制清理。只能确认本 Job 实测自然归零，采样之间的进程身份未逐一核实。以上时刻只用于监督。
+
+|本机记录|SHA-256|
+|---|---|
+|受测提交 533 件输入清单|`e0e825ac2f35d77f2efa4ad0cd9d648aee61d189e433e5cbf8eaf71472679019`|
+|九份私有脚本清单|`b4f601234b67458236f19a36d22d96912248f64832b1590f4cf8f7876085d296`|
+|DOM 检查脚本|`ae2802b9e44cb9804963103b626726d0a145b5288ca3795afad0c30a6e06020b`|
+|逐样本日志|`6e85a00577fed337b519d35d15d414d81b29803ea8a5e0cf12405a9ee421c01f`|
+|Job 回执|`8e9c6b36f06e1414a74254b5be31fdfd7c2a60bae22e75d8d6e5b174fe0c355a`|
+|退出记录|`01bf8ef74a6d1809713943683b3e730bd58daa81444f134be1f7469393c14ea0`|
 
 ## 后续门槛
 

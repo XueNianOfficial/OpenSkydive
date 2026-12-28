@@ -65,6 +65,8 @@ class Partition:
             self.history[:] = history_array([r["history"] for r in records])
         source = "trajectory" if self.labeled else "video"
         self.sources = np.asarray([r[source] for r in records])
+        # Used only for clustered development uncertainty estimates.
+        self.groups = np.asarray([r.get("group", r[source]) for r in records])
         self.boxes = np.asarray([r["box"] for r in records], dtype=np.float32)
         if self.boxes.shape != (n, 4) or np.any(self.boxes[:, 2:] <= 0):
             raise ValueError("invalid content bounds")
@@ -95,6 +97,7 @@ class Partition:
 
     def stats(self):
         return dict(n=len(self), eligible=len(self.eligible), sources=len(set(self.sources)),
+                    groups=len(set(self.groups)),
                     sidecar=self.sidecar_sha, previous=int((self.prev >= 0).sum()),
                     history=int((self.history[..., 0] > 0).any(1).sum()), points=int(self.point.sum()),
                     text=int((self.tokens[:, 0] > 0).sum()))

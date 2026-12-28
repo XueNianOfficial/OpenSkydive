@@ -7,8 +7,11 @@ from .model import COLS, ROWS
 
 def change_target(rgb, next_rgb):
     """Mean absolute RGB difference in non-overlapping 16 px tiles."""
-    diff = (next_rgb.float() - rgb.float()).abs().mean(-1, keepdim=True) / 255.
-    return F.avg_pool2d(diff.permute(0, 3, 1, 2), kernel_size=16).squeeze(1)
+    # Sum integer-valued pixels exactly in FP32 before dividing. This avoids
+    # introducing false rank differences among tied, nearly static cells.
+    diff = (next_rgb.float() - rgb.float()).abs()
+    total = diff.reshape(len(rgb), 14, 16, 24, 16, 3).sum((2, 4, 5))
+    return total / (16 * 16 * 3 * 255.)
 
 
 def masked_mean(values, valid):

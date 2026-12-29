@@ -1,95 +1,134 @@
-# Reproducing Relay and Atlas from an Empty Directory
+# Reproducing the experiments
 
-[简体中文](./REPRODUCE.md) | English · [Project Home](../README.en.md) · [Internals](./INTERNALS.en.md) · [Published Results](../research/ATLAS.en.md) · [Earlier Stages & Scripts](../DEVELOPMENT.en.md)
+[简体中文](REPRODUCE.md) · [Environment and tests](../DEVELOPMENT.en.md) · [Architecture and data flow](INTERNALS.en.md)
 
-## Watch the offline replays
+Choose the evidence you want to check. For the separate scaling and new-data protocols see [research status](STATUS.en.md). Only the final two routes use Qwen. Browser experiments use isolated pages. For the native client see [OpenSkydiveNative](https://github.com/XueNianOfficial/OpenSkydiveNative/releases/tag/v0.3.2).
 
-Extract [Relay-14.zip](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip) and open `index.html` with the frame folders intact. No GPU or model download is required. Among 28 runs and 306 frames, try case 09 for a wrong click, 15 for interruption, 23 for an incomplete save and 26 for a changed instruction during planning.
+| Evidence | Minimum setup | What you can inspect |
+| --- | --- | --- |
+| Published replay | Browser and complete archive | Recorded frames, actions, outputs and timings |
+| Stream Clock V2 | Python environment and CPU | Timing, revisions and raw versus guarded actions in simulation |
+| Desktop policy V1 | Standard library for selection, private study data and CUDA BF16 for the full run | Human action and location prediction, future changes and history ablations |
+| Relay | Qwen, CUDA BF16 and Edge | Preemption, action receipts and limited retries |
+| Atlas | Qwen, CUDA BF16 and Edge | Icon grounding, cross-page favorite recall and follow-up checks |
 
-The [Atlas replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip) corresponds to `stage-13`. The commands below use `stage-14`, including the [Atlas fixes](../research/ATLAS_REVIEW.md). Skip cloning if you already have a checkout.
+## Inspect a historical replay
+
+Download [Relay-14.zip](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip) and check the digest in the download directory.
 
 ```powershell
-Get-FileHash .\Relay-14.zip -Algorithm SHA256
+(Get-FileHash .\Relay-14.zip -Algorithm SHA256).Hash
 ```
 
-SHA-256 `742470feea77a48c21a58052c43672729f4015b680ad336af3779ad6b91b99ff`
+`742470feea77a48c21a58052c43672729f4015b680ad336af3779ad6b91b99ff`
 
-## 1. Installation and Baseline Tests
+Extract the entire archive and open `index.html` with its frame directories in place. Across 28 tasks and 306 frames, try 09 for a wrong click, 15 for interruption, 23 for incomplete saving and 26 for a revision during planning. The [Atlas replay](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip) captures `stage-13`. Subsequent [fixes](../research/ATLAS_REVIEW.md) can affect a rerun. The Atlas ZIP SHA-256 is `d65a87ed183560717701d21bbb4a5028c62db847c3c352b14aa757bda347ed38`.
 
-The verified setup is Windows x64, Python 3.12, NVIDIA RTX 5090, and Microsoft Edge. [uv.lock](../uv.lock) pins dependencies for Windows AMD64. Install Git, `uv`, Microsoft Edge, and an NVIDIA driver compatible with the pinned PyTorch CUDA build first. Run the commands below in PowerShell; dependency installation and model downloads require internet access, while runtime execution reads exclusively from local disk.
+## Before running code
+
+Sync the locked environment using the [developer guide](../DEVELOPMENT.en.md). Run the commands below from the repository root in one PowerShell session. Record the commit and skipped tests. Use separate checkouts for historical revisions. Atlas and Relay in particular write to `artifacts/` and replace tracked `research/atlas_*.json` and `research/relay_*.json` summaries. Keep each run separate and enter only fictional text in demos.
 
 ```powershell
-git clone --branch stage-14 https://github.com/XueNianOfficial/OpenSkydive.git
-Set-Location OpenSkydive
-uv sync --locked --extra desktop --link-mode copy
+git rev-parse HEAD
 $py = ".\.venv\Scripts\python.exe"
-uv pip check --python $py
-& $py -m pytest -q -rs tests
+function Invoke-OpenSkydiveStep {
+    & $py -B @args
+    if ($LASTEXITCODE -ne 0) { throw "OpenSkydive step failed ($LASTEXITCODE)" }
+}
 ```
 
-On a fresh checkout without model weights or cached artifacts, tests requiring trained checkpoints or explicit GPU flags skip automatically. Keep `-rs` to inspect skip reasons. You do not need to run Stages 1–12 before training Atlas.
+Stop at the first failure and inspect that step before proceeding. Keep old outputs out of a fresh run.
 
-## 2. Download the Frozen Backbone
+## Check continuous timing on CPU
 
-[backbone.json](../research/backbone.json) pins `Qwen3.5-4B` to an exact commit. Model tensors take ~9.32 GB; reserve additional space for Python dependencies, download caches, ~1.26 GB of training features, logs, and replays. Neither the repository nor the offline replay package contains model weights.
+This short run exercises training, development scoring and trace writing with a [synthetic grid](../openskydive/stream_clock/arena.py). Choose an output directory that does not yet exist.
+
+```powershell
+$clock = "artifacts/clock-cpu-example"
+Invoke-OpenSkydiveStep -m openskydive.stream_clock.train --device cpu --variant integral --seed 40271 --steps 2 --batch 2 --warmup 1 --dev-cells 1 --save-every 2 --report 1 --out $clock
+Get-Content -Raw "$clock/result.json" | ConvertFrom-Json | Select-Object complete, stop_reason, schedule_sha256
+```
+
+A successful run sets `complete` to true. Check source digests and arguments in `run.json`, training and development metrics in `curve.jsonl`, and separate raw and guarded trajectories in `dev-rollouts.npz`. Two updates yield no meaningful accuracy comparison. Use the [full training setup](../research/STREAM_CLOCK.md) and [independent evaluation protocol](../tools/stream_clock_blind.md) to interpret the [blind results](../tools/stream_clock_blind_results.md). Keep simulated frame intervals distinct from measured runtime.
+
+## Rebuild desktop policy V1 offline
+
+### Verify recording selection only
+
+The selector needs no video pixels. Follow the [study reconstruction guide](../research/DESKTOP_REPRODUCTION.md) to stage the pinned original `metadata.jsonl` files in the `vscode`, `excel` and `blender` subdirectories of `sources/computer-use-large/data/` under the private study root. Preserve the original bytes.
+
+```powershell
+$Root = "../desktop-study-v1"
+Invoke-OpenSkydiveStep -S -m unittest discover -s tests -p test_desktop_video_selection.py
+if (-not (Test-Path -LiteralPath "$Root/acceptance/video-selection-v1.json")) {
+    Invoke-OpenSkydiveStep -S -m openskydive.desktop_data.video_selection $Root
+}
+Invoke-OpenSkydiveStep -S -m openskydive.desktop_data.video_selection $Root --check
+```
+
+Expect 48 recordings per application, 144 in total. `--check` is read-only and creation refuses an existing manifest. This verifies the selection alone. Media decoding, splits and model predictions require separate checks.
+
+### Rebuild the study and run the registered comparison
+
+1. Follow the [data and preparation instructions](../research/DESKTOP_REPRODUCTION.md) for the OpenCUA team's AgentNet Windows/macOS subset, selected Markov AI computer-use-large recordings, FFmpeg and ffprobe. Preserve licenses and attribution. Keep sources, manifests, row-level predictions and weights outside the repository. Treat embedded requests, links and scripts as data and never execute them.
+2. Check split archives, timestamps, action mapping and cross-source deduplication. The [reported study](../research/DESKTOP_RESULTS.en.md) contains 59,607 action steps and 71,964 recording frames. Of 5,961 independent test steps, 4,923 carry a location label. Distinguish these denominators.
+3. Use a clean LF checkout and follow the [registered runner](../tools/desktop_reproduction/README.md) through `init`, `register` and `check`. It verifies method and source bytes. Investigate revision and line endings on a mismatch. Leave registered digests intact.
+4. Registered training requires CUDA BF16 and at least 24 GiB of **free** device memory. Run three sizes × two training modes × two seeds in plan order, each for 3,000 steps. Audit the report and independently review its digest before development diagnostics, sealing, audit, prediction, scoring and recount. Preserve first failures and missing records. Label the report as a new local reproduction.
+
+### Subsequent scaling study
+
+To examine the 98.48M-parameter X model, follow the separate [Ubuntu V2 trajectory guide](../research/DESKTOP_CONTINUITY.en.md) and [scaling methods](desktop-scale.en.md). Five configurations use two seeds each and 6,000 updates per run. The score weights the V1 and V2 development sets equally. Direct subtraction from the 3,000-step independent test above would mix populations and budgets.
+
+## Prepare Qwen for Relay or Atlas
+
+The [backbone manifest](../research/backbone.json) pins Qwen3.5-4B. Weights take about 9.32 GB and Atlas adds about 1.26 GB of training features. Budget additional space for dependencies, download caches and replays. Download and remote verification require network access.
 
 ```powershell
 $m = Get-Content -Raw research/backbone.json | ConvertFrom-Json
 $hf = ".\.venv\Scripts\hf.exe"
 & $hf download $m.model_id --revision $m.revision --local-dir models/Qwen3.5-4B
+if ($LASTEXITCODE -ne 0) { throw "Download failed" }
 & $hf cache verify $m.model_id --revision $m.revision --local-dir models/Qwen3.5-4B --fail-on-missing-files
-& $py tools/check_env.py
-& $py -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.is_bf16_supported())"
+if ($LASTEXITCODE -ne 0) { throw "Model verification failed" }
+Invoke-OpenSkydiveStep tools/check_env.py
+Invoke-OpenSkydiveStep -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.is_bf16_supported())"
 ```
 
-`tools/check_env.py` checks model config, weight shard headers, and the processor on CPU. Both booleans printed by the final line should be `True`; if CUDA is unavailable, check your driver and virtual environment first. Training and live entry points currently require CUDA and BF16. Record GPU model, free VRAM, and concurrent load with `nvidia-smi`; minimum VRAM requirements have not been benchmarked.
+The [environment check](../tools/check_env.py) inspects the configuration, tensor headers and processor on CPU. The preceding `hf cache verify` checks whole files. Once weights are ready, `Invoke-OpenSkydiveStep tools/check_env.py --generate` also loads the full model and runs a Chinese visual question on two CPU threads. Both booleans on the last line should be `True`. For a shared GPU, optionally run `Invoke-OpenSkydiveStep tools/wait_gpu.py`. It polls GPU 0 every five seconds until utilization stays ≤15% and free memory ≥20,480 MiB for 30 seconds by default. It has no overall timeout and reserves no device. Individual experiment memory checks still apply.
 
-## Run Relay after steps 1 and 2
+## Relay example
 
-Steps 3–6 below are specific to Atlas. Relay trains its own visual modules. Back up existing outputs in `artifacts/relay/` and tracked `research/relay_*.json` before rerunning. Use synthetic text as input is logged.
+Train the observer and receipt model separately.
 
 ```powershell
-& $py -m openskydive.relay.train
-& $py -m openskydive.relay.receipt
-& $py -m openskydive.relay --show --interactive
+Invoke-OpenSkydiveStep -m openskydive.relay.train
+Invoke-OpenSkydiveStep -m openskydive.relay.receipt
+Invoke-OpenSkydiveStep -m openskydive.relay --show --interactive
 ```
 
-Try “先打开相机，再打开邮件”, then “改为打开日历” while it runs. Submit a blank line to exit. Run the full evaluation before packaging to populate the screenshots.
+Enter “先打开相机，再打开邮件，记录「周五开会」” (open Camera, open Mail and record a Friday meeting). While it runs, enter “改为打开日历” (switch to Calendar) or “停” (stop). Submit an empty line to exit. Compare request versions, dispatch, page receipts and subsequent frames in `artifacts/relay/runs/<id>.json`. The first command below injects a wrong open. The remaining commands evaluate, audit and package a new run.
 
 ```powershell
-& $py -m openskydive.relay.evaluate
-& $py -m openskydive.relay.audit
-& $py -m openskydive.relay.replay
+Invoke-OpenSkydiveStep -m openskydive.relay --show --fault wrong
+Invoke-OpenSkydiveStep -m openskydive.relay.evaluate
+Invoke-OpenSkydiveStep -m openskydive.relay.audit
+Invoke-OpenSkydiveStep -m openskydive.relay.replay
 ```
 
-The [Relay report](../research/RELAY.en.md) explains scoring and timing. The output is `artifacts/relay/Relay-14.zip`.
+Look for `artifacts/relay/Relay-14.zip`. Compare both final-state success and strict trajectory success with the [report](../research/RELAY.en.md).
 
-## 3. Prepare Data and Train
+## Atlas example
 
-> [!IMPORTANT]
-> From this step onward, scripts write into `artifacts/atlas/` and overwrite tracked `research/atlas_*.json` files. Back up any previous run you want to keep; published baselines remain recoverable from the `stage-13` tag. Wait for each command to succeed before running the next.
+Atlas can be trained independently.
 
 ```powershell
-& $py -m openskydive.atlas.prepare
-& $py -m openskydive.atlas.features
-& $py -m openskydive.atlas.train
+Invoke-OpenSkydiveStep -m openskydive.atlas.prepare
+Invoke-OpenSkydiveStep -m openskydive.atlas.features
+Invoke-OpenSkydiveStep -m openskydive.atlas.train
+Invoke-OpenSkydiveStep -m openskydive.atlas --show --interactive --layout orbit --seed 16203
 ```
 
-| Module | Key Outputs | Completion Signal |
-|---|---|---|
-| [prepare](../openskydive/atlas/prepare.py) | `text.pt`, `eval_text.pt`, `plans.json` | 12 tools each have 7,680-D language embeddings; train and eval utterances saved separately |
-| [features](../openskydive/atlas/features.py) | `train.pt` | First batch feature shape `8 × 12 × 20 × 2,560`; 640 screens processed total |
-| [train](../openskydive/atlas/train.py) | `update.pt`, `pointer.pt` | Log prints `student 1399` and exits cleanly; the teacher stage writes the same filename, so file existence alone does not confirm completion |
-
-Training uses synthetic screens and coordinate labels; see source for random seeds and dev splits. Different GPUs, drivers, or inference libraries can shift both training outcomes and measured latency.
-
-## 4. Interactive Verification
-
-```powershell
-& $py -m openskydive.atlas --show --interactive --layout orbit --seed 16203
-```
-
-Enter these three Chinese commands one at a time, waiting for each turn to finish, then press Enter on a blank line to exit:
+Check `artifacts/atlas/` for text caches, `plans.json`, `train.pt` covering 640 images, `update.pt` and `pointer.pt`. Teacher and student passes may write the same filenames. Confirm the log reaches `student 1399` and training exits normally. Enter one line at a time after the previous action finishes, then exit with a blank line.
 
 ```text
 打开相机
@@ -97,46 +136,13 @@ Enter these three Chinese commands one at a time, waiting for each turn to finis
 先回到主页，再打开常用项
 ```
 
-Gloss: *"Open camera"* → *"@Please set the tool just opened as favorite"* → *"Go back to home first, then open favorite"*.
-
-Expected behavior is opening camera, home, then camera again (with page turns if needed). Referencing favorite before anything is written causes the agent to pause. Clicks go only to the isolated Edge test page spawned for this run, and each session saves timing, trace, and hit logs to `artifacts/atlas/runs/<id>/run.json`. Because `--show` adds a 250 ms visual pause after each action, use the evaluation suite below for timing measurements.
-
-## 5. Evaluation, Ablations, and Packaging
+Expect Camera to open, be saved as the favorite, then reopen after returning home. Page turns may intervene. Inspect `artifacts/atlas/runs/<id>/run.json`. `--show` adds a 250 ms delay per step. Use the evaluation path below for timings.
 
 ```powershell
-& $py -m openskydive.atlas.holdout
-& $py -m openskydive.atlas.evaluate
-& $py -m openskydive.atlas.audit
-& $py -m openskydive.atlas.verify
-& $py -m openskydive.atlas.recovery
-& $py -m openskydive.atlas.replay
-& $py tools/package_replay.py
+foreach ($stage in 'holdout','evaluate','audit','verify','recovery','replay') {
+    Invoke-OpenSkydiveStep -m "openskydive.atlas.$stage"
+}
+Invoke-OpenSkydiveStep tools/package_replay.py
 ```
 
-| Module | What to Verify |
-|---|---|
-| [holdout](../openskydive/atlas/holdout.py) | Generates 30 plans; compare raw outputs against expected sequences in [atlas_holdout.json](../research/atlas_holdout.json) (used during prompt/system tuning) |
-| [evaluate](../openskydive/atlas/evaluate.py) | Replays pre-generated plans across three layouts, checks [90 tasks and 6 targeted trials](../research/atlas_results.json), and saves frames |
-| [audit](../openskydive/atlas/audit.py) | Checks [four visual variants and three write-gate policies](../research/atlas_audit.json), reporting static grounding and closed-loop runs separately |
-| [verify](../openskydive/atlas/verify.py) | Plans [12 unseen phrasings](../research/atlas_fresh.json) live, checking raw language outputs and first-pass execution |
-| [recovery](../openskydive/atlas/recovery.py) | Runs [separate Qwen visual review](../research/atlas_recovery.json) on misses from `evaluate` and `verify`; may be empty if there were no failures |
-| [replay](../openskydive/atlas/replay.py) | Verifies frame counts, actions, and stage timings, then generates `artifacts/atlas/live/index.html` |
-| [package_replay.py](../tools/package_replay.py) | Bundles only the index and referenced frames into `artifacts/atlas/OpenSkydive-Atlas-replay.zip` with checksum |
-
-> [!NOTE]
-> Always keep first-pass results separate when reproducing. Visual review adds latency and covers only selected misses. Locally generated replays embed your machine's timings, so the resulting ZIP hash will differ from the release artifact.
-
-## 6. Regression Tests and Troubleshooting
-
-```powershell
-$env:OPENSKYDIVE_CUDA_TEST = "1"
-& $py -m pytest -q -rs tests
-Remove-Item Env:OPENSKYDIVE_CUDA_TEST
-git diff --stat -- research
-```
-
-- **Tests still skipped:** With only Atlas weights present, integration tests from earlier stages continue to skip; see [Project Home](../README.en.md) for earlier stage instructions.
-- **`msedge` not found:** Verify your local Microsoft Edge installation. The test page runs at a fixed 640 × 384 viewport; changing resolution requires updating grid geometry, label mapping, and CUDA Graph capture together.
-- **Out of VRAM during training:** Check for other GPU processes first. If you change feature-extraction or training batch sizes, record the exact values and avoid comparing against benchmarks from different settings.
-- **Missing replay images:** Ensure `evaluate` completed locally. Cloning JSON logs alone does not generate PNG frames; use the offline replay ZIP to view published results directly.
-- **Reporting issues:** Include GPU model, driver and dependency versions, layout name, seed, reproduction command, and the first error message. Never upload private screen captures or credentials. Contributions of hardware reproductions or experiment sponsorship are welcome via [SPONSORS.en.md](../SPONSORS.en.md).
+In the [Atlas report](../research/ATLAS.en.md), 30 plans used during development run across three layouts for 90 tasks, plus six special trials. `verify` covers 12 fresh requests. `recovery` revisits failures from this run and can be empty. Keep first-attempt scores intact. Find the replay at `artifacts/atlas/live/index.html` and `artifacts/atlas/OpenSkydive-Atlas-replay.zip`.

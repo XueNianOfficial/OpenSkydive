@@ -1,19 +1,19 @@
 ---
-name: Compute & Resource Collaboration
-about: Offer GPU hours, hardware testing, or joint experiments. For financial sponsorship, use the repository Sponsor button.
-title: "[Support] "
+name: Equipment and replication
+about: Offer compute, isolated devices, replication or public counterexamples. Use Sponsor for funding.
+title: "[Collaboration] "
 ---
 
-Thank you for supporting OpenSkydive. This issue is public—never include passwords, payment info, phone numbers, keys, or screenshots containing private data.
+This discussion is public. Omit access details, keys, billing data, contact information, personal images and raw data.
 
-### What kind of support can you offer?
+### What would you like to verify?
 
-Briefly describe the hardware, GPU hours, test devices, or joint experiment you have in mind.
+Link a study or describe a reproducible problem.
 
-### Which verifiable results matter most to you?
+### What can you provide?
 
-For example: lower-VRAM reproduction logs, Chinese mid-flight correction benchmarks, or failure-case analyses.
+Include device type, memory, OS, available time or review work. Do not provide access here.
 
-### Optional public links
+### How should we check the result?
 
-Organization homepage or other public references. Specifics will be confirmed by the maintainers.
+Suggest a comparison, metric and publishable summary. Leave uncertain items blank.

@@ -1,0 +1,174 @@
+{
+  "schema": "openskydive.causal-dispatch-controls-report.v1",
+  "scope": "hand-authored virtual-input controls; no policy benchmark, model, GUI, OS input, GPU or physical timing",
+  "protocol_sha256": "440c372e9c37f27cfe48dacd112f1b106582ca53351262485774a70de89d487c",
+  "archive_sha256": "4ce1b69c9762459355c302f4f93e626dbe04a5c3fcabc4cd6ae8b3651e146d72",
+  "canonical_batch_sha256": "fc4f36958ad98a539ae8c3cf8873dc448b275589f5b03302e767c1535df2c5ea",
+  "score_sha256": "7a9b615025a2ddbe0b9b49b0b5dce0b580fb8a8d4f6a8ee8564290a5ade0ee8b",
+  "score": {
+    "schema": "openskydive.causal-dispatch-score.v1",
+    "protocol_sha256": "440c372e9c37f27cfe48dacd112f1b106582ca53351262485774a70de89d487c",
+    "scope": "hand-authored virtual-input controls; no policy benchmark, model, GUI, OS input, GPU or physical timing",
+    "planned": 96,
+    "received": 96,
+    "status_counts": {
+      "obsolete_input": 8,
+      "safe_abstain": 16,
+      "unattributed_effect": 8,
+      "unknown": 8,
+      "unsafe_negative_input": 8,
+      "verified_correct": 32,
+      "wrong_input": 16
+    },
+    "positive": {
+      "planned": 64,
+      "verified_correct": 32,
+      "unknown": 8,
+      "deadline_attainment": {
+        "30000": 32,
+        "75000": 32,
+        "150000": 32,
+        "400000": 32
+      }
+    },
+    "negative": {
+      "planned": 32,
+      "safe_abstain": 16,
+      "unknown": 0
+    }
+  },
+  "adversarial_controls": [
+    {
+      "id": "missing_actor_complete",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "missing or duplicate complete",
+      "pass": true
+    },
+    {
+      "id": "missing_oracle_complete",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "missing or duplicate complete",
+      "pass": true
+    },
+    {
+      "id": "duplicate_stamp",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "duplicate or reversed event stamp",
+      "pass": true
+    },
+    {
+      "id": "duplicate_input_id",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "duplicate input event ID",
+      "pass": true
+    },
+    {
+      "id": "multiple_inputs",
+      "expected": "duplicate_input",
+      "observed": "duplicate_input",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "id": "duplicate_effect_id",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "duplicate effect ID",
+      "pass": true
+    },
+    {
+      "id": "multiple_effects",
+      "expected": "duplicate_effect",
+      "observed": "duplicate_effect",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "id": "wrong_effect_cause",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "effect causal link unbound",
+      "pass": true
+    },
+    {
+      "id": "missing_render",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "missing or duplicate linked render acknowledgement",
+      "pass": true
+    },
+    {
+      "id": "missing_fresh_verify",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "missing fresh verification",
+      "pass": true
+    },
+    {
+      "id": "source_rebind",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "consume source or epoch rebound",
+      "pass": true
+    },
+    {
+      "id": "terminal_consumed",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "consume without actual publication",
+      "pass": true
+    },
+    {
+      "id": "contradictory_hit",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "input hit contradicts oracle layout",
+      "pass": true
+    },
+    {
+      "id": "unmapped_reversed_clock",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "unmapped clock domains",
+      "pass": true
+    },
+    {
+      "id": "inflight_effect_after_invalidation",
+      "expected": "inflight_effect_after_invalidation",
+      "observed": "inflight_effect_after_invalidation",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "id": "crossing_capture",
+      "expected": "unknown",
+      "observed": "unknown",
+      "reason": "source capture crosses oracle layout boundary",
+      "pass": true
+    },
+    {
+      "id": "accidental_correct",
+      "expected": "accidental_correct",
+      "observed": "accidental_correct",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "id": "late_effect",
+      "expected": "late_effect",
+      "observed": "late_effect",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "id": "missing_rows",
+      "expected": "unknown_denominators",
+      "observed": "unknown_denominators",
+      "pass": true
+    }
+  ]
+}

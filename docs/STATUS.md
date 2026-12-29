@@ -1,0 +1,38 @@
+# 研究进展与可用版本
+
+[English](STATUS.en.md) · [项目首页](../README.md) · [评测口径](../EVALUATION.md) · [全部研究](../research/README.md)
+
+截至 2026-12-29，项目有三种可用成果。**操作电脑**请使用独立的 Windows 客户端。**看完整任务**请下载固定回放。**研究下一步动作**请从本仓库的离线训练与判分程序开始。三者的模型、输入和权限不同。
+
+## 已经发布的桌面功能
+
+[OpenSkydiveNative v0.3.2](https://github.com/XueNianOfficial/OpenSkydiveNative/releases/tag/v0.3.2) 提供 Windows x64 源码与未签名程序。压缩包 SHA-256 为 `15db86d5ac8b80d6135121862e52590a3a94b75db28a6802e8c248492c64333f`。本轮仅整理研究仓库。
+
+- 实机路径支持捕获、移动、拖动、键鼠按下和抬起、文本输入。已有输入验证在隔离桌面执行。接入 [本机服务](https://github.com/XueNianOfficial/OpenSkydiveNative/blob/main/README.md#本机视觉服务)后，仍需逐项确认客户端的键鼠操作。
+- 画板由 AI 在透明穿透层绘制。下一次画板请求可读到标注像素及图层信息。隐藏只去掉像素，清空同时删除图层。建议验证时按“显示、隐藏、清空”依次检查这两种输入。
+- **已知风险**。本地复核使用四张重复底图。只存在同名标注、问题只问按钮时，16 次读图中 15 次误选。答案没有交给执行器。该诊断说明画板标注可能被误认成操作目标，无法用它估计真实误点率。
+
+## 可以从代码和报告核对的研究
+
+| 研究线 | 已获得的证据 | 保留的限制 |
+| --- | --- | --- |
+| [Atlas](../research/ATLAS.md) / [Relay](../research/RELAY.md) | 固定页面中的中文规划、记忆更新、执行中改口和保存纠错 | 下载包只回放历史轨迹。Relay 最终成功 28/28 与全程正确 23/28 是两项指标 |
+| [Duplex](../research/DUPLEX.md) / [Recall](../research/RECALL_DENSE.md) | 异步处理与回执验证。一次配对的观测到点击中位数由 73.71 降至 46.96 ms | 结构化事件，240 次查询/组。没有达到 30 ms |
+| [Stream Policy](../tools/stream_policy_blind.md) / [Stream Clock](../tools/stream_clock_blind_results.md) | 合成网格中，时长、改口、按住、暂停和恢复可以逐帧计分 | 暂停 24 帧和 48 帧时，主表最佳策略合规恢复均为 0/96。帧间隔是模拟时间 |
+| [Flow](../research/FLOW_RETRIEVAL.md) / [因果审计](../research/DUPLEX_CAUSAL_HEADLESS_RESULT.md) | 发现旧位置失效、抬起时换目标、外部效果冒充自身成功等反例。16 个固定浏览器控制均有记录 | 浏览器读图、指令输出和裁判有替身。合并代码不改变默认派发 |
+| [语言核验](../research/duplex_mdeberta_nli_pilot_independent_result.md) / [事务历史](../research/duplex_transaction_ast_origin_expansion_review.md) | 补充嵌套重复和历史来源检查。[MiniLM](../research/duplex_pretrained_minilm_preflight_negative.md) 与 mDeBERTa 均保留负结果 | 结构合法不能证明语义正确。未上线新验证器 |
+| [会话交接](../research/SESSION_WAIT.md) / [来源记账](../research/SOURCE_EDGE.md) | 离线复算会话等待规则和来源事件。前轮比较中断，完整配对 0/12 | 不能比较两种采集策略的速度，也没有 Windows 原生流的加速结论 |
+
+## 桌面策略的三次比较
+
+1. **V1 独立测试**。[公开对照](../research/DESKTOP_RESULTS.md)包含 3 档容量、2 种监督、2 个种子。59,607 个动作步骤按训练、开发、测试分为 47,685 / 5,961 / 5,961。144 段录屏提供变化监督，其中 114 段训练。大模型加入录屏的联合命中差为 +0.28 个百分点，95% 配对区间 [−0.24, +0.83]。
+2. **V1 与 V2 开发对照**。[Ubuntu](../research/DESKTOP_CONTINUITY.md) 补充 3,120 条完整轨迹、49,348 步，分区为 34,439 / 7,381 / 7,528 步。[扩容实验](../research/DESKTOP_SCALE_RESULTS.md)未用终测。加入 Ubuntu 后，大型 X 模型在 V2 增加 13.18 点，V1 下降 2.95 点。XU 对 LU 的容量收益仅 +0.4683 点，未达预设门槛。V1 上 7,680 次预测的各组最高 P95 为 10.26 ms，不含采集与执行。
+3. **本地冻结图文特征复核 B1**。仅有汇总，原始预测和特征留在本地。V1 开发集 5,961 行中有 5,013 个目标。两个种子 51271、51272 在第 3,000 步逐样本重算。仅快分支 A 为 16.71%，加入冻结视觉 V 为 22.65%，仅加入冻结文本 T 为 16.76%，两者都有 B 为 22.98%。按 1,457 个连通组配对重抽 2,000 次，V−A 为 +5.945 点 [4.984, 6.936]，B−V 为 +0.329 点 [−0.237, 0.904]。缓存特征不能用于推断实时耗时。B 的批量与单图对比在 11,922 行次中有 321 次预测格变化，联合判定 30 次由对变错、28 次由错变对。
+
+## 未通过的 GPU 实验
+
+本地 dev-v01 只完成首个种子的一部分。5,961 行自然序列上，原生与 CUDA Graph 路径七项输出和状态一致，主机输入就绪至取回结果的 P95 分别为 39.47 和 6.86 ms。随后在原生断帧同步对照出现 `cudaErrorIllegalAddress`。整轮按失败记录，故障来源未定位，不能宣布 30 ms 达标或将异常归因于 CUDA Graph。三个独立短诊断通过，未覆盖长程异步现场。dev-v02 未启动。
+
+## 如何继续
+
+先看[研究计划](../research/STREAMING_RESEARCH_AGENDA.md)和[分支处理记录](BRANCHES.md)。[复现指南](REPRODUCE.md)区分公开示例、需自行准备数据的实验和只保留汇总的诊断。协议里的未来时态和旧版执行命令属于当时的冻结记录。当前协作流程以[交接指南](AGENT_HANDOFF.zh-CN.md)为准。

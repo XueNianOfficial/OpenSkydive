@@ -1,0 +1,15 @@
+{
+  "source": "b748f1bd9be91c0c2afa61f688a2772db08e9a8aaa62f8749d0d3f055f6f3a62",
+  "scorer": "029df0f9f4334b39b8b6960770f2c196c0ecec435d87f74043ca03c8acd496e8",
+  "protocol": "ffdce414b9f4ebb90eb73c8e89e2ea8b70513e0a986584d2ed9df84b11725e3b",
+  "trace": "bf8493730e0ac20ad5f214e8e98b8917306edf45e75349445d2ba8003e9f4a67",
+  "trials": 184,
+  "scored": 8960,
+  "replayed": 1472,
+  "files": {
+    "branches.csv.gz": "3594e73c37ae25957ae6adddd0107ac25f1b0e87a82bce8f724abec2bf4f9061",
+    "messages.csv": "6388601653f33853df64bcf35485d277ce0f26d89ff71193dcc36962bc8bb621",
+    "rates.csv": "44bc60f761c3d4b32270a7642dc7221682a8f9a6816fc7f6ba9d52086f133204",
+    "results.json": "9149d9d2fd2e909730bcfd681ad271c67efbae77c621d70a4269745f86494ead"
+  }
+}

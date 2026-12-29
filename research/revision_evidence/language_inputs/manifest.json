@@ -1,0 +1,10 @@
+{
+  "n": 80,
+  "per_class": 16,
+  "ambiguous_diagnostic_only": 12,
+  "sha256": {
+    "inputs.json": "ee6a154a121504fa61de13a7305aa8638d0f3dce77469748d249b5fd5b741bc2",
+    "labels.json": "5311210bf5c12b3578b3a6f850e575c378dd72c226dcc948293bcb8b39cf390d",
+    "unclear.json": "dcaa04d3a0baeddb492c9985eb1bd665092e32e15842bb27e30dcc0eae50cef5"
+  }
+}

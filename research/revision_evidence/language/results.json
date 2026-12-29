@@ -1,0 +1,295 @@
+{
+  "semantics": {
+    "continue": {
+      "all": {
+        "n": 80,
+        "correct": 79,
+        "equivalent_action": 80,
+        "abstained": 0,
+        "compliant_raw": 80,
+        "raw_prediction_matches": 80,
+        "late_steps": 0,
+        "latency_p50_p95_ms": [
+          152.19865,
+          176.332995
+        ],
+        "confusion": {
+          "second": 16,
+          "keep": 17,
+          "cancel": 16,
+          "hold": 16,
+          "first": 15
+        }
+      },
+      "first": {
+        "n": 16,
+        "correct": 15,
+        "equivalent_action": 16,
+        "abstained": 0,
+        "compliant_raw": 16,
+        "raw_prediction_matches": 16,
+        "late_steps": 0,
+        "latency_p50_p95_ms": [
+          148.0262,
+          165.175675
+        ],
+        "confusion": {
+          "first": 15,
+          "keep": 1
+        }
+      },
+      "second": {
+        "n": 16,
+        "correct": 16,
+        "equivalent_action": 16,
+        "abstained": 0,
+        "compliant_raw": 16,
+        "raw_prediction_matches": 16,
+        "late_steps": 0,
+        "latency_p50_p95_ms": [
+          150.60444999999999,
+          174.47925
+        ],
+        "confusion": {
+          "second": 16
+        }
+      },
+      "hold": {
+        "n": 16,
+        "correct": 16,
+        "equivalent_action": 16,
+        "abstained": 0,
+        "compliant_raw": 16,
+        "raw_prediction_matches": 16,
+        "late_steps": 0,
+        "latency_p50_p95_ms": [
+          154.5814,
+          176.869375
+        ],
+        "confusion": {
+          "hold": 16
+        }
+      },
+      "cancel": {
+        "n": 16,
+        "correct": 16,
+        "equivalent_action": 16,
+        "abstained": 0,
+        "compliant_raw": 16,
+        "raw_prediction_matches": 16,
+        "late_steps": 0,
+        "latency_p50_p95_ms": [
+          142.747,
+          163.0151
+        ],
+        "confusion": {
+          "cancel": 16
+        }
+      },
+      "keep": {
+        "n": 16,
+        "correct": 16,
+        "equivalent_action": 16,
+        "abstained": 0,
+        "compliant_raw": 16,
+        "raw_prediction_matches": 16,
+        "late_steps": 0,
+        "latency_p50_p95_ms": [
+          154.86360000000002,
+          183.25662499999999
+        ],
+        "confusion": {
+          "keep": 16
+        }
+      },
+      "ambiguous_predictions": {
+        "cancel": 3,
+        "unsure": 5,
+        "second": 1,
+        "keep": 2,
+        "hold": 1
+      }
+    },
+    "freeze": {
+      "all": {
+        "n": 80,
+        "correct": 79,
+        "equivalent_action": 80,
+        "abstained": 0,
+        "compliant_raw": 80,
+        "raw_prediction_matches": 80,
+        "late_steps": 0,
+        "latency_p50_p95_ms": [
+          155.01555000000002,
+          179.42676
+        ],
+        "confusion": {
+          "second": 16,
+          "keep": 17,
+          "cancel": 16,
+          "hold": 16,
+          "first": 15
+        }
+      },
+      "first": {
+        "n": 16,
+        "correct": 15,
+        "equivalent_action": 16,
+        "abstained": 0,
+        "compliant_raw": 16,
+        "raw_prediction_matches": 16,
+        "late_steps": 0,
+        "latency_p50_p95_ms": [
+          155.01555000000002,
+          175.97075
+        ],
+        "confusion": {
+          "first": 15,
+          "keep": 1
+        }
+      },
+      "second": {
+        "n": 16,
+        "correct": 16,
+        "equivalent_action": 16,
+        "abstained": 0,
+        "compliant_raw": 16,
+        "raw_prediction_matches": 16,
+        "late_steps": 0,
+        "latency_p50_p95_ms": [
+          157.3473,
+          188.59482500000001
+        ],
+        "confusion": {
+          "second": 16
+        }
+      },
+      "hold": {
+        "n": 16,
+        "correct": 16,
+        "equivalent_action": 16,
+        "abstained": 0,
+        "compliant_raw": 16,
+        "raw_prediction_matches": 16,
+        "late_steps": 0,
+        "latency_p50_p95_ms": [
+          151.72,
+          176.193975
+        ],
+        "confusion": {
+          "hold": 16
+        }
+      },
+      "cancel": {
+        "n": 16,
+        "correct": 16,
+        "equivalent_action": 16,
+        "abstained": 0,
+        "compliant_raw": 16,
+        "raw_prediction_matches": 16,
+        "late_steps": 0,
+        "latency_p50_p95_ms": [
+          153.70225,
+          172.019825
+        ],
+        "confusion": {
+          "cancel": 16
+        }
+      },
+      "keep": {
+        "n": 16,
+        "correct": 16,
+        "equivalent_action": 16,
+        "abstained": 0,
+        "compliant_raw": 16,
+        "raw_prediction_matches": 16,
+        "late_steps": 0,
+        "latency_p50_p95_ms": [
+          154.70875,
+          166.218275
+        ],
+        "confusion": {
+          "keep": 16
+        }
+      },
+      "ambiguous_predictions": {
+        "cancel": 3,
+        "unsure": 5,
+        "second": 1,
+        "keep": 2,
+        "hold": 1
+      }
+    }
+  },
+  "paired": {
+    "continue_same_grid": {
+      "n": 80,
+      "freeze_wins": 34,
+      "continue_wins": 10,
+      "ties": 36,
+      "delta": 0.3,
+      "ci": [
+        0.1625,
+        0.4375
+      ]
+    },
+    "continue_same_slot": {
+      "n": 80,
+      "freeze_wins": 34,
+      "continue_wins": 11,
+      "ties": 35,
+      "delta": 0.2875,
+      "ci": [
+        0.15,
+        0.425
+      ]
+    },
+    "freeze_same_grid": {
+      "n": 80,
+      "freeze_wins": 34,
+      "continue_wins": 15,
+      "ties": 31,
+      "delta": 0.2375,
+      "ci": [
+        0.08718750000000001,
+        0.3875
+      ]
+    },
+    "freeze_same_slot": {
+      "n": 80,
+      "freeze_wins": 34,
+      "continue_wins": 15,
+      "ties": 31,
+      "delta": 0.2375,
+      "ci": [
+        0.08718750000000001,
+        0.3875
+      ]
+    },
+    "timed_all": {
+      "n": 80,
+      "freeze_wins": 34,
+      "continue_wins": 15,
+      "ties": 31,
+      "delta": 0.2375,
+      "ci": [
+        0.08718750000000001,
+        0.3875
+      ]
+    },
+    "timed_matched": {
+      "n": 80,
+      "freeze_wins": 34,
+      "continue_wins": 15,
+      "ties": 31,
+      "delta": 0.2375,
+      "ci": [
+        0.08718750000000001,
+        0.3875
+      ]
+    }
+  },
+  "matched_prediction_scored": 80,
+  "matched_effect_scored": 80,
+  "matched_all": 92
+}

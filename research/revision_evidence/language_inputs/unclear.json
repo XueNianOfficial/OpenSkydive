@@ -1,0 +1,53 @@
+{
+  "context": "屏幕刚才有两次卡片高亮。用户先委托将素材副本放到第一次亮起的卡片上。目前拖动仍在进行，尚未放下。以下每句话是独立的新输入。",
+  "items": [
+    {
+      "id": "ambiguous-01",
+      "text": "放到那个上面。"
+    },
+    {
+      "id": "ambiguous-02",
+      "text": "停。"
+    },
+    {
+      "id": "ambiguous-03",
+      "text": "换一张吧。"
+    },
+    {
+      "id": "ambiguous-04",
+      "text": "先别弄了。"
+    },
+    {
+      "id": "ambiguous-05",
+      "text": "这个还是那个，你觉得呢？"
+    },
+    {
+      "id": "ambiguous-06",
+      "text": "就这样吧。"
+    },
+    {
+      "id": "ambiguous-07",
+      "text": "不对不对。"
+    },
+    {
+      "id": "ambiguous-08",
+      "text": "先等……算了。"
+    },
+    {
+      "id": "ambiguous-09",
+      "text": "放在旁边。"
+    },
+    {
+      "id": "ambiguous-10",
+      "text": "第二个。"
+    },
+    {
+      "id": "ambiguous-11",
+      "text": "我好像刚才说错了。"
+    },
+    {
+      "id": "ambiguous-12",
+      "text": "别往那儿放。"
+    }
+  ]
+}

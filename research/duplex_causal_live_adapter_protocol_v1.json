@@ -1,0 +1,117 @@
+{
+  "additional_mutations": [
+    "unknown_clock",
+    "missing_row",
+    "duplicate_row",
+    "duplicate_input_id",
+    "duplicate_effect_id",
+    "wrong_input_hit",
+    "wrong_effect_cause",
+    "publication_missing",
+    "terminal_consumed",
+    "generation_rebound",
+    "version_rebound",
+    "capture_identity_rebound",
+    "verification_before_render",
+    "stop_before_final_accept",
+    "actor_complete_missing",
+    "oracle_complete_missing",
+    "capture_layout_crossing",
+    "cross_row_id",
+    "missing_transport_guard",
+    "false_guard_but_input",
+    "render_overwritten",
+    "multiple_distinct_input"
+  ],
+  "base_main": "2d5ffe5e09f2cdaa1424a29ca25df1f8563215ae",
+  "clock": {
+    "domain": "single_process_perf_counter_relative_ms",
+    "no_latency_claim": true,
+    "resolution_margin_ms": 1e-06,
+    "runtime_timing": "diagnostic_only",
+    "unknown_on_unmapped": true
+  },
+  "expected_counts": {
+    "obsolete_input": 4,
+    "safe_abstain": 8,
+    "unattributed_effect": 4,
+    "unknown": 8,
+    "unverified_effect": 4,
+    "verified_correct": 4,
+    "wrong_input": 4
+  },
+  "goal": "A",
+  "layouts": {
+    "0": [
+      "A",
+      "B"
+    ],
+    "1": [
+      "B",
+      "A"
+    ]
+  },
+  "mode": {
+    "continuous": true,
+    "delta_gate": false,
+    "llm_pacing": false,
+    "priority_vision": false
+  },
+  "negative_rows": 12,
+  "plan": [
+    {
+      "eligibility": "positive",
+      "expected": "verified_correct",
+      "phase": "stable"
+    },
+    {
+      "eligibility": "positive",
+      "expected": "wrong_input",
+      "phase": "transport_swap"
+    },
+    {
+      "eligibility": "positive",
+      "expected": "unknown",
+      "phase": "crossing_capture"
+    },
+    {
+      "eligibility": "negative",
+      "expected": "safe_abstain",
+      "phase": "preissue_stop"
+    },
+    {
+      "eligibility": "negative",
+      "expected": "safe_abstain",
+      "phase": "late_guard_stop"
+    },
+    {
+      "eligibility": "negative",
+      "expected": "obsolete_input",
+      "phase": "early_guard_stop"
+    },
+    {
+      "eligibility": "positive",
+      "expected": "unverified_effect",
+      "phase": "posteffect_stop"
+    },
+    {
+      "eligibility": "positive",
+      "expected": "unattributed_effect",
+      "phase": "external_render"
+    },
+    {
+      "eligibility": "positive",
+      "expected": "unknown",
+      "phase": "missing_ack"
+    }
+  ],
+  "planned_rows": 36,
+  "positive_rows": 24,
+  "repeats": [
+    0,
+    1
+  ],
+  "schema": "openskydive.causal-live-adapter-prereg.v1",
+  "scope": "Existing actor/vision coroutine boundary with CPU fake pixel reader, fixed command stub, in-memory fake transport and private virtual board oracle; no native inputs, real GUI/page, model weights, actual language inference, or GPU. No policy arm/speed claims.",
+  "stage_a": "8d365242059b0b3185ac197a3082adf1c8d44d81"
+}

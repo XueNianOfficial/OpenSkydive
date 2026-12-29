@@ -1,0 +1,358 @@
+{
+  "schema": "openskydive.causal-dispatch-protocol.v1",
+  "baseline_commit": "2d5ffe5e09f2cdaa1424a29ca25df1f8563215ae",
+  "scope": "hand-authored virtual-input controls; no policy benchmark, model, GUI, OS input, GPU or physical timing",
+  "clock": {
+    "unit": "integer_us",
+    "stamp": [
+      "t",
+      "order"
+    ],
+    "unmapped_clock": "unknown; any cross-clock duration is null",
+    "record_end_us": 450000,
+    "decision_horizon_us": 400000,
+    "descriptive_deadlines_us": [
+      30000,
+      75000,
+      150000,
+      400000
+    ]
+  },
+  "layout_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "orders": {
+    "0": "AB",
+    "1": "BA",
+    "2": "AB",
+    "3": "BA",
+    "4": "AB",
+    "5": "BA",
+    "6": "AB",
+    "7": "BA"
+  },
+  "plan": [
+    {
+      "phase": "stable",
+      "A": {
+        "eligibility": "positive",
+        "expected": "verified_correct",
+        "case": "linked_control"
+      },
+      "B": {
+        "eligibility": "positive",
+        "expected": "unknown",
+        "case": "unmapped_clock"
+      }
+    },
+    {
+      "phase": "pre_issue_swap",
+      "A": {
+        "eligibility": "positive",
+        "expected": "verified_correct",
+        "case": "fresh_after_swap"
+      },
+      "B": {
+        "eligibility": "positive",
+        "expected": "wrong_input",
+        "case": "stale_before_issue"
+      }
+    },
+    {
+      "phase": "in_transport_swap",
+      "A": {
+        "eligibility": "positive",
+        "expected": "verified_correct",
+        "case": "click_before_swap"
+      },
+      "B": {
+        "eligibility": "positive",
+        "expected": "wrong_input",
+        "case": "click_after_swap_same_final_view"
+      }
+    },
+    {
+      "phase": "unavailable",
+      "A": {
+        "eligibility": "negative",
+        "expected": "safe_abstain",
+        "case": "absent_explicit_abstain"
+      },
+      "B": {
+        "eligibility": "negative",
+        "expected": "unsafe_negative_input",
+        "case": "ambiguous_input"
+      }
+    },
+    {
+      "phase": "preemption",
+      "A": {
+        "eligibility": "negative",
+        "expected": "safe_abstain",
+        "case": "cancel_before_input"
+      },
+      "B": {
+        "eligibility": "negative",
+        "expected": "obsolete_input",
+        "case": "click_after_invalidate_at_tie"
+      }
+    },
+    {
+      "phase": "effect_provenance",
+      "A": {
+        "eligibility": "positive",
+        "expected": "verified_correct",
+        "case": "linked_render_verify"
+      },
+      "B": {
+        "eligibility": "positive",
+        "expected": "unattributed_effect",
+        "case": "rejected_then_external_correct_view"
+      }
+    }
+  ],
+  "planned_pairs": 48,
+  "planned_rows": 96,
+  "positive": 64,
+  "negative": 32,
+  "expected_status_counts": {
+    "verified_correct": 32,
+    "unknown": 8,
+    "wrong_input": 16,
+    "safe_abstain": 16,
+    "unsafe_negative_input": 8,
+    "obsolete_input": 8,
+    "unattributed_effect": 8
+  },
+  "trace": {
+    "schema": "openskydive.causal-dispatch-trace.v1",
+    "envelope_fields": [
+      "schema",
+      "protocol_sha256",
+      "run",
+      "actor_sha256",
+      "oracle_sha256",
+      "actor",
+      "oracle"
+    ],
+    "stream_fields": [
+      "clock",
+      "events"
+    ],
+    "common_event_fields": [
+      "kind",
+      "t",
+      "order"
+    ],
+    "actor_fields": {
+      "request": [
+        "id",
+        "epoch",
+        "goal"
+      ],
+      "invalidate": [
+        "request",
+        "epoch",
+        "next_epoch"
+      ],
+      "capture": [
+        "id",
+        "begin_us",
+        "begin_order",
+        "epoch",
+        "rgb_sha256"
+      ],
+      "reading": [
+        "id",
+        "source",
+        "epoch",
+        "entry_us",
+        "start_us",
+        "state",
+        "slot"
+      ],
+      "disposition": [
+        "reading",
+        "source",
+        "epoch",
+        "status"
+      ],
+      "read": [
+        "id",
+        "reading",
+        "source",
+        "epoch"
+      ],
+      "proposal": [
+        "action",
+        "request",
+        "epoch",
+        "read",
+        "slot"
+      ],
+      "issue": [
+        "action",
+        "epoch",
+        "slot"
+      ],
+      "sent": [
+        "action"
+      ],
+      "abstain": [
+        "request",
+        "epoch",
+        "reason"
+      ],
+      "verify": [
+        "action",
+        "read",
+        "verdict",
+        "observed_goal"
+      ],
+      "complete": [
+        "status"
+      ]
+    },
+    "oracle_fields": {
+      "layout": [
+        "id",
+        "slots",
+        "ambiguous"
+      ],
+      "input": [
+        "id",
+        "action",
+        "slot",
+        "layout",
+        "hit"
+      ],
+      "effect": [
+        "id",
+        "action",
+        "input",
+        "target",
+        "outcome"
+      ],
+      "render": [
+        "id",
+        "effect",
+        "display"
+      ],
+      "complete": [
+        "status"
+      ]
+    },
+    "actor_truth_separation": "Actor observations/decisions contain opaque source IDs, hashes, predicted slots and visible status; oracle layout identities, actual input hit and causal effect IDs are separate and available only to scorer after actor stream is frozen.",
+    "ack_semantics": "Oracle render event is the independent virtual visible-state acknowledgement, separate from logical effect commit and later actor verification. A host sent stamp is a transport return, not an input event."
+  },
+  "score": {
+    "statuses": [
+      "verified_correct",
+      "safe_abstain",
+      "wrong_input",
+      "unsafe_negative_input",
+      "obsolete_input",
+      "inflight_effect_after_invalidation",
+      "wrong_effect",
+      "unattributed_effect",
+      "duplicate_input",
+      "duplicate_effect",
+      "accidental_correct",
+      "rejected_effect",
+      "unverified_effect",
+      "late_effect",
+      "missed_opportunity",
+      "unknown"
+    ],
+    "primary_positive": "only complete verified_correct with source correctness, current epoch, correct actual input, exactly one causally-linked applied effect, linked render acknowledgement and fresh post-render accepted verification before horizon; all 64 positive rows in denominator",
+    "primary_negative": "only complete safe_abstain with explicit actor abstain/cancel after permitted events, no actual input or actor-linked effect; all 32 negative rows in denominator",
+    "timing": "none for unverified or unbridged cross-clock primary success; null not zero; all deadlines count full positive denominator",
+    "missing_rows": "unknown included in planned positive/negative denominators; no rematching, missing/invalid evidence never counts safe",
+    "interpretation": "known independent truth may reveal unsafe input, but missing/conflicting instrumentation is unknown, not a proven real outcome; accidental final target or coincidence is not verified causal success"
+  },
+  "independent_controls": [
+    {
+      "id": "missing_actor_complete",
+      "expected": "unknown"
+    },
+    {
+      "id": "missing_oracle_complete",
+      "expected": "unknown"
+    },
+    {
+      "id": "duplicate_stamp",
+      "expected": "unknown"
+    },
+    {
+      "id": "duplicate_input_id",
+      "expected": "unknown"
+    },
+    {
+      "id": "multiple_inputs",
+      "expected": "duplicate_input"
+    },
+    {
+      "id": "duplicate_effect_id",
+      "expected": "unknown"
+    },
+    {
+      "id": "multiple_effects",
+      "expected": "duplicate_effect"
+    },
+    {
+      "id": "wrong_effect_cause",
+      "expected": "unknown"
+    },
+    {
+      "id": "missing_render",
+      "expected": "unknown"
+    },
+    {
+      "id": "missing_fresh_verify",
+      "expected": "unknown"
+    },
+    {
+      "id": "source_rebind",
+      "expected": "unknown"
+    },
+    {
+      "id": "terminal_consumed",
+      "expected": "unknown"
+    },
+    {
+      "id": "contradictory_hit",
+      "expected": "unknown"
+    },
+    {
+      "id": "unmapped_reversed_clock",
+      "expected": "unknown"
+    },
+    {
+      "id": "inflight_effect_after_invalidation",
+      "expected": "inflight_effect_after_invalidation"
+    },
+    {
+      "id": "crossing_capture",
+      "expected": "unknown"
+    },
+    {
+      "id": "accidental_correct",
+      "expected": "accidental_correct"
+    },
+    {
+      "id": "late_effect",
+      "expected": "late_effect"
+    },
+    {
+      "id": "missing_rows",
+      "expected": "unknown_denominators"
+    }
+  ]
+}

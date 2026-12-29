@@ -7,7 +7,7 @@
 如果手上已有完整离线包，双击 `artifacts/demo/index.html`。页面自带图像和模型输出。打开后不会启动模型、访问网络或控制本机。
 
 1. 保留默认的第一段和「放到首闪」。点「从头看」，卡片先左后右发亮。发出请求后两张卡片会换位。观察光标为什么从左移改为右移。
-2. 点「逐帧对照」。两张记忆图可能都来自持续较久的第二次提示。切回「联合写入」看第一张图怎样改变。点任意缩略图可以回到原画面。
+2. 点「逐帧对照」。在本次 M2 默认片段里，联合写入留下第 9、19 帧，逐帧打分留下第 19、20 帧。后两张都来自持续较久的第二次提示。切回「联合写入」看第一张图怎样改变。点任意缩略图可以回到原画面。
 3. 将改口设为「取消拖动」，分别比较 100 ms 和 500 ms。旧移动在改口后仍可能生效。已经发送的松手也无法靠改口撤回。下方终局按队列排空后的结果判定。
 4. 点「原始输出与耗时」。原始分数是未归一化的 logits。保护后派发表示这一格送出的命令，本帧生效表示先前送出且此时才到达的命令。逐步耗时来自生成回放时的 CPU 计算。进度条按环境时间推进，倍速仅改变观看速度。
 
@@ -18,7 +18,7 @@
 Open `artifacts/demo/index.html` from an extracted offline bundle. The page contains the images and model traces. It runs locally with no model service, network or desktop permissions. The controls are in Chinese.
 
 1. Start with the first case and the first flash (放到首闪). Replay from the start (从头看). The left card lights up before the right. They swap after the request. Watch which way the pointer turns.
-2. Switch between the per-frame score (逐帧对照) and the joint score (联合写入). A long second flash can take both slots. Click a retained image to find its exact time.
+2. Switch between the per-frame score (逐帧对照) and the joint score (联合写入). The joint score keeps frames 9 and 19. The per-frame score keeps frames 19 and 20, both from the second flash. Click a retained image to find its exact time.
 3. Ask to cancel (取消拖动) after 100 ms and again after 500 ms. Already issued movement or release can still take effect. The verdict includes effects after the last decision.
 4. Expand the raw outputs (原始输出与耗时). The proposed action, guarded dispatch and current physical effect can differ. Scores are logits. CPU times were recorded at build time. The timeline follows the simulated clock.
 
@@ -39,3 +39,13 @@ python -m pytest -q tests/test_revision_demo.py
 `--pair 0|1|2` 选择配对种子，`--variant mixed|single|repeat` 切换事件分布。可指定 `--seed 32` 查看同场四历史。历史下标以程序的零为起点，页面帧号从 1 起算。
 
 Choose paired initialization with `--pair 0|1|2` and event family with `--variant mixed|single|repeat`. Use `--seed 32` to see all four histories of one scene. The program stores zero-based indices and displays one-based frame numbers.
+
+## 核对画面与计时 · Rendering and timing
+
+本机回放另用隔离的 Chrome Headless Shell 核对交互和窄屏布局。先以默认路径生成 `artifacts/demo/index.html`，将 `OPENSKYDIVE_DEMO_SHELL` 指向仅供测试的 `chrome-headless-shell` 可执行文件，再运行 `python -m pytest -q tests/test_revision_demo_browser.py`。缺少夹具时这项检查会跳过。测试使用 Playwright 的离线页面，截图保存在 `artifacts/demo/`。
+
+每种策略只写一次，控制器中途收到新请求时沿用已累积的循环状态。上移和拾取等准备动作由环境脚本执行。单线程 CPU 按 `perf_counter_ns` 记录写入、读取与控制。回放对保留分数进行的额外离线复核不计入模型写入时间，控制分段包含 PyTorch 钩子与系统调度开销。
+
+For an additional layout and interaction check, build the default `artifacts/demo/index.html`, point `OPENSKYDIVE_DEMO_SHELL` to a test-only Chrome Headless Shell and run `python -m pytest -q tests/test_revision_demo_browser.py`. This optional check requires Playwright and saves screenshots under `artifacts/demo/`.
+
+The environment scripts pickup and initial motion. Each writer runs once per history. Revisions preserve the controller state. Single-threaded CPU timings exclude a second offline check of retention scores. Control timing includes PyTorch hooks and host scheduling.

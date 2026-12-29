@@ -1,0 +1,49 @@
+{
+  "n": 48,
+  "pairs": [
+    [
+      49201,
+      731229
+    ],
+    [
+      49202,
+      731230
+    ],
+    [
+      49203,
+      731231
+    ]
+  ],
+  "domains": [
+    "regular",
+    "contact",
+    "long",
+    "rate",
+    "style",
+    "late"
+  ],
+  "methods": [
+    "learned",
+    "additive",
+    "gap",
+    "time",
+    "diff",
+    "tag",
+    "no_pair",
+    "change",
+    "pixel",
+    "recent",
+    "full",
+    "privileged"
+  ],
+  "source": "b748f1bd9be91c0c2afa61f688a2772db08e9a8aaa62f8749d0d3f055f6f3a62",
+  "input": "187d153fefd5693bfbce8c18b06e744171bd071c83c86f3c3685527fed00d35e",
+  "streams": 41472,
+  "branches": 27648,
+  "files": {
+    "closed.csv": "91e865d42741162e193ad677453dbc1a1e703057e0d0b9f32570b9791d130540",
+    "events.csv.gz": "e225c3cf8d839eb9a1bfee163268480e2c14b896248bbc000b928783c17d9086",
+    "paired.csv": "cd5675c4ce5274cc4099ce0036b507eff5eca17583ced4793c22ab6a1558708e",
+    "summary.csv": "884d647fe79a78303145c35cae239101b77a2bc024768fe1070041c2a2e99e02"
+  }
+}

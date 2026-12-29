@@ -1,0 +1,302 @@
+{
+  "burst_fifo": {
+    "message1_cancel": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 24,
+      "older_effect_at_receipt": 12,
+      "older_effects_after_receipt": 24,
+      "older_up_after_receipt": 0
+    },
+    "message1_hold": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 8,
+      "older_effects_after_receipt": 24,
+      "older_up_after_receipt": 0
+    },
+    "message2_cancel": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 24,
+      "older_effect_at_receipt": 20,
+      "older_effects_after_receipt": 4,
+      "older_up_after_receipt": 0
+    },
+    "message2_hold": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 24,
+      "older_effects_after_receipt": 12,
+      "older_up_after_receipt": 0
+    }
+  },
+  "burst_latest": {
+    "message1_cancel": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 24,
+      "older_effect_at_receipt": 12,
+      "older_effects_after_receipt": 24,
+      "older_up_after_receipt": 0
+    },
+    "message1_hold": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 8,
+      "older_effects_after_receipt": 24,
+      "older_up_after_receipt": 0
+    },
+    "message2_cancel": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 24,
+      "older_effect_at_receipt": 20,
+      "older_effects_after_receipt": 4,
+      "older_up_after_receipt": 0
+    },
+    "message2_hold": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 24,
+      "older_effects_after_receipt": 12,
+      "older_up_after_receipt": 0
+    }
+  },
+  "burst_preserve": {
+    "message1_cancel": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 24,
+      "older_effect_at_receipt": 12,
+      "older_effects_after_receipt": 24,
+      "older_up_after_receipt": 0
+    },
+    "message1_hold": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 8,
+      "older_effects_after_receipt": 24,
+      "older_up_after_receipt": 0
+    },
+    "message2_cancel": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 24,
+      "older_effect_at_receipt": 20,
+      "older_effects_after_receipt": 4,
+      "older_up_after_receipt": 0
+    },
+    "message2_hold": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 24,
+      "older_effects_after_receipt": 12,
+      "older_up_after_receipt": 0
+    }
+  },
+  "spaced_fifo": {
+    "message1_cancel": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 24,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 0,
+      "older_effects_after_receipt": 24,
+      "older_up_after_receipt": 0
+    },
+    "message1_hold": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 0,
+      "older_effects_after_receipt": 24,
+      "older_up_after_receipt": 0
+    },
+    "message2_cancel": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 24,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 8,
+      "older_effects_after_receipt": 12,
+      "older_up_after_receipt": 0
+    },
+    "message2_hold": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 8,
+      "older_effects_after_receipt": 20,
+      "older_up_after_receipt": 0
+    }
+  },
+  "spaced_latest": {
+    "message1_cancel": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 24,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 0,
+      "older_effects_after_receipt": 24,
+      "older_up_after_receipt": 0
+    },
+    "message1_hold": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 0,
+      "older_effects_after_receipt": 24,
+      "older_up_after_receipt": 0
+    },
+    "message2_cancel": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 24,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 8,
+      "older_effects_after_receipt": 12,
+      "older_up_after_receipt": 0
+    },
+    "message2_hold": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 0,
+      "older_effects_after_receipt": 28,
+      "older_up_after_receipt": 0
+    }
+  },
+  "spaced_preserve": {
+    "message1_cancel": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 24,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 0,
+      "older_effects_after_receipt": 24,
+      "older_up_after_receipt": 0
+    },
+    "message1_hold": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 0,
+      "older_effects_after_receipt": 24,
+      "older_up_after_receipt": 0
+    },
+    "message2_cancel": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 24,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 16,
+      "older_effects_after_receipt": 12,
+      "older_up_after_receipt": 0
+    },
+    "message2_hold": {
+      "branches": 24,
+      "excess": 0,
+      "excess_branches": 0,
+      "new_escape": 0,
+      "new_moves": 0,
+      "new_up": 0,
+      "no_escape_before_replacement": 0,
+      "older_effect_at_receipt": 8,
+      "older_effects_after_receipt": 32,
+      "older_up_after_receipt": 0
+    }
+  }
+}

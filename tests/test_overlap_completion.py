@@ -31,26 +31,48 @@ def test_reviewed_supervision_code():
 
 
 def test_real_merged_source_inventory(public):
+    # Pin the merged tree (3555d4c) independently of the historical export gates.
     inventory = sources()
-    assert len(inventory) == 102
-    assert disclosure.fingerprint(inventory) == disclosure.REVIEWED_SOURCES
+    assert len(inventory) == 110
     assert (
-        disclosure.fingerprint(
-            {
-                k: v
-                for k, v in inventory.items()
-                if not k.startswith("openskydive/duplex/listwise_navigation_")
-            }
-        )
-        == PULSE_SOURCES
+        disclosure.fingerprint(inventory)
+        == "c4621396882364ee0abccf80553765d9f09e30d31332c0c4a900422722c60169"
     )
+    # Only this test reconstructs the earlier snapshots. Collectors keep all files.
+    additions = {
+        "openskydive/duplex/causal_dispatch_audit.py",
+        "openskydive/duplex/causal_dispatch_controls.py",
+        "openskydive/duplex/causal_headless_controls.py",
+        "openskydive/duplex/causal_headless_evidence.py",
+        "openskydive/duplex/causal_headless_supervisor.py",
+        "openskydive/duplex/causal_live_audit.py",
+        "openskydive/duplex/causal_live_controls.py",
+        "openskydive/duplex/transaction_ast.py",
+    }
+    assert additions <= inventory.keys()
+    reviewed = {k: v for k, v in inventory.items() if k not in additions}
+    assert len(reviewed) == 102
+    assert disclosure.fingerprint(reviewed) == disclosure.REVIEWED_SOURCES
+    listwise = {
+        "openskydive/duplex/listwise_navigation_data.py",
+        "openskydive/duplex/listwise_navigation_protocol.py",
+        "openskydive/duplex/listwise_navigation_verifier.py",
+    }
+    pulse = {k: v for k, v in reviewed.items() if k not in listwise}
+    assert len(pulse) == 99
+    assert disclosure.fingerprint(pulse) == PULSE_SOURCES
+
     data = deepcopy(public)
     for i, r in enumerate(data["runs"]):
         r["id"] = f"window{90 + i}"
         r["startup"]["collector"] = SUPERVISED
         r["manifest"]["sources"] = inventory
+    with pytest.raises(ValueError, match="unreviewed"):
+        report(data)
+    for r in data["runs"]:
+        r["manifest"]["sources"] = reviewed
     report(data)
-    inventory["openskydive/duplex/listwise_navigation_protocol.py"] = "0" * 64
+    reviewed["openskydive/duplex/listwise_navigation_protocol.py"] = "0" * 64
     with pytest.raises(ValueError, match="unreviewed"):
         report(data)
 

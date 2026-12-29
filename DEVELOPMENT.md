@@ -72,6 +72,12 @@ $env:OPENSKYDIVE_CUDA_TEST = "1"
 & $py -B -m pytest -q -rs tests/test_streaming.py::test_real_qwen_stream tests/test_continuum.py::test_graphs_replay_isolated_sessions
 ```
 
+### 排查环境和版本差异
+
+- 在可写的独立检出中运行。部分评测会在 `tests/` 下创建临时目录，路径隔离测试需要硬链接，受控页面需要能启动临时无头 Edge。遇到系统权限错误时应在满足条件的隔离目录单独补测，并保留首次错误。
+- Windows 验收中，额外设置 `OMP_THREAD_LIMIT=1` 时反向传播在组合测试中停滞。取消这个额外限制并分进程运行后通过。排查时记录进程、线程设置和最后一个用例，不要把部分通过写成完整回归。
+- [配对采集器](openskydive/paired/run.py)会枚举六个模块目录中的 Python 文件。本轮 Duplex 新增 8 个文件，清单由 102 项变为 110 项。[设备重叠](research/OVERLAP.md)和[瞬变复核](research/PULSE_REENCODE.md)的历史凭据仍按原清单验证。当前源码不能冒充旧采集环境。查验历史实验时使用该实验记录的提交，新采集另行登记清单。
+
 ## 提交可复核的研究改动
 
 1. 从具体失败开始。在合成帧、假时钟或去标识样例上复现。把输入顺序、预期结果和旧版本表现写入测试。异步改动应至少覆盖一次迟到或抢占。

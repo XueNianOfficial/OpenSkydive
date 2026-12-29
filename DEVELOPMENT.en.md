@@ -72,6 +72,12 @@ $env:OPENSKYDIVE_CUDA_TEST = "1"
 & $py -B -m pytest -q -rs tests/test_streaming.py::test_real_qwen_stream tests/test_continuum.py::test_graphs_replay_isolated_sessions
 ```
 
+### Environment and revision checks
+
+- Use a separate writable checkout. Some evaluations create temporary folders inside `tests/`. Path isolation checks require hard links and local page controls need an ephemeral headless Edge process. Preserve permission failures and rerun affected tests in a suitable isolated directory.
+- In the Windows review a combined run stalled during backpropagation with an extra `OMP_THREAD_LIMIT=1`. Removing that extra limit and separating the processes resolved the stall. Record thread settings and the last test before counting coverage.
+- The [paired collector](openskydive/paired/run.py) inventories Python files across six module directories. Eight new Duplex files take it from 102 to 110 entries. Historical [overlap](research/OVERLAP.en.md) and [transient](research/PULSE_REENCODE.en.md) evidence remains tied to its original inventories. Check historical runs at their recorded revisions. Register a new inventory before a new collection.
+
 ## Submit a reproducible change
 
 1. Start with a failure. Recreate it with synthetic frames, a fake clock or a redacted fixture. Capture input order, expected behavior and what the previous code did. Include a late event or preemption when changing asynchronous code.

@@ -1,6 +1,6 @@
 {
   "same_as_true_tape": 768,
-  "same_as_true_outcome": 0,
+  "same_as_true_outcome": 768,
   "learned_choices": 358,
   "learned_both": 166,
   "nearest_choices": 331,

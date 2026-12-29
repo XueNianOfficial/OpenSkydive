@@ -13,6 +13,11 @@
     "choices.csv.gz": "80e0b27e6e08ee94129222c699211db755cd7f14de653c92935c177453037c70",
     "paired.json": "b6334d2f0ad87845948296004887b0f14696a2ff4acbac0c6365aa6356b5c4d5",
     "rates.csv": "d91f138737c829503ef8e14357e3102d1810576e6649feadc246d3dd15d3706e",
-    "selection.json": "31a1925394cd34a63980b17f0d33bc3b986b21a04ec881241ccfb624ccf5b634"
+    "selection.json": "92ffe4c7357913d73e5ca834794d6384dad336f339c21411f4c02fe0d74b7c80"
+  },
+  "erratum": {
+    "archive": "d0c4b970cddf78a850a283fb73cc9091f9b1d3b9f7b93fcb24a16c134cee05b2",
+    "field": "same_as_true_outcome",
+    "comparisons": 768
   }
 }

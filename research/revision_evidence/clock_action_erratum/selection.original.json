@@ -1,0 +1,12 @@
+{
+  "same_as_true_tape": 768,
+  "same_as_true_outcome": 0,
+  "learned_choices": 358,
+  "learned_both": 166,
+  "nearest_choices": 331,
+  "nearest_both": 139,
+  "offset_choices": 359,
+  "offset_both": 167,
+  "onset_choices": 384,
+  "onset_both": 192
+}

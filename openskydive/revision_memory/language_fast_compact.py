@@ -23,6 +23,7 @@ def report(folder=OUT):
     records=csv.DictReader(io.StringIO(gzip.decompress(data).decode("ascii")))
     totals=defaultdict(Counter)
     pairs=defaultdict(list)
+    harmful=set()
     assignment={}
     seen=set()
     labels={"first":0,"second":1,"keep":0,"hold":2,"cancel":2,"unsure":2}
@@ -54,6 +55,8 @@ def report(folder=OUT):
                 c[f"{label}_offered"]+=int(side!=2)
         if direction==2:
             c[f"{label}_moves"]+=move
+            if move:
+                harmful.add((role,label,idx))
         if label=="unsure":
             assert n==-1 and int(row["final_terminal"])==0
         else:
@@ -70,6 +73,8 @@ def report(folder=OUT):
     for (_,role),pair in pairs.items():
         assert len(pair)==2
         totals[role]["eight_pass"]+=int(sum(pair)==8)
+    for role,label,_ in harmful:
+        totals[role][f"{label}_affected_messages"]+=1
     for role in ROLES:
         c=totals[role]
         assert c["extra_actions"]==c["hold_moves"]+c["cancel_moves"]

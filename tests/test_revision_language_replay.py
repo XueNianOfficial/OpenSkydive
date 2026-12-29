@@ -100,7 +100,26 @@ def test_public_replay_rebuilds_identical_page_without_raw_measurement(monkeypat
     assert len(result["items"]) == 96 and len(result["images"]) > 0
     assert result["totals"] == {"wait": [54, 576], "learned": [68, 604], "rule": [59, 586]}
     rebuilt = page(result).encode("utf-8")
-    assert hashlib.sha256(rebuilt).hexdigest() == "71918ab07e407d9c246824af0446ef33e16881415cc0408c648e0072469dc1fd"
+    # Equivalent DEFLATE streams need not have identical bytes across zlib builds.
+    # Check all non-image bytes and the exact ordered, uncompressed PNG scanlines.
+    shell = page({**result, "images": []}).encode("utf-8")
+    assert hashlib.sha256(shell).hexdigest() == "b9d1d14aad46a3d652d0d61edae2f0e2dce721f9b2235ae3f3a3867e29c0643e"
+    rasters = hashlib.sha256()
+    assert len(result["images"]) == 1460
+    for b64 in result["images"]:
+        data = base64.b64decode(b64, validate=True)
+        assert data[:8] == b"\x89PNG\r\n\x1a\n"
+        assert data[12:29] == b"IHDR" + struct.pack(">IIBBBBB", 80, 48, 8, 2, 0, 0, 0)
+        assert data[37:41] == b"IDAT" and data[-8:-4] == b"IEND"
+        length = struct.unpack_from(">I", data, 33)[0]
+        assert length + 57 == len(data)
+        assert zlib.crc32(data[37:41+length]) == struct.unpack_from(">I", data, 41+length)[0]
+        scanlines = zlib.decompress(data[41:41+length])
+        assert len(scanlines) == 48*(1 + 3*80)
+        rasters.update(scanlines)
+    assert rasters.hexdigest() == "aabba238013212abd5dddf01086793d44db9bd1ec2e0a3905c72f83a2b9b4225"
+    if os.environ.get("OPENSKYDIVE_VALIDATE_L3") == "1":
+        assert DEFAULT.read_bytes() == rebuilt
     monkeypatch.setattr(summary, "PUBLIC_SHA", "0"*64)
     with pytest.raises(ValueError, match="SHA-256"):
         summary.load_public()

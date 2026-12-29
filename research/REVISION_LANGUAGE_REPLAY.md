@@ -33,3 +33,20 @@ The job starts with a held copy headed toward the first highlighted card. Each n
 The first two shortcuts select the earliest measured examples where one policy passes all four conditions at receipt tick 4 and the other fails at least one. The first differing branch is shown, left-first and no swap preferred. Item 05 illustrates recovery and item 70 illustrates a loss. The next two shortcuts select the first double correction within one sentence and the first ambiguous sentence receiving a definite slow answer. All 96 prompts, two arrival times, two highlight orders and both swap conditions remain available. The 16 ambiguous prompts carry risk counts only.
 
 Use arrow keys, Space, Home and End to replay. Time zero is message receipt. Control ticks start at zero and are 50 ms apart. Per-step host timestamps measure processing of a 24-branch batch. The editor renders 80×48 RGB and settles queued effects from actual signed actions. These are simulated effects. The portable archive contains no images, prompt text, identifiers or absolute timestamps. The builder verifies its digest before decompression, joins the sealed synthetic prompts, rebuilds all 2,304 visible trajectories and checks independent outcomes. In the original environment this produced the same bytes as a build from the full measured trace. The page can verify recorded action effects without re-running model inference.
+
+## 双时钟 · Two clocks, identical pixels
+
+[T1 生成器](../openskydive/revision_memory/clock_replay.py) · [公开小表](revision_evidence/clock/results.json)
+
+```shell
+python -m openskydive.revision_memory.clock_replay --public
+python -m openskydive.revision_memory.clock_replay --public --verify-only
+```
+
+直接打开 `artifacts/demo/clock.html`。两栏的历史画面完全相同，唯独屏幕更新时刻不同。先对比「提问前一秒」与两个亮起起点，再切换「直接最近」或「误用回复」。亮起起点由裁判事后标注。保留帧有可能已经是亮起后的第二帧。这里把文字收到当作开口时刻，未测试听写延迟。
+
+页面只列 48 道时间指代题，交叉两种顺序、两种收信时刻和有无换位。每个方法的 384 对都要求两钟同时做对。学习选择、直接最近、均匀帧钟和误用回复分别成功 211、155、0、76 对。四个跳转按记录顺序挑出首个符合条件的例子。时间带上的图像时标来自合成环境。四方法共 3,072 条分支由公开签发序列重演，保留慢答的实测可用格。该组两种收信时刻在同一时钟下的标准答案相同，单凭本页无法证明模型会随收信时刻改变选择。
+
+Open `artifacts/demo/clock.html` or rebuild it using the two commands above. Both timelines contain identical history pixels with different display times. Compare the point one second before receipt against the two onsets. The evaluator marks onsets after the fact. A stored frame may come later in a flash. Try the nearest-frame or reply-time alternatives. Written input stands in for speech onset and there is no transcription step.
+
+Only the 48 temporal prompts are shown. Both clocks must pass for each pair. The learned selector, nearest frame, uniform timestamps and reply-time reference pass 211, 155, 0 and 76 of 384 pairs. The four shortcuts select the first match in record order. All 3,072 branches replay issued commands using public records and the measured answer availability tick. Each clock in this set has the same target at both receipt times. These examples alone cannot establish sensitivity to receipt time.

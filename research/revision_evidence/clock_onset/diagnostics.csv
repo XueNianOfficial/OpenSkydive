@@ -1,0 +1,5 @@
+view,group,histories,covered_images,both,both_directions,same_event,from_background,cross,to_background,early_background,early_other,equal,reversed,raw_exact,raw_mae,raw_max,estimated_exact,estimated_mae,estimated_max
+base,opposite,96,192,96,96,169,0,0,0,0,0,0,0,114,32.890625,206,192,0,0
+base,same,96,192,96,96,172,0,0,0,0,0,0,0,108,32.817708333333336,206,192,0,0
+camera,opposite,96,192,96,96,176,0,0,0,0,0,0,0,102,34.296875,196,192,0,0
+camera,same,96,192,96,96,178,0,0,0,0,0,0,0,103,32.041666666666664,196,192,0,0

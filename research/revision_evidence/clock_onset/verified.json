@@ -1,0 +1,20 @@
+{
+  "protocol": "0be87627b3575cab155d8f93f56951bb69e4b01d452780931ddeabfb8f2a6483",
+  "writer": "d6c07289aa8d3f880ea4cde9a0fd1dcfa1bcaccd97d85c0dd6c4fe90d5421e18",
+  "source": "0e45203bc0c2cadd2484f2d9bfa25204bc61f9372561a2979495c66314102c0c",
+  "lock": "a1463dba4245037c617c1fb1d7ac78e2f38b0e7f6ff72af8692824d7b527b22d",
+  "split": "formal",
+  "bytes_per_stream": 23088,
+  "streams": 384,
+  "steps": 9216,
+  "paired_score_batches": 528,
+  "batch": 16,
+  "seed": 29122026,
+  "draws": 10000,
+  "files": {
+    "diagnostics.csv": "8f441ef8dd4aa36961b0ede686ed1eb28d30eaabaf8a3fa83bf5cc46dc905abd",
+    "paired.json": "3a3a51cd6dab397c0bbe9fcc0f99762e70b6b67647b7ca4b7d4d64f512d3d622",
+    "rates.csv": "093e62083484818fd0477aa41567e6071af8badd1c5cf35403c3010607ca635c",
+    "streams.jsonl.gz": "80d920f139c2feef82a25ca76e6bbf81739d84a5f9e0352116f614e6de87bd33"
+  }
+}

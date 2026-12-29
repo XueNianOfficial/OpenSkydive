@@ -9,6 +9,7 @@ OpenSkydive 研究如何让本地模型一边看屏幕、一边操作，并在�
 | 想做什么 | 入口 | 需要准备 |
 | --- | --- | --- |
 | 体验 Windows 桌面助手 | [Native v0.3.2](https://github.com/XueNianOfficial/OpenSkydiveNative/releases/tag/v0.3.2) · [配置本机视觉服务](https://github.com/XueNianOfficial/OpenSkydiveNative/blob/main/README.md#本机视觉服务) | 未签名的 x64 独立客户端。AI 功能另需本机服务，键鼠操作逐项确认 |
+| 回看同一次改口的两种结果 | [中文双路回放](research/REVISION_LANGUAGE_REPLAY.md) · [这一轮的结论](research/REVISION_MEMORY.md) | 从仓库用 Python 和 NumPy 在本地生成，含 96 句合成输入的实际模型输出。无需 GPU，不操作桌面 |
 | 看模型如何改口、纠错 | [Relay 回放 ZIP](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip) · [Atlas 回放 ZIP](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip) | 完整解压后打开 `index.html`。离线浏览，不用 GPU，不会操作桌面 |
 | 训练或检查策略 | [开发指南](DEVELOPMENT.md) · [架构](docs/INTERNALS.md) · [评测](EVALUATION.md) | Python 3.12。可先运行 CPU 合成示例，正式实验按路线准备数据和权重 |
 
@@ -18,6 +19,7 @@ OpenSkydive 研究如何让本地模型一边看屏幕、一边操作，并在�
 
 | 问题 | 观察 | 适用范围 |
 | --- | --- | --- |
+| 拖动过程中用户改口怎么办？ | [两帧记忆和快慢控制](research/REVISION_MEMORY.md)在等中文分类时暂停新动作，成功从 352/640 增至 582/640，错放从 96 次降至 0 次。查看[实测判分](research/REVISION_EVAL_LANGUAGE.zh-CN.md) | 80 句明确要求，每句 8 个隔离分支。12 句歧义里只有 5 句判为不确定，尚不能依此开放实机操作 |
 | 增大模型能改善操作吗？ | [12 组训练](research/DESKTOP_RESULTS.md)中，只用动作数据，约 77 万至 2,466 万参数的联合命中从 **15.27% 升至 18.19%**。加入录屏后为 18.47% | AgentNet Windows/macOS 测试集 4,923 个定位目标。需动作类别正确且预测落点误差 ≤ 0.05 |
 | 还应继续扩容吗？ | [约 9,848 万参数的对照](research/DESKTOP_SCALE_RESULTS.md)提高 0.47 个百分点，95% 区间跨零，训练耗时约翻倍 | 两个开发集等权。保留原默认配置。另见 [Ubuntu 完整轨迹](research/DESKTOP_CONTINUITY.md) |
 | 能及时改口和停止吗？ | [中文时长任务](tools/stream_clock_blind_results.md)最佳原始策略完成 5,874/6,720。暂停 8、12、24、48 帧时合规恢复分别为 94/96、49/96、0/96、0/96。V1 大型混合组两次训练各只识别出 312 次停止中的 19、22 次 | 前者是合成闭环，后者预测人类下一步。二者都不足以授权无人值守操作 |

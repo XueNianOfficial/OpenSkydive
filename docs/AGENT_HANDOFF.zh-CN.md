@@ -24,6 +24,7 @@ git rev-parse HEAD
 
 | 主题 | 现有材料 | 接手时先做什么 |
 | --- | --- | --- |
+| 拖动中改口 | [研究结论](../research/REVISION_MEMORY.md) · [复算](../research/REVISION_EVAL_README.zh-CN.md) · [回放](../research/REVISION_REPLAY.md) | 公开合成题已经揭盲。新实验请另建分区并先锁策略。保留错放、漏停、迟到和每条请求的配对结果。不得把不同实验拼成一条整机成绩 |
 | 训练数据 | [V1](../research/DESKTOP_REPRODUCTION.md) · [Ubuntu 完整轨迹](../research/DESKTOP_CONTINUITY.md) | 核验固定修订、连通组与分区。新预筛只通过合成文件链，未在此版本用真实材料重建旧锁 |
 | 策略与规模 | [扩容方法](desktop-scale.zh-CN.md) · [结果](../research/DESKTOP_SCALE_RESULTS.md) | 保留相同目标和小模型基线。先看误报单击、停止召回与同屏换令。禁止把开发结果标为新终测 |
 | 流式控制 | [Flow](../research/FLOW.md) · [时长盲测](../tools/stream_clock_blind_results.md) · [交接](../research/SESSION_WAIT.md) | 时钟、重入、撤回和在途回执独立记录。上一轮采集对照完整配对 0/12，不能补作成功 |

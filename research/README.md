@@ -2,16 +2,90 @@
 
 [首页](../README.md) · [English](../README.en.md) · [研究进展](../docs/STATUS.md) · [Status](../docs/STATUS.en.md) · [评测](../EVALUATION.md) · [Metrics](../EVALUATION.en.md)
 
-先按问题找入口，再展开目录查看原始协议、完整结果与反例。同一条目优先并列两种语言。下方覆盖本目录及子目录中的 296 份研究文档（不含本页）。冻结方案保留实验当时的版本、步骤和结论。旧分支的去向见[提交与归档表](../docs/BRANCHES.md)。
+先按问题找入口，再展开目录查看原始协议、完整结果与反例。同一条目优先并列两种语言。下方覆盖本目录及子目录中的 392 份研究文档（不含本页）。冻结方案保留实验当时的版本、步骤和结论。旧分支的去向见[提交与归档表](../docs/BRANCHES.md)。
 
-Start with a question or expand a section for protocols, results and counterexamples. Paired links give both languages where available. This index covers 296 research documents below this directory, excluding this page. Frozen reports retain their original scope and paths. See the [branch record](../docs/BRANCHES.md) for superseded names.
+Start with a question or expand a section for protocols, results and counterexamples. Paired links give both languages where available. This index covers 392 research documents below this directory, excluding this page. Frozen reports retain their original scope and paths. See the [branch record](../docs/BRANCHES.md) for superseded names.
 
 | 想查什么 · Question | 阅读顺序 · Reading path |
 | --- | --- |
+| 拖动中改口 · Revising a drag | [研究结论](REVISION_MEMORY.md) · [Findings](REVISION_MEMORY.en.md) · [回放 / Replay](REVISION_LANGUAGE_REPLAY.md) · [验收 / Validation](REVISION_VALIDATION.md) |
 | 训练用了哪些数据？ · Training data | [V1](DESKTOP_REPRODUCTION.md) → [V2](DESKTOP_CONTINUITY.md) → [扩容方法 / Methods](../docs/desktop-scale.zh-CN.md) → [开发集结果 / Development](DESKTOP_SCALE_RESULTS.md) |
 | 模型能否及时改口？ · Revisions | [Policy 盲测](../tools/stream_policy_blind.md) → [Clock 方案](../tools/stream_clock_blind.md) → [独立结果 / Results](../tools/stream_clock_blind_results.md) → [激活 / Activation](FLOW_ACTIVATION.md) |
 | 模型点击后发生了什么？ · Effects | [Relay](RELAY.md) → [回执 / Receipts](RECALL_RECEIPTS.md) → [浏览器控制 / Controls](DUPLEX_CAUSAL_HEADLESS_RESULT.md) |
 | 下一轮优先解决什么？ · Priorities | [GPU 与记忆 / Status](../docs/STATUS.md) → [计划 / Agenda](STREAMING_RESEARCH_AGENDA.md) → [交接 / Handoff](../docs/AGENT_HANDOFF.zh-CN.md) |
+
+<details>
+<summary><strong>拖动中的视觉记忆与改口 · Visual memory and changing requests during a drag</strong> (96)</summary>
+
+- [拖动时收到新要求能否及时换目标](REVISION_MEMORY.md) · [Can a drag change course before release?](REVISION_MEMORY.en.md)
+- [三个研究问题与验收门槛](REVISION_DESIGN.md) · [Three research questions and acceptance criteria](REVISION_DESIGN.en.md)
+- [离线回放 · Replay a revision](REVISION_REPLAY.md)
+- [中文改口双路回放 · Replaying measured requests](REVISION_LANGUAGE_REPLAY.md)
+- [实测一条流的命令行](REVISION_LANGUAGE_CLI.md) · [Run an isolated stream](REVISION_LANGUAGE_CLI.en.md)
+- [复算记忆与语言分支](REVISION_EVAL_README.zh-CN.md) · [Recompute memory and language results](REVISION_EVAL_README.en.md)
+- [回归测试与交付核验 · Validation](REVISION_VALIDATION.md)
+- [编辑器、观测与物理判分](REVISION_PROTOCOL.zh-CN.md) · [Editor, observations and outcome rules](REVISION_PROTOCOL.en.md)
+- [首轮封存验收设计](REVISION_PROTOCOL_EVAL.zh-CN.md)
+- [视觉控制器及消融](REVISION_CONTROL.md) · [Motor controller and ablations](REVISION_CONTROL.en.md)
+- [控制训练登记](REVISION_CONTROL_REGISTER.zh-CN.md)
+- [快控权重与运行锁定](REVISION_CONTROL_LOCK.zh-CN.md)
+- [同时移除两种记忆的对照](REVISION_CONTROL_DOUBLE.zh-CN.md)
+- [能否提前为改口留出时间](REVISION_MARGIN.md) · [Preserving the option to revise a drag](REVISION_MARGIN.en.md)
+- [提前等待实验登记](REVISION_MARGIN_REGISTER.zh-CN.md)
+- [M1　历史、在途命令与截止时间](REVISION_EVAL_M1.zh-CN.md) · [M1 · History, pending commands and deadlines](REVISION_EVAL_M1.en.md)
+- [训练两图视觉记忆](REVISION_MEMORY_TRAIN.md) · [Train the two-frame memory](REVISION_MEMORY_TRAIN.en.md)
+- [单帧和双帧训练登记](REVISION_MEMORY_TRAIN_PLAN.md)
+- [M2　连续亮起与相邻事件](REVISION_EVAL_M2.zh-CN.md) · [M2 · Events of varying duration](REVISION_EVAL_M2.en.md)
+- [M2 独立验收登记](REVISION_EVAL_MIXED.zh-CN.md)
+- [M2 混合时长训练登记](REVISION_MEMORY_TRAIN_MIXED_PLAN.md)
+- [M3　位置与颜色改变后](REVISION_EVAL_M3.zh-CN.md) · [M3 · Position and color changes](REVISION_EVAL_M3.en.md)
+- [M3 变换与对照的验收登记](REVISION_EVAL_TRANSFORM.zh-CN.md)
+- [训练空间读出器](REVISION_MEMORY_TRAIN_READER.md) · [Train the spatial readers](REVISION_MEMORY_TRAIN_READER.en.md)
+- [M3 结构与增强的训练登记](REVISION_MEMORY_TRAIN_READER_PLAN.md)
+- [M4　用操作结果教写入](REVISION_EVAL_M4.zh-CN.md) · [M4 · Learning from action outcomes](REVISION_EVAL_M4.en.md)
+- [为什么用后来的操作成败训练记忆](REVISION_ACTION_VALUE.md)
+- [M4　如何生成并使用未来操作收益](REVISION_MEMORY_TRAIN_ACTION.md) · [M4 · Fitting the action outcome teacher](REVISION_MEMORY_TRAIN_ACTION.en.md)
+- [M4 操作价值预实验登记](REVISION_MEMORY_TRAIN_ACTION_PILOT.md)
+- [M4　操作结果监督的训练登记](REVISION_MEMORY_TRAIN_ACTION_PLAN.md)
+- [M4　覆盖与实际操作的独立对照登记](REVISION_EVAL_ACTION.zh-CN.md)
+- [M5　联合变换下的独立测试](REVISION_EVAL_M5.zh-CN.md) · [M5 · Testing a combined camera and clock change](REVISION_EVAL_M5.en.md)
+- [M5　增强写入和整套读写](REVISION_MEMORY_TRAIN_ROBUST.md) · [M5 · Augmenting the writer and reader](REVISION_MEMORY_TRAIN_ROBUST.en.md)
+- [M5　把增强移到选帧时的训练登记](REVISION_MEMORY_TRAIN_ROBUST_PLAN.md)
+- [M5　外观与采样时钟验收登记](REVISION_EVAL_ROBUST.zh-CN.md)
+- [M6　独立许可检验](REVISION_EVAL_PERMIT.zh-CN.md) · [M6 · Checking release readiness](REVISION_EVAL_PERMIT.en.md)
+- [M6　检查提前松手的原因并训练许可判断](REVISION_PERMIT.md) · [M6 · Diagnosing premature release](REVISION_PERMIT.en.md)
+- [M6　为什么要单独检验松手时机](REVISION_PERMIT_DESIGN.md)
+- [M6　单图与双图许可训练登记](REVISION_PERMIT_REGISTER.zh-CN.md)
+- [M6　迟放、禁用和停止检查登记](REVISION_EVAL_PERMIT_PLAN.zh-CN.md)
+- [M6　训练时平滑最大值的对照登记](REVISION_PERMIT_SMOOTH_REGISTER.zh-CN.md)
+- [M6　训练聚合对照的独立登记](REVISION_EVAL_PERMIT_SMOOTH_PLAN.zh-CN.md)
+- [L1　等待的得失](REVISION_LANGUAGE.md) · [L1 · Waiting for a language result](REVISION_LANGUAGE.en.md)
+- [L1 独立计时验收与重放](REVISION_EVAL_LANGUAGE.zh-CN.md) · [L1 · Independent timing and replay checks](REVISION_EVAL_LANGUAGE.en.md)
+- [L1 中文异步计时登记](REVISION_LANGUAGE_REGISTER.zh-CN.md)
+- [L2　如何处理连续三次改口](REVISION_LANGUAGE_BURST.md) · [L2 · Handling three successive requests](REVISION_LANGUAGE_BURST.en.md)
+- [L2 连续改口实验登记](REVISION_LANGUAGE_BURST_REGISTER.zh-CN.md)
+- [L3　语义未决时的动作](REVISION_LANGUAGE_FAST.md) · [L3 · Motion while meaning is unresolved](REVISION_LANGUAGE_FAST.en.md)
+- [L3　方向建议和误动的独立判分](REVISION_EVAL_LANGUAGE_FAST.zh-CN.md) · [L3 · Scoring suggestions and unintended moves](REVISION_EVAL_LANGUAGE_FAST.en.md)
+- [L3 快速语言实验登记](REVISION_LANGUAGE_FAST_REGISTER.zh-CN.md)
+- [T1　只改变播放时钟的配对设计](REVISION_TIME_DESIGN.md)
+- [T1　训练时间选择器并实测语义服务](REVISION_TIME.md) · [T1 · Training and timing the selector](REVISION_TIME.en.md)
+- [T1　时间选择器和计时登记](REVISION_TIME_GATE_REGISTER.zh-CN.md)
+- [T1　只校准一个固定偏移的追加诊断](REVISION_TIME_OFFSET.md)
+- [T1　时间指代和实际放置](REVISION_EVAL_T1.zh-CN.md) · [T1 · Time references and placements](REVISION_EVAL_T1.en.md)
+- [T1　双时钟实验的独立登记](REVISION_EVAL_CLOCK.zh-CN.md)
+- [T1　计时前的浮点核对](REVISION_EVAL_CLOCK_NUMERIC.zh-CN.md)
+- [T1　原题保护与背景文字核对](REVISION_EVAL_CLOCK_TRANSPORT.zh-CN.md)
+- [T1b　收件时刻真的重要吗](REVISION_EVAL_T1B.zh-CN.md) · [T1b · Does the time of receipt matter?](REVISION_EVAL_T1B.en.md)
+- [T1b　固定画面和三钟两格检查](REVISION_EVAL_CLOCK_B.zh-CN.md)
+- [T2　清晰画面和事件起点分开保存](REVISION_EVAL_T2.zh-CN.md) · [T2 · An onset time separate from the retained frame](REVISION_EVAL_T2.en.md)
+- [T2　同一事件最早观测时刻的在线继承](REVISION_ONSET_REGISTER.zh-CN.md)
+- [T2　同等存储下首次时标的独立登记](REVISION_EVAL_ONSET.zh-CN.md)
+- [T3　计入等待时间和在途命令后，还能放对吗](REVISION_EVAL_T3.zh-CN.md) · [T3 · Replaying past decisions under the same delay](REVISION_EVAL_T3.en.md)
+- [T3　首次时标能否改善交付的复核登记](REVISION_EVAL_CLOCK_ACTION.zh-CN.md)
+- [V-Mem　未来提问未知时保留哪些图块](REVISION_MEMORY_TRAIN_VMEM.md) · [V-Mem · Retaining patches before a query](REVISION_MEMORY_TRAIN_VMEM.en.md)
+- [公开训练录屏上的分组、预算与指标登记](REVISION_MEMORY_TRAIN_VMEM_PLAN.md)
+
+</details>
 
 <details>
 <summary><strong>桌面数据、训练与终测 · Desktop data and policies</strong> (9)</summary>

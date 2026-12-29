@@ -10,7 +10,7 @@ This offline diagnostic was proposed after seeing T1 and T2. It reuses the T1 sc
 
 All 96 sentences use their original measured predictions and admission steps. We preserved frame times, swaps, action lag, the permission light, frozen models and WAIT while pending. T2 wrote each of four historical streams once per sentence. Each policy ran a separate synthetic closed loop using its own issued commands and feedback. Messages arrived 100 or 200 ms after the drag reached the center. Only an admitted time classification changes the active selection rule. Earlier commands take effect in FIFO order, with due effects settled before new messages at a shared step.
 
-Independent scoring first matched all 3,072 original learned and nearest trajectories on proposals, guarded and issued actions, pending state, selection, reading and final outcome. Only then were the two added policies scored. There were 6,144 four-policy episodes and 768 reachability witnesses. Results below cover 48 timed sentences with 10,000 paired whole-sentence resamples, seed 29122026, and percentile intervals. Selection omits duplicate future swaps.
+Independent scoring first matched all 3,072 original learned and nearest trajectories on proposals, guarded and issued actions, pending state, selection, reading and final outcome. Only then were the two added policies scored. There were 6,144 four-policy episodes and 768 reachability checks. A successful continuation existed for 638 branches and was impossible for 130. Results below cover 48 timed sentences with 10,000 paired whole-sentence resamples, seed 29122026, and percentile intervals. Selection omits duplicate future swaps.
 
 | Method | Both selections /192 | Single /768 | Both completed /384 | All 16 /48 | 100 ms /192 pairs | 200 ms /192 pairs | Wrong drop | Late | Unfinished |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -43,4 +43,4 @@ python -m openskydive.revision_memory.clock_audit_action verify
 python -m openskydive.revision_memory.clock_audit_action_erratum
 ~~~
 
-The frozen `formal` mode is retained for historical audit and still contains the export type mismatch. Avoid using its uncorrected auxiliary value. With the packaged weights, `python -m openskydive.revision_memory.clock_audit_action replay` reconstructs all four arms on CPU from recorded T1 predictions and admission times, compares each row against the corrected records and makes no language calls.
+The frozen `formal` mode is retained for historical audit and still contains the export type mismatch. Avoid using its uncorrected auxiliary value. With matching local checkpoints and runtime locks, `python -m openskydive.revision_memory.clock_audit_action replay` reconstructs all four arms on CPU from recorded T1 predictions and admission times, compares each row against the corrected records and makes no language calls.

@@ -9,6 +9,7 @@ OpenSkydive studies how a local model can watch a screen, act and revise a plan 
 | Goal | Entry point | Requirements |
 | --- | --- | --- |
 | Try the Windows assistant | [Native v0.3.2](https://github.com/XueNianOfficial/OpenSkydiveNative/releases/tag/v0.3.2) · [Local vision service](https://github.com/XueNianOfficial/OpenSkydiveNative/blob/main/README.en.md#local-vision-service) | Unsigned x64 client in its own repository. AI features need a separate local service. Review each keyboard and mouse action |
+| Compare two reactions to the same request | [Chinese replay](research/REVISION_LANGUAGE_REPLAY.md) · [Research findings](research/REVISION_MEMORY.en.md) | Rebuild from the repository with Python and NumPy. Measured outputs on 96 synthetic messages. No GPU or desktop access required. |
 | Watch a correction | [Relay ZIP](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip) · [Atlas ZIP](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-13/OpenSkydive-Atlas-replay.zip) | Extract the whole archive and open `index.html` offline. No GPU or desktop control involved |
 | Train or check a policy | [Development](DEVELOPMENT.en.md) · [Architecture](docs/INTERNALS.en.md) · [Evaluation](EVALUATION.en.md) | Python 3.12. Start with a synthetic CPU example. Each study describes the data and weights it needs |
 
@@ -18,6 +19,7 @@ OpenSkydive studies how a local model can watch a screen, act and revise a plan 
 
 | Question | Observation | Scope |
 | --- | --- | --- |
+| Can a drag change course mid-action? | [Two-frame memory and asynchronous control](research/REVISION_MEMORY.en.md) completed 582/640 branches when waiting for the new instruction, up from 352/640 when continuing. Wrong placements fell from 96 to zero. [See the measured outcomes](research/REVISION_EVAL_LANGUAGE.en.md) | 80 clear Chinese requests, each with eight simulated branches. Only 5 of 12 ambiguous messages triggered uncertainty. No policy here is authorized to drive the desktop. |
 | Do larger policies help? | Across [12 training runs](research/DESKTOP_RESULTS.en.md), moving from 0.77M to 24.66M parameters with action data alone raised joint hits from **15.27% to 18.19%**. With video, the larger model reached 18.47% | 4,923 targets in the AgentNet Windows/macOS test split. A hit requires the right action and a predicted location within 0.05 normalized distance |
 | Should we scale again? | [98.48M parameters](research/DESKTOP_SCALE_RESULTS.en.md) added 0.47 percentage points. The 95% interval included zero and training took roughly twice as long | Equal weights for two development splits. Defaults stay unchanged. See [complete Ubuntu trajectories](research/DESKTOP_CONTINUITY.en.md) |
 | Can it revise and stop? | The best raw [Chinese duration policy](tools/stream_clock_blind_results.md) completed 5,874/6,720 synthetic tasks. Compliant recovery was 94/96, 49/96, 0/96 and 0/96 at 8, 12, 24 and 48 frames respectively. Two large mixed desktop runs recognized only 19 and 22 of 312 stops | The first study closed the loop on a grid. The second predicted human actions. Neither supports unattended control |

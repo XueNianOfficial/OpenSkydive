@@ -16,6 +16,9 @@
 
 | 研究线 | 已获得的证据 | 保留的限制 |
 | --- | --- | --- |
+| [拖动中改口](../research/REVISION_MEMORY.md) / [可复算结果](../research/REVISION_EVAL_README.zh-CN.md) | 同分布 200 ms 时改口，完整控制器 288/288 组全成，关掉显式已发命令后为 118/288。中文分类时暂停新动作的逐条成功率为 582/640 | 前者直接给类别，后者实测 Qwen。模拟器从已按住副本起算。外观漂移、语言歧义和已提交的动作都可能导致失败 |
+| [时间指代](../research/REVISION_TIME_DESIGN.md) / [双钟结果](../research/revision_evidence/clock/rates.csv) | 画面逐帧不变，只改中间时标。时间选择器在 384 对中有 211 对两路均成功，均匀重建时间为 0 对 | 涵盖 48 个合成场景，每场要求全部 16 种条件都成功时仅 3 场通过。只检验约一秒这一档的完整中文输入 |
+| [事件起点与实际放置](../research/REVISION_EVAL_T3.zh-CN.md) / [松手前检查](../research/REVISION_EVAL_PERMIT.zh-CN.md) | 在同一批回复上改用事件首次观测时刻，双钟成功 254/384 对。另 48 场延迟放行，训练过的单图禁止检测从原控制的 542/768 提高到 768/768 | 前者为已见输入的离线重放，整句只通过 4/48。后者是独立合成编辑器试验，专用颜色规则也全过。不能合为整机分数 |
 | [Atlas](../research/ATLAS.md) / [Relay](../research/RELAY.md) | 固定页面中的中文规划、记忆更新、执行中改口和保存纠错 | 下载包只回放历史轨迹。Relay 最终成功 28/28 与全程正确 23/28 是两项指标 |
 | [Duplex](../research/DUPLEX.md) / [Recall](../research/RECALL_DENSE.md) | 异步处理与回执验证。一次配对的观测到点击中位数由 73.71 降至 46.96 ms | 结构化事件，240 次查询/组。没有达到 30 ms |
 | [Stream Policy](../tools/stream_policy_blind.md) / [Stream Clock](../tools/stream_clock_blind_results.md) | 合成网格中，时长、改口、按住、暂停和恢复可以逐帧计分 | 暂停 24 帧和 48 帧时，主表最佳策略合规恢复均为 0/96。帧间隔是模拟时间 |

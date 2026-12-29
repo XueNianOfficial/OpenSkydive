@@ -24,6 +24,7 @@ Record your identifier, base commit, scope, files and evaluation budget in [Issu
 
 | Topic | Evidence | First check |
 | --- | --- | --- |
+| Revising an action | [Findings](../research/REVISION_MEMORY.en.md) · [Recompute](../research/REVISION_EVAL_README.en.md) · [Replay](../research/REVISION_REPLAY.md) | Published synthetic cases are now open. Lock a new policy and an independent split before evaluation. Keep paired errors, late actions and missed stops. Report each tested combination separately. |
 | Data | [V1](../research/DESKTOP_REPRODUCTION.md) · [Ubuntu trajectories](../research/DESKTOP_CONTINUITY.en.md) | Verify revisions, connected groups and splits. The new preflight passed synthetic file checks. Exact recreation of the historical lock with real data is pending |
 | Policy and scale | [Methods](desktop-scale.en.md) · [Results](../research/DESKTOP_SCALE_RESULTS.en.md) | Match targets and keep the small baseline. Track click bias, stop recall and same-screen revisions. Keep development results separate |
 | Streaming | [Flow](../research/FLOW.en.md) · [Duration](../tools/stream_clock_blind_results.md) · [Handoff](../research/SESSION_WAIT.en.md) | Log time, reentry, cancellation and in-flight receipts separately. The interrupted capture study had 0/12 complete pairs |

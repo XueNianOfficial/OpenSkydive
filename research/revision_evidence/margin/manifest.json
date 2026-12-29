@@ -1,0 +1,45 @@
+{
+  "locked": "34cce3be2815893e4826eb931e135e27043b066366565b7d699569b5e930dcd3",
+  "n": 32,
+  "choice_digest": "717667fb98cc37f9c526f9f7f52dd13d9a5a4d63d7fd93db4aeeee8190a68d51",
+  "training_table": [
+    2,
+    2,
+    2,
+    0,
+    0,
+    0
+  ],
+  "training_constant": 2,
+  "source_hashes": {
+    "base": {
+      "openskydive/revision_memory/margin.py": "054e5a372fb11e2a5e331c5f9fabae42f801131cae27462eddc2211cb9f2ab6e",
+      "openskydive/revision_memory/margin_collect.py": "4c55e3d2c232b1338b2d62f476974914a6b1d3366d13ab6cb6b42344eecbf4aa",
+      "openskydive/revision_memory/scenario.py": "bbaad009570d2fbe8b2be50be816154a6c3fa883ffcdcafdcdd2ec2b62638c86",
+      "openskydive/revision_memory/benchmark.py": "3560e0cad0d589db4338465d1a45942491d611170f4a20df18b31b86df486666",
+      "openskydive/revision_memory/control.py": "cec8232d0d6f28834e53a4b8ab21ec8ae9b185bc586ac45a62a9b65fedd35248",
+      "openskydive/revision_memory/memory.py": "ea021af7ab5b930c90801aeb5c94cf608ad996330032a5c62d44de691b401e8e",
+      "artifacts/memory/single/39101.pt": "b65e2b36a97d9dcd272cb574b99021f7f0918c83ac58fa644050646b4ecf5a47",
+      "artifacts/control/locked_731229/full.pt": "4022393b7daedb4579a2acf65664bf9e6e4a8d8602b328334a25667e4ebd8568",
+      "research/REVISION_MARGIN_REGISTER.zh-CN.md": "dc1ce32ba1cf498262bc9ca63cac32c8fb7af19f4e9c42bd260ba721456a02ca"
+    },
+    "frozen": {
+      "margin_seal.py": "3f2f77fb6f24a81a4e0a581b4c7bb725416debb8df02462ed5121c8985fc7e3f",
+      "margin_score.py": "d667d377e6f5363c694d9ddea10f264468be839e27c34f230f2ae6cae74434fe",
+      "margin_fit.py": "aeddffe9f7e30810c60d2f9297946f09066e7bbcfe08785579bd47b4d2f001a5",
+      "731250.pt": "b031478e18b6dd6150939ef839ba9da11750d7fc99c96041bebca993ef292bf9",
+      "731251.pt": "6c392b30873b2b7a124489c2bc6754c26012d1b36d8e5de75917c75ac9ed781b",
+      "731252.pt": "17566640f948efa01d6352d2da7f7e926e5073fd26e556f469dd975040cd71de",
+      "fit.json": "efc70b195c124d16dd7e08083128a350ca21f706f6459d5d89682e5f3b18b9c6"
+    },
+    "partition": [
+      "dev",
+      30000,
+      32
+    ]
+  },
+  "files": {
+    "summary.csv": "58e0b2737e47192a49cecf0052957a41b4748ecfa09828eb071e9300ebf51289",
+    "bootstrap.bin.gz": "16b7b9e29c8c1d9a1738200c184070a2f41a99c65f62be660a9ff13d6a408fdc"
+  }
+}

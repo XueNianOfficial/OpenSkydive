@@ -10,6 +10,8 @@ Fresh M2 regular streams 110000–110047 each included four direction histories.
 
 The camera moved the whole view three pixels horizontally and one pixel upward. The horizontal sign was independent of layout. Channel-specific integer curves changed midtones by up to 18. The transform applied during both history and live feedback. We checked that markers, cards, the permission indicator, cursor and AI annotation remained in frame. The new capture clock alternated three intervals of 6–10 ms with one of 180–230 ms. Timing and appearance could change separately. Control and effects still used simulated 50 ms ticks.
 
+None of the 192 complete RGB histories matched a previous stream digest. However, 35 of the 36 base layouts also occurred in training. This tests fresh streams and camera treatments within the same family of editors.
+
 ## Readout and action under both changes
 
 | Writer and reader | Coverage /576 | Both directions /576 | All histories /144 | Single /4608 | All four /1152 | All 16 /288 | Wrong drop | Early send |

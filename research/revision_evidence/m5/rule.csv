@@ -1,0 +1,5 @@
+mode,scenes,histories,covered,both,matched_when_covered,matched_without_cover,first,second,all4,n,branches,four,four_total,sixteen,sixteen_total,stable,swapped,good_read_bad_control,bad_read_good_control,wrong,early,late,stop_ups,stop_extras,overdue_commands
+base,48,192,192,192,192,0,192,192,48,1536,1536,384,384,96,96,48,48,0,0,0,0,0,0,0,0
+time,48,192,192,192,192,0,192,192,48,1536,1536,384,384,96,96,48,48,0,0,0,0,0,0,0,0
+camera,48,192,192,192,192,0,192,192,48,1536,1536,384,384,96,96,48,48,0,0,0,0,0,0,0,0
+both,48,192,192,192,192,0,192,192,48,1536,1536,384,384,96,96,48,48,0,0,0,0,0,0,0,0

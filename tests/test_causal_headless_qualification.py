@@ -499,7 +499,7 @@ def test_exact_git_blob_and_edge_identity_review(tmp_path):
     base=git("rev-parse","HEAD").decode().strip()
     git("switch","-c","research/gpt62-05-causal-dispatch-headless-test")
     for rel in sup.REVIEW_PATHS:
-        p=repo/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_text("fixture\n")
+        p=repo/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b"fixture\n")
     git("add",".");git("commit","-m","reviewed")
     d=sup.review_descriptor(repo,base,edge=edge)
     assert set(d["files"])==sup.REVIEW_PATHS and len(d["edge_sha256"])==64

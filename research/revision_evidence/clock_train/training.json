@@ -1,0 +1,68 @@
+{
+  "lock": "0f856213cea0581b728c7ee0660bdce62f6b902505899a33069de0816dc2988e",
+  "data": "5912ab9f55737b9186c18ec78824cdba060d6952c06fcfc4eb3ace3ac09e0336",
+  "rows": 1920,
+  "models": {
+    "731351": {
+      "parameters": 320,
+      "training_ce": 0.2323770523071289,
+      "training_hits": 1711,
+      "sha256": "0082f79b7d5f8b56668bec50ec1bf8b815deb8a76d1e508d016597e555308182"
+    },
+    "731352": {
+      "parameters": 320,
+      "training_ce": 0.21453647315502167,
+      "training_hits": 1760,
+      "sha256": "c26b7dd6eeeb7396ec8c089c9c47e5587bde79aae077ff1cc9be0ddd01696e94"
+    },
+    "731353": {
+      "parameters": 320,
+      "training_ce": 0.2161215990781784,
+      "training_hits": 1769,
+      "sha256": "b0ea2680282b2d42d2eb1d5fb187c66032b97821f3c971c3c95d57c27ef65021"
+    }
+  },
+  "dev": {
+    "total": 256,
+    "both_events": 256,
+    "pairs": 128,
+    "choices": {
+      "learned": {
+        "hits": 233,
+        "double": 105,
+        "changed": 105
+      },
+      "nearest": {
+        "hits": 226,
+        "double": 98,
+        "changed": 98
+      },
+      "uniform": {
+        "hits": 128,
+        "double": 0,
+        "changed": 0
+      },
+      "no_clock": {
+        "hits": 128,
+        "double": 0,
+        "changed": 0
+      },
+      "seed_731351": {
+        "hits": 226,
+        "double": 98,
+        "changed": 98
+      },
+      "seed_731352": {
+        "hits": 228,
+        "double": 100,
+        "changed": 100
+      },
+      "seed_731353": {
+        "hits": 233,
+        "double": 105,
+        "changed": 105
+      }
+    },
+    "sha256": "d62b555be5fe4a6b1794947f3098f74ef3bb3f3225b0a2c03b8ba89c32ae6f63"
+  }
+}

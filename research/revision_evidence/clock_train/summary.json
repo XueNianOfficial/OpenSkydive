@@ -1,0 +1,28 @@
+{
+  "mode": "formal",
+  "worker": {
+    "transformers": "5.27.1",
+    "torch": "2.12.1+cu132",
+    "backend": "qwen3.5-4b-bf16",
+    "device": "NVIDIA GeForce RTX 5090",
+    "peak_allocated": 9190511104,
+    "peak_reserved": 9212788736,
+    "prompt_sha256": "5a73800c3cd6e8437cb738ef98958fed90714809263414bf659c8bf44e8a6d67",
+    "allocator_limit": 12884901888
+  },
+  "messages": 96,
+  "trace_sha256": "706184b3b4d3b7c7892b39bec6802f8e7cd3a0ac7a1efe6ad2bcb8bebae25d5b",
+  "slot_overruns": 0,
+  "slot_work_max_ms": 42.9326,
+  "language_ms_p50_p95_max": [
+    161.88615,
+    193.091525,
+    217.7955
+  ],
+  "history_write_ms_p50_p95_max": [
+    102.98455,
+    116.98225,
+    122.0347
+  ],
+  "elapsed_seconds": 135.8612036
+}

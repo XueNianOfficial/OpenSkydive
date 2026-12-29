@@ -1,0 +1,75 @@
+{
+  "engine": "t1-dual-clock",
+  "train": {
+    "format": "t1-relative-score-v1",
+    "model": "full_aug",
+    "memory": "b13dce37816237df320b2da6601604b49ba57a4ecfb4fcada3e1d9000d3a4418",
+    "controller": "4022393b7daedb4579a2acf65664bf9e6e4a8d8602b328334a25667e4ebd8568",
+    "seeds": [
+      731351,
+      731352,
+      731353
+    ],
+    "design": "0cd1888e5d4d8dd8f42885a528776eef49d977a2153955e8262ee9153c669609",
+    "gate_design": "188b2c4be3f0a55224599c7fc887d33c4165d14f62b5cda362b9c10c03d512fd",
+    "updates": 600,
+    "batch_size": 128,
+    "learning_rate": 0.01,
+    "weight_decay": 0.01,
+    "source": {
+      "time_gate.py": "20263313367735dfc4ab9520fc4970e56b499af0fce63a7253e5696b14083dc7",
+      "time_train.py": "fa3d28bf11b91ccc6468e9b7318988ef81adcd790389b151a6c7017dd7662b8b",
+      "clock_scene.py": "e4f50748591b1f4ef34e276fb7ffb7ce76f229b729f4d6f21e20290f0f602db2",
+      "memory_episode.py": "7538544f1d6c5ecb7772f80bae2b42e18e38f03c9a96f9a30b768f2f23ccc399",
+      "scenario.py": "bbaad009570d2fbe8b2be50be816154a6c3fa883ffcdcafdcdd2ec2b62638c86",
+      "memory_robust.py": "35e47f88f0a56801888d9a3cd67682f569fb577442ab83dd6854ae8049efbb24",
+      "memory_shared.py": "4d83a95ccbf3d8e2a1666e5d84ee67abfb18ed340e5619c6bb9c2b221d434bce",
+      "memory.py": "ea021af7ab5b930c90801aeb5c94cf608ad996330032a5c62d44de691b401e8e"
+    },
+    "sizes": {
+      "train": 240,
+      "dev": 32
+    }
+  },
+  "train_sha256": "0f856213cea0581b728c7ee0660bdce62f6b902505899a33069de0816dc2988e",
+  "gate": {
+    "731351": "0082f79b7d5f8b56668bec50ec1bf8b815deb8a76d1e508d016597e555308182",
+    "731352": "c26b7dd6eeeb7396ec8c089c9c47e5587bde79aae077ff1cc9be0ddd01696e94",
+    "731353": "b0ea2680282b2d42d2eb1d5fb187c66032b97821f3c971c3c95d57c27ef65021"
+  },
+  "runtime": {
+    "time_run.py": "96da49369285e2fd414b41337ab17f1a26fcdd7f5b0c5deb2fce2370a1d098cf",
+    "time_worker.py": "2aeeadbf492d12bdb78098cfa8f1be436e6185ee7256cb8faf857db5f8f33300",
+    "language_worker.py": "b6a5d635953c12b11792d226f22b3a050d39db544f21ece4dd5b033b6d630728",
+    "language.py": "c3d8c3f58c2cf58f8c240750a787e1afdf57642fb03bd4376509dd0ec8b78d41",
+    "language_run.py": "26542a306cbebb6826e1fad943904285d107a09e89964564c34d57ec20a05f21",
+    "control.py": "cec8232d0d6f28834e53a4b8ab21ec8ae9b185bc586ac45a62a9b65fedd35248",
+    "benchmark.py": "3560e0cad0d589db4338465d1a45942491d611170f4a20df18b31b86df486666",
+    "memory_reader.py": "bdc3b3c752c76db4f75cb851f547554407d546a1f4abece07a20b8818379f6eb"
+  },
+  "prompt_sha256": "5a73800c3cd6e8437cb738ef98958fed90714809263414bf659c8bf44e8a6d67",
+  "labels": [
+    "first",
+    "second",
+    "hold",
+    "cancel",
+    "time",
+    "unsure"
+  ],
+  "methods": [
+    "learned",
+    "nearest",
+    "uniform",
+    "reply_time"
+  ],
+  "receipts": [
+    4,
+    2
+  ],
+  "period_ns": 50000000,
+  "batch": 32,
+  "formal_items": 96,
+  "scene_order": "bundle-rank",
+  "worker": "Qwen3.5-4B",
+  "precision": "bf16"
+}

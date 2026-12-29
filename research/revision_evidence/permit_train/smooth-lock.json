@@ -1,0 +1,60 @@
+{
+  "baseline": "d516e327cecce8565a5e3cf3134c8d0f970763905ee60d16f75a679ed6d28450",
+  "deployment": "hard_max",
+  "final_temperature": 0.02,
+  "plan": "2c1e96ca917d2d8b997f4587b476a5252d2154dc5db7cb7582da3d32d09eba19",
+  "shared": {
+    "arms": [
+      "none",
+      "tick7",
+      "sensor",
+      "pixel",
+      "green",
+      "transition",
+      "rgb",
+      "locked",
+      "pair"
+    ],
+    "dev": [
+      "e164c452022c1c4b12f9d9deb15935aacfae487e803343ed8797abe5dcf0f942",
+      "a8a19a07d4852483555f11957f750e8131a1605ae52d12ba52c2e24df2539ff0",
+      "f41d93a2e3e007af930496d0f3ae5e28a23072fcc0ab947a214af81a02e6feb9"
+    ],
+    "device": "cpu",
+    "family_batch": 4,
+    "files": {
+      "openskydive/revision_memory/control.py": "cec8232d0d6f28834e53a4b8ab21ec8ae9b185bc586ac45a62a9b65fedd35248",
+      "openskydive/revision_memory/permit.py": "3ecd51e67fb7f9fc4fd697182788a785fc18a88ba9b24fba3bbe6730d8370876",
+      "openskydive/revision_memory/permit_train.py": "fc32fa7045cd693ec6f10788ee2826c3dfa27970b5826c4153cd936b5bb0dfd3",
+      "openskydive/revision_memory/scenario.py": "bbaad009570d2fbe8b2be50be816154a6c3fa883ffcdcafdcdd2ec2b62638c86",
+      "research/REVISION_PERMIT_DESIGN.md": "396ef7954e7ca2c26bcb4ba51a42468c28439297248c4d67dc6bb3af52ed0afb",
+      "research/REVISION_PERMIT_REGISTER.zh-CN.md": "603887cd16fba2c4f76cce1dd6a06d05a9c4ee0174dc00bfa96b44403acb2ab3",
+      "tests/test_revision_permit.py": "f018b62b0f6826212e5d5898aec186f4bcaa3ce75fc2bc3757788ac670c62548"
+    },
+    "format": "openskydive.permit.v1",
+    "interop": 1,
+    "learning_rate": 0.02,
+    "models": [
+      "rgb",
+      "locked",
+      "pair"
+    ],
+    "numpy": "2.5.5",
+    "seeds": [
+      89601,
+      89602,
+      89603
+    ],
+    "steps": 256,
+    "threads": 1,
+    "torch": "2.12.1+cu132",
+    "train": [
+      "4e23720406ff45d3ca07fb1850f528af35d6190a60355890b933427ff7bc0408",
+      "282d6e62a119c38193d3ca3980439aed5b287adb48320008ec05643e6a4cd1dd",
+      "d02450cc3341d78bd2511862cdda917921f1d9678762f2b3e4b882bc268af1ad"
+    ],
+    "weight_decay": 0.001
+  },
+  "source": "b4d41de37b27cc22c4334d373059783bc380d50793633658a3f3a7b7cab5b886",
+  "start_temperature": 0.2
+}

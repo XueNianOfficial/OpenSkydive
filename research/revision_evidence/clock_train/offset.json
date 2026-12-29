@@ -1,0 +1,10 @@
+{
+  "train_lock": "0f856213cea0581b728c7ee0660bdce62f6b902505899a33069de0816dc2988e",
+  "training_input": "5912ab9f55737b9186c18ec78824cdba060d6952c06fcfc4eb3ace3ac09e0336",
+  "method": "f68f103eee5eb6650e0f49410f0659bcb981be10625d8846b93e0c23645e4ca9",
+  "offset_ms": 32,
+  "rows": 1920,
+  "hits": 1774,
+  "unshifted_hits": 1720,
+  "tied_offsets": 1
+}

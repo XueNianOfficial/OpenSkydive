@@ -1,0 +1,31 @@
+{
+  "format": "t1-relative-score-v1",
+  "model": "full_aug",
+  "memory": "b13dce37816237df320b2da6601604b49ba57a4ecfb4fcada3e1d9000d3a4418",
+  "controller": "4022393b7daedb4579a2acf65664bf9e6e4a8d8602b328334a25667e4ebd8568",
+  "seeds": [
+    731351,
+    731352,
+    731353
+  ],
+  "design": "0cd1888e5d4d8dd8f42885a528776eef49d977a2153955e8262ee9153c669609",
+  "gate_design": "188b2c4be3f0a55224599c7fc887d33c4165d14f62b5cda362b9c10c03d512fd",
+  "updates": 600,
+  "batch_size": 128,
+  "learning_rate": 0.01,
+  "weight_decay": 0.01,
+  "source": {
+    "time_gate.py": "20263313367735dfc4ab9520fc4970e56b499af0fce63a7253e5696b14083dc7",
+    "time_train.py": "fa3d28bf11b91ccc6468e9b7318988ef81adcd790389b151a6c7017dd7662b8b",
+    "clock_scene.py": "e4f50748591b1f4ef34e276fb7ffb7ce76f229b729f4d6f21e20290f0f602db2",
+    "memory_episode.py": "7538544f1d6c5ecb7772f80bae2b42e18e38f03c9a96f9a30b768f2f23ccc399",
+    "scenario.py": "bbaad009570d2fbe8b2be50be816154a6c3fa883ffcdcafdcdd2ec2b62638c86",
+    "memory_robust.py": "35e47f88f0a56801888d9a3cd67682f569fb577442ab83dd6854ae8049efbb24",
+    "memory_shared.py": "4d83a95ccbf3d8e2a1666e5d84ee67abfb18ed340e5619c6bb9c2b221d434bce",
+    "memory.py": "ea021af7ab5b930c90801aeb5c94cf608ad996330032a5c62d44de691b401e8e"
+  },
+  "sizes": {
+    "train": 240,
+    "dev": 32
+  }
+}

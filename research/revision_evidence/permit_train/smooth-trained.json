@@ -1,0 +1,210 @@
+{
+  "format": "openskydive.permit.v1",
+  "initial": {
+    "89601": {
+      "locked": {
+        "decoy": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        },
+        "plain": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        }
+      },
+      "pair": {
+        "decoy": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        },
+        "plain": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        }
+      },
+      "rgb": {
+        "decoy": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        },
+        "plain": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        }
+      }
+    },
+    "89602": {
+      "locked": {
+        "decoy": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        },
+        "plain": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        }
+      },
+      "pair": {
+        "decoy": {
+          "equal": 181,
+          "equal_neither": 181,
+          "hits_off": 0,
+          "hits_on": 11,
+          "pairs": 192
+        },
+        "plain": {
+          "equal": 181,
+          "equal_neither": 181,
+          "hits_off": 0,
+          "hits_on": 11,
+          "pairs": 192
+        }
+      },
+      "rgb": {
+        "decoy": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        },
+        "plain": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        }
+      }
+    },
+    "89603": {
+      "locked": {
+        "decoy": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        },
+        "plain": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        }
+      },
+      "pair": {
+        "decoy": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        },
+        "plain": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        }
+      },
+      "rgb": {
+        "decoy": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        },
+        "plain": {
+          "equal": 192,
+          "equal_neither": 192,
+          "hits_off": 0,
+          "hits_on": 0,
+          "pairs": 192
+        }
+      }
+    }
+  },
+  "lock": "0d0f9fb84d6f2b27e46e07f6cac713f4b1e2dce0ea1513ca855bed9d06edc31d",
+  "losses": {
+    "89601": {
+      "locked": {
+        "first16": 0.6931875795125961,
+        "last16": 0.045114902313798666
+      },
+      "pair": {
+        "first16": 0.6931685209274292,
+        "last16": 0.0034441490861354396
+      },
+      "rgb": {
+        "first16": 0.6934306509792805,
+        "last16": 0.5048817340284586
+      }
+    },
+    "89602": {
+      "locked": {
+        "first16": 0.6943733505904675,
+        "last16": 0.015761835093144327
+      },
+      "pair": {
+        "first16": 0.6922736428678036,
+        "last16": 0.0038325332570821047
+      },
+      "rgb": {
+        "first16": 0.6932087354362011,
+        "last16": 0.49893946573138237
+      }
+    },
+    "89603": {
+      "locked": {
+        "first16": 0.6979267001152039,
+        "last16": 0.13745674351230264
+      },
+      "pair": {
+        "first16": 0.702807504683733,
+        "last16": 0.035412385361269116
+      },
+      "rgb": {
+        "first16": 0.6978350803256035,
+        "last16": 0.5050700847059488
+      }
+    }
+  },
+  "seeds": [
+    89601,
+    89602,
+    89603
+  ],
+  "weights": {
+    "89601.pt": "e5b86ad9d3bc2e52594e42b81359b13d33ce48d87ff214ce29b8cc8eb1aa6ad0",
+    "89602.pt": "5bd6ced97f40ee228ab008935a992ca9ce1b64a6363d7741b5acfc36166f4119",
+    "89603.pt": "45d0bec192e923320189000d5542cdce3ccb46bd33802342587cd1f63cbbf93e"
+  }
+}

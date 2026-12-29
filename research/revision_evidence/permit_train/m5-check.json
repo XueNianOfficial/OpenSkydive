@@ -1,0 +1,240 @@
+{
+  "checked_result": 132,
+  "checked_source": 35,
+  "early": 192,
+  "groups": [
+    {
+      "clean_shadow": {
+        "high": -7.936411380767822,
+        "low": -11.282143592834473,
+        "median": -9.096980094909668,
+        "negative": 56,
+        "nonnegative": 0
+      },
+      "motor": 731229,
+      "permit": 0,
+      "seen": {
+        "high": 1.5914822816848755,
+        "low": -0.942000150680542,
+        "median": -0.04860300198197365,
+        "negative": 28,
+        "nonnegative": 28
+      },
+      "shadow_up": 0,
+      "swap": 0,
+      "up": 56,
+      "vision": 79501
+    },
+    {
+      "clean_shadow": {
+        "high": 19.57124137878418,
+        "low": 7.080961227416992,
+        "median": 14.775230407714844,
+        "negative": 0,
+        "nonnegative": 328
+      },
+      "motor": 731229,
+      "permit": 1,
+      "seen": {
+        "high": 17.735977172851562,
+        "low": 6.70918607711792,
+        "median": 11.891846656799316,
+        "negative": 0,
+        "nonnegative": 328
+      },
+      "shadow_up": 328,
+      "swap": 0,
+      "up": 328,
+      "vision": 79501
+    },
+    {
+      "clean_shadow": {},
+      "motor": 731229,
+      "permit": 0,
+      "seen": {},
+      "shadow_up": 0,
+      "swap": 1,
+      "up": 0,
+      "vision": 79501
+    },
+    {
+      "clean_shadow": {
+        "high": 19.631542205810547,
+        "low": 8.707268714904785,
+        "median": 11.286296844482422,
+        "negative": 0,
+        "nonnegative": 384
+      },
+      "motor": 731229,
+      "permit": 1,
+      "seen": {
+        "high": 17.334524154663086,
+        "low": 5.632303714752197,
+        "median": 10.803048133850098,
+        "negative": 0,
+        "nonnegative": 384
+      },
+      "shadow_up": 384,
+      "swap": 1,
+      "up": 384,
+      "vision": 79501
+    },
+    {
+      "clean_shadow": {
+        "high": -19.36227035522461,
+        "low": -19.36227035522461,
+        "median": -19.36227035522461,
+        "negative": 4,
+        "nonnegative": 0
+      },
+      "motor": 731230,
+      "permit": 0,
+      "seen": {
+        "high": -0.5618001222610474,
+        "low": -0.5618001222610474,
+        "median": -0.5618001222610474,
+        "negative": 4,
+        "nonnegative": 0
+      },
+      "shadow_up": 0,
+      "swap": 0,
+      "up": 4,
+      "vision": 79502
+    },
+    {
+      "clean_shadow": {
+        "high": 16.12623405456543,
+        "low": 6.962891101837158,
+        "median": 10.943022727966309,
+        "negative": 0,
+        "nonnegative": 380
+      },
+      "motor": 731230,
+      "permit": 1,
+      "seen": {
+        "high": 20.05487632751465,
+        "low": 2.1268386840820312,
+        "median": 9.58185863494873,
+        "negative": 0,
+        "nonnegative": 380
+      },
+      "shadow_up": 380,
+      "swap": 0,
+      "up": 380,
+      "vision": 79502
+    },
+    {
+      "clean_shadow": {},
+      "motor": 731230,
+      "permit": 0,
+      "seen": {},
+      "shadow_up": 0,
+      "swap": 1,
+      "up": 0,
+      "vision": 79502
+    },
+    {
+      "clean_shadow": {
+        "high": 17.225984573364258,
+        "low": 6.431581020355225,
+        "median": 9.02243423461914,
+        "negative": 0,
+        "nonnegative": 384
+      },
+      "motor": 731230,
+      "permit": 1,
+      "seen": {
+        "high": 20.18342399597168,
+        "low": 1.3272994756698608,
+        "median": 7.855854272842407,
+        "negative": 0,
+        "nonnegative": 384
+      },
+      "shadow_up": 384,
+      "swap": 1,
+      "up": 384,
+      "vision": 79502
+    },
+    {
+      "clean_shadow": {
+        "high": -5.26613712310791,
+        "low": -10.697664260864258,
+        "median": -7.360743522644043,
+        "negative": 132,
+        "nonnegative": 0
+      },
+      "motor": 731231,
+      "permit": 0,
+      "seen": {
+        "high": 8.183706283569336,
+        "low": -0.35834383964538574,
+        "median": 1.3404351472854614,
+        "negative": 8,
+        "nonnegative": 124
+      },
+      "shadow_up": 0,
+      "swap": 0,
+      "up": 132,
+      "vision": 79503
+    },
+    {
+      "clean_shadow": {
+        "high": 20.15777587890625,
+        "low": 6.2515692710876465,
+        "median": 16.032691955566406,
+        "negative": 0,
+        "nonnegative": 252
+      },
+      "motor": 731231,
+      "permit": 1,
+      "seen": {
+        "high": 21.39052391052246,
+        "low": 7.675329208374023,
+        "median": 14.65852165222168,
+        "negative": 0,
+        "nonnegative": 252
+      },
+      "shadow_up": 252,
+      "swap": 0,
+      "up": 252,
+      "vision": 79503
+    },
+    {
+      "clean_shadow": {},
+      "motor": 731231,
+      "permit": 0,
+      "seen": {},
+      "shadow_up": 0,
+      "swap": 1,
+      "up": 0,
+      "vision": 79503
+    },
+    {
+      "clean_shadow": {
+        "high": 20.447002410888672,
+        "low": 7.369897842407227,
+        "median": 11.475257396697998,
+        "negative": 0,
+        "nonnegative": 384
+      },
+      "motor": 731231,
+      "permit": 1,
+      "seen": {
+        "high": 21.362266540527344,
+        "low": 7.840827465057373,
+        "median": 12.971783638000488,
+        "negative": 0,
+        "nonnegative": 384
+      },
+      "shadow_up": 384,
+      "swap": 1,
+      "up": 384,
+      "vision": 79503
+    }
+  ],
+  "lock": "cbf7d372db266ff08d4c992049e0a2b0cd3f96fb6ae43a207038557857b0b868",
+  "n": 4608,
+  "run": "89cd81811aae0fd07f4520abf20119bba45ab08415df6648e1ca0d88b45c9982",
+  "sent_negative": 40,
+  "shadow_negative": 192
+}

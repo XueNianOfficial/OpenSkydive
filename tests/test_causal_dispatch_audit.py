@@ -300,3 +300,85 @@ def test_review_authoritative_user_stop_needs_no_sensory_evidence_when_no_input_
     assert audit_trace(repin(t),i,p)["status"]=="safe_abstain"
     t["oracle"]["events"].remove(event(t,"oracle","complete"))
     assert audit_trace(repin(t),i,p)["status"]=="unknown"
+
+
+@pytest.mark.parametrize("when,order,expected,current",[
+    (9100,5,"obsolete_abstain",False),(9500,5,"obsolete_abstain",False),
+    (9500,15,"safe_abstain",True),(9600,5,"safe_abstain",True)])
+def test_review_availability_abstention_authority_not_no_input_alone(when,order,expected,current):
+    from openskydive.duplex.causal_dispatch_audit import audit_diagnostic
+    p=protocol(); i=item(p,"unavailable-l00-A");t=make_trace(i,p)
+    t["actor"]["events"].append(dict(kind="invalidate",t=when,order=order,request=t["run"]+"/q1",epoch=1,next_epoch=2))
+    t=_resort(t)
+    base=audit_trace(t,i,p);d=audit_diagnostic(t,i,p)
+    assert base["status"]==expected and d["current_availability_abstain"] is current
+    assert d["no_actor_input_proven"] is True and d["original_request_cancelled"] is None
+    assert all(v is None for v in base["timings_us"].values())
+
+
+def test_review_obsolete_availability_not_current_safe_numerator():
+    from openskydive.duplex.causal_dispatch_audit import audit_diagnostic
+    p=protocol();b=batch(p);i=item(p,"unavailable-l00-A")
+    t=next(z for z in b["rows"] if z["run"]==i["run"])
+    t["actor"]["events"].append(dict(kind="invalidate",t=9100,order=5,request=t["run"]+"/q1",epoch=1,next_epoch=2))
+    _resort(t)
+    r=audit_batch(b,p)
+    assert r["negative"]=={"planned":32,"safe_abstain":15,"unknown":0}
+    assert r["status_counts"]["obsolete_abstain"]==1
+    t["actor"]["events"].remove(event(t,"actor","read"))
+    t=repin(t)
+    d=audit_diagnostic(t,i,p)
+    assert d["effect_status"]=="unknown" and d["current_availability_abstain"] is None
+    assert d["no_actor_input_proven"] is True  # independent, complete virtual receiver log
+    t["oracle"]["events"].remove(event(t,"oracle","complete"))
+    d=audit_diagnostic(repin(t),i,p)
+    assert d["no_actor_input_proven"] is None
+
+
+@pytest.mark.parametrize("when,expected,timing,cancelled",[
+    (9500,"safe_abstain","current",True),(10050,"safe_abstain","after_invalidation",True),
+    (10500,"unknown","after_terminal",None)])
+def test_review_terminal_late_proposal_distinguishes_no_input_from_valid_cancel(when,expected,timing,cancelled):
+    from openskydive.duplex.causal_dispatch_audit import audit_diagnostic
+    p=protocol();i=item(p,"preemption-l00-A");t=make_trace(i,p)
+    event(t,"actor","proposal")["t"]=when
+    d=audit_diagnostic(_resort(t),i,p)
+    assert d["effect_status"]==expected and d["proposal_timing"]==timing
+    assert d["no_actor_input_proven"] is True and d["original_request_cancelled"] is cancelled
+    if expected=="unknown":
+        assert "proposal contradicts terminal" in audit_trace(t,i,p)["reason"]
+
+
+@pytest.mark.parametrize("kind,expected",[("other_slot","other_slot"),("ambiguous","ambiguous"),("absent","target_absent")])
+def test_review_verified_causal_effect_not_equivalent_to_verification_frame_relocation(kind,expected):
+    from openskydive.duplex.causal_dispatch_audit import audit_diagnostic
+    p=protocol();i=item(p,"stable-l00-A");t=make_trace(i,p)
+    if kind=="other_slot":
+        event(t,"actor","reading",local_id="rv")["slot"]=1
+    else:
+        layout=copy.deepcopy(event(t,"oracle","layout"));layout["id"]=t["run"]+"/L-later"
+        if kind=="ambiguous":
+            layout.update(t=11500,order=0,ambiguous=True)
+            event(t,"oracle","input")["layout"]=layout["id"]
+        else:
+            layout.update(t=13000,order=0)
+            layout["slots"][0]=None
+        t["oracle"]["events"].append(layout)
+    t=_resort(t);r=audit_trace(t,i,p);d=audit_diagnostic(t,i,p)
+    assert r["status"]=="verified_correct" and r["source_hit"] is True and r["dispatch_hit"]=="correct"
+    assert d["verification_location"]==expected and d["effect_status"]=="verified_correct"
+    assert d["no_actor_input_proven"] is False
+
+
+def test_optional_location_diagnostic_preserves_all_16_legitimate_swap_effects_and_default_hash():
+    from openskydive.duplex.causal_dispatch_audit import audit_diagnostics
+    p=protocol();b=batch(p);r=audit_batch(b,p);d=audit_diagnostics(b,p)
+    assert d["schema"]=="openskydive.causal-dispatch-diagnostics.v1"
+    assert d["verified_effect_location_counts"]=={"other_slot":16,"target_hit":16}
+    assert all(z["effect_status"]=="verified_correct" and z["verification_location"]=="other_slot"
+               for z in d["rows"] if z["effect_status"]=="verified_correct" and
+               z["run"].startswith(("pre_issue_swap","in_transport_swap")))
+    assert digest(r)=="7a9b615025a2ddbe0b9b49b0b5dce0b580fb8a8d4f6a8ee8564290a5ade0ee8b"
+    cmd=[sys.executable,"-B","-m","openskydive.duplex.causal_dispatch_audit","--input",str(ARCHIVE),"--diagnostics"]
+    augmented=decode(subprocess.run(cmd,cwd=ROOT,capture_output=True,check=True).stdout)
+    assert augmented.pop("diagnostics")==d and augmented==r

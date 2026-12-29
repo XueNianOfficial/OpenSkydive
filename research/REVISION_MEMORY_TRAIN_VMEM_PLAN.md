@@ -43,3 +43,23 @@
 检索以归一化相关在所有已存块内返回最佳位置和证据时间，同分按较新帧、较小块号。返回原图位置横纵误差各不超过 4、对应未经变换的局部像素 RMSE≤6 方算命中。末屏任意位置最小 RMSE≤6、≥14 或两者之间分别计可见、明显不可见或不定。任一完整帧在容差外有 RMSE≤6 的另一处记为空间歧义。另在缓存封存后禁用来源帧的所有块，不能补回。列保留来源、等价覆盖、命中、禁源命中和可搜索块数量。满额的原样自匹配天然有利。
 
 **主比较**是 learned 减 dedup，主项为末屏明显不可见且无异位歧义的轻变查询中证据与位置均命中。查询等权、录屏等权、分量等权方向不一致时不宣称稳定改善。其余按时间层、应用、普通和禁源计分拆开。训练与正式流各执行一次，计 CPU 开销和检索量，估计单线程约 4–12 分钟。若实际时间更长则继续同一协议，不临时缩小样本。此试验只评价真实训练像素上的合成图块回查，不能证明能理解文字、找回对象身份或执行真实操作。
+
+## 实现和重算
+
+训练、到达时刻和查询分别用 NumPy SeedSequence。三个输入依次为前述种子、训练清单中录屏首次出现的顺序号、空隙序号，后两者从零开始。先拟合 A 评 B，再拟合 B 评 A。顺序不改变抽样。生成查询失败只影响本空隙的查询随机流。组内统计先按有主项的录屏求平均，再对有主项的分量求平均。分量有至少一段录屏有主项即计入。按种类和逐帧写入计墙钟，训练和含检索的整次评测另计进程 CPU 时间。墙钟会受机器其他工作影响。
+
+使用安装 desktop 可选依赖的环境。以下命令中 `--root` 仅接受已经通过固定训练清单校验的本地处理目录，`--output` 可指定新的空目录以免覆盖原结果。锁定只读训练清单与审计元数据。真实像素运行与此分开。建议在同一软件版本上重算。仅检查汇总可跳过所有数据与训练参数，最后一条用标准库完成。
+
+```powershell
+$env:OMP_NUM_THREADS='1'
+$env:MKL_NUM_THREADS='1'
+$env:OPENBLAS_NUM_THREADS='1'
+$env:NUMEXPR_NUM_THREADS='1'
+python -m pytest -q tests/test_revision_memory_video.py
+$cache = 'F:/OpenSkydive/artifacts/stream-public-20261228'
+python -m openskydive.revision_memory.memory_video_run --root $cache --lock-only
+python -m openskydive.revision_memory.memory_video_run --root $cache --run
+python -m openskydive.revision_memory.memory_video_check artifacts/memory/vmem
+```
+
+检查器只核对摘要、分母和层间恒等式。要复核模型选择或检索本身必须使用本机获准的原训练缓存重新执行两折。

@@ -1,0 +1,59 @@
+{
+  "n": 48,
+  "source": "b748f1bd9be91c0c2afa61f688a2772db08e9a8aaa62f8749d0d3f055f6f3a62",
+  "run": "306f8437827197f779ea006d174d67bd6e9392c19f440b66dee2555c7baf29ee",
+  "streams": 34560,
+  "branches": 92160,
+  "settings": {
+    "bundles": [
+      [
+        49201,
+        59301,
+        731229
+      ],
+      [
+        49202,
+        59302,
+        731230
+      ],
+      [
+        49203,
+        59303,
+        731231
+      ]
+    ],
+    "readers": [
+      "original",
+      "flat",
+      "flat_aug",
+      "relative",
+      "relative_aug"
+    ],
+    "modes": [
+      "base",
+      "move",
+      "tone",
+      "both",
+      "horizontal",
+      "vertical"
+    ],
+    "routes": [
+      "relative_aug_camera",
+      "flat_aug_camera",
+      "relative_aug_base",
+      "flat_aug_base",
+      "exact_camera"
+    ],
+    "bootstrap": 29122026,
+    "n": 48,
+    "start": 50000,
+    "batch": 96
+  },
+  "files": {
+    "actions.csv.gz": "6ebba21d2281ad2dd27f9b10e3c6a2309cfbe1b6ba0701d1df7a6468623f801c",
+    "control.csv": "c71e978f1c869fbeb2693a794ce9927ffdea0c61af9c07075a3b9e1f1795af3c",
+    "paired.csv": "81b7bf3433eac8e19caa0b0fb3222364a056a5c182d7cd99df07ab58e794e624",
+    "read.csv": "3324fa89d0c991c87fc5da57e05f3225a5037fad11e5ac2ba44b8b5a23dfcf13",
+    "readouts.csv.gz": "a2382a3029356b1c9d93dce151f4e35a9ee86fb979251e0a12f04826ec2eda44"
+  }
+}

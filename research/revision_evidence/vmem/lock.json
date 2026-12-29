@@ -1,0 +1,46 @@
+{
+  "apps": [
+    "excel",
+    "vscode",
+    "blender"
+  ],
+  "folds": [
+    {
+      "components": 21,
+      "recordings": 57,
+      "rows": 29368,
+      "windows": 342
+    },
+    {
+      "components": 57,
+      "recordings": 57,
+      "rows": 27451,
+      "windows": 342
+    }
+  ],
+  "numpy": "2.5.5",
+  "opencv": "4.14.0",
+  "policies": [
+    "recent",
+    "count",
+    "change",
+    "dedup",
+    "depart",
+    "learned",
+    "full"
+  ],
+  "query_seed": 946383,
+  "sources": {
+    "openskydive/revision_memory/memory_video.py": "97497e9b733fad1ecc752e5acd373a0b45b72864867412a848107f15d6975437",
+    "openskydive/revision_memory/memory_video_check.py": "47339c435af9106e8b62ce8c5264cf7d432d01965fbae46b41b9405b09b48f05",
+    "openskydive/revision_memory/memory_video_index.py": "a5f65d3ab0ecc816b885f3aa8f4d47b93530545c496293a54dae4e7570452c42",
+    "openskydive/revision_memory/memory_video_run.py": "06b1f1dbfbe7ef48a63cd855f7af98b11737ae42491700c67f936e07bfca5dc0",
+    "openskydive/revision_memory/memory_video_score.py": "2a845d9f728a78625e83a791fc664a7493405865e4badb0370a5a0fa8e28bd69",
+    "research/REVISION_MEMORY_TRAIN_VMEM_PLAN.md": "8dc4824481e8fae52bd9174bafc08bae860c83feeb736e83c3b34c329912f291",
+    "tests/test_revision_memory_video.py": "302f0a8ca578663f0769adfa180def62436194e1b94d7029433c765def6c8b12"
+  },
+  "threads": 1,
+  "time_seed": 946381,
+  "train_manifest": "26edd1d3e36e5174d793ceaa4ce5e99ca28035417d7c657bca553aa86c25d5c8",
+  "train_seed": 946382
+}

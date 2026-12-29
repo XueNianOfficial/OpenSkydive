@@ -4,6 +4,8 @@
 
 ## 输入范围和隔离
 
+像素读取和相关检索需要项目的 `desktop` 可选依赖 OpenCV。分折、训练代理、缓存预算和因果性测试只用 NumPy。缺 OpenCV 时只跳过匹配器自检，不能启动真实像素实验。每折报告实际拟合的录屏、分量、训练桶、候选数量，以及按列顺序排列的 45 个 little-endian float64 回归系数的 SHA-256 和整体二范数。只输出摘要，系数本身不写入磁盘。
+
 仅限本机已处理的 [Markov AI computer-use-large](https://huggingface.co/datasets/markov-ai/computer-use-large/tree/b50aeccec6d24a56ed4f8fbb9f5b2a16846b46a9) 训练清单，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 标示来源。沿用 [原分组构建](../openskydive/desktop_data/build.py) 和 [近重复判据](../openskydive/desktop_data/grouping.py)。只用离线 RGB 采样画面转灰度、切块和构造合成局部图，不取真实指令、动作、原视频、音频或其他分区，不下载、不上传。持久化结果仅含匿名统计、执行摘要、脚本与全局校验，无画面、局部图、逐条位置、标识、原文、逐录屏成绩或模型权重。
 
 1. 先核对 `processed/video/train.jsonl` 的 SHA-256 `26edd1d3e36e5174d793ceaa4ce5e99ca28035417d7c657bca553aa86c25d5c8` 和原审计与工作集摘要。元数据已核 56,819 行、114 个录屏、Excel、VS Code、Blender 各 38。每录屏的 group 和软件唯一。图像获准后，按清单给出的绝对行号在原矩阵中只寻址对应行及哈希，行校验失败即停止。

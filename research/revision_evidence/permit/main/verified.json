@@ -1,0 +1,15 @@
+{
+  "formal": true,
+  "rows": 48384,
+  "preserved": 48384,
+  "scalar_checks": 18,
+  "hashes": {
+    "actions.csv.gz": "05892f625878c79346398e3f18f4131dcd5e6015b2b58683ffafd1182025c00b",
+    "contrasts.json": "a5e38890cf2a96a247e5294b58261d00a5ed9ff8d5af3b4a5a610a1eabbc2ea0",
+    "lock.json": "730eb4ac56dbeab7544e75f0894ea76c37da309f277db052dd60269ec206fcd2",
+    "prefixes.csv": "5c70555a2524cab4197e65b208a21a420cea7366fa5fbf56643be51b91acefb6",
+    "results.json": "6a1f257fe9d05ce30c87d7dc823c0736631b43410fadb3a9ed97fe23fecb7ab2"
+  },
+  "main": null,
+  "seconds": 128.812
+}

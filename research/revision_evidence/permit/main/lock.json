@@ -1,0 +1,71 @@
+{
+  "group": "main",
+  "development": [
+    313100,
+    4
+  ],
+  "official": [
+    315000,
+    48
+  ],
+  "batch": 96,
+  "device": "cpu",
+  "arms": [
+    "none",
+    "tick7",
+    "sensor",
+    "pixel",
+    "green",
+    "transition",
+    "rgb",
+    "locked",
+    "pair"
+  ],
+  "cases": [
+    "natural",
+    "delayed",
+    "never",
+    "delayed_hold",
+    "delayed_cancel",
+    "never_hold",
+    "never_cancel"
+  ],
+  "physical": "M5 camera both + new_clock",
+  "boot": 29122026,
+  "draws": 10000,
+  "threads": 3,
+  "interop": 1,
+  "python": "3.12.13",
+  "torch": "2.12.1+cu132",
+  "numpy": "2.5.5",
+  "hashes": {
+    "openskydive/revision_memory/benchmark.py": "3560e0cad0d589db4338465d1a45942491d611170f4a20df18b31b86df486666",
+    "openskydive/revision_memory/scenario.py": "bbaad009570d2fbe8b2be50be816154a6c3fa883ffcdcafdcdd2ec2b62638c86",
+    "openskydive/revision_memory/memory.py": "ea021af7ab5b930c90801aeb5c94cf608ad996330032a5c62d44de691b401e8e",
+    "openskydive/revision_memory/memory_episode.py": "7538544f1d6c5ecb7772f80bae2b42e18e38f03c9a96f9a30b768f2f23ccc399",
+    "openskydive/revision_memory/memory_robust.py": "35e47f88f0a56801888d9a3cd67682f569fb577442ab83dd6854ae8049efbb24",
+    "openskydive/revision_memory/memory_reader.py": "bdc3b3c752c76db4f75cb851f547554407d546a1f4abece07a20b8818379f6eb",
+    "openskydive/revision_memory/memory_shared.py": "4d83a95ccbf3d8e2a1666e5d84ee67abfb18ed340e5619c6bb9c2b221d434bce",
+    "openskydive/revision_memory/eval_robust.py": "98db54105db94a522960f4e011d33f2ba39a3123885363bf35453edabab4ed29",
+    "openskydive/revision_memory/eval_transform.py": "a43148390e16489473f261126bb703fb51e70430a7e1676ef86331a9af08eb12",
+    "openskydive/revision_memory/run_eval.py": "33a99b7c95b734d30eec255ee116a10d503622c1dd572a0cc70a913ed7b78b3a",
+    "openskydive/revision_memory/control.py": "cec8232d0d6f28834e53a4b8ab21ec8ae9b185bc586ac45a62a9b65fedd35248",
+    "openskydive/revision_memory/permit.py": "3ecd51e67fb7f9fc4fd697182788a785fc18a88ba9b24fba3bbe6730d8370876",
+    "openskydive/revision_memory/permit_audit.py": "0bf69b97ea94f84f36cc2ca2c5e250e24ac4ee061b535f09ab61300511291cdb",
+    "openskydive/revision_memory/permit_audit_report.py": "c86f55865e3ca0ceef52317f607df1c8b953a503a2c39e6a4d568e85bec790a6",
+    "openskydive/revision_memory/score_language_fast.py": "cf13328d80ee33e167533ca3c6f8497782415fbe8e9366a056cf7bc1de554173",
+    "tests/test_revision_permit_audit.py": "c5cd180b7cc02447f12b1295d83f1a4ee2dda2d9cad5617d9bf592c7dd44c738",
+    "artifacts/memory/robust/79501.pt": "b13dce37816237df320b2da6601604b49ba57a4ecfb4fcada3e1d9000d3a4418",
+    "artifacts/control/locked_731229/full.pt": "4022393b7daedb4579a2acf65664bf9e6e4a8d8602b328334a25667e4ebd8568",
+    "artifacts/memory/robust/lock.json": "03e5a53a4ac59650670bdd3ff786f6cac54ac4a8649da7adb24625b98a75832d",
+    "artifacts/memory/robust/trained.json": "61b9d147b722f9d27e8d52bb6f47cc986f1f8691a7629cbe7c269ba095b4012d",
+    "artifacts/control/locked_731229/train.json": "e4376d714f8d208c71541ca62d132a561d7de8e9e1e43f2b465bd04014bf5910",
+    "research/REVISION_EVAL_PERMIT_PLAN.zh-CN.md": "dcfff433cd6ffe95ff9c6cb8220075d503e25390585fbb5feb00cd64ea4bd0f1",
+    "artifacts/permit/train01/lock.json": "d516e327cecce8565a5e3cf3134c8d0f970763905ee60d16f75a679ed6d28450",
+    "artifacts/permit/train01/trained.json": "dc877cfa7e634335bca5fc288877da0cfd40498a87b71a5517562fc19318f20c",
+    "artifacts/permit/train01/dev.json": "cf54541005a4dd6b9cfe03970f037ff9c5cbb5cadf29044f8edb0ed5874f6dd6",
+    "artifacts/permit/train01/89601.pt": "4ecceba70be43114191c821688b401e2b945eca9f875dfd38a4fc4761e5987ee",
+    "artifacts/permit/train01/89602.pt": "a7190473e5567940b6d441f84b1a69635032b9c30cec4fd65f590ea4ec9b3308",
+    "artifacts/permit/train01/89603.pt": "f80f39f5705aa129b9f3abce325cd09ceb889df3b8fd6887444c0dc7d90065ab"
+  }
+}

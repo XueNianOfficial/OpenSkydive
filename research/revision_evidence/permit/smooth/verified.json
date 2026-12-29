@@ -1,0 +1,15 @@
+{
+  "formal": true,
+  "rows": 16128,
+  "preserved": 16128,
+  "scalar_checks": 6,
+  "hashes": {
+    "actions.csv.gz": "6bc2ebbb7ac6cb23a3a7c05e8e1717ab5020fcf76e9f4d294432979c8df5270d",
+    "contrasts.json": "c7ef743bce8605c5da78aa9c666543e679af7c239135552d46d7cd54dde577b3",
+    "lock.json": "e30e1dc41c81c9333f51bfe317d758d8f211cc8821830d90e897b02da8a0a15f",
+    "prefixes.csv": "5c70555a2524cab4197e65b208a21a420cea7366fa5fbf56643be51b91acefb6",
+    "results.json": "51b7527ddc3a43f4bed9016cc03e4b46d189cd01b1190b3e6faa0a82a96fa77a"
+  },
+  "main": "b30436acca0c3cbbbe98741a904f22fcf2a70257ddb3ccb08a2b0973b2c74840",
+  "seconds": 45.128
+}

@@ -1,0 +1,13 @@
+{
+  "protocol": "02f9251742813669b538fbd2fa2fd8e1c4a8255e65a3ca47bed51b46455c6f1c",
+  "score_source": "21c6cb491f5005c0cc84c69d177c6d80fe15fd1259f5bd2f77be6d860281a0ee",
+  "t1_verified": "36183ac3fc828b358329fb75e66a16f9c68023ccedc9e7853cf4e41b589c2164",
+  "offset": 32,
+  "bootstrap": 29122026,
+  "draws": 10000,
+  "files": {
+    "decisions.csv": "285289730d343ee5ece5fe078b38912086aa876345264a4a6651edb3cd4fd130",
+    "paired.json": "d434d1270628309535bdc477cce62ad6c47ae684bd088d40b74ea35feef5bb43",
+    "rates.csv": "dfb5ae98bb1ef4ea742a6c10a877f7d451a965bfd04322659a627a875f8de31d"
+  }
+}

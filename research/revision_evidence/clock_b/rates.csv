@@ -1,0 +1,15 @@
+method,axis,hits,six,twelve,middle_pair
+learned,choice,528,67,24,74
+learned,direction,528,67,24,74
+nearest,choice,478,46,14,51
+nearest,direction,478,46,14,51
+offset,choice,523,66,23,68
+offset,direction,523,66,23,68
+uniform,choice,298,0,0,10
+uniform,direction,298,0,0,10
+fixed,choice,448,0,0,0
+fixed,direction,448,0,0,0
+fixed_onsets,choice,480,0,0,0
+fixed_onsets,direction,480,0,0,0
+onsets,choice,576,96,48,96
+onsets,direction,576,96,48,96

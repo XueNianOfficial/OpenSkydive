@@ -1,0 +1,477 @@
+<!doctype html>
+<!-- OpenSkydive local replay -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>两帧记忆 · OpenSkydive</title>
+<style>
+:root{color-scheme:light;--ink:#151819;--muted:#5c6569;--line:#dae0df;--paper:#f4f5f3;--soft:#edf0ee;--green:#1e6243;--lime:#c2f283;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.48 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button,select{background:white;border:1px solid var(--line);border-radius:9px;min-height:32px;padding:0 12px;transition:background .12s}
+button:hover,select:hover{background:var(--soft)}
+button:disabled,select:disabled{opacity:.54;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #309475;outline-offset:3px}
+strong,b{font-weight:650}
+small,.dim{font-size:12px;color:var(--muted)}
+svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle;flex:none}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,2vw,29px);letter-spacing:-.035em;line-height:1.25}
+h2{font-size:15px;font-weight:650}
+.mono,time,output{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1330px;margin:auto;padding:0 30px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.head{border-bottom:1px solid var(--line)}
+.head .wrap{height:52px}
+.brand{font-size:18px;font-weight:700;letter-spacing:-.55px}
+.mark{width:31px;height:31px;padding:5px;background:var(--ink);border-radius:9px;color:#fff;stroke-width:1.65}
+.divide{width:1px;height:16px;background:#cdd3d1;margin:0 4px}
+.dot{width:7px;height:7px;border-radius:50%;background:#33845b;display:inline-block;margin-right:6px}
+.link{font-size:12px;color:#394345;border:0;background:none;display:inline-flex;gap:6px;align-items:center;padding:0 5px}
+.intro{padding:17px 0}
+.intro p{margin-top:4px;font-size:13px;color:var(--muted)}
+.intro select{height:38px;min-width:176px;font-weight:550}
+.pills{display:flex;background:#e4e7e4;border-radius:11px;padding:3px;gap:2px}
+.pills button{border:none;background:transparent;font-size:13px;font-weight:550}
+.pills button[aria-pressed=true],.requests button[aria-pressed=true]{color:white;background:var(--ink)}
+.layout{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(442px,1fr);gap:16px;align-items:stretch}
+.screen{background:#10151c;color:#fafdfd;border-radius:18px;padding:16px 19px 15px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.screen .dim{color:#bcc8d0}
+.screenTop{min-height:24px;font-size:13px}
+.badge{display:inline-flex;align-items:center;padding:4px 9px;font-size:12px;line-height:1.35;border-radius:7px;font-weight:600;white-space:nowrap}
+.soft{background:var(--soft);color:#444e51}
+.good{background:#e1f2e7;color:#165a38}
+.warn{background:#ffebd1;color:#8c4200}
+#phase{background:#26313d;color:#f2f5f9}
+#clock{color:var(--lime);font-size:16px}
+.frame{display:flex;align-items:center;justify-content:center;flex:1;overflow:hidden;min-height:0;border:1px solid #384351;border-radius:10px;background:#131b2a;position:relative}
+.frame img,.mini img{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.frame img{width:100%;height:auto;max-height:clamp(280px,47vh,464px);object-fit:contain}
+.screenStatus{min-height:21px;font-size:12px;color:#d2dce4}
+.screenStatus b{color:#fff}
+.chip{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.track{position:relative;height:26px;margin:2px 7px 16px}
+.track:before,.progress{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:5px;right:0;background:#485661}
+.progress{background:var(--lime);right:auto;width:0}
+.track input{position:absolute;width:calc(100% + 16px);margin:0;left:-8px;top:0;height:24px;padding:0;appearance:none;background:transparent;z-index:4}
+.track input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 0 0 2px #10151c}
+.track input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:white}
+.tick{height:12px;width:2px;position:absolute;top:6px;background:#d9e1e6;z-index:2}
+.tick.flash{background:#f9d64d}
+.tick.edit{background:#fdad8a}
+.tick span{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;color:#ced8e3}
+.tick.flash span{color:#f9d64d}
+.tick.edit span{color:#fdad8a}
+.transport{min-height:40px}
+.transport .row{gap:6px}
+.transport button,.transport select{background:transparent;border-color:#434d59;color:white;font-size:12px}
+.transport option{color:var(--ink)}
+.transport button:hover,.transport select:hover{background:#28323c}
+.transport .round{border:none;padding:0 7px}
+.transport .round svg{width:20px;height:20px}
+.transport #play{width:40px;height:40px;border:none;border-radius:50%;background:var(--lime);color:var(--ink);padding:0}
+#play svg{fill:currentColor;transform:translateX(1px)}
+#play:hover{background:#d7ffa1}
+#frameCount{min-width:61px;font:12px var(--mono);color:#cbd6dd}
+aside{min-width:0;display:flex;flex-direction:column;gap:12px}
+.panel{border:1px solid var(--line);border-radius:16px;background:white;padding:13px 16px}
+.panel .title{margin-bottom:10px}
+.panel .title .link{min-height:22px}
+.toggle{font-size:12px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.toggle input{margin:0;appearance:none;width:30px;height:17px;border-radius:20px;background:#adb7b7;position:relative}
+.toggle input:after{content:"";width:13px;height:13px;position:absolute;left:2px;top:2px;background:#fff;border-radius:50%}
+.toggle input:checked{background:#222828}
+.toggle input:checked:after{left:15px}
+.requests{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.requests button{padding:0 3px;font-size:13px;height:34px}
+.editor{display:grid;grid-template-columns:auto minmax(105px,1fr) auto minmax(115px,1fr);gap:8px;margin-top:10px;align-items:center;font-size:12px;color:var(--muted)}
+.editor select{width:100%;padding:0 6px;font-size:12px;color:var(--ink)}
+.memory{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mini{padding:0;display:flex;align-items:center;background:#f8faf9;overflow:hidden;gap:10px;text-align:left;border-radius:9px;min-width:0}
+.mini img{width:50%;max-height:85px;aspect-ratio:5/3;object-fit:contain;background:#141c27}
+.mini .slot{min-width:0;line-height:1.45}
+.mini b{display:block;font-size:14px}
+.mini small{font-size:11px;display:block}
+.mini[aria-pressed=true]{outline:2px solid #31785c;outline-offset:-2px}
+.mini:disabled{opacity:.7;min-height:60px}
+.data{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.data .title{margin-bottom:0}
+.chain,.scoreRow{display:grid;align-items:center;gap:6px}
+.chain{grid-template-columns:1fr 16px 1fr 16px 1fr}
+.chain>div{border-radius:9px;background:#f0f2f1;padding:7px 10px}
+.chain output{font:600 16px/1.4 "Microsoft YaHei UI",sans-serif;display:block;white-space:nowrap}
+.chain svg{color:#84918c}
+.chain .command{background:#e5f3e9;color:#185337}
+#queue{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:21px;font-size:12px}
+#queue span{color:#445155;background:#f0f2f2;border-radius:5px;padding:2px 6px;white-space:nowrap}
+.scoreRow{grid-template-columns:repeat(5,1fr);font-size:12px}
+.score{border-top:2px solid #dce1de;padding-top:4px;display:flex;gap:3px;justify-content:center;align-items:baseline;white-space:nowrap;color:#69736f}
+.score b{font:13px var(--mono);color:var(--ink)}
+.score.hot{border-color:#17603f;color:#17603f;font-weight:650}
+.score.hot b{font-weight:700;color:#105235}
+.cost{font-size:12px;border-top:1px solid #e4e9e5;padding-top:7px;line-height:1.45;color:#565f61;font-variant-numeric:tabular-nums}
+.result{margin:13px 0 0;background:#fff;border-radius:13px;border:1px solid var(--line);padding:10px 14px;font-size:13px}
+#conclusion{flex:1;min-width:0}
+#fact{font-size:12px;color:var(--muted)}
+.foot{padding:10px 1px 14px;font-size:11px;color:#5e6767}
+dialog{padding:20px 23px;border:1px solid var(--line);border-radius:17px;width:min(720px,94vw);max-height:88vh;color:var(--ink);box-shadow:0 16px 64px #04101423}
+dialog::backdrop{background:#0b15216e}
+dialog h2{font-size:20px}
+dialog h3{font-size:14px;margin:19px 0 5px}
+dialog p{color:#464f51;font-size:13px;line-height:1.75}
+dialog pre{background:#f1f4f2;border-radius:9px;padding:12px;margin:7px 0;font:13px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+dialog .close{padding:3px 10px;min-height:29px}
+@media(min-width:1021px) and (max-height:795px){
+ .head .wrap{height:47px}.intro{padding:13px 0}.panel{padding:11px 14px}.panel .title{margin-bottom:8px}.data .title{margin-bottom:0}
+ .screen{gap:9px;padding:14px 17px}.frame img{max-height:clamp(280px,46vh,367px)}aside{gap:10px}.data{gap:7px}
+ .result{margin-top:10px}.foot{padding:7px 1px}
+}
+@media(max-width:1100px){.wrap{padding:0 16px}.layout{gap:12px;grid-template-columns:minmax(0,1.16fr) minmax(435px,1fr)}.score{flex-direction:column;align-items:center;gap:0}.mini .slot{line-height:1.25}.mini b{font-size:13px}}
+@media(max-width:920px){.wrap{max-width:740px}.layout{grid-template-columns:1fr}.intro{align-items:flex-start;gap:12px;flex-direction:column}.intro .row{width:100%;justify-content:space-between}.frame img{max-height:none}.result{align-items:flex-start;flex-wrap:wrap}#fact{width:100%}.foot{display:block}.score{flex-direction:row;gap:5px}}
+@media(max-width:550px){
+ .wrap{padding:0 10px}.head .wrap{height:47px}.brand{font-size:16px}.head .row{gap:5px}.hideNarrow{display:none}.intro .row{gap:6px}.intro select{min-width:0;width:100%;font-size:12px;padding:0 5px}.pills{flex:none}.pills button{font-size:12px;padding:0 7px}
+ .screen{padding:12px;gap:8px}.transport button,.transport select{padding:0 6px}.transport .row{gap:2px}.panel{padding:12px}.mini{gap:6px}.mini img{width:46%}.mini small{font-size:10px}
+ .score{flex-direction:column;gap:0}.editor{gap:5px;grid-template-columns:auto 1fr auto 1fr}.editor select{min-width:0}.chain>div{padding:6px}.chain output{font-size:14px}.requests button{font-size:12px}.chain{gap:3px}.tick span{font-size:10px}.frame img{max-height:none}.foot{line-height:1.7}
+}
+@media(max-width:550px){
+ .transport{gap:4px}.transport button,.transport select{font-size:11px;white-space:nowrap;padding:0 4px}.transport .round{padding:0 3px}
+ #frameCount{font-size:11px;min-width:48px}.foot span{display:block}.foot span+span{margin-top:3px}
+}
+@media(max-width:350px){#frameCount{display:none}.intro .row{align-items:stretch;flex-direction:column}.intro .pills button{flex:1}}
+@media(prefers-reduced-motion:reduce){button,select{transition:none}}
+</style>
+</head>
+<body>
+<header class="head"><div class="wrap row between">
+<div class="row"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v13h15M7 3h14v13H7zM10 12l3-4 2 2 3-3"/></svg><span class="brand">OpenSkydive</span><span class="divide hideNarrow"></span><span class="dim hideNarrow">模型实验回放</span></div>
+<div class="row"><span class="dim"><i class="dot"></i>本地离线</span><button id="info" class="link"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg>读图说明</button></div>
+</div></header>
+<main class="wrap">
+<section class="intro row between">
+<div><h1>只留两帧，还记得哪张先亮吗？</h1><p>切换同一段过去的后续请求，观察模型如何改向、停下或放手。</p></div>
+<div class="row"><select id="case" aria-label="选择历史片段"></select><div id="writers" class="pills" aria-label="选择记忆写入方法"><button data-key="learned" aria-pressed="true">联合写入</button><button data-key="additive" aria-pressed="false">逐帧对照</button></div></div>
+</section>
+<div class="layout">
+<section class="screen" aria-label="合成屏幕和播放控制">
+<div class="row between screenTop"><div class="row"><span id="phase" class="badge">合成屏幕</span><span id="state"></span></div><time id="clock"></time></div>
+<div class="frame"><img id="screen" alt="80×48 合成编辑器的实际像素"></div>
+<div class="screenStatus row between"><div class="row"><span id="held"></span><span id="permit"></span></div><b id="intent"></b></div>
+<div class="track"><div id="progress" class="progress"></div><div id="markers"></div><input type="range" id="seek" min="0" step="1" aria-label="逐帧定位"></div>
+<div class="transport row between">
+<div class="row">
+<button class="round" title="上一帧 · ←" aria-label="上一帧" id="prev"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg></button>
+<button id="play" title="播放或暂停 · 空格" aria-label="播放"><svg viewBox="0 0 24 24"><path id="playPath" d="M6 4l13 8-13 8Z"/></svg></button>
+<button class="round" title="下一帧 · →" aria-label="下一帧" id="next"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z"/></svg></button>
+<span id="frameCount"></span></div>
+<div class="row"><button id="start">从头看</button><button id="fork">看请求</button><select aria-label="播放速度" id="speed"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="2">2×</option></select></div>
+</div>
+</section>
+<aside>
+<section class="panel">
+<div class="title row between"><h2>最初的请求</h2><label class="toggle"><input id="swap" type="checkbox" checked>卡片中途换位</label></div>
+<div class="requests" id="requests"><button data-req="0">放到首闪</button><button data-req="1">放到次闪</button><button data-req="2">保持按住</button><button data-req="3">取消拖动</button></div>
+<div class="editor">
+<label for="edit">改口</label><select id="edit"><option value="-1">不改口</option><option value="0">放到首闪</option><option value="1">放到次闪</option><option value="2">保持按住</option><option value="3">取消拖动</option></select>
+<label for="late">到达</label><select id="late"><option value="2">途中 · 100 ms</option><option value="10">较晚 · 500 ms</option></select>
+</div></section>
+<section class="panel">
+<div class="title row between"><h2>保留的两帧 <small>· 点图回看</small></h2><span class="badge" id="coverage"></span></div>
+<div class="memory"><button class="mini" id="slot0"></button><button class="mini" id="slot1"></button></div>
+</section>
+<section class="panel data">
+<div class="title row between"><h2 id="decision">动作与反馈</h2><button id="details" class="link">原始输出与耗时 <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+<div class="chain">
+<div><small>原始选择</small><output id="proposal"></output></div>
+<svg viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
+<div class="command"><small id="guardLabel">保护后派发</small><output id="sent"></output></div>
+<svg viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
+<div><small>本帧生效</small><output id="effect"></output></div>
+</div>
+<div id="queue"></div><div id="scoreLabel" class="dim">动作原始分数</div>
+<div id="scores" class="scoreRow"></div><div id="cost" class="cost"></div>
+</section>
+</aside>
+</div>
+<div class="result row"><span class="badge" id="verdict"></span><b id="conclusion"></b><span id="fact"></span></div>
+<footer class="foot row between"><span id="model"></span><span>展示用开发片段 · 预计算合成闭环 · 不操作实机 · CPU 耗时仅供观察</span></footer>
+</main>
+<dialog id="dialog"><div class="row between"><h2 id="dialogTitle"></h2><button class="close" id="close">关闭</button></div><div id="dialogBody"></div></dialog>
+<script id="replay" type="application/json">__REPLAY_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("replay").textContent);
+const act = ["等待","左移","右移","松手","取消","按下","上移"];
+const req = ["放到首闪","放到次闪","保持按住","取消拖动"];
+const side = ["左","右"];
+const head = ["原左卡","原右卡","保持按住","取消拖动"];
+const short = ["等","左","右","松","撤"];
+const ms = t => (t > 0 ? "+" : "") + t + " ms";
+const cpu = u => (u / 1000).toFixed(3) + " ms";
+const digits = n => String(n).padStart(2,"0");
+const num = x => Number(x).toFixed(2);
+const img = n => "data:image/png;base64," + data.images[n];
+let method = "learned", request = 0, index = 0, pos = 0;
+let timer = null, scene, memory, branch, count, prefix;
+const getSide = a => a[1]>a[0] ? 1 : 0;
+function isOld(){return pos < prefix;}
+function step(){return pos-prefix;}
+function stamp(i){return i < prefix ? scene.stamps[i] : (i-prefix)*data.stepMs;}
+function current(){return isOld() ? null : branch.frames[step()];}
+function kept(){return memory.stream[Math.min(pos,prefix-1)].keep;}
+function badge(id, label, cls){
+  $(id).textContent=label;
+  $(id).className="badge "+cls;
+}
+function marker(i, label, extra){
+  const line=document.createElement("div");
+  line.className="tick "+extra;
+  line.style.left=100*i/(count-1)+"%";
+  line.title=label+" "+ms(stamp(i));
+  if(label){const t=document.createElement("span");t.textContent=label;line.append(t);}
+  $("markers").append(line);
+}
+function markers(){
+  $("markers").replaceChildren();
+  const first=scene.evidence[0][0], last=scene.evidence[1][0];
+  marker(first, last-first<4?"首·次":"首闪","flash");
+  marker(last, last-first<4 || prefix-last<4?"":"次闪","flash");
+  marker(prefix,"请求","");
+  if(branch.tick>=0)marker(prefix+branch.tick,branch.tick<4?"":"改口","edit");
+}
+function select(reset){
+  stop();
+  scene=data.cases[index];
+  memory=scene.writers[method];
+  prefix=scene.images.length;
+  for(const option of $("edit").options)option.disabled=(+option.value===request);
+  if(+$("edit").value===request)$("edit").value="-1";
+  const target=+$("edit").value;
+  $("late").disabled=target<0;
+  const when=target<0?-1:+$("late").value;
+  branch=memory.branches.find(b=>b.request===request && b.swap===$("swap").checked && b.target===target && b.tick===when);
+  if(!branch)throw Error("缺少选中的回放");
+  count=prefix+branch.frames.length;
+  for(const b of $("writers").children)b.setAttribute("aria-pressed",b.dataset.key===method);
+  for(const b of $("requests").children)b.setAttribute("aria-pressed",+b.dataset.req===request);
+  $("seek").max=count-1;
+  if(reset)pos=prefix+(when>=0 ? when : Math.min(3,scene.swapTick));
+  pos=Math.min(count-1,pos);
+  markers(); verdict(); draw();
+}
+function verdict(){
+  const v=branch.verdict;
+  badge("verdict",v.success?"终局通过":"终局失败",v.success?"good":"warn");
+  let line;
+  if(v.success){
+    if(v.request===2)line="副本保持按下，未松手。";
+    else if(v.request===3)line="已取消拖动，没有留下副本。";
+    else line="副本放到了原"+side[v.delivered]+"卡，"+ms(v.effect_tick*data.stepMs)+" 松手生效。";
+  }else if(v.committed_before_revision){
+    line="改口前已发出终止动作，旧命令无法撤回。";
+  }else if(v.wrong){
+    line=v.delivered===-1?"未在有效卡片位置松手。":"实际落在原"+side[v.delivered]+"卡，未满足最后要求。";
+  }else if(v.early)line="尚未获准就发出了松手动作。";
+  else if(v.late)line="松手效果超过允许时限。";
+  else line="未在时限内满足动作与保留条件。";
+  $("conclusion").textContent=line;
+  $("fact").textContent="回放标注　"+side[scene.truth[0]]+" → "+side[scene.truth[1]]+"　·　按键延迟 "+scene.lag*data.stepMs+" ms";
+}
+function slots(){
+  const cached=kept();
+  const hit=scene.evidence.filter(g=>g.some(i=>cached.includes(i))).length;
+  badge("coverage",isOld()?"写入中 · 已存 "+cached.length+" 帧":hit===2?"两次均保留":"只保留 "+hit+" 次",""+(isOld()?"soft":hit===2?"good":"warn"));
+  for(let s=0;s<2;s++){
+    const btn=$("slot"+s), i=cached[s];
+    btn.replaceChildren();
+    btn.disabled=i===undefined;
+    const active=!isOld() && current().request===s;
+    btn.setAttribute("aria-pressed",active);
+    const info=document.createElement("span");
+    info.className="slot";
+    if(i===undefined){info.textContent="　等待下一帧"; btn.append(info); continue;}
+    const image=document.createElement("img");
+    image.src=img(scene.images[i]);
+    image.alt="缓存第 "+(i+1)+" 帧";
+    const label=document.createElement("b");
+    label.textContent=isOld()?"缓存 "+(s+1):(s===0?"首闪":"次闪")+" · 原"+side[getSide(memory.logits[s])];
+    const frame=document.createElement("small");
+    frame.textContent="帧 "+digits(i+1)+" · "+ms(scene.stamps[i]);
+    info.append(label,frame);btn.append(image,info);
+    btn.title="跳到第 "+(i+1)+" 帧";
+  }
+}
+function queue(){
+  const queued=[];
+  for(let at=Math.max(0,pos-scene.lag+1); at<=pos;at++){
+    const code=at<prefix?scene.commands[at]:branch.frames[at-prefix].sent;
+    if(code===undefined || code===0)continue;
+    const left=stamp(at+scene.lag)-stamp(pos);
+    queued.push(act[code]+" "+ms(left));
+  }
+  $("queue").replaceChildren();
+  const title=document.createElement("small");
+  title.textContent="在途动作";
+  $("queue").append(title);
+  for(const label of queued.length ? queued : ["无"]){
+    const token=document.createElement("span");token.textContent=label;$("queue").append(token);
+  }
+}
+function actionPanel(){
+  const f=current(), prep=isOld(), pending=!prep && f.sent===undefined;
+  const sent=prep?scene.commands[pos]:f.sent;
+  const effect=prep?(pos>=scene.lag ? scene.commands[pos-scene.lag]:undefined):f.effect?.[1];
+  $("proposal").textContent=prep?"脚本":pending?"结束":act[f.proposal];
+  $("guardLabel").textContent=prep?"准备操作":pending?"停止派发":f.guard?"保护已改写":"保护后派发";
+  $("sent").textContent=act[sent] || "—";
+  $("effect").textContent=act[effect] || "—";
+  $("scores").replaceChildren(); queue();
+  let labels=[],values=[],hot=-1;
+  if(prep){
+    const frame=memory.stream[pos];
+    $("scoreLabel").textContent="候选缓存组合分数";
+    labels=["旧 + 旧","旧一 + 新","旧二 + 新"];
+    values=frame.scores || [null,null,null];
+    hot=frame.scores?values.indexOf(Math.max(...values)):-1;
+    $("cost").textContent="CPU 写入 "+cpu(frame.us)+"　·　仅按顺序接收像素与时钟";
+  }else if(pending){
+    $("scoreLabel").textContent="等待先前派发的命令全部生效";
+    $("cost").textContent="排空阶段没有运行模型。";
+  }else{
+    $("scoreLabel").textContent="动作原始分数　·　"+head[f.head]+"决策头";
+    labels=short;
+    values=data.outputs[f.result].scores[f.head];
+    hot=f.proposal;
+    const u=f.us;
+    $("cost").textContent="CPU 视觉与输入 "+cpu(u[1])+"　网络 "+cpu(u[2])+"　派发选择 "+cpu(u[3]);
+  }
+  $("scores").style.gridTemplateColumns="repeat("+Math.max(1,labels.length)+",1fr)";
+  labels.forEach((label,i)=>{
+    const span=document.createElement("span");span.className="score"+(hot===i?" hot":"");
+    span.append(document.createTextNode(label+" "));
+    const b=document.createElement("b");b.textContent=values[i]===null?"—":num(values[i]);
+    span.append(b);$("scores").append(span);
+  });
+}
+function draw(){
+  const f=current(), old=isOld(), time=stamp(pos);
+  $("screen").src=img(old?scene.images[pos]:f.image);
+  $("phase").textContent=old?"写入历史":step()<data.horizon?"闭环操作":"排空队列";
+  $("clock").textContent=ms(time);
+  $("seek").value=pos;
+  $("seek").setAttribute("aria-valuetext","第"+(pos+1)+"帧，"+ms(time));
+  $("progress").style.width=(100*pos/(count-1))+"%";
+  $("frameCount").textContent=digits(pos+1)+" / "+count;
+  $("prev").disabled=pos===0;
+  $("next").disabled=pos===count-1;
+  const cue=scene.evidence.findIndex(group=>group.includes(pos));
+  $("state").textContent=old?(cue<0?"观察中":cue===0?"第一次发光":"第二次发光"):
+    branch.swap && step()>=scene.swapTick?"卡片已换位":"原始位置";
+  const down=old?pos>=scene.commands.indexOf(5)+scene.lag:f.held;
+  $("held").textContent=down?"鼠标按住":old?"准备拾取":f.location===null?"已取消":"已松手";
+  $("permit").textContent=old?"":step()>=scene.gateTick?"绿灯 · 允许放置":"黄灯 · 暂缓放置";
+  $("intent").textContent=old?"等待收到请求":(branch.tick>=0 && step()>=branch.tick?"改口 · ":"当前 · ")+req[f.request];
+  slots();actionPanel();
+}
+function stop(){
+  if(timer!==null)clearTimeout(timer);
+  timer=null;
+  $("play").setAttribute("aria-label","播放");
+  $("playPath").setAttribute("d","M6 4l13 8-13 8Z");
+}
+function jump(i){stop();pos=Math.max(0,Math.min(count-1,i));draw();}
+function advance(){
+  if(pos===count-1){stop();return;}
+  const interval=(stamp(pos+1)-stamp(pos))/Number($("speed").value);
+  timer=setTimeout(()=>{pos++;draw();advance();},interval);
+}
+function play(){
+  if(timer!==null){stop();return;}
+  if(pos===count-1)jump(0);
+  $("play").setAttribute("aria-label","暂停");
+  $("playPath").setAttribute("d","M6 4h4v16H6ZM14 4h4v16h-4Z");
+  advance();
+}
+function heading(txt){const e=document.createElement("h3");e.textContent=txt;$("dialogBody").append(e);}
+function textLine(txt,code=false){const e=document.createElement(code?"pre":"p");e.textContent=txt;$("dialogBody").append(e);}
+function modal(title){
+  stop();$("dialogTitle").textContent=title;$("dialogBody").replaceChildren();$("dialog").showModal();
+}
+function info(){
+  modal("如何阅读这段回放");
+  heading("1　先看屏幕，再接收要求");
+  textLine("黄边和白色小标记代表一次发光。持续数帧时，同一次的标记保持不变。紫边、残缺黄线与顶部装饰是干扰。蓝色圆圈是保留标注，白色方块代表正在移动的鼠标。绿灯亮后才能松手。");
+  heading("2　两帧是怎样选出来的");
+  textLine("写入器在看到要求前只存两幅画面与时钟。联合方法判断两图是否互补，逐帧方法只看各自有多重要。点击保留的缩略图能回到该帧。分叉前不显示未来读出。两次同侧时，仅记住一次也可能猜对方向。");
+  heading("3　发出和生效相隔一段时间");
+  textLine("按下和前三个上移动作由准备脚本完成。第一个类别请求到达记为 0 ms。之后每 50 ms 用真实模型根据新画面提议一次，协议保护后进入模拟队列。本帧生效的是更早发出的命令。改口不能撤回已发的命令。关闭换位可以单独看方向记忆。");
+  heading("4　适用范围");
+  textLine("选项按预先设好的类别直接输入模型，不涉及麦克风、语音识别或文字解析，不计入 L1 语言模块的时延。页面展示本机预计算的合成闭环，切换的是同一历史对应的已执行分支。回放标注、运行时延、改口时刻和最终裁判仅供人查看，未提前交给模型。展示片段有意包含不同方向、持续长度和可用的首个相邻示例，不是正式评分。");
+  textLine("CPU 单线程计时含本机调度和轻量计时钩子，不包含视频播放、真实设备或网络。进度条按帧排布，播放间隔按录制的模拟时钟缩放。空格播放或暂停，方向键逐帧。");
+  heading("本次使用的权重包");
+  textLine(data.models.variant+" / "+data.models.memory+" / full "+data.models.controller+"\nSHA-256\n"+data.models.sha256.join("\n"),true);
+}
+function details(){
+  modal("第 "+(pos+1)+" 帧 · "+ms(stamp(pos)));
+  const f=current(), k=Math.min(prefix-1,pos), w=memory.stream[k];
+  heading("缓存写入");
+  textLine("缓存帧序号从 1 起算。旧一、旧二按收到画面的时间排序，以下为第 "+(k+1)+" 帧到来时的候选原始打分。");
+  let preview=w.scores ? ["旧一 + 旧二","旧一 + 新帧","旧二 + 新帧"].map((key,i)=>key+"   "+w.scores[i].toFixed(7)).join("\n"):"最初两帧直接填入空位";
+  textLine(preview+"\n保留帧  "+w.keep.map(i=>i+1).join(", ")+"\nCPU 写入  "+cpu(w.us)+"\n常驻张量  "+memory.stateBytes+" 字节",true);
+  if(isOld()){textLine("尚未收到要求，不能提前读取分叉画面。");return;}
+  heading("请求到达时只读一次");
+  textLine("每行依次是原左卡、原右卡的 logits，未经概率校准。");
+  textLine(memory.logits.map((v,i)=>(i?"次闪":"首闪")+"    "+v.map(x=>x.toFixed(5)).join("    ")).join("\n")+"\nCPU 快照拷出  "+cpu(memory.copyUs)+"\nCPU 时间换算、检查与读取  "+cpu(memory.readUs),true);
+  if(f.sent!==undefined){
+    const out=data.outputs[f.result];
+    heading("控制器原始输出");
+    textLine("以下每行依次为等、左、右、松、撤。选中 "+head[f.head]+" 决策头。保护机制禁止放置时误发取消，强制按住或取消，终止命令发出后不再动作。");
+    textLine(out.scores.map((v,i)=>head[i]+"   "+v.map(x=>x.toFixed(4).padStart(9)).join(" ")).join("\n"),true);
+    heading("状态与生效");
+    textLine("已签发位移估计  "+f.issued+" 格\n真实生效位移  "+f.offset+" 格\n模型选择  "+act[f.proposal]+"\n派发命令  "+act[f.sent]+(f.guard?"（保护已改写）":"")+"\n本帧生效  "+(f.effect?act[f.effect[1]]+"，由 "+ms(f.effect[0]*data.stepMs)+" 发出":"尚无"),true);
+    textLine("视觉估计依次是换位、许可、位移 −5 到 +5 的原始分数。真实生效位置仅用于离线验收。");
+    textLine(out.sensors.map(x=>x.toFixed(4)).join("  ")+"\nGRU\n"+out.hidden.map(x=>x.toFixed(4)).join("  "),true);
+    heading("本机 CPU 分段耗时");
+    textLine(["绘制合成屏","整理输入和全图特征","神经网络前向","选择决策头和协议保护","推进模拟器"].map((k,i)=>k+"    "+cpu(f.us[i])).join("\n")+"\n单次控制调用    "+cpu(f.us[1]+f.us[2]+f.us[3]),true);
+    textLine("控制调用不含绘图、模拟器、离线记录、请求到达时的读出和等待。分段含计时钩子开销，不能作为实机响应时间。");
+  }
+  heading("本分支终局 · 离线裁判");
+  textLine(JSON.stringify(branch.verdict,null,2),true);
+}
+data.cases.forEach((c,i)=>{
+  const o=document.createElement("option");
+  const same=c.truth[0]===c.truth[1];
+  const contact=c.evidence[0].at(-1)+1===c.evidence[1][0];
+  o.value=i;o.textContent="片段 "+digits(i+1)+"　"+(same?(contact?"连续两次":"两次都在")+side[c.truth[0]]+"侧":"先"+side[c.truth[0]]+"后"+side[c.truth[1]]);
+  $("case").append(o);
+});
+$("case").onchange=()=>{index=+$("case").value;select(true);};
+for(const b of $("writers").children)b.onclick=()=>{method=b.dataset.key;select(false);};
+for(const b of $("requests").children)b.onclick=()=>{request=+b.dataset.req;select(true);};
+$("swap").onchange=()=>select(false);
+$("edit").onchange=$("late").onchange=()=>select(true);
+$("seek").oninput=()=>jump(+$("seek").value);
+$("prev").onclick=()=>jump(pos-1);
+$("next").onclick=()=>jump(pos+1);
+$("play").onclick=play;
+$("start").onclick=()=>{jump(0);play();};
+$("fork").onclick=()=>jump(prefix);
+for(let i=0;i<2;i++)$("slot"+i).onclick=()=>{const j=kept()[i];if(j!==undefined)jump(j);};
+$("info").onclick=info;
+$("details").onclick=details;
+$("close").onclick=()=>$("dialog").close();
+document.addEventListener("keydown",e=>{
+  if($("dialog").open || e.altKey || e.metaKey || e.ctrlKey || ["INPUT","SELECT"].includes(e.target.tagName))return;
+  if(e.key==="ArrowLeft"){e.preventDefault();jump(pos-1);}
+  if(e.key==="ArrowRight"){e.preventDefault();jump(pos+1);}
+  if(e.code==="Space" && e.target.tagName!=="BUTTON"){e.preventDefault();play();}
+});
+$("model").textContent=(data.models.variant==="mixed"?"M2 混合记忆":"M1 "+(data.models.variant==="repeat"?"双帧":"单帧"))+" "+data.models.memory+"　/　循环控制 "+data.models.controller;
+select(true);
+</script>
+</body>
+</html>

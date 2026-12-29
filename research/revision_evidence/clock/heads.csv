@@ -1,0 +1,10 @@
+method,n,correct,pairs,doubles,flips
+learned,384,358,192,166,166
+nearest,384,331,192,139,139
+uniform,384,192,192,0,0
+reply_time,384,234,192,42,42
+seed_a,384,348,192,156,156
+seed_b,384,360,192,168,168
+seed_c,384,358,192,166,166
+no_clock,384,192,192,0,0
+offset,384,359,192,167,167

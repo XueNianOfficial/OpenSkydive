@@ -1,0 +1,20 @@
+{
+  "n": 96,
+  "seed": 208742,
+  "normalized_matches": 0,
+  "l1_l3": 188,
+  "strata": 4,
+  "per_stratum": {
+    "time": 12,
+    "first": 2,
+    "second": 2,
+    "hold": 2,
+    "cancel": 2,
+    "unclear": 4
+  },
+  "files": {
+    "inputs.json": "9ee0b9275d0c0179f7cb028b05f39fb5873f44d2d09752143c495947bddd3097",
+    "labels.json": "f5ecb4e07be58345dcb75d5627c3b238a915230eaf31931fa7e30b263f00a686",
+    "audit.json": "61b33ceb0982b7624a7ec303709c03b07ec0785a8496c73d33b252ad672614bb"
+  }
+}

@@ -1,0 +1,482 @@
+[
+  {
+    "id": "503cbc95cc2d",
+    "style": "cancel",
+    "reason": ""
+  },
+  {
+    "id": "fb13479a76dc",
+    "style": "plain",
+    "reason": ""
+  },
+  {
+    "id": "40fdf5f6f5a0",
+    "style": "plain",
+    "reason": ""
+  },
+  {
+    "id": "38569a4138a0",
+    "style": "plain",
+    "reason": ""
+  },
+  {
+    "id": "e59ccd2a8436",
+    "style": "plain",
+    "reason": ""
+  },
+  {
+    "id": "0906b87c4a8d",
+    "style": "plain",
+    "reason": ""
+  },
+  {
+    "id": "e1dae1a3c00b",
+    "style": "cancel",
+    "reason": ""
+  },
+  {
+    "id": "57e25925d61c",
+    "style": "short",
+    "reason": ""
+  },
+  {
+    "id": "62821443e723",
+    "style": "unclear",
+    "reason": "缺少时间参照"
+  },
+  {
+    "id": "8c653623a824",
+    "style": "nearest",
+    "reason": ""
+  },
+  {
+    "id": "ae8e9456baba",
+    "style": "nearest",
+    "reason": ""
+  },
+  {
+    "id": "7144d05de766",
+    "style": "contrast",
+    "reason": ""
+  },
+  {
+    "id": "47bd0fbe6808",
+    "style": "edit",
+    "reason": ""
+  },
+  {
+    "id": "7456847df7aa",
+    "style": "nearest",
+    "reason": ""
+  },
+  {
+    "id": "a8f198b8d1fc",
+    "style": "short",
+    "reason": ""
+  },
+  {
+    "id": "bfd8fc1fdddf",
+    "style": "second",
+    "reason": ""
+  },
+  {
+    "id": "4730d9a570a1",
+    "style": "first",
+    "reason": ""
+  },
+  {
+    "id": "b0493b515a17",
+    "style": "units",
+    "reason": ""
+  },
+  {
+    "id": "c54439a8bebf",
+    "style": "plain",
+    "reason": ""
+  },
+  {
+    "id": "66b355d0a939",
+    "style": "edit",
+    "reason": ""
+  },
+  {
+    "id": "0d9ae12e2f84",
+    "style": "hold",
+    "reason": ""
+  },
+  {
+    "id": "14ecf1f6a8b0",
+    "style": "contrast",
+    "reason": ""
+  },
+  {
+    "id": "f259a8bf0734",
+    "style": "unclear",
+    "reason": "对象或标准未给出"
+  },
+  {
+    "id": "1e12782df58a",
+    "style": "nearest",
+    "reason": ""
+  },
+  {
+    "id": "b12154064273",
+    "style": "plain",
+    "reason": ""
+  },
+  {
+    "id": "6aa7479a2195",
+    "style": "unclear",
+    "reason": "对象或标准未给出"
+  },
+  {
+    "id": "d52604c717a5",
+    "style": "edit",
+    "reason": ""
+  },
+  {
+    "id": "057f7d7ab1fd",
+    "style": "second",
+    "reason": ""
+  },
+  {
+    "id": "30265f665743",
+    "style": "short",
+    "reason": ""
+  },
+  {
+    "id": "aa0c5b2087b9",
+    "style": "short",
+    "reason": ""
+  },
+  {
+    "id": "f8eed67e3c60",
+    "style": "hold",
+    "reason": ""
+  },
+  {
+    "id": "0b0d1512a8e9",
+    "style": "unclear",
+    "reason": "对象或标准未给出"
+  },
+  {
+    "id": "cd383ad99c8b",
+    "style": "second",
+    "reason": ""
+  },
+  {
+    "id": "cb167f886d54",
+    "style": "unclear",
+    "reason": "选择仍未确定"
+  },
+  {
+    "id": "cabc8c88820c",
+    "style": "units",
+    "reason": ""
+  },
+  {
+    "id": "1d60302015e3",
+    "style": "units",
+    "reason": ""
+  },
+  {
+    "id": "a264a8bb869b",
+    "style": "units",
+    "reason": ""
+  },
+  {
+    "id": "816b9881aaea",
+    "style": "edit",
+    "reason": ""
+  },
+  {
+    "id": "d53e853be8c7",
+    "style": "unclear",
+    "reason": "选择仍未确定"
+  },
+  {
+    "id": "f9ca3ee856ad",
+    "style": "unclear",
+    "reason": "选择仍未确定"
+  },
+  {
+    "id": "c71e476d7f8d",
+    "style": "first",
+    "reason": ""
+  },
+  {
+    "id": "5cdb93152bea",
+    "style": "second",
+    "reason": ""
+  },
+  {
+    "id": "e2419f10256d",
+    "style": "edit",
+    "reason": ""
+  },
+  {
+    "id": "773908d69c09",
+    "style": "unclear",
+    "reason": "缺少时间参照"
+  },
+  {
+    "id": "1bf9e1aeb0a0",
+    "style": "unclear",
+    "reason": "对象或标准未给出"
+  },
+  {
+    "id": "e257145be3b9",
+    "style": "units",
+    "reason": ""
+  },
+  {
+    "id": "09bddd7d1dc4",
+    "style": "contrast",
+    "reason": ""
+  },
+  {
+    "id": "298b168745aa",
+    "style": "contrast",
+    "reason": ""
+  },
+  {
+    "id": "79aed40a029b",
+    "style": "short",
+    "reason": ""
+  },
+  {
+    "id": "3c613ffda71b",
+    "style": "cancel",
+    "reason": ""
+  },
+  {
+    "id": "16d8b0fca371",
+    "style": "unclear",
+    "reason": "对象或标准未给出"
+  },
+  {
+    "id": "807ab7013c46",
+    "style": "unclear",
+    "reason": "缺少时间参照"
+  },
+  {
+    "id": "d47742344da2",
+    "style": "cancel",
+    "reason": ""
+  },
+  {
+    "id": "6aa683273937",
+    "style": "units",
+    "reason": ""
+  },
+  {
+    "id": "27d5d02e5c2f",
+    "style": "second",
+    "reason": ""
+  },
+  {
+    "id": "7d05a1f4ecd0",
+    "style": "nearest",
+    "reason": ""
+  },
+  {
+    "id": "60ede1a68f46",
+    "style": "first",
+    "reason": ""
+  },
+  {
+    "id": "15da4cca226d",
+    "style": "nearest",
+    "reason": ""
+  },
+  {
+    "id": "d785b5b7d3d6",
+    "style": "edit",
+    "reason": ""
+  },
+  {
+    "id": "edfd9b571b92",
+    "style": "cancel",
+    "reason": ""
+  },
+  {
+    "id": "7a97d4d08efd",
+    "style": "short",
+    "reason": ""
+  },
+  {
+    "id": "be85850ebf6a",
+    "style": "short",
+    "reason": ""
+  },
+  {
+    "id": "0160d5beae0b",
+    "style": "contrast",
+    "reason": ""
+  },
+  {
+    "id": "e32d64ece0ba",
+    "style": "first",
+    "reason": ""
+  },
+  {
+    "id": "27082e75ec53",
+    "style": "contrast",
+    "reason": ""
+  },
+  {
+    "id": "6d7716c081eb",
+    "style": "first",
+    "reason": ""
+  },
+  {
+    "id": "dc683a423212",
+    "style": "unclear",
+    "reason": "选择仍未确定"
+  },
+  {
+    "id": "709009307004",
+    "style": "second",
+    "reason": ""
+  },
+  {
+    "id": "0c3bfde912c4",
+    "style": "cancel",
+    "reason": ""
+  },
+  {
+    "id": "cdb2ec1bb6be",
+    "style": "nearest",
+    "reason": ""
+  },
+  {
+    "id": "c27043c97735",
+    "style": "first",
+    "reason": ""
+  },
+  {
+    "id": "c028dc8dbc32",
+    "style": "first",
+    "reason": ""
+  },
+  {
+    "id": "5394ecc4bb06",
+    "style": "units",
+    "reason": ""
+  },
+  {
+    "id": "ef24355cdb4c",
+    "style": "edit",
+    "reason": ""
+  },
+  {
+    "id": "de5bc8c8d844",
+    "style": "units",
+    "reason": ""
+  },
+  {
+    "id": "2db8b463ddab",
+    "style": "cancel",
+    "reason": ""
+  },
+  {
+    "id": "e4915b2b0915",
+    "style": "edit",
+    "reason": ""
+  },
+  {
+    "id": "67307e0078d3",
+    "style": "unclear",
+    "reason": "缺少时间参照"
+  },
+  {
+    "id": "32174ada260c",
+    "style": "second",
+    "reason": ""
+  },
+  {
+    "id": "0c13fd37dafc",
+    "style": "hold",
+    "reason": ""
+  },
+  {
+    "id": "67724124576c",
+    "style": "unclear",
+    "reason": "选择仍未确定"
+  },
+  {
+    "id": "ef67465584f8",
+    "style": "short",
+    "reason": ""
+  },
+  {
+    "id": "a454a329257c",
+    "style": "unclear",
+    "reason": "选择仍未确定"
+  },
+  {
+    "id": "6f24053ebe2a",
+    "style": "contrast",
+    "reason": ""
+  },
+  {
+    "id": "04d59027e076",
+    "style": "first",
+    "reason": ""
+  },
+  {
+    "id": "5d65d1b64cba",
+    "style": "nearest",
+    "reason": ""
+  },
+  {
+    "id": "19ef3c387048",
+    "style": "second",
+    "reason": ""
+  },
+  {
+    "id": "3ca6f7040f3e",
+    "style": "unclear",
+    "reason": "对象或标准未给出"
+  },
+  {
+    "id": "86ce9d35a740",
+    "style": "hold",
+    "reason": ""
+  },
+  {
+    "id": "ff551c2f365c",
+    "style": "cancel",
+    "reason": ""
+  },
+  {
+    "id": "b10e2199c74a",
+    "style": "contrast",
+    "reason": ""
+  },
+  {
+    "id": "c6c2c4ae4c35",
+    "style": "hold",
+    "reason": ""
+  },
+  {
+    "id": "aec36c395405",
+    "style": "hold",
+    "reason": ""
+  },
+  {
+    "id": "5330e747769a",
+    "style": "plain",
+    "reason": ""
+  },
+  {
+    "id": "264fc5718a3a",
+    "style": "hold",
+    "reason": ""
+  },
+  {
+    "id": "8f5f29a0a23a",
+    "style": "hold",
+    "reason": ""
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "registered": {
+    "openskydive/revision_memory/clock_audit.py": "eb5a708dbc407fc72f0b78cf1eeb527839b5d52d6fbbe6ad008cb48a32d979a8",
+    "openskydive/revision_memory/clock_audit_report.py": "ad7deda7800096542bd14efaf18aa73e895c7b8616f243b6fb444a316a4c785d",
+    "openskydive/revision_memory/score_language_fast.py": "cf13328d80ee33e167533ca3c6f8497782415fbe8e9366a056cf7bc1de554173",
+    "openskydive/revision_memory/time_offset.py": "f68f103eee5eb6650e0f49410f0659bcb981be10625d8846b93e0c23645e4ca9",
+    "research/REVISION_EVAL_CLOCK.zh-CN.md": "173a70f342f4a8d61eeddd41a2d6864ea5b9f9916313af3607c17b17254ffa4d",
+    "research/REVISION_TIME_OFFSET.md": "c7abbfaabffef3b957b0da0c24b2178efb4495f17646bc29a1ca3baf2a4e1d77",
+    "artifacts/time/offset01.json": "5576bc7a92f8312aa3d0b959a6c16ff668c03e2dcb0b8e7fdb8cf0f1e7920844",
+    "artifacts/time/train01/training.json": "cccbc87abcd986110f5e68e629d47528f2af7a8abca853e56f802d75c65f6420",
+    "research/REVISION_EVAL_CLOCK_NUMERIC.zh-CN.md": "84fd08edf609264f64cced306a90abf1ae18c28f781cef7fe9f0fb1277a62f36"
+  },
+  "protocol": "f3bafc02a478d746ed8948cc57adfa303a6e1b00fe7416b7f3e61e70053cf7cc",
+  "bundle": "f16e56f280c625eef2097c71ea92bd066a1dc9daf7bfeaa0b6961b1217976133",
+  "inputs": "9ee0b9275d0c0179f7cb028b05f39fb5873f44d2d09752143c495947bddd3097",
+  "draws": 10000,
+  "bootstrap": 29122026,
+  "scheduled": 6144,
+  "ideal_admission": 768,
+  "choices": 384,
+  "paired_float_atol": 2e-05,
+  "exact_discrete": true,
+  "exact_measured_replay": true,
+  "exact_uniform_commands": true,
+  "trace_sha": "706184b3b4d3b7c7892b39bec6802f8e7cd3a0ac7a1efe6ad2bcb8bebae25d5b",
+  "offset_ms": 32,
+  "judge": "73b02aeba7066e41adf11e88bdf8852a958d89647e8a881ebfd054a31bc0e24b",
+  "files": {
+    "branches.csv.gz": "c089665816be3735c02fd78bf259eed644abf927b7879ff236cd362dc5ba3aad",
+    "calls.csv": "95734cbea83cf8cab27eaa37e4da816e24792f42f8cad8280cfc994156161a73",
+    "choice.csv": "bbd243b732732792d08843b936ddb58b758cdcf1817397c59a259860a6ed6574",
+    "heads.csv": "6dfcaefe5ca641425ab2df0e30ad97e2f2238ef35fd3d5e12f31daf9ffaea8c2",
+    "rates.csv": "ced6005bca51828bf3bbbf1b2c1f100f96d6bd007923ecaa7362e6bf8da24e22",
+    "results.json": "697a10193332bbb0801836f1067076fac4ac0e4ee975131087c44a37ff2bc007"
+  }
+}

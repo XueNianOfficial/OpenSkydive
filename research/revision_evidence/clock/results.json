@@ -1,0 +1,294 @@
+{
+  "visual": {
+    "streams": 192,
+    "covered": 192,
+    "both_read": 192,
+    "unique_image_histories": 96,
+    "late_retention": 206,
+    "retained_onsets": 384,
+    "error_ms": [
+      0.0,
+      14.5,
+      176.69999999999993,
+      220.0
+    ],
+    "largest_history_step_ms": 1364
+  },
+  "contrasts": {
+    "physical": {
+      "nearest": {
+        "n": 48,
+        "net": 56,
+        "total": 384,
+        "delta": 0.14583333333333334,
+        "wins": 26,
+        "ties": 19,
+        "losses": 3,
+        "low": 0.09895833333333333,
+        "high": 0.1953125
+      },
+      "uniform": {
+        "n": 48,
+        "net": 211,
+        "total": 384,
+        "delta": 0.5494791666666666,
+        "wins": 46,
+        "ties": 2,
+        "losses": 0,
+        "low": 0.4817708333333333,
+        "high": 0.6145833333333334
+      },
+      "reply_time": {
+        "n": 48,
+        "net": 135,
+        "total": 384,
+        "delta": 0.3515625,
+        "wins": 38,
+        "ties": 6,
+        "losses": 4,
+        "low": 0.2578125,
+        "high": 0.4401041666666667
+      },
+      "ideal_admission": {
+        "n": 48,
+        "net": -43,
+        "total": 384,
+        "delta": -0.11197916666666667,
+        "wins": 0,
+        "ties": 29,
+        "losses": 19,
+        "low": -0.15885416666666666,
+        "high": -0.0703125
+      }
+    },
+    "choices": {
+      "nearest": {
+        "n": 48,
+        "net": 27,
+        "total": 192,
+        "delta": 0.140625,
+        "wins": 27,
+        "ties": 17,
+        "losses": 4,
+        "low": 0.08333333333333333,
+        "high": 0.19791666666666666
+      },
+      "uniform": {
+        "n": 48,
+        "net": 166,
+        "total": 192,
+        "delta": 0.8645833333333334,
+        "wins": 48,
+        "ties": 0,
+        "losses": 0,
+        "low": 0.8125,
+        "high": 0.9114583333333334
+      },
+      "reply_time": {
+        "n": 48,
+        "net": 124,
+        "total": 192,
+        "delta": 0.6458333333333334,
+        "wins": 43,
+        "ties": 5,
+        "losses": 0,
+        "low": 0.5520833333333334,
+        "high": 0.734375
+      },
+      "seed_a": {
+        "n": 48,
+        "net": 10,
+        "total": 192,
+        "delta": 0.052083333333333336,
+        "wins": 12,
+        "ties": 32,
+        "losses": 4,
+        "low": 0.0,
+        "high": 0.10416666666666667
+      },
+      "seed_b": {
+        "n": 48,
+        "net": -2,
+        "total": 192,
+        "delta": -0.010416666666666666,
+        "wins": 0,
+        "ties": 46,
+        "losses": 2,
+        "low": -0.026041666666666668,
+        "high": 0.0
+      },
+      "seed_c": {
+        "n": 48,
+        "net": 0,
+        "total": 192,
+        "delta": 0.0,
+        "wins": 4,
+        "ties": 40,
+        "losses": 4,
+        "low": -0.03125,
+        "high": 0.03125
+      },
+      "no_clock": {
+        "n": 48,
+        "net": 166,
+        "total": 192,
+        "delta": 0.8645833333333334,
+        "wins": 48,
+        "ties": 0,
+        "losses": 0,
+        "low": 0.8125,
+        "high": 0.9114583333333334
+      },
+      "offset": {
+        "n": 48,
+        "net": -1,
+        "total": 192,
+        "delta": -0.005208333333333333,
+        "wins": 2,
+        "ties": 43,
+        "losses": 3,
+        "low": -0.026041666666666668,
+        "high": 0.015625
+      }
+    },
+    "individual": {
+      "nearest": {
+        "n": 48,
+        "net": 27,
+        "total": 384,
+        "delta": 0.0703125,
+        "wins": 27,
+        "ties": 17,
+        "losses": 4,
+        "low": 0.041666666666666664,
+        "high": 0.09895833333333333
+      },
+      "uniform": {
+        "n": 48,
+        "net": 166,
+        "total": 384,
+        "delta": 0.4322916666666667,
+        "wins": 48,
+        "ties": 0,
+        "losses": 0,
+        "low": 0.40625,
+        "high": 0.4557291666666667
+      },
+      "reply_time": {
+        "n": 48,
+        "net": 124,
+        "total": 384,
+        "delta": 0.3229166666666667,
+        "wins": 43,
+        "ties": 5,
+        "losses": 0,
+        "low": 0.2760416666666667,
+        "high": 0.3671875
+      },
+      "seed_a": {
+        "n": 48,
+        "net": 10,
+        "total": 384,
+        "delta": 0.026041666666666668,
+        "wins": 12,
+        "ties": 32,
+        "losses": 4,
+        "low": 0.0,
+        "high": 0.052083333333333336
+      },
+      "seed_b": {
+        "n": 48,
+        "net": -2,
+        "total": 384,
+        "delta": -0.005208333333333333,
+        "wins": 0,
+        "ties": 46,
+        "losses": 2,
+        "low": -0.013020833333333334,
+        "high": 0.0
+      },
+      "seed_c": {
+        "n": 48,
+        "net": 0,
+        "total": 384,
+        "delta": 0.0,
+        "wins": 4,
+        "ties": 40,
+        "losses": 4,
+        "low": -0.015625,
+        "high": 0.015625
+      },
+      "no_clock": {
+        "n": 48,
+        "net": 166,
+        "total": 384,
+        "delta": 0.4322916666666667,
+        "wins": 48,
+        "ties": 0,
+        "losses": 0,
+        "low": 0.40625,
+        "high": 0.4557291666666667
+      },
+      "offset": {
+        "n": 48,
+        "net": -1,
+        "total": 384,
+        "delta": -0.0026041666666666665,
+        "wins": 2,
+        "ties": 43,
+        "losses": 3,
+        "low": -0.013020833333333334,
+        "high": 0.0078125
+      }
+    },
+    "offset_nearest": {
+      "paired": {
+        "n": 48,
+        "net": 28,
+        "total": 192,
+        "delta": 0.14583333333333334,
+        "wins": 26,
+        "ties": 19,
+        "losses": 3,
+        "low": 0.09375,
+        "high": 0.19791666666666666
+      },
+      "single": {
+        "n": 48,
+        "net": 28,
+        "total": 384,
+        "delta": 0.07291666666666667,
+        "wins": 26,
+        "ties": 19,
+        "losses": 3,
+        "low": 0.046875,
+        "high": 0.09895833333333333
+      }
+    }
+  },
+  "ready_ms": [
+    161.88615,
+    193.091525,
+    217.7955
+  ],
+  "capture_write_ms": [
+    102.98455,
+    116.98225,
+    122.0347
+  ],
+  "overruns": 0,
+  "max_work_ms": 42.9326,
+  "max_twin_logit_delta": 4.291534423828125e-06,
+  "correct_time": 48,
+  "correct_other": 31,
+  "ambiguous": {
+    "time": 5,
+    "unsure": 7,
+    "first": 2,
+    "hold": 2
+  },
+  "prior_count": 544,
+  "unique_histories": 192,
+  "overlap": 0,
+  "image_digest": "ab8e000298ba580b11e5459e8a148dec979b75fa031f4f2a558120f3214fed3b"
+}

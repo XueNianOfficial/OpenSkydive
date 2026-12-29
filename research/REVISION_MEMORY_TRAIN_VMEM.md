@@ -41,14 +41,15 @@
 python -m openskydive.revision_memory.memory_video_check research/revision_evidence/vmem
 ```
 
-完整离线重算需已有获准缓存、可用的 desktop 依赖和空输出目录。没有下载步骤。
+完整离线重算需已有获准缓存、可用的 desktop 依赖和空输出目录。没有下载步骤。若缓存位于仓库外，先把 `PUBLIC_RGB_CACHE` 设为这份已获准数据的目录。
 
 ```powershell
 $env:OMP_NUM_THREADS='1'
 $env:MKL_NUM_THREADS='1'
 $env:OPENBLAS_NUM_THREADS='1'
 $env:NUMEXPR_NUM_THREADS='1'
-$cache = 'F:/OpenSkydive/artifacts/stream-public-20261228'
+$cache = $env:PUBLIC_RGB_CACHE
+if (-not $cache) { $cache = Join-Path $PWD 'artifacts/stream-public-20261228' }
 $out = 'artifacts/memory/vmem-retrain'
 python -m pytest -q tests/test_revision_memory_video.py
 python -m openskydive.revision_memory.memory_video_run --root $cache --output $out --lock-only

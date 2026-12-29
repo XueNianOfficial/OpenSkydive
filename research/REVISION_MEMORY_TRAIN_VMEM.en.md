@@ -41,14 +41,15 @@ The standard-library command checks anonymous tables, denominators and the lock 
 python -m openskydive.revision_memory.memory_video_check research/revision_evidence/vmem
 ```
 
-Offline retraining requires the existing authorized cache, the desktop optional dependencies and a fresh output directory. The commands never download data.
+Offline retraining requires the existing authorized cache, the desktop optional dependencies and a fresh output directory. The commands never download data. Point `PUBLIC_RGB_CACHE` to the approved cache if it is outside this checkout.
 
 ```powershell
 $env:OMP_NUM_THREADS='1'
 $env:MKL_NUM_THREADS='1'
 $env:OPENBLAS_NUM_THREADS='1'
 $env:NUMEXPR_NUM_THREADS='1'
-$cache = 'F:/OpenSkydive/artifacts/stream-public-20261228'
+$cache = $env:PUBLIC_RGB_CACHE
+if (-not $cache) { $cache = Join-Path $PWD 'artifacts/stream-public-20261228' }
 $out = 'artifacts/memory/vmem-retrain'
 python -m pytest -q tests/test_revision_memory_video.py
 python -m openskydive.revision_memory.memory_video_run --root $cache --output $out --lock-only

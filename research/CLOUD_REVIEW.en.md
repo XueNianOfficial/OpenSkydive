@@ -2,6 +2,8 @@
 
 [简体中文](CLOUD_REVIEW.md) | English · [Follow-up on pending actions](FLOW_DISPATCH.en.md)
 
+> Update, 2026-12-29. This report describes the initial review. The [research index](README.md) now includes the additional experiments and counterexamples. Default reading and dispatch remain unchanged.
+
 This tree retains the [original studies](https://github.com/XueNianOfficial/OpenSkydive/commit/c952f50ba998a4b8595890e89004af91f62c0124), cross-checks and counterexamples. Only the [two offline readers](FLOW_TILES.en.md) were selected for main. Existing models, dispatch permissions, defaults and input paths are unchanged.
 
 ## When to reuse a detection

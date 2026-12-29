@@ -1,17 +1,15 @@
 # 支持 OpenSkydive
 
-简体中文 | [English](./SPONSORS.en.md) · [项目首页](./README.md) · [本地复现](./docs/REPRODUCE.md)
+[English](SPONSORS.en.md) · [项目进展](docs/STATUS.md) · [爱发电](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)
 
-如果你也希望在普通硬件上运行一个能看屏幕、听懂中途改口的本地桌面助手，欢迎[通过爱发电赞助 OpenSkydive](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)。直接赞助无需创建 GitHub Issue。
+最有价值的帮助，是让另一台机器能够重复一项结论，或找到一个足以改变结论的反例。
 
-现阶段最核心的待解问题是：**在显存更小的显卡上，模型能否及时响应“算了”，同时避免点错？** 目前大多数实验结果都产自单张 RTX 5090。要回答这个问题，我们需要更多样的测试硬件、更丰富的中文表达和更多真实失败样本。
+| 可以提供 | 当前适合的工作 | 希望公开的结果 |
+| --- | --- | --- |
+| GPU 时长或不同显存的机器 | [策略扩容](docs/desktop-scale.zh-CN.md)的显存、延迟与单图一致性核对 | 设备与软件版本、样本数、峰值显存、P50/P95 和失败项 |
+| Windows 测试设备 | 在可还原的隔离桌面验证多屏、DPI、指针热点与 AI 透明画板 | 合成页面的重现步骤、预期与实际效果。无需真实账号 |
+| 研究或文档时间 | [计时与改口](tools/stream_clock_blind_results.md)、漏停、小目标和遮挡反例 | 固定种子、最小测试、分母、结果与适用边界 |
 
-| 支持方式 | 可开展的实验 | 公开可核对的产出 |
-|---|---|---|
-| GPU 时长或经费 | 更小视觉模型的蒸馏、低精度推理与多轮训练 | 峰值显存、推理延迟、准确率与完整复现命令 |
-| 不同显卡的测试时间 | 对比不同显存规格、屏幕分辨率与采集路径 | 同一任务集上的延迟分布与失败类型统计 |
-| 中文指令与界面难例 | 测试反悔、否定、重复次数、遮挡与布局突变 | 脱敏用例、回归测试结果与离线失败回放 |
+经费支持请用[爱发电](https://afdian.com/a/xuenian?utm_source=copylink&utm_medium=link)。设备和复现合作请[提交公开意向](https://github.com/XueNianOfficial/OpenSkydive/issues/new?template=sponsorship.md)。先写可提供的条件和问题即可，设备访问与运行安排另行确认。
 
-如果你愿意提供算力、测试设备或参与联合实验，请[提交资源合作意向](https://github.com/XueNianOfficial/OpenSkydive/issues/new?template=sponsorship.md)，说明支持方向和希望验证的问题即可。请勿在公开 Issue 中填写支付信息、密钥、远程访问凭据或个人隐私。
-
-也欢迎为仓库点 Star、提交不同机器上的复现结果，或指出实验设计中的漏洞。在仓库中公开展示支持者名称前，我们会先征得本人同意。
+公开讨论中请勿提供密钥、远程登录方式、账单、联系方式、真实桌面截图或人类演示数据。欢迎发布负结果。实验方法与结论按同一套[评测标准](EVALUATION.md)复核。

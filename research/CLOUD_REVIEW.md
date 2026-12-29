@@ -2,6 +2,8 @@
 
 简体中文 | [English](CLOUD_REVIEW.en.md) · [后续派发实验](FLOW_DISPATCH.md)
 
+> 2026-12-29 整理注。本报告描述初次评审时的取舍。本次另将实验代码与反例归入[研究目录](README.md)，默认读图和派发路径不变。
+
 本树保留 [c952f50](https://github.com/XueNianOfficial/OpenSkydive/commit/c952f50ba998a4b8595890e89004af91f62c0124) 的研究历史、交叉检查和反例。仅[两种离线读图方法](FLOW_TILES.md)提取到主线。原有模型、派发权限、默认策略和用户输入路径都不变。
 
 ## 读图何时可以复用

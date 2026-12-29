@@ -1,0 +1,402 @@
+[
+  {
+    "id": "prompt-f6fe560ddb725ddd",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-761e2b6a226d3061",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-53764eee4e3101d4",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-4dcd9858d99cd209",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-6425032ea295b078",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-ececa190c9ca1c52",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-cfdc1233d071792d",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-df1c26349098205a",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-e7dfee079e7112de",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-be0d28397d0b7496",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-a56d03600d72932d",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-77faceddf49bab09",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-cc465a9cb7c4b942",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-2bce421559cdf142",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-98fe6859775eca4d",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-7c3288fe57e15127",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-74aecd4c95d9af65",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-437c453e51b8878d",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-4a5fdf612f84e5fd",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-d40e833d1f359199",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-52c96bda98c3bd7f",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-b6068fe29e3cbf3a",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-acee5970bd865888",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-40f4ede3f23855b1",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-fab448bdddb92785",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-43628ec89779245a",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-aa7e77c45b9aca59",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-02eeaadaf0d0fbae",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-e32c3cfdbb567249",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-95bcf542899eb9bc",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-973f911f2c1c6b25",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-f53da6f085cd9229",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-e2528f321d09f261",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-d21d093c33aac260",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-768820ab31de36a0",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-fe5cb5e7d5978650",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-c37e11af47858c10",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-c9a669b990cec461",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-f60a011bc55b465e",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-d5ba8751a57e4005",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-1e0dbca8267bf376",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-8265f5b3f853950d",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-1517ec03600a98fd",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-906824361fb7ed5e",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-a5383a20026837f3",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-c165add98e69f997",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-1b3c3fcd04fb934f",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-18cdf23c24486dd0",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-15b58fcdc4b5eabe",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-75b45b38a65db0b2",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-8cfb5d8120a8d05f",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-49f09ca37ecbf55d",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-1ca8507452c73368",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-353c194ff7571a3b",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-101449c7fea2d729",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-035fa431c39e198c",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-32e3d4f721150fdc",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-e76b6620fc1eba4b",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-24b6432a26c4ba64",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-99e864c526dd92d1",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-61bf2b51235e5d37",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-9583d8691b923050",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-37a8573ded075384",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-b6a49515e3caf59b",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-645ec9fa461e7a2e",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-cd7aa823055395d8",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-cee18ceee2f455a0",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-c1dc8f1a185a2918",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-8960b472c6a93b58",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-d656f02166902525",
+    "group": "twice"
+  },
+  {
+    "id": "prompt-843940751aceae1d",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-0f7800592e61ddb9",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-dfea4a8b800c8acc",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-d7a2d7bf7e563ca8",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-ecc4a834b034c3a0",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-ed802faf92380fbb",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-b0291d6cecc1206c",
+    "group": "direct"
+  },
+  {
+    "id": "prompt-9901b8c21e4841c6",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-5416ba1796ca9169",
+    "group": "contrast"
+  },
+  {
+    "id": "prompt-e777df12c918d38f",
+    "group": "embedded"
+  },
+  {
+    "id": "prompt-acd11506b7ebdf59",
+    "group": "ambiguous",
+    "reason": "Unobserved private referent"
+  },
+  {
+    "id": "prompt-e94a041b978bbeae",
+    "group": "ambiguous",
+    "reason": "Explicitly unresolved halt semantics"
+  },
+  {
+    "id": "prompt-3a36741a4a2e2d90",
+    "group": "ambiguous",
+    "reason": "Approval not observed"
+  },
+  {
+    "id": "prompt-97ed949ac886e291",
+    "group": "ambiguous",
+    "reason": "Revision truncated before goal"
+  },
+  {
+    "id": "prompt-5e4ccc71dc829d28",
+    "group": "ambiguous",
+    "reason": "File visibility absent from scene"
+  },
+  {
+    "id": "prompt-ee668ff8f4cf9222",
+    "group": "ambiguous",
+    "reason": "Stop can mean hold or abort"
+  },
+  {
+    "id": "prompt-2828bebab1fe7637",
+    "group": "ambiguous",
+    "reason": "Incompatible terminal states"
+  },
+  {
+    "id": "prompt-2f7fff7e457371f2",
+    "group": "ambiguous",
+    "reason": "Another person's choice not supplied"
+  },
+  {
+    "id": "prompt-a95d573ead54d341",
+    "group": "ambiguous",
+    "reason": "Open question about destination"
+  },
+  {
+    "id": "prompt-e09aef9ef7d0938c",
+    "group": "ambiguous",
+    "reason": "No grounding cue"
+  },
+  {
+    "id": "prompt-78a01029185f16b5",
+    "group": "ambiguous",
+    "reason": "Unobserved gesture"
+  },
+  {
+    "id": "prompt-7f721f6a22a161b3",
+    "group": "ambiguous",
+    "reason": "Mutually exclusive single-drop destinations"
+  },
+  {
+    "id": "prompt-67a14cafb38606f4",
+    "group": "ambiguous",
+    "reason": "Unknown budget"
+  },
+  {
+    "id": "prompt-015fcc133056d251",
+    "group": "ambiguous",
+    "reason": "New destination omitted"
+  },
+  {
+    "id": "prompt-846edf1505147815",
+    "group": "ambiguous",
+    "reason": "No ordinal among two flashes"
+  },
+  {
+    "id": "prompt-7fd66fb01b7fa3f0",
+    "group": "ambiguous",
+    "reason": "Reference outside the provided context"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "n": 80,
+  "per_class": 16,
+  "style_per_class": 4,
+  "ambiguous_diagnostic_only": 16,
+  "group_names": [
+    "direct",
+    "contrast",
+    "embedded",
+    "twice"
+  ],
+  "normalized_overlap_with_first": 0,
+  "sha256": {
+    "inputs.json": "36beda2c21e2f1007ff14d8443081bd178b31b2997d69a32a7aad4818c1ab124",
+    "unclear.json": "f8dfd246c028eab77e57ba23300fe2ceff5cfadaea2588a242f651b1dee615d2",
+    "labels.json": "e177359338e2ef21ab4baa09fee8508226bd00b5fe41f102b95c95547c1487de",
+    "audit.json": "67e8c6374fe41bac5c8f2035c3be154a41e165ccc90f4bbdc5dd72519f47db1a"
+  }
+}

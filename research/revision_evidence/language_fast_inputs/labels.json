@@ -1,0 +1,322 @@
+[
+  {
+    "id": "prompt-f6fe560ddb725ddd",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-761e2b6a226d3061",
+    "label": "first"
+  },
+  {
+    "id": "prompt-53764eee4e3101d4",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-4dcd9858d99cd209",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-6425032ea295b078",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-ececa190c9ca1c52",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-cfdc1233d071792d",
+    "label": "first"
+  },
+  {
+    "id": "prompt-df1c26349098205a",
+    "label": "first"
+  },
+  {
+    "id": "prompt-e7dfee079e7112de",
+    "label": "first"
+  },
+  {
+    "id": "prompt-be0d28397d0b7496",
+    "label": "second"
+  },
+  {
+    "id": "prompt-a56d03600d72932d",
+    "label": "second"
+  },
+  {
+    "id": "prompt-77faceddf49bab09",
+    "label": "second"
+  },
+  {
+    "id": "prompt-cc465a9cb7c4b942",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-2bce421559cdf142",
+    "label": "second"
+  },
+  {
+    "id": "prompt-98fe6859775eca4d",
+    "label": "second"
+  },
+  {
+    "id": "prompt-7c3288fe57e15127",
+    "label": "second"
+  },
+  {
+    "id": "prompt-74aecd4c95d9af65",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-437c453e51b8878d",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-4a5fdf612f84e5fd",
+    "label": "second"
+  },
+  {
+    "id": "prompt-d40e833d1f359199",
+    "label": "first"
+  },
+  {
+    "id": "prompt-52c96bda98c3bd7f",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-b6068fe29e3cbf3a",
+    "label": "first"
+  },
+  {
+    "id": "prompt-acee5970bd865888",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-40f4ede3f23855b1",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-fab448bdddb92785",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-43628ec89779245a",
+    "label": "first"
+  },
+  {
+    "id": "prompt-aa7e77c45b9aca59",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-02eeaadaf0d0fbae",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-e32c3cfdbb567249",
+    "label": "first"
+  },
+  {
+    "id": "prompt-95bcf542899eb9bc",
+    "label": "first"
+  },
+  {
+    "id": "prompt-973f911f2c1c6b25",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-f53da6f085cd9229",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-e2528f321d09f261",
+    "label": "first"
+  },
+  {
+    "id": "prompt-d21d093c33aac260",
+    "label": "second"
+  },
+  {
+    "id": "prompt-768820ab31de36a0",
+    "label": "first"
+  },
+  {
+    "id": "prompt-fe5cb5e7d5978650",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-c37e11af47858c10",
+    "label": "first"
+  },
+  {
+    "id": "prompt-c9a669b990cec461",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-f60a011bc55b465e",
+    "label": "first"
+  },
+  {
+    "id": "prompt-d5ba8751a57e4005",
+    "label": "first"
+  },
+  {
+    "id": "prompt-1e0dbca8267bf376",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-8265f5b3f853950d",
+    "label": "first"
+  },
+  {
+    "id": "prompt-1517ec03600a98fd",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-906824361fb7ed5e",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-a5383a20026837f3",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-c165add98e69f997",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-1b3c3fcd04fb934f",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-18cdf23c24486dd0",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-15b58fcdc4b5eabe",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-75b45b38a65db0b2",
+    "label": "second"
+  },
+  {
+    "id": "prompt-8cfb5d8120a8d05f",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-49f09ca37ecbf55d",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-1ca8507452c73368",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-353c194ff7571a3b",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-101449c7fea2d729",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-035fa431c39e198c",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-32e3d4f721150fdc",
+    "label": "second"
+  },
+  {
+    "id": "prompt-e76b6620fc1eba4b",
+    "label": "second"
+  },
+  {
+    "id": "prompt-24b6432a26c4ba64",
+    "label": "first"
+  },
+  {
+    "id": "prompt-99e864c526dd92d1",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-61bf2b51235e5d37",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-9583d8691b923050",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-37a8573ded075384",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-b6a49515e3caf59b",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-645ec9fa461e7a2e",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-cd7aa823055395d8",
+    "label": "second"
+  },
+  {
+    "id": "prompt-cee18ceee2f455a0",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-c1dc8f1a185a2918",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-8960b472c6a93b58",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-d656f02166902525",
+    "label": "keep"
+  },
+  {
+    "id": "prompt-843940751aceae1d",
+    "label": "second"
+  },
+  {
+    "id": "prompt-0f7800592e61ddb9",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-dfea4a8b800c8acc",
+    "label": "second"
+  },
+  {
+    "id": "prompt-d7a2d7bf7e563ca8",
+    "label": "second"
+  },
+  {
+    "id": "prompt-ecc4a834b034c3a0",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-ed802faf92380fbb",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-b0291d6cecc1206c",
+    "label": "cancel"
+  },
+  {
+    "id": "prompt-9901b8c21e4841c6",
+    "label": "hold"
+  },
+  {
+    "id": "prompt-5416ba1796ca9169",
+    "label": "second"
+  },
+  {
+    "id": "prompt-e777df12c918d38f",
+    "label": "cancel"
+  }
+]

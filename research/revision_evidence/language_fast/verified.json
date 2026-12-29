@@ -1,0 +1,16 @@
+{
+  "messages": 96,
+  "timed": 4608,
+  "additional_gold": 1280,
+  "script": "cf13328d80ee33e167533ca3c6f8497782415fbe8e9366a056cf7bc1de554173",
+  "protocol": "9f2f056151a985532ae9e00ffe81c24f3ffc72c36e32405b72ce8812751b0c6d",
+  "trace_sha": "300dd591c756efcb987578a0ffb61be5d678ca16e85950dc28c5e34a50f7ec53",
+  "bundle": "dc7454b355312fe5d4a232d79717feb833257eb8a306ab558095545c2c56a2c8",
+  "files": {
+    "branches.csv.gz": "14bf6c354173b7ab62ecbebdad722fa977f46420608bc8b2ff08fbcaa911c9ef",
+    "calls.csv": "cfcdc2be1e256bfd4ced1b781ae90db0e557c8d90f17da484e571ff6df0134a0",
+    "overlap.json": "d440ae89bd46326e42bd39890d2954f1e45a731608e0d380f72899592af3e2d2",
+    "rates.csv": "ad51b0b4506761a6ad6cde3a1be26af562840d8a1cd58f421bef3b01a2e5b71e",
+    "results.json": "5190b0264911ad21442cd145ca7c1c62b4474088998f806b51a19b35b3531f8a"
+  }
+}

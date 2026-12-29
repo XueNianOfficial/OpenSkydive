@@ -1,0 +1,137 @@
+{
+  "classified": 77,
+  "equivalent": 78,
+  "compliant": 96,
+  "uncertain": {
+    "keep": 2,
+    "unsure": 13,
+    "first": 1
+  },
+  "worker_ms": [
+    151.97615000000002,
+    183.21755,
+    199.4518
+  ],
+  "ready_ms": {
+    "wait": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rule": [
+      0.1364,
+      0.358425,
+      2.7975
+    ],
+    "learned": [
+      1.13385,
+      3.38615,
+      6.6718
+    ],
+    "seed_a": [
+      0.7721,
+      2.922575,
+      6.2585
+    ],
+    "seed_b": [
+      0.9117999999999999,
+      3.117075,
+      6.436
+    ],
+    "seed_c": [
+      1.0553,
+      3.3059250000000002,
+      6.6036
+    ]
+  },
+  "overruns": 0,
+  "worst_ms": 28.57,
+  "pairing": {
+    "all": {
+      "wait": {
+        "n": 80,
+        "net": 14,
+        "delta": 0.175,
+        "low": 0.0875,
+        "high": 0.2625,
+        "wins": 15,
+        "ties": 64,
+        "losses": 1
+      },
+      "rule": {
+        "n": 80,
+        "net": 9,
+        "delta": 0.1125,
+        "low": 0.0375,
+        "high": 0.2,
+        "wins": 10,
+        "ties": 69,
+        "losses": 1
+      },
+      "oracle_preview": {
+        "n": 80,
+        "net": -10,
+        "delta": -0.125,
+        "low": -0.2,
+        "high": -0.0625,
+        "wins": 0,
+        "ties": 70,
+        "losses": 10
+      },
+      "oracle_both": {
+        "n": 80,
+        "net": -12,
+        "delta": -0.15,
+        "low": -0.225,
+        "high": -0.075,
+        "wins": 0,
+        "ties": 68,
+        "losses": 12
+      }
+    },
+    "no_normalized_overlap": {
+      "wait": {
+        "n": 80,
+        "net": 14,
+        "delta": 0.175,
+        "low": 0.0875,
+        "high": 0.2625,
+        "wins": 15,
+        "ties": 64,
+        "losses": 1
+      },
+      "rule": {
+        "n": 80,
+        "net": 9,
+        "delta": 0.1125,
+        "low": 0.0375,
+        "high": 0.2,
+        "wins": 10,
+        "ties": 69,
+        "losses": 1
+      },
+      "oracle_preview": {
+        "n": 80,
+        "net": -10,
+        "delta": -0.125,
+        "low": -0.2,
+        "high": -0.0625,
+        "wins": 0,
+        "ties": 70,
+        "losses": 10
+      },
+      "oracle_both": {
+        "n": 80,
+        "net": -12,
+        "delta": -0.15,
+        "low": -0.225,
+        "high": -0.075,
+        "wins": 0,
+        "ties": 68,
+        "losses": 12
+      }
+    }
+  },
+  "bootstrap_seed": 29122026,
+  "bootstrap_draws": 10000
+}

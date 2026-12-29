@@ -1,0 +1,26 @@
+{
+  "sha256": "6103b7e88add641861527f8b6f3d699fc95f0e168b660ce348d2048b84147b6d",
+  "durations_sha256": "6388601653f33853df64bcf35485d277ce0f26d89ff71193dcc36962bc8bb621",
+  "training": {
+    "samples": 14400,
+    "vocab": 5538,
+    "training_digest": "278d6d06c8cac2433060742d29848aa6e34906afc9eaecb3f02238bc7b080170",
+    "models": {
+      "731301": {
+        "batch_loss": 0.005817118566483259,
+        "params": 133134,
+        "sha256": "f58660b99520635b5c27fe76914c4a74b94bacef70f58be85e770e95118303b4"
+      },
+      "731302": {
+        "batch_loss": 0.023885758593678474,
+        "params": 133134,
+        "sha256": "e9e2b74df4d89753eb5fb8803c12e676eb0198f7ba3048c396eaea11c16c95bc"
+      },
+      "731303": {
+        "batch_loss": 0.008856854401528835,
+        "params": 133134,
+        "sha256": "887542bef2494e961ec38791b7d120d016bc1e1fddc54cc6062c3a655a3bce90"
+      }
+    }
+  }
+}

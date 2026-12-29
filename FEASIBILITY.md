@@ -13,7 +13,7 @@
 | 光标定位 | [指针反馈](research/FLOW_SERVO.md)的 96 条静态模拟中，仅靠运动历史命中 10 次，画内箭头 83 次，独立热点 96 次。目标匀速移动时三者都只命中 1 次 | 光标可改善移动控制。另验目标身份、运动、遮挡与失效。AI 标注层也可能被误认成控件 |
 | 学习操作结果 | [Relay](research/RELAY.md)加入验证后最终完成从 15/28 提升到 28/28。[因果审计](research/DUPLEX_CAUSAL_HEADLESS_RESULT.md)构造了外部变化造成假成功的情形 | 保存可重复核验的内容。不可逆或状态未知的动作不可凭一条提示自动重发 |
 | 扩大本地策略 | [V1](research/DESKTOP_RESULTS.md)中增大容量有益。[扩容](research/DESKTOP_SCALE_RESULTS.md)中约四倍参数仅多 0.47 点，训练耗时约翻倍 | 优先修复类别偏差、停止与条件指令，保留小模型对照。冻结视觉的本地收益值得进一步复核 |
-| 30 ms 决策 | [开发集计时](research/DESKTOP_SCALE_RESULTS.md)覆盖主机输入到取回预测。[完整交互](research/RECALL.md)包含更多阶段 | 报告单步、改口响应和屏幕到效果三条时钟。GPU 长程对照失败，仍没有通用实时保证 |
+| 30 ms 决策 | [开发集计时](research/DESKTOP_SCALE_RESULTS.md)覆盖主机输入到取回预测。[完整交互](research/RECALL_DENSE.md)包含更多阶段 | 报告单步、改口响应和屏幕到效果三条时钟。GPU 长程对照失败，仍没有通用实时保证 |
 
 ## 已实现的边界与下一步
 

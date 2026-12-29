@@ -20,7 +20,7 @@ OpenSkydive 研究如何让本地模型一边看屏幕、一边操作，并在�
 | --- | --- | --- |
 | 增大模型能改善操作吗？ | [12 组训练](research/DESKTOP_RESULTS.md)中，只用动作数据，约 77 万至 2,466 万参数的联合命中从 **15.27% 升至 18.19%**。加入录屏后为 18.47% | AgentNet Windows/macOS 测试集 4,923 个定位目标。需动作类别正确且预测落点误差 ≤ 0.05 |
 | 还应继续扩容吗？ | [约 9,848 万参数的对照](research/DESKTOP_SCALE_RESULTS.md)提高 0.47 个百分点，95% 区间跨零，训练耗时约翻倍 | 两个开发集等权。保留原默认配置。另见 [Ubuntu 完整轨迹](research/DESKTOP_CONTINUITY.md) |
-| 能及时改口和停止吗？ | [中文时长任务](tools/stream_clock_blind_results.md)最佳原始策略完成 5,874/6,720，长暂停挑战全部未合规恢复。桌面大模型混合组两次训练各只识别出 312 次停止中的 19、22 次 | 前者是合成闭环，后者预测人类下一步。二者都不足以授权无人值守操作 |
+| 能及时改口和停止吗？ | [中文时长任务](tools/stream_clock_blind_results.md)最佳原始策略完成 5,874/6,720。暂停 8、12、24、48 帧时合规恢复分别为 94/96、49/96、0/96、0/96。V1 大型混合组两次训练各只识别出 312 次停止中的 19、22 次 | 前者是合成闭环，后者预测人类下一步。二者都不足以授权无人值守操作 |
 | 坐标能保留多久？ | [Flow](research/FLOW_RETRIEVAL.md) 在一组每帧换位的场景中，192 次首次选择全部正确，20 ms 后沿用旧坐标仅 15 次正确 | 合成压力测试。[隔离浏览器](research/DUPLEX_CAUSAL_HEADLESS_RESULT.md)还区分了按下、抬起、应用效果和视觉确认 |
 
 [可行性判断](FEASIBILITY.md) · [计时口径与未通过的 GPU 实验](docs/STATUS.md) · [下一轮实验](research/STREAMING_RESEARCH_AGENDA.md) · [数据来源](SOURCES.md)

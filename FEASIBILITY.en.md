@@ -13,7 +13,7 @@
 | Cursor localization | Across 96 static [simulations](research/FLOW_SERVO.en.md), movement history hit 10, a visible arrow 83 and a separate hotspot 96. All three hit only once with constant target velocity | Feedback helps motion. Test identity, movement, occlusion and invalidation separately. An overlay can resemble a control |
 | Checking effects | [Relay](research/RELAY.en.md) improved from 15/28 to 28/28 final completions with verification. [Causal controls](research/DUPLEX_CAUSAL_HEADLESS_RESULT.md) demonstrate false success from an external change | Preserve verifiable content. Avoid automatic retries of uncertain or irreversible actions |
 | Larger policies | More capacity helped in [V1](research/DESKTOP_RESULTS.en.md). [Further scaling](research/DESKTOP_SCALE_RESULTS.en.md) quadrupled parameters for 0.47 points and about twice the training time | Keep a small baseline and target action bias, stopping and instruction dependence. Recheck the local frozen vision gain |
-| 30 ms decisions | [Development timing](research/DESKTOP_SCALE_RESULTS.en.md) starts with ready host inputs. [Interaction timing](research/RECALL.en.md) includes more stages | Report decision, revision and effect latency separately. The longer GPU comparison failed. A general real-time guarantee remains unsupported |
+| 30 ms decisions | [Development timing](research/DESKTOP_SCALE_RESULTS.en.md) starts with ready host inputs. [Interaction timing](research/RECALL_DENSE.en.md) includes more stages | Report decision, revision and effect latency separately. The longer GPU comparison failed. A general real-time guarantee remains unsupported |
 
 ## Boundaries
 

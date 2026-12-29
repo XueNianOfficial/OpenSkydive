@@ -17,8 +17,8 @@
 | 研究线 | 已获得的证据 | 保留的限制 |
 | --- | --- | --- |
 | [Atlas](../research/ATLAS.md) / [Relay](../research/RELAY.md) | 固定页面中的中文规划、记忆更新、执行中改口和保存纠错 | 下载包只回放历史轨迹。Relay 最终成功 28/28 与全程正确 23/28 是两项指标 |
-| [Duplex](../research/DUPLEX.md) / [Recall](../research/RECALL.md) | 异步处理与回执验证。一次配对的观测到点击中位数由 73.71 降至 46.96 ms | 结构化事件，240 次查询/组。没有达到 30 ms |
-| [Stream Policy](../tools/stream_policy_blind.md) / [Stream Clock](../tools/stream_clock_blind_results.md) | 合成网格中，时长、改口、按住、暂停和恢复可以逐帧计分 | 暂停延长至 24 帧时最佳主表策略未能合规恢复。帧间隔是模拟时间 |
+| [Duplex](../research/DUPLEX.md) / [Recall](../research/RECALL_DENSE.md) | 异步处理与回执验证。一次配对的观测到点击中位数由 73.71 降至 46.96 ms | 结构化事件，240 次查询/组。没有达到 30 ms |
+| [Stream Policy](../tools/stream_policy_blind.md) / [Stream Clock](../tools/stream_clock_blind_results.md) | 合成网格中，时长、改口、按住、暂停和恢复可以逐帧计分 | 暂停 24 帧和 48 帧时，主表最佳策略合规恢复均为 0/96。帧间隔是模拟时间 |
 | [Flow](../research/FLOW_RETRIEVAL.md) / [因果审计](../research/DUPLEX_CAUSAL_HEADLESS_RESULT.md) | 发现旧位置失效、抬起时换目标、外部效果冒充自身成功等反例。16 个固定浏览器控制均有记录 | 浏览器读图、指令输出和裁判有替身。合并代码不改变默认派发 |
 | [语言核验](../research/duplex_mdeberta_nli_pilot_independent_result.md) / [事务历史](../research/duplex_transaction_ast_origin_expansion_review.md) | 补充嵌套重复和历史来源检查。[MiniLM](../research/duplex_pretrained_minilm_preflight_negative.md) 与 mDeBERTa 均保留负结果 | 结构合法不能证明语义正确。未上线新验证器 |
 | [会话交接](../research/SESSION_WAIT.md) / [来源记账](../research/SOURCE_EDGE.md) | 离线复算会话等待规则和来源事件。前轮比较中断，完整配对 0/12 | 不能比较两种采集策略的速度，也没有 Windows 原生流的加速结论 |

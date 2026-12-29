@@ -38,6 +38,10 @@ def evidence(folder, expected):
     report = {}
     for name, digest in expected.items():
         data = (folder / name).read_bytes()
+        # Five T1 JSON files were first written with CRLF. Git checks them out
+        # as LF. Recover the original bytes only for this exact audited set.
+        if name.endswith(".json") and CLOCK.get(name) == digest and b"\r" not in data:
+            data = data.replace(b"\n", b"\r\n")
         check(hashlib.sha256(data).hexdigest() == digest, name)
         if name.endswith(".json"):
             report[name] = json.loads(data)

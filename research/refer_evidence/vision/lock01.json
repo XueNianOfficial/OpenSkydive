@@ -1,0 +1,15 @@
+{
+  "code": {
+    "openskydive/refer/__init__.py": "3ebc460f78b0524f44f71e6cdcc0e0885266af8abfe26cc16f5e15bec78f41d5",
+    "openskydive/refer/canvas.py": "23b528343c46362d8b7af5bb6e2641310948337261f66b265eb8ee654871edd8",
+    "openskydive/refer/vision.py": "1b5e844d09899512dd829d248eadc32ee45592fa8c9eced1083f35b812a783ce",
+    "openskydive/refer/vision_dev.py": "1076ba679871b4026590238e5fa284d9d7f4481836f4be2aa9c730ef0b287e9c",
+    "openskydive/refer/vision_train.py": "b89dd8367bae64d1f7ea7d53691a443bb7de9b0fcb12b354c61d3e7d428ec166",
+    "research/REFER_DESIGN.md": "7c0d1ea0a0ebd036425e6787dafc0a59f527904d4a4e0a3a3bed21dc2dd393c4",
+    "research/REFER_VISION_PROTOCOL.zh-CN.md": "b822515bad4276852c3605385ef6da9c647e49536e648f15fe1ed2e8609ec634",
+    "tests/test_refer_canvas.py": "03787fc01ead1aa755f3da03c630590d10e746d80856194c9c5e502b91645539",
+    "tests/test_refer_vision.py": "d8397937bd6235b367629129df5dded63785731e8b8fcced52d401456bdd8474"
+  },
+  "identical_trial_fields_excluding_timings": true,
+  "smoke_checkpoint": "6d72868a422e5da3246d449705d66838cb7bce8395439f0a02ff1a6e6e46f446"
+}

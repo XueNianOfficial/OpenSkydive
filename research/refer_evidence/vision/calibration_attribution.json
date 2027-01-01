@@ -1,0 +1,110 @@
+{
+  "n": 576,
+  "scenes": 48,
+  "visible": 432,
+  "top5": 432,
+  "seeds": {
+    "40211": {
+      "learned": {
+        "top1": 426,
+        "hit": 293,
+        "wrong_rank": 6,
+        "empty_blocked_correct": 55,
+        "threshold_blocked_correct": 78,
+        "wrong_visible": 0,
+        "absent_pass_empty": 4,
+        "absent_pass_both": 0
+      },
+      "ncc": {
+        "top1": 432,
+        "hit": 427,
+        "wrong_rank": 0,
+        "empty_blocked_correct": 0,
+        "threshold_blocked_correct": 5,
+        "wrong_visible": 0,
+        "absent_pass_empty": 144,
+        "absent_pass_both": 0
+      },
+      "rank_only": {
+        "learned_only": 0,
+        "ncc_only": 6,
+        "both": 426,
+        "neither_visible": 0
+      },
+      "post_gate": {
+        "learned_only": 0,
+        "ncc_only": 134,
+        "both": 293,
+        "neither_visible": 5
+      }
+    },
+    "40213": {
+      "learned": {
+        "top1": 432,
+        "hit": 387,
+        "wrong_rank": 0,
+        "empty_blocked_correct": 8,
+        "threshold_blocked_correct": 37,
+        "wrong_visible": 0,
+        "absent_pass_empty": 5,
+        "absent_pass_both": 0
+      },
+      "ncc": {
+        "top1": 432,
+        "hit": 427,
+        "wrong_rank": 0,
+        "empty_blocked_correct": 0,
+        "threshold_blocked_correct": 5,
+        "wrong_visible": 0,
+        "absent_pass_empty": 144,
+        "absent_pass_both": 0
+      },
+      "rank_only": {
+        "learned_only": 0,
+        "ncc_only": 0,
+        "both": 432,
+        "neither_visible": 0
+      },
+      "post_gate": {
+        "learned_only": 0,
+        "ncc_only": 40,
+        "both": 387,
+        "neither_visible": 5
+      }
+    },
+    "40217": {
+      "learned": {
+        "top1": 432,
+        "hit": 339,
+        "wrong_rank": 0,
+        "empty_blocked_correct": 45,
+        "threshold_blocked_correct": 48,
+        "wrong_visible": 0,
+        "absent_pass_empty": 1,
+        "absent_pass_both": 0
+      },
+      "ncc": {
+        "top1": 432,
+        "hit": 427,
+        "wrong_rank": 0,
+        "empty_blocked_correct": 0,
+        "threshold_blocked_correct": 5,
+        "wrong_visible": 0,
+        "absent_pass_empty": 144,
+        "absent_pass_both": 0
+      },
+      "rank_only": {
+        "learned_only": 0,
+        "ncc_only": 0,
+        "both": 432,
+        "neither_visible": 0
+      },
+      "post_gate": {
+        "learned_only": 0,
+        "ncc_only": 88,
+        "both": 339,
+        "neither_visible": 5
+      }
+    }
+  }
+}

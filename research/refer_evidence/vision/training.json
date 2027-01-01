@@ -1,0 +1,152 @@
+{
+  "format": "refer.vision.v1",
+  "smoke": false,
+  "train_scenes": 192,
+  "calibration_split": "calibration",
+  "calibration_scenes": 48,
+  "training_queries": 6912,
+  "marker_steps": 160,
+  "epochs": 18,
+  "batch": 96,
+  "device": "cpu",
+  "torch": "2.12.1+cu132",
+  "numpy": "2.5.5",
+  "cv2": "4.14.0",
+  "pillow": "13.0.0",
+  "seconds_gather": 90.68321810000003,
+  "models": [
+    {
+      "seed": 40211,
+      "seconds_fit_and_calibrate": 82.52045039999996,
+      "sha256": "29510d8a37b0777b1666fa5de6897d8b94ab7235dee1346f9bce24a576ffbe92",
+      "bytes": 184927,
+      "parameters": 44244,
+      "thresholds": {
+        "ncc": [
+          0.895,
+          0.045
+        ],
+        "learned": [
+          0.0,
+          0.99
+        ],
+        "no_overlay": [
+          0.0,
+          0.99
+        ]
+      },
+      "calibration": {
+        "ncc": {
+          "n": 576,
+          "present": 432,
+          "correct": 427,
+          "wrong_visible": 0,
+          "wrong_absent": 0
+        },
+        "learned": {
+          "n": 576,
+          "present": 432,
+          "correct": 293,
+          "wrong_visible": 0,
+          "wrong_absent": 0
+        },
+        "no_overlay": {
+          "n": 1152,
+          "present": 864,
+          "correct": 586,
+          "wrong_visible": 0,
+          "wrong_absent": 0
+        }
+      }
+    },
+    {
+      "seed": 40213,
+      "seconds_fit_and_calibrate": 84.06087730000007,
+      "sha256": "eb1a6972e503eb150717c87de5ba458e82ea25cb23541ae34e7fe7b9c9cbde0c",
+      "bytes": 184927,
+      "parameters": 44244,
+      "thresholds": {
+        "ncc": [
+          0.895,
+          0.045
+        ],
+        "learned": [
+          0.995,
+          0.0
+        ],
+        "no_overlay": [
+          0.995,
+          0.0
+        ]
+      },
+      "calibration": {
+        "ncc": {
+          "n": 576,
+          "present": 432,
+          "correct": 427,
+          "wrong_visible": 0,
+          "wrong_absent": 0
+        },
+        "learned": {
+          "n": 576,
+          "present": 432,
+          "correct": 387,
+          "wrong_visible": 0,
+          "wrong_absent": 0
+        },
+        "no_overlay": {
+          "n": 1152,
+          "present": 864,
+          "correct": 766,
+          "wrong_visible": 0,
+          "wrong_absent": 0
+        }
+      }
+    },
+    {
+      "seed": 40217,
+      "seconds_fit_and_calibrate": 83.68559149999999,
+      "sha256": "c986d9b89545706dc6100887a2a3982308525de4c9d5ef084278aed7ed4266f6",
+      "bytes": 184927,
+      "parameters": 44244,
+      "thresholds": {
+        "ncc": [
+          0.895,
+          0.045
+        ],
+        "learned": [
+          0.0,
+          0.99
+        ],
+        "no_overlay": [
+          1.0,
+          0.0
+        ]
+      },
+      "calibration": {
+        "ncc": {
+          "n": 576,
+          "present": 432,
+          "correct": 427,
+          "wrong_visible": 0,
+          "wrong_absent": 0
+        },
+        "learned": {
+          "n": 576,
+          "present": 432,
+          "correct": 339,
+          "wrong_visible": 0,
+          "wrong_absent": 0
+        },
+        "no_overlay": {
+          "n": 1152,
+          "present": 864,
+          "correct": 99,
+          "wrong_visible": 0,
+          "wrong_absent": 0
+        }
+      }
+    }
+  ],
+  "seconds_total": 340.9511277
+}

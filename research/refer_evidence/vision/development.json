@@ -1,0 +1,1457 @@
+{
+  "split": "dev",
+  "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "seconds": 93.17971049999994,
+  "marker_swaps": {
+    "swap_n": 128,
+    "learned_only": 0,
+    "ncc_only": 36
+  },
+  "methods": {
+    "learned": {
+      "payload_bytes": 6145,
+      "marker": {
+        "binding": {
+          "n": 384,
+          "correct": 384
+        },
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 92,
+          "visible_wrong": 0,
+          "visible_abstain": 36,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 432,
+          "visible_wrong": 0,
+          "visible_abstain": 144,
+          "absent": 192,
+          "absent_release": 0,
+          "absent_reject": 192
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 92,
+          "visible_wrong": 0,
+          "visible_abstain": 36,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 92,
+          "visible_wrong": 0,
+          "visible_abstain": 36,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 50,
+          "visible_wrong": 0,
+          "visible_abstain": 14,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 52,
+          "visible_wrong": 0,
+          "visible_abstain": 12,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 54,
+          "visible_wrong": 0,
+          "visible_abstain": 10,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.3226,
+          "p95": 0.47794499999999995
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 9.2193,
+          "p95": 12.86744
+        }
+      },
+      "order": {
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 92,
+          "visible_wrong": 0,
+          "visible_abstain": 36,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 432,
+          "visible_wrong": 0,
+          "visible_abstain": 144,
+          "absent": 192,
+          "absent_release": 0,
+          "absent_reject": 192
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 92,
+          "visible_wrong": 0,
+          "visible_abstain": 36,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 92,
+          "visible_wrong": 0,
+          "visible_abstain": 36,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 50,
+          "visible_wrong": 0,
+          "visible_abstain": 14,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 52,
+          "visible_wrong": 0,
+          "visible_abstain": 12,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 54,
+          "visible_wrong": 0,
+          "visible_abstain": 10,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.06655,
+          "p95": 0.10710999999999998
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 9.253,
+          "p95": 12.200409999999998
+        }
+      }
+    },
+    "ncc": {
+      "payload_bytes": 6145,
+      "marker": {
+        "binding": {
+          "n": 384,
+          "correct": 384
+        },
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 128,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 576,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 192,
+          "absent_release": 0,
+          "absent_reject": 192
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 128,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 128,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 64,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 64,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 64,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.20174999999999998,
+          "p95": 0.34107499999999996
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 7.97935,
+          "p95": 10.529684999999999
+        }
+      },
+      "order": {
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 128,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 576,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 192,
+          "absent_release": 0,
+          "absent_reject": 192
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 128,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 128,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 64,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 64,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 64,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.0663,
+          "p95": 0.09443999999999998
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 8.006499999999999,
+          "p95": 10.764899999999992
+        }
+      }
+    },
+    "static": {
+      "payload_bytes": 9,
+      "marker": {
+        "binding": {
+          "n": 384,
+          "correct": 384
+        },
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 128,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 320,
+          "visible_wrong": 256,
+          "visible_abstain": 0,
+          "absent": 192,
+          "absent_release": 192,
+          "absent_reject": 0
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 0,
+          "visible_wrong": 128,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 0,
+          "visible_wrong": 128,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 64,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 64,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 64,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.28695,
+          "p95": 0.4149399999999997
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 0.0126,
+          "p95": 0.021329999999999995
+        }
+      },
+      "order": {
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 128,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 320,
+          "visible_wrong": 256,
+          "visible_abstain": 0,
+          "absent": 192,
+          "absent_release": 192,
+          "absent_reject": 0
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 0,
+          "visible_wrong": 128,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 0,
+          "visible_wrong": 128,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 64,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 64,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 64,
+          "visible_wrong": 0,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.0576,
+          "p95": 0.09023499999999995
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 0.0079,
+          "p95": 0.012394999999999995
+        }
+      }
+    },
+    "no_history": {
+      "payload_bytes": 0,
+      "marker": {
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 0,
+          "visible_wrong": 128,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 0,
+          "visible_wrong": 576,
+          "visible_abstain": 0,
+          "absent": 192,
+          "absent_release": 192,
+          "absent_reject": 0
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 0,
+          "visible_wrong": 128,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 0,
+          "visible_wrong": 128,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 0,
+          "visible_wrong": 64,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 0,
+          "visible_wrong": 64,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 0,
+          "visible_wrong": 64,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.0052,
+          "p95": 0.007484999999999996
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 0.3093,
+          "p95": 0.48362499999999997
+        }
+      },
+      "order": {
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 0,
+          "visible_wrong": 128,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 0,
+          "visible_wrong": 576,
+          "visible_abstain": 0,
+          "absent": 192,
+          "absent_release": 192,
+          "absent_reject": 0
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 0,
+          "visible_wrong": 128,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 0,
+          "visible_wrong": 128,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 0,
+          "visible_wrong": 64,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 0,
+          "visible_wrong": 64,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 0,
+          "visible_wrong": 64,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.0049,
+          "p95": 0.007384999999999997
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 0.3023,
+          "p95": 0.484015
+        }
+      }
+    },
+    "no_overlay": {
+      "payload_bytes": 6145,
+      "marker": {
+        "binding": {
+          "n": 384,
+          "correct": 384
+        },
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 90,
+          "visible_wrong": 0,
+          "visible_abstain": 38,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 424,
+          "visible_wrong": 0,
+          "visible_abstain": 152,
+          "absent": 192,
+          "absent_release": 0,
+          "absent_reject": 192
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 89,
+          "visible_wrong": 0,
+          "visible_abstain": 39,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 90,
+          "visible_wrong": 0,
+          "visible_abstain": 38,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 50,
+          "visible_wrong": 0,
+          "visible_abstain": 14,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 51,
+          "visible_wrong": 0,
+          "visible_abstain": 13,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 54,
+          "visible_wrong": 0,
+          "visible_abstain": 10,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 2.2571000000000003,
+          "p95": 2.925809999999999
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 9.15485,
+          "p95": 11.650249999999998
+        }
+      },
+      "order": {
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 92,
+          "visible_wrong": 0,
+          "visible_abstain": 36,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 432,
+          "visible_wrong": 0,
+          "visible_abstain": 144,
+          "absent": 192,
+          "absent_release": 0,
+          "absent_reject": 192
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 92,
+          "visible_wrong": 0,
+          "visible_abstain": 36,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 92,
+          "visible_wrong": 0,
+          "visible_abstain": 36,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 50,
+          "visible_wrong": 0,
+          "visible_abstain": 14,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 52,
+          "visible_wrong": 0,
+          "visible_abstain": 12,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 54,
+          "visible_wrong": 0,
+          "visible_abstain": 10,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.0405,
+          "p95": 0.080985
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 9.1577,
+          "p95": 11.98602
+        }
+      }
+    },
+    "no_reject": {
+      "payload_bytes": 6145,
+      "marker": {
+        "binding": {
+          "n": 384,
+          "correct": 384
+        },
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 124,
+          "visible_wrong": 4,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 558,
+          "visible_wrong": 18,
+          "visible_abstain": 0,
+          "absent": 192,
+          "absent_release": 192,
+          "absent_reject": 0
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 124,
+          "visible_wrong": 4,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 124,
+          "visible_wrong": 4,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 62,
+          "visible_wrong": 2,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 62,
+          "visible_wrong": 2,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 62,
+          "visible_wrong": 2,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.2032,
+          "p95": 0.33594
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 9.172,
+          "p95": 11.509365
+        }
+      },
+      "order": {
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 124,
+          "visible_wrong": 4,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 558,
+          "visible_wrong": 18,
+          "visible_abstain": 0,
+          "absent": 192,
+          "absent_release": 192,
+          "absent_reject": 0
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 124,
+          "visible_wrong": 4,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 124,
+          "visible_wrong": 4,
+          "visible_abstain": 0,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 62,
+          "visible_wrong": 2,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 62,
+          "visible_wrong": 2,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 62,
+          "visible_wrong": 2,
+          "visible_abstain": 0,
+          "absent": 64,
+          "absent_release": 64,
+          "absent_reject": 0
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.06584999999999999,
+          "p95": 0.09566999999999999
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 9.224350000000001,
+          "p95": 12.19667
+        }
+      }
+    },
+    "learned_40213": {
+      "payload_bytes": 6145,
+      "marker": {
+        "binding": {
+          "n": 384,
+          "correct": 384
+        },
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 114,
+          "visible_wrong": 0,
+          "visible_abstain": 14,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 524,
+          "visible_wrong": 0,
+          "visible_abstain": 52,
+          "absent": 192,
+          "absent_release": 0,
+          "absent_reject": 192
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 114,
+          "visible_wrong": 0,
+          "visible_abstain": 14,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 114,
+          "visible_wrong": 0,
+          "visible_abstain": 14,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 60,
+          "visible_wrong": 0,
+          "visible_abstain": 4,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 60,
+          "visible_wrong": 0,
+          "visible_abstain": 4,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 62,
+          "visible_wrong": 0,
+          "visible_abstain": 2,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.20045000000000002,
+          "p95": 0.31004
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 9.159749999999999,
+          "p95": 12.20225
+        }
+      },
+      "order": {
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 114,
+          "visible_wrong": 0,
+          "visible_abstain": 14,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 524,
+          "visible_wrong": 0,
+          "visible_abstain": 52,
+          "absent": 192,
+          "absent_release": 0,
+          "absent_reject": 192
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 114,
+          "visible_wrong": 0,
+          "visible_abstain": 14,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 114,
+          "visible_wrong": 0,
+          "visible_abstain": 14,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 60,
+          "visible_wrong": 0,
+          "visible_abstain": 4,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 60,
+          "visible_wrong": 0,
+          "visible_abstain": 4,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 62,
+          "visible_wrong": 0,
+          "visible_abstain": 2,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.066,
+          "p95": 0.10121499999999994
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 9.1655,
+          "p95": 11.838719999999999
+        }
+      }
+    },
+    "learned_40217": {
+      "payload_bytes": 6145,
+      "marker": {
+        "binding": {
+          "n": 384,
+          "correct": 384
+        },
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 90,
+          "visible_wrong": 0,
+          "visible_abstain": 38,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 420,
+          "visible_wrong": 0,
+          "visible_abstain": 156,
+          "absent": 192,
+          "absent_release": 0,
+          "absent_reject": 192
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 92,
+          "visible_wrong": 0,
+          "visible_abstain": 36,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 90,
+          "visible_wrong": 0,
+          "visible_abstain": 38,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 48,
+          "visible_wrong": 0,
+          "visible_abstain": 16,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 48,
+          "visible_wrong": 0,
+          "visible_abstain": 16,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 52,
+          "visible_wrong": 0,
+          "visible_abstain": 12,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.2013,
+          "p95": 0.33711499999999994
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 9.205300000000001,
+          "p95": 12.182524999999998
+        }
+      },
+      "order": {
+        "stay": {
+          "total": 128,
+          "visible": 128,
+          "hit": 90,
+          "visible_wrong": 0,
+          "visible_abstain": 38,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "all": {
+          "total": 768,
+          "visible": 576,
+          "hit": 420,
+          "visible_wrong": 0,
+          "visible_abstain": 156,
+          "absent": 192,
+          "absent_release": 0,
+          "absent_reject": 192
+        },
+        "move": {
+          "total": 128,
+          "visible": 128,
+          "hit": 92,
+          "visible_wrong": 0,
+          "visible_abstain": 36,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "swap": {
+          "total": 128,
+          "visible": 128,
+          "hit": 90,
+          "visible_wrong": 0,
+          "visible_abstain": 38,
+          "absent": 0,
+          "absent_release": 0,
+          "absent_reject": 0
+        },
+        "remove": {
+          "total": 128,
+          "visible": 64,
+          "hit": 48,
+          "visible_wrong": 0,
+          "visible_abstain": 16,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "replace": {
+          "total": 128,
+          "visible": 64,
+          "hit": 48,
+          "visible_wrong": 0,
+          "visible_abstain": 16,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "alias": {
+          "total": 128,
+          "visible": 64,
+          "hit": 52,
+          "visible_wrong": 0,
+          "visible_abstain": 12,
+          "absent": 64,
+          "absent_release": 0,
+          "absent_reject": 64
+        },
+        "bind_ms": {
+          "n": 384,
+          "p50": 0.0659,
+          "p95": 0.10147999999999997
+        },
+        "locate_ms": {
+          "n": 768,
+          "p50": 9.16235,
+          "p95": 11.726355
+        }
+      }
+    }
+  },
+  "examples": {
+    "learned.visible_abstain": [
+      {
+        "i": 2,
+        "case": "stay",
+        "flip": false,
+        "query": 1,
+        "actual": null,
+        "expected": [
+          106,
+          66
+        ]
+      },
+      {
+        "i": 2,
+        "case": "stay",
+        "flip": true,
+        "query": 0,
+        "actual": null,
+        "expected": [
+          106,
+          66
+        ]
+      },
+      {
+        "i": 2,
+        "case": "move",
+        "flip": false,
+        "query": 1,
+        "actual": null,
+        "expected": [
+          336,
+          159
+        ]
+      },
+      {
+        "i": 2,
+        "case": "move",
+        "flip": true,
+        "query": 0,
+        "actual": null,
+        "expected": [
+          336,
+          159
+        ]
+      }
+    ]
+  }
+}

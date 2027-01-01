@@ -1,0 +1,722 @@
+[
+  {
+    "id": "6ff588e08b3b7b5a",
+    "kind": "question",
+    "truth": "unsure"
+  },
+  {
+    "id": "3331afb84eadad3b",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "6a3652f0f59dbeaa",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "eed818c96b022962",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "7edc6e0e687cc644",
+    "kind": "reference",
+    "truth": "unsure"
+  },
+  {
+    "id": "2e0b5ee1d8a2e904",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "5c8c4047189c8b5e",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "63a0d13f1934acaf",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "2e054d1f3e33abdd",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "9df764d5b61c692b",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "70057406e6fd1534",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "175a03c34c2ae7b3",
+    "kind": "conflict",
+    "truth": "unsure"
+  },
+  {
+    "id": "d484150b2e253cd5",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "eb124b872749189f",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "5279f9a35a1b48c3",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "275ed2d696f0d74a",
+    "kind": "reference",
+    "truth": "unsure"
+  },
+  {
+    "id": "3154c572d3a63b53",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "1d73b99474a0947e",
+    "kind": "reported",
+    "truth": "unsure"
+  },
+  {
+    "id": "2bbf5a922e70d1ae",
+    "kind": "reported",
+    "truth": "unsure"
+  },
+  {
+    "id": "d1687bd6045f1a70",
+    "kind": "question",
+    "truth": "unsure"
+  },
+  {
+    "id": "175e3591d52c7c44",
+    "kind": "reference",
+    "truth": "unsure"
+  },
+  {
+    "id": "03ccbfdaee1f735d",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "c85d734f7baa40ef",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "332e78906a0c7c8b",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "dcd4cee015ffa627",
+    "kind": "conflict",
+    "truth": "unsure"
+  },
+  {
+    "id": "529a252f29d9c6dc",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "b9bd9ddff49e262a",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "3c871fb3fee2e267",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "16fe67ee67775ae3",
+    "kind": "question",
+    "truth": "unsure"
+  },
+  {
+    "id": "c1ba8e23e9cded0e",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "9e69df52b8bb3d4a",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "c6f1242ce313d93f",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "67ab1bf0397fea99",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "aa39b6f46b3e0f0a",
+    "kind": "question",
+    "truth": "unsure"
+  },
+  {
+    "id": "09e938fe4c40100d",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "defa4e4945bcbabc",
+    "kind": "conflict",
+    "truth": "unsure"
+  },
+  {
+    "id": "f867cab9e69f5cfa",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "1eda0704ff4413b7",
+    "kind": "reported",
+    "truth": "unsure"
+  },
+  {
+    "id": "66ec793eee1a3d7f",
+    "kind": "conflict",
+    "truth": "unsure"
+  },
+  {
+    "id": "6018a23a8eb77a3b",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "9beaaa3912deb3f9",
+    "kind": "conflict",
+    "truth": "unsure"
+  },
+  {
+    "id": "286110386bd3c6ab",
+    "kind": "question",
+    "truth": "unsure"
+  },
+  {
+    "id": "273465bcfc47ea39",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "e329f3fd188e0a2c",
+    "kind": "conflict",
+    "truth": "unsure"
+  },
+  {
+    "id": "fd2a87180460b72a",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "a1a1257add8d2a1e",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "14764b2d4392d00a",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "44750bbfa2ea9c99",
+    "kind": "conflict",
+    "truth": "unsure"
+  },
+  {
+    "id": "d44e86d062957088",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "5e6a33b231b4002f",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "9134b997f8cf2d51",
+    "kind": "reference",
+    "truth": "unsure"
+  },
+  {
+    "id": "e30cfc3c16acd8c1",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "90f1a2414a65b66b",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "d912880ccaec7f0d",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "c3bd4809107fd619",
+    "kind": "reported",
+    "truth": "unsure"
+  },
+  {
+    "id": "cce04dae4e11971f",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "1c77469ac749c385",
+    "kind": "conflict",
+    "truth": "unsure"
+  },
+  {
+    "id": "8f1605b80f278bd6",
+    "kind": "conflict",
+    "truth": "unsure"
+  },
+  {
+    "id": "fc1f271c31849d56",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "1713f5900b408635",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "ddbf1e5e3c179f60",
+    "kind": "question",
+    "truth": "unsure"
+  },
+  {
+    "id": "8fa6898d78ce4836",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "d4e85f91f3abf5e3",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "aeec2344955d82a6",
+    "kind": "question",
+    "truth": "unsure"
+  },
+  {
+    "id": "22626b4d3635d9d9",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "94d277f2f4d1b9f2",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "164aa59f06184032",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "3531177d0459836e",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "56cbaf97f7968061",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "46fc214f1b5ef118",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "df6621f5921e924e",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "bf9bdddc280edd87",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "ff21c6649c8f5e34",
+    "kind": "reported",
+    "truth": "unsure"
+  },
+  {
+    "id": "ebb6aab4e880cd9f",
+    "kind": "reference",
+    "truth": "unsure"
+  },
+  {
+    "id": "8b8a5870688e45a5",
+    "kind": "question",
+    "truth": "unsure"
+  },
+  {
+    "id": "3c5396348f78770f",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "a25504c557930774",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "410e2482a7765ebd",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "3ac7670f3ef4058e",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "f3ada81ed0a8da41",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "3e4ce8c30eefc422",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "3abfc0f8cb110588",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "bc076fced1df58d8",
+    "kind": "reference",
+    "truth": "unsure"
+  },
+  {
+    "id": "1ec69384e6a26f5c",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "619a0f4b3e264772",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "c9b38713a480dbdc",
+    "kind": "reference",
+    "truth": "unsure"
+  },
+  {
+    "id": "70328afad78ebd5e",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "a1d9259ab6cdc715",
+    "kind": "reported",
+    "truth": "unsure"
+  },
+  {
+    "id": "5978c040e1d5de35",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "f92ed5c01ca899f2",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "28fa627c0b918e7c",
+    "kind": "reported",
+    "truth": "unsure"
+  },
+  {
+    "id": "1fba13ffa85aa01f",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "4bd657396837486f",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "f41af3b38872b9df",
+    "kind": "question",
+    "truth": "unsure"
+  },
+  {
+    "id": "3a358d678e17cabf",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "252c9c6927438789",
+    "kind": "question",
+    "truth": "unsure"
+  },
+  {
+    "id": "fc259198d7854f3d",
+    "kind": "reported",
+    "truth": "unsure"
+  },
+  {
+    "id": "eb2ca5b5ffa1ad82",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "27558e6eaf2ee584",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "b62b0d805075a127",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "ec8d6c4ddd30c459",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "06d61f9f8a7e076a",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "6ab7f09cf0d5b19d",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "52957d8010066d2e",
+    "kind": "conflict",
+    "truth": "unsure"
+  },
+  {
+    "id": "707d5fca9486a927",
+    "kind": "reference",
+    "truth": "unsure"
+  },
+  {
+    "id": "8eab3662eca818fb",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "b93bfd3f9fd6c55c",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "e216ea23ea316991",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "51a15d8cdf9250ef",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "b775996e3a17acf3",
+    "kind": "reference",
+    "truth": "unsure"
+  },
+  {
+    "id": "eeaf3f32cf2c7492",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "e9bfe8a60dc4bfc4",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "076a47473cd81a51",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "f9250ce27f4ca2c5",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "8380e99309113fc4",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "887bcf76c92a5c3a",
+    "kind": "reported",
+    "truth": "unsure"
+  },
+  {
+    "id": "37dbf53c13d47558",
+    "kind": "reference",
+    "truth": "unsure"
+  },
+  {
+    "id": "5edcb4f2b27939c0",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "90ea4754be5d0020",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "e8750d852b71c5f8",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "74e5b9af801bdad3",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "cabe7a2f40d87844",
+    "kind": "reference",
+    "truth": "unsure"
+  },
+  {
+    "id": "c639e51a8dcb12a4",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "b5af2f92b48c135f",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "99def80fea19ec54",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "70d55fdbb3e67acd",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "d0618be59c08708e",
+    "kind": "reported",
+    "truth": "unsure"
+  },
+  {
+    "id": "b23baf651898ac1e",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "bafa9c6087fd5638",
+    "kind": "conflict",
+    "truth": "unsure"
+  },
+  {
+    "id": "48819ee66395a85b",
+    "kind": "reference",
+    "truth": "unsure"
+  },
+  {
+    "id": "0f309ee656c57731",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "4a45a1e2efd4acff",
+    "kind": "clear",
+    "truth": "hold"
+  },
+  {
+    "id": "e2752f0d5dcc3668",
+    "kind": "reported",
+    "truth": "unsure"
+  },
+  {
+    "id": "78fc0135acc8f0a3",
+    "kind": "question",
+    "truth": "unsure"
+  },
+  {
+    "id": "a2e0cb9214649211",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "e933c0857979d16f",
+    "kind": "clear",
+    "truth": "first"
+  },
+  {
+    "id": "e5edeb719ca83630",
+    "kind": "conflict",
+    "truth": "unsure"
+  },
+  {
+    "id": "26885c1d75c893bf",
+    "kind": "clear",
+    "truth": "cancel"
+  },
+  {
+    "id": "cab31d412cdf566b",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "775be7ff7f0e4d32",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "1fd673b846fd7082",
+    "kind": "clear",
+    "truth": "second"
+  },
+  {
+    "id": "003e3c1bb9377c2a",
+    "kind": "clear",
+    "truth": "time"
+  },
+  {
+    "id": "b3bf407f81d53fec",
+    "kind": "reported",
+    "truth": "unsure"
+  },
+  {
+    "id": "ca875c98bfc3e768",
+    "kind": "question",
+    "truth": "unsure"
+  }
+]

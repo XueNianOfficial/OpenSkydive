@@ -1,0 +1,433 @@
+{
+  "agree": {
+    "accepted": 85,
+    "clear_correct": 74,
+    "clear_n": 96,
+    "clear_rejected": 22,
+    "confusion": {
+      "cancel": {
+        "cancel": 15,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 1
+      },
+      "first": {
+        "cancel": 0,
+        "first": 12,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 4
+      },
+      "hold": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 14,
+        "second": 0,
+        "time": 0,
+        "unsure": 2
+      },
+      "second": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 11,
+        "time": 0,
+        "unsure": 5
+      },
+      "time": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 22,
+        "unsure": 10
+      },
+      "unsure": {
+        "cancel": 4,
+        "first": 2,
+        "hold": 2,
+        "second": 1,
+        "time": 2,
+        "unsure": 37
+      }
+    },
+    "correct": 111,
+    "filtered": 38,
+    "filtered_right": 21,
+    "filtered_wrong": 17,
+    "n": 144,
+    "unclear_accepted": 11
+  },
+  "confidence": {
+    "accepted": 87,
+    "clear_correct": 79,
+    "clear_n": 96,
+    "clear_rejected": 17,
+    "confusion": {
+      "cancel": {
+        "cancel": 16,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 0
+      },
+      "first": {
+        "cancel": 0,
+        "first": 8,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 8
+      },
+      "hold": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 14,
+        "second": 0,
+        "time": 0,
+        "unsure": 2
+      },
+      "second": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 10,
+        "time": 0,
+        "unsure": 6
+      },
+      "time": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 31,
+        "unsure": 1
+      },
+      "unsure": {
+        "cancel": 4,
+        "first": 1,
+        "hold": 1,
+        "second": 1,
+        "time": 1,
+        "unsure": 40
+      }
+    },
+    "correct": 119,
+    "filtered": 36,
+    "filtered_right": 16,
+    "filtered_wrong": 20,
+    "n": 144,
+    "unclear_accepted": 8
+  },
+  "learned": {
+    "accepted": 94,
+    "clear_correct": 80,
+    "clear_n": 96,
+    "clear_rejected": 16,
+    "confusion": {
+      "cancel": {
+        "cancel": 16,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 0
+      },
+      "first": {
+        "cancel": 0,
+        "first": 13,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 3
+      },
+      "hold": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 14,
+        "second": 0,
+        "time": 0,
+        "unsure": 2
+      },
+      "second": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 13,
+        "time": 0,
+        "unsure": 3
+      },
+      "time": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 24,
+        "unsure": 8
+      },
+      "unsure": {
+        "cancel": 4,
+        "first": 3,
+        "hold": 3,
+        "second": 1,
+        "time": 3,
+        "unsure": 34
+      }
+    },
+    "correct": 114,
+    "filtered": 29,
+    "filtered_right": 15,
+    "filtered_wrong": 14,
+    "n": 144,
+    "unclear_accepted": 14
+  },
+  "lexical": {
+    "accepted": 66,
+    "clear_correct": 56,
+    "clear_n": 96,
+    "clear_rejected": 40,
+    "confusion": {
+      "cancel": {
+        "cancel": 12,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 4
+      },
+      "first": {
+        "cancel": 0,
+        "first": 8,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 8
+      },
+      "hold": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 11,
+        "second": 0,
+        "time": 0,
+        "unsure": 5
+      },
+      "second": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 6,
+        "time": 0,
+        "unsure": 10
+      },
+      "time": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 19,
+        "unsure": 13
+      },
+      "unsure": {
+        "cancel": 4,
+        "first": 2,
+        "hold": 1,
+        "second": 1,
+        "time": 2,
+        "unsure": 38
+      }
+    },
+    "correct": 94,
+    "filtered": 57,
+    "filtered_right": 39,
+    "filtered_wrong": 18,
+    "n": 144,
+    "unclear_accepted": 10
+  },
+  "raw": {
+    "accepted": 123,
+    "clear_correct": 95,
+    "clear_n": 96,
+    "clear_rejected": 1,
+    "confusion": {
+      "cancel": {
+        "cancel": 16,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 0
+      },
+      "first": {
+        "cancel": 0,
+        "first": 16,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 0
+      },
+      "hold": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 16,
+        "second": 0,
+        "time": 0,
+        "unsure": 0
+      },
+      "second": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 15,
+        "time": 0,
+        "unsure": 1
+      },
+      "time": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 32,
+        "unsure": 0
+      },
+      "unsure": {
+        "cancel": 8,
+        "first": 6,
+        "hold": 7,
+        "second": 3,
+        "time": 4,
+        "unsure": 20
+      }
+    },
+    "correct": 115,
+    "filtered": 0,
+    "filtered_right": 0,
+    "filtered_wrong": 0,
+    "n": 144,
+    "unclear_accepted": 28
+  },
+  "reject": {
+    "accepted": 0,
+    "clear_correct": 0,
+    "clear_n": 96,
+    "clear_rejected": 96,
+    "confusion": {
+      "cancel": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 16
+      },
+      "first": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 16
+      },
+      "hold": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 16
+      },
+      "second": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 16
+      },
+      "time": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 32
+      },
+      "unsure": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 0,
+        "second": 0,
+        "time": 0,
+        "unsure": 48
+      }
+    },
+    "correct": 48,
+    "filtered": 123,
+    "filtered_right": 95,
+    "filtered_wrong": 28,
+    "n": 144,
+    "unclear_accepted": 0
+  },
+  "small": {
+    "accepted": 103,
+    "clear_correct": 75,
+    "clear_n": 96,
+    "clear_rejected": 16,
+    "confusion": {
+      "cancel": {
+        "cancel": 15,
+        "first": 0,
+        "hold": 1,
+        "second": 0,
+        "time": 0,
+        "unsure": 0
+      },
+      "first": {
+        "cancel": 0,
+        "first": 12,
+        "hold": 0,
+        "second": 1,
+        "time": 0,
+        "unsure": 3
+      },
+      "hold": {
+        "cancel": 0,
+        "first": 0,
+        "hold": 14,
+        "second": 0,
+        "time": 0,
+        "unsure": 2
+      },
+      "second": {
+        "cancel": 0,
+        "first": 2,
+        "hold": 0,
+        "second": 12,
+        "time": 0,
+        "unsure": 2
+      },
+      "time": {
+        "cancel": 0,
+        "first": 1,
+        "hold": 0,
+        "second": 0,
+        "time": 22,
+        "unsure": 9
+      },
+      "unsure": {
+        "cancel": 6,
+        "first": 8,
+        "hold": 4,
+        "second": 3,
+        "time": 2,
+        "unsure": 25
+      }
+    },
+    "correct": 100,
+    "n": 144,
+    "unclear_accepted": 23
+  }
+}

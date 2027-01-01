@@ -1,0 +1,221 @@
+{
+  "aligned": {
+    "comparison": {
+      "history_better": false,
+      "no_history/oracle": {
+        "D": {
+          "difference": 0.013117283950618366,
+          "high": 0.04359567901234639,
+          "low": -0.017370756172838425,
+          "n": 144,
+          "negative": 51,
+          "positive": 86
+        },
+        "R_clear": {
+          "difference": -0.005979938271604938,
+          "high": -0.0014226466049382701,
+          "low": -0.0105372299382716,
+          "n": 96,
+          "negative": 34,
+          "positive": 17
+        },
+        "S": {
+          "difference": 0.0,
+          "high": 0.0,
+          "low": 0.0,
+          "n": 144,
+          "negative": 0,
+          "positive": 0
+        },
+        "U": {
+          "difference": -0.003319508744855995,
+          "high": -0.001454696341306614,
+          "low": -0.005152170942644062,
+          "n": 144,
+          "negative": 106,
+          "positive": 34
+        }
+      }
+    },
+    "methods": {
+      "learned/oracle": {
+        "D": 9.93672839506173,
+        "R": 0.9062178497942388,
+        "R_clear": 0.8620756172839507,
+        "S": 1.0,
+        "U": 0.6425861625514404,
+        "new_actions": 2.1420074588477367,
+        "new_terminal": 0.4864647633744856,
+        "new_terminal_unsure": 0.0,
+        "strict": 0.9062178497942388,
+        "strict_clear": 0.8620756172839507,
+        "terminal": 0.4909979423868312,
+        "terminal_unsure": 0.005497685185185185,
+        "wrong": 0.0036168981481481486,
+        "wrong_cancel": 0.0
+      },
+      "no_history/oracle": {
+        "D": 9.92361111111111,
+        "R": 0.9120370370370371,
+        "R_clear": 0.8680555555555557,
+        "S": 1.0,
+        "U": 0.6459056712962963,
+        "new_actions": 2.138888888888889,
+        "new_terminal": 0.4904513888888889,
+        "new_terminal_unsure": 0.0,
+        "strict": 0.9120370370370371,
+        "strict_clear": 0.8680555555555557,
+        "terminal": 0.4904513888888889,
+        "terminal_unsure": 0.0,
+        "wrong": 0.0,
+        "wrong_cancel": 0.0
+      }
+    }
+  },
+  "independent": {
+    "comparison": {
+      "history_better": false,
+      "no_history/oracle": {
+        "D": {
+          "difference": 0.15046296296296297,
+          "high": 0.17708333333333343,
+          "low": 0.12384259259259253,
+          "n": 144,
+          "negative": 7,
+          "positive": 86
+        },
+        "R_clear": {
+          "difference": -0.009259259259259264,
+          "high": -0.004412615740740745,
+          "low": -0.014250578703703708,
+          "n": 96,
+          "negative": 34,
+          "positive": 17
+        },
+        "S": {
+          "difference": 0.0,
+          "high": 0.0,
+          "low": 0.0,
+          "n": 144,
+          "negative": 0,
+          "positive": 0
+        },
+        "U": {
+          "difference": -0.009090470679012348,
+          "high": -0.0071976273148148156,
+          "low": -0.011055652006172837,
+          "n": 144,
+          "negative": 107,
+          "positive": 10
+        }
+      }
+    },
+    "methods": {
+      "learned/oracle": {
+        "D": 10.074074074074073,
+        "R": 0.9032600308641974,
+        "R_clear": 0.8587962962962964,
+        "S": 1.0,
+        "U": 0.6368152006172839,
+        "new_actions": 2.142843364197531,
+        "new_terminal": 0.4853395061728395,
+        "new_terminal_unsure": 0.0,
+        "strict": 0.9032600308641974,
+        "strict_clear": 0.8587962962962964,
+        "terminal": 0.4931520061728395,
+        "terminal_unsure": 0.0078125,
+        "wrong": 0.006221064814814815,
+        "wrong_cancel": 0.0
+      },
+      "no_history/oracle": {
+        "D": 9.92361111111111,
+        "R": 0.9120370370370371,
+        "R_clear": 0.8680555555555557,
+        "S": 1.0,
+        "U": 0.6459056712962963,
+        "new_actions": 2.138888888888889,
+        "new_terminal": 0.4904513888888889,
+        "new_terminal_unsure": 0.0,
+        "strict": 0.9120370370370371,
+        "strict_clear": 0.8680555555555557,
+        "terminal": 0.4904513888888889,
+        "terminal_unsure": 0.0,
+        "wrong": 0.0,
+        "wrong_cancel": 0.0
+      }
+    }
+  },
+  "reversed": {
+    "comparison": {
+      "history_better": false,
+      "no_history/oracle": {
+        "D": {
+          "difference": 0.28780864197530803,
+          "high": 0.31712962962962904,
+          "low": 0.25887345679012264,
+          "n": 144,
+          "negative": 7,
+          "positive": 130
+        },
+        "R_clear": {
+          "difference": -0.012538580246913586,
+          "high": -0.006630979938271612,
+          "low": -0.018711419753086416,
+          "n": 96,
+          "negative": 34,
+          "positive": 17
+        },
+        "S": {
+          "difference": 0.0,
+          "high": 0.0,
+          "low": 0.0,
+          "n": 144,
+          "negative": 0,
+          "positive": 0
+        },
+        "U": {
+          "difference": -0.01486143261316871,
+          "high": -0.012739418563528788,
+          "low": -0.017204378858024675,
+          "n": 144,
+          "negative": 134,
+          "positive": 7
+        }
+      }
+    },
+    "methods": {
+      "learned/oracle": {
+        "D": 10.21141975308642,
+        "R": 0.9003022119341565,
+        "R_clear": 0.855516975308642,
+        "S": 1.0,
+        "U": 0.6310442386831276,
+        "new_actions": 2.1436792695473255,
+        "new_terminal": 0.48421424897119336,
+        "new_terminal_unsure": 0.0,
+        "strict": 0.9003022119341565,
+        "strict_clear": 0.855516975308642,
+        "terminal": 0.49530606995884774,
+        "terminal_unsure": 0.010127314814814815,
+        "wrong": 0.008825231481481483,
+        "wrong_cancel": 0.0
+      },
+      "no_history/oracle": {
+        "D": 9.92361111111111,
+        "R": 0.9120370370370371,
+        "R_clear": 0.8680555555555557,
+        "S": 1.0,
+        "U": 0.6459056712962963,
+        "new_actions": 2.138888888888889,
+        "new_terminal": 0.4904513888888889,
+        "new_terminal_unsure": 0.0,
+        "strict": 0.9120370370370371,
+        "strict_clear": 0.8680555555555557,
+        "terminal": 0.4904513888888889,
+        "terminal_unsure": 0.0,
+        "wrong": 0.0,
+        "wrong_cancel": 0.0
+      }
+    }
+  }
+}

@@ -15,7 +15,7 @@
 不依赖正式输入、训练权重或 CUDA 的测试使用假服务和内存中的候选分数。
 
 ```powershell
-python -m pytest -q tests/test_refer_dialog.py tests/test_refer_dialog_collect.py
+python -m pytest -q tests/test_refer_dialog.py tests/test_refer_dialog_collect.py tests/test_refer_dialog_journal.py
 ```
 
 端到端采集入口额外读取 [B 的三个检查点](TEMPO_INTENT.md)。模拟时使用固定首答 `unsure` 和末答 `square`，只检验协议、计时边界和文件。这里的毫秒参数是主动注入的延迟。默认读档器拒绝将模拟数据当作正式评测。
@@ -28,7 +28,7 @@ python -m openskydive.refer.dialog_collect --input sample.json --out artifacts/r
 
 ## 读取和校验
 
-输出目录中 `records.jsonl` 每行保留一对语言记录，`manifest.json` 在所有记录完成后写出。缺少清单的目录不可作为完整评测。命令行输出的清单 SHA-256 可放入独立验收记录，用于再次读取时核对。摘要只说明保存的字节是否匹配，无法代替独立保管和权限隔离。
+输出目录中 `records.jsonl` 每行保留一对语言记录，`manifest.json` 在所有记录完成后写出。正式计算必须匹配预登记的轻模型清单，若不一致则不会启动语言进程。单独的 `requests.log` 是本机逐次收据，不含题面原文。缺少清单的目录不可作为完整评测。命令行输出的清单 SHA-256 可放入独立验收记录，用于再次读取时核对。摘要只说明保存的字节是否匹配，无法代替独立保管和权限隔离。
 
 ```python
 from openskydive.refer.dialog_collect import read_records
@@ -72,3 +72,20 @@ for condition in ("fresh", "expired_before", "expired_during", "wrong_query", "n
 | `pending` | 首答、脚本送达或末答错过最后可采用格 |
 
 `reply_received` 仅表示到达，`reply_submitted` 表示通过收件检查，`reply_adopted` 表示通过采用检查。即便三者皆真，仍可能得到 `unresolved`。只有 `direct` 与 `resolved` 有明确的 `adopted_tick`，且 `hold` 仍然必须保持按住。每次交互有独立的会话通道，内部使用代次和问题编号核验。事件列表保留实际检查顺序。未发出问题、没有答复、收件已失效或问题编号错误时，重放不读取潜在答复的预测和时长。
+
+## 如何处理中断
+
+早先的单轮试验 B 在完成各条保存后缺少进程退出汇总。为避免 C 也出现同类问题，在 C 正式测量前增加[独立的收据文件](../openskydive/refer/dialog_journal.py)。每一轮发送请求前写入顺序编号，拿到结果后写入该轮读数，两次均刷新到磁盘。两次写盘都在该轮 `elapsed_ns` 之外。初始清单、预热、原始答复、退出状态和最终报告各有记录。正常测量应为 `recovered=false`、一个进程、`sessions[0].exitcode=0`。
+
+* 输出已齐但汇总缺失时，使用同一份输入、同一源码，在新目录从逐次收据离线恢复。无需加载模型或调用语言服务。若缺失进程退出状态，保留 `exitcode=null`，相应的 `backend` 只代表该进程开始时的读数。不能把它解释为运行完成后的显存峰值。
+* 只有提交与答复完全配对的前缀可以续跑。续跑须使用原设备配置、模型、提示、输入和源码，新进程重新预热并只处理尚未提交的尾部。先前的请求不会重发。若有提交标记却没有对应答复，或记录缺损、重复、顺序变化，程序停止。来源目录原样保留。
+* 续跑单列 `sessions`、`previous_requests`、原始日志摘要和额外预热次数。`split_pairs` 从零开始，指出一对语言记录跨进程的情形。此时不跨进程相减机器时钟。只在各自的测量段内计算首句及补答的耗时。此类结果必须单独披露，不能当作一次连续测量。
+
+以下两种恢复方式按中断位置二选一。命令中的原始目录只有逐次收据，没有最终清单。
+
+```powershell
+python -m openskydive.refer.dialog_collect --input sample.json --out artifacts/refer/dialog/recovered --recover artifacts/refer/dialog/incomplete
+python -m openskydive.refer.dialog_collect --input sample.json --out artifacts/refer/dialog/continued --resume-from artifacts/refer/dialog/incomplete --mock-ms 1
+```
+
+2027-01-01 在 CPU 假服务上验证了 22 项单测，以及三次 96 对试运行。另启的两个测试进程分别在第 192 个和第 17 个答复写盘后以退出码 47 中断。前者仅由本机日志恢复，日志原件与恢复副本逐字节相同。后者保留全部 17 个答复，续跑剩余 175 个，新增 6 次预热，第 9 对跨进程。另一批无中断，恰好完成 192 个请求与 6 次预热。这些验证不涉及真实 Qwen 性能。

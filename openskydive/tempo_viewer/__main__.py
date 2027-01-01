@@ -21,7 +21,7 @@ def packed(path, digest):
     return data
 
 
-def build():
+def build(*, with_refer=False):
     data = packed(DATA, DIGEST)
     rows = json.loads(gzip.decompress(data))
     if (rows["schema"] != "tempo-viewer-v1" or len(rows["A"]) != 10 or len(rows["B"]) != 144
@@ -37,6 +37,9 @@ def build():
             raise ValueError(f"Missing {key}")
         source = (HERE / filename).read_text(encoding="utf8").strip()
         template = template.replace(key, source)
+    if with_refer:
+        from .refer_extension import extend
+        template = extend(template, packed)
     return template.replace("@@TEMPO_DATA@@", encoded).encode()
 
 
@@ -44,8 +47,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--output", type=Path, default=OUT)
     ap.add_argument("--verify-only", action="store_true")
+    ap.add_argument("--with-refer", action="store_true", help="Include the selected Refer dialogue replays")
     args = ap.parse_args()
-    data = build()
+    data = build(with_refer=args.with_refer)
     if args.verify_only:
         if args.output.read_bytes() != data:
             raise ValueError("Supplied HTML differs from the offline rebuild")

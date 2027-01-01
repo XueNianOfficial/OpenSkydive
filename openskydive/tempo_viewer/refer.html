@@ -1,0 +1,40 @@
+<section id="refer" hidden>
+    <div class="toolbar row">
+      <label class="cselect"><select id="rPick"></select></label>
+      <div class="row" id="rQuick"></div>
+    </div>
+    <section class="titleArea">
+      <div id="rFacts" class="row"></div>
+      <h1 id="rStatement"></h1>
+      <p id="rExplain"></p>
+    </section>
+    <div id="rConditions" class="row"></div>
+    <div id="rMobile" class="row"></div>
+    <section id="rPanels"></section>
+    <section id="rTransport" class="card">
+      <div class="playerHead row spread">
+        <div class="row transport">
+          <button class="square" id="rBack"></button>
+          <button class="square" id="rPlay"></button>
+          <button class="square" id="rNext"></button>
+          <button class="speed" id="rSpeed"></button>
+        </div>
+        <div id="rStatus"></div>
+        <div class="row clockbox"><span class="mono" id="rTick"></span><span class="muted" id="rTime"></span></div>
+      </div>
+      <div class="rTimeline"><input id="rScrub" type="range" value="0" min="0" max="42" step="1"><div id="rTicks"></div></div>
+      <div id="rJumps"></div>
+    </section>
+    <p id="rLegend"></p>
+    <section id="rDetails" class="inspector card">
+      <div class="row tabs" id="rTabs"></div>
+      <div id="rBody"></div>
+    </section>
+    <footer class="row spread"><span id="rCredits"></span><span class="mono">OpenSkydive · Refer</span></footer>
+  </section>
+  <dialog id="rZoom"><div class="modalMain">
+    <div class="modalHead row spread"><h2 id="rZoomTitle"></h2><div class="row"><button id="rMagnify"></button><button class="close square"></button></div></div>
+    <div id="rZoomViews"></div>
+    <p class="hint" id="rZoomHint"></p>
+  </div></dialog>
+  <script type="application/octet-stream" id="referPacked">@@REFER_DATA@@</script>

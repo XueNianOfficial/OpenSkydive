@@ -1,0 +1,158 @@
+#rQuick{gap:5px;overflow:auto;padding:3px}
+#rQuick button{flex:none;font-size:13px}
+#rQuick button[aria-pressed=true],#rMobile button[aria-pressed=true]{background:var(--pale);color:var(--accent)}
+#rFacts{font-size:12px;color:var(--muted);flex-wrap:wrap}
+#rFacts .mono{font-size:13px;font-weight:700;color:var(--accent)}
+#rStatement{font-size:clamp(21px,2vw,28px);font-weight:680;line-height:1.4;letter-spacing:-.02em;margin-top:7px}
+#rExplain{font-size:14px;line-height:1.6;color:var(--muted);margin-top:5px}
+#rConditions{gap:16px;margin:0 0 14px;flex-wrap:wrap}
+#rConditions label{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--muted)}
+#rConditions .note{font-size:12px;margin-left:auto;color:var(--muted)}
+#rConditions select,#rPick{background:white;border:1px solid #d8e1e1;border-radius:8px;padding:6px 10px;font-weight:600;color:var(--ink)}
+#rPick{background:var(--ink);border-color:var(--ink);color:white;font-size:13px;padding:9px 12px}
+#rPick option{color:var(--ink);background:white}
+#rMobile{display:none}
+#rPanels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+#rPanels .panelHead{padding:9px 11px;min-height:47px;gap:4px}
+#rPanels .label{gap:4px;flex:1}
+#rPanels .lane{flex:none}
+#rPanels .panel:nth-child(2) .lane{background:#795790}
+#rPanels .panel:nth-child(3) .lane{background:#147767}
+#rPanels select{font-size:13px;min-width:0}
+.rHistorical{border-top:1px solid #ebeff0;background:#f8fafa;padding:9px 11px;display:grid;grid-template-columns:40% 1fr;gap:11px;min-height:112px;align-items:center}
+.rHistorical figure{margin:0}
+.rHistorical figcaption{font-size:11px;color:var(--muted);margin-bottom:4px}
+.rHistorical canvas{width:100%;height:auto;display:block;border:1px solid #d9e1e1;border-radius:5px}
+.rHistorical .message{min-width:0;font-size:12px;line-height:1.55}
+.rHistorical .message strong{display:block;font-size:12px;color:var(--accent);font-weight:650;margin-bottom:2px}
+.rHistorical .message small{display:block;line-height:1.45}
+.rLive{position:relative;isolation:isolate;width:100%;aspect-ratio:12 / 7}
+.rLive canvas{width:100%;height:auto;display:block}
+.rLive .cursor{position:absolute;inset:0;pointer-events:none}
+.rCaption{display:flex;align-items:center;justify-content:space-between;padding:6px 11px;background:#f1f5f6;color:#46595e;font-size:12px}
+#rPanels .actions{grid-template-columns:1fr 1fr;padding:9px 0}
+#rPanels .actions div{padding:0 11px;gap:2px}
+#rPanels .actions dd{font-size:13px}
+#rPanels .foot{padding:8px 11px;gap:4px}
+#rTransport{margin-top:13px;padding:13px 18px 15px}
+#rStatus,#rTime{font-size:13px;color:var(--muted)}
+#rTick{font-size:22px;font-weight:650}
+#rPlay{border-radius:50%;background:var(--ink);color:white;width:36px;height:36px}
+.rTimeline{margin:3px 0 8px}
+#rScrub{width:100%;margin:0;display:block;height:29px;accent-color:var(--accent)}
+#rTicks{display:flex;position:relative;height:21px;margin:0 10px}
+#rTicks button{position:absolute;top:-3px;transform:translateX(-50%);padding:3px 6px;font-size:11px;color:var(--muted)}
+#rTicks button[aria-pressed=true]{background:var(--pale);color:var(--accent)}
+#rJumps{display:flex;flex-wrap:wrap;gap:5px}
+#rJumps button{font-size:12px;background:#f2f5f6;display:flex;gap:6px;align-items:center;padding:5px 8px;color:#3c535b}
+#rJumps button[aria-pressed=true]{background:#d9ede9;color:var(--accent)}
+#rJumps button:hover{background:#dce7ea}
+#rLegend{padding:10px 2px;color:var(--muted);font-size:12px;line-height:1.7}
+#rDetails{padding:16px 20px 20px}
+#rTabs{overflow:auto;scrollbar-width:thin;height:39px;border-bottom:1px solid var(--line);margin-bottom:15px}
+.rCols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.rCols h3{font-size:14px;margin-bottom:8px;font-weight:640}
+.rCols .num{font-size:12px}
+#rBody{overflow-wrap:anywhere}
+.rNumbers{padding-top:8px}
+.rNums{font-size:12px}
+.rGuide{padding:12px 14px;border-radius:10px;background:#f4f8f8;margin-bottom:14px;color:var(--muted);font-size:13px;line-height:1.7}
+.rThumb{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+@media(max-width:1050px){
+ #rPanels{gap:9px}
+ #rPanels .panelHead{align-items:flex-start;flex-direction:column;gap:4px;padding:7px 9px}
+ #rPanels .label,#rPanels select{width:100%}
+ .rHistorical{padding:8px;gap:8px}
+ #rPanels .actions dd{font-size:12px}
+ #rPanels .foot{flex-direction:column;align-items:flex-start;gap:2px}
+ .rCols{gap:13px}
+}
+@media(max-width:830px){
+ #rMobile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px}
+ #rMobile button{background:white;border:1px solid var(--line);font-size:12px;line-height:1.4;padding:8px 3px;white-space:normal}
+ #rPanels{display:block}
+ #rPanels .panel:not(.chosen){display:none}
+ #rPanels .panelHead{flex-direction:row;align-items:center;padding:9px 11px;gap:8px}
+ #rPanels .foot{flex-direction:row;padding:9px 11px}
+ #rPanels .actions dd{font-size:13px}
+ .rHistorical{grid-template-columns:min(42%,190px) 1fr;min-height:98px}
+ .rCols{grid-template-columns:1fr;gap:18px}
+ #rStatus{order:3;flex-basis:100%;font-size:12px}
+ #rTransport .playerHead{flex-wrap:wrap}
+ #rTransport{padding:10px 12px}
+ #rDetails{padding:12px}
+}
+@media(max-width:720px){
+ #rConditions{gap:7px 11px;margin-bottom:10px}
+ #rConditions .note{width:100%;margin-left:0}
+ #rConditions label{font-size:12px;gap:5px}
+ #rConditions select{font-size:12px;padding:6px 7px}
+ #rPick{font-size:12px;padding:8px 7px;max-width:124px}
+ #rQuick button{font-size:12px;padding:7px 8px}
+ #rStatement{font-size:20px}#rExplain{font-size:12px}
+ #rFacts{font-size:11px;gap:7px}
+ #rJumps button{font-size:11px;padding:4px 6px}
+ #rLegend{font-size:11px}
+ #rTime{font-size:12px}#rTick{font-size:18px}
+ #rTabs{gap:13px}#rTabs button{font-size:13px}
+ header .tabs{gap:13px;overflow:auto;scrollbar-width:thin}
+}
+@media(max-width:425px){
+ header .tabs{gap:16px}
+ header .tabs .tag{display:none}
+ #rPanels select{font-size:12px}
+ .rHistorical .message,.rHistorical .message strong,.rHistorical small{font-size:11px}
+ #rTicks button{font-size:10px;padding:4px}
+ #rMobile button{font-size:11px}
+}
+@media(max-width:355px){
+ header .tabs{gap:11px}header .tabs button{font-size:12px}
+ #rTransport .transport button{width:28px;height:30px}#rTransport .transport .speed{width:43px}
+ #rTransport #rPlay{width:31px;height:31px}
+}
+#refer .toolbar{margin:11px 0 10px}
+#refer .titleArea{padding-bottom:12px}
+#rConditions{margin-bottom:10px}
+#rTransport{margin-top:10px;padding:11px 16px 12px}
+#rJumps button{white-space:normal;max-width:100%}
+.rHistorical figure{cursor:zoom-in;border-radius:6px}
+.rHistorical figure:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.rHistorical figcaption{color:var(--accent)}
+.rHistorical figcaption:after{content:" ↗"}
+#rZoom{width:min(1060px,calc(100% - 20px))}
+#rZoomViews{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:auto}
+#rZoomViews figure{margin:0;min-width:0}
+#rZoomViews canvas{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+#rZoomViews figcaption{font-size:13px;margin-bottom:6px}
+#rZoomViews.magnified{grid-template-columns:1fr}
+#rZoomViews.magnified figure{min-width:768px}
+#rMagnify{background:var(--pale);color:var(--accent)}
+#rTabs .zoom{margin-left:auto;color:var(--accent)}
+@media(max-width:780px){
+ #rQuick{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:1;overflow:visible;padding:0}
+ #rQuick button{background:white;padding:6px 5px;border:1px solid var(--line);white-space:normal}
+ #rQuick button:last-child{display:none}
+ #rZoomViews{grid-template-columns:1fr}
+ #rTabs{gap:12px}
+}
+@media(max-width:560px){
+ .cselect{position:relative;flex:0 0 auto}
+ .cselect:after{content:attr(data-caption) " ▾";position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:white;font:600 13px Consolas,monospace}
+ #rPick{width:75px;color:transparent}
+ #rQuick button{padding:6px 3px;font-size:11px}
+ #rTabs{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;overflow:visible;padding-bottom:7px}
+ #rTabs button{font-size:12px;justify-content:center;min-height:32px;background:#f2f6f7;border-radius:6px}
+ #rTabs button[aria-pressed=true]{background:var(--pale)}
+ #rTabs button[aria-pressed=true]:after{content:none}
+ #rTabs .zoom{grid-column:1/-1;margin-left:0}
+ #rZoom .modalMain{padding:12px}
+ #rZoomTitle{font-size:15px}
+ #rTime{font-size:11px}
+ #rStatus{font-size:11px}
+ #rConditions label{font-size:11px}
+ #rConditions select{padding:6px}
+}
+@media(max-width:360px){
+ #rQuick button{font-size:11px;padding:5px 2px}
+ #rTicks button{font-size:10px;padding:4px}
+}

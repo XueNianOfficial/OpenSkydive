@@ -2,15 +2,30 @@
 
 [简体中文](REPRODUCE.md) · [Environment and tests](../DEVELOPMENT.en.md) · [Architecture and data flow](INTERNALS.en.md)
 
-Choose the evidence you want to check. For the separate scaling and new-data protocols see [research status](STATUS.en.md). Only the final two routes use Qwen. Browser experiments use isolated pages. For the native client see [OpenSkydiveNative](https://github.com/XueNianOfficial/OpenSkydiveNative/releases/tag/v0.3.2).
+Choose the evidence you want to check. For the separate scaling and new-data protocols see [research status](STATUS.en.md). Rebuilding public replays does not load Qwen. Fresh language measurements, Relay and Atlas require the specified models. Browser experiments use isolated pages. For the native client see [OpenSkydiveNative](https://github.com/XueNianOfficial/OpenSkydiveNative/releases/tag/v0.3.2).
 
 | Evidence | Minimum setup | What you can inspect |
 | --- | --- | --- |
+| Timing of a revision | Python 3.12 for replay, NumPy to recompute | 144 actual language outputs, a timed foreground loop and comparisons on synthetic trajectories |
 | Published replay | Browser and complete archive | Recorded frames, actions, outputs and timings |
 | Stream Clock V2 | Python environment and CPU | Timing, revisions and raw versus guarded actions in simulation |
 | Desktop policy V1 | Standard library for selection, private study data and CUDA BF16 for the full run | Human action and location prediction, future changes and history ablations |
 | Relay | Qwen, CUDA BF16 and Edge | Preemption, action receipts and limited retries |
 | Atlas | Qwen, CUDA BF16 and Edge | Icon grounding, cross-page favorite recall and follow-up checks |
+
+## Timing a cancellation
+
+The [Tempo replay](../research/TEMPO_REPLAY.md) requires no model or GPU. In a fresh checkout, run the following from the repository root. The first command writes a self-contained page. If it already exists, use a different output path. The third command verifies the public tables with NumPy.
+
+```powershell
+python -m openskydive.tempo_viewer
+python -m openskydive.tempo_viewer --verify-only
+python -m tools.tempo_evidence
+```
+
+Open `artifacts/tempo/viewer/index.html` in a current browser. Select case 77 at tick 8. A release issued at tick 6 takes effect after receipt at tick 7. The decision changes at tick 9. Case 126 illustrates an inappropriate cancellation in reported speech. The 4,608 foreground branches are represented in the 749,952 offline trajectories. Count each branch once. See [outcomes](../research/TEMPO.en.md) and [recovery limits](../research/TEMPO_EVAL.en.md).
+
+For new model measurements, create independent output directories and follow the individual [pacing](../research/TEMPO_PACE_PROTOCOL.zh-CN.md), [intent](../research/TEMPO_INTENT_PLAN.md) and [evaluation](../research/TEMPO_EVAL_PROTOCOL.zh-CN.md) protocols. A rerun produces different timings. The public packet preserves the observed responses so that score verification can use the original clock.
 
 ## Inspect a historical replay
 

@@ -2,15 +2,30 @@
 
 [English](REPRODUCE.en.md) · [开发环境与测试](../DEVELOPMENT.md) · [架构与数据流](INTERNALS.md)
 
-按你要核验的结论选一条路线。扩大模型与新数据的实验使用独立方案，见[研究进展](STATUS.md)。只有最后两项依赖 Qwen。研究仓库的浏览器实验运行在隔离页面内，实机客户端另见 [OpenSkydiveNative](https://github.com/XueNianOfficial/OpenSkydiveNative/releases/tag/v0.3.2)。
+按你要核验的结论选一条路线。扩大模型与新数据的实验使用独立方案，见[研究进展](STATUS.md)。核对公开回放无需加载 Qwen。重新实测语言模型、运行 Relay 和 Atlas 时需另备相应权重。研究仓库的浏览器实验运行在隔离页面内，实机客户端另见 [OpenSkydiveNative](https://github.com/XueNianOfficial/OpenSkydiveNative/releases/tag/v0.3.2)。
 
 | 要看的证据 | 最少需要 | 可以核对的内容 |
 | --- | --- | --- |
+| 改口的时机 | 回放用 Python 3.12 标准库，复算另需 NumPy | 144 条实测语言输出、前台控制计时和合成轨迹对比 |
 | 已发布的回放 | 浏览器和完整压缩包 | 当时保存的画面、动作、输出与耗时 |
 | Stream Clock V2 | Python 环境和 CPU | 合成环境中的计时、改口、原始与防护动作 |
 | 桌面策略 V1 | 选片可用标准库，完整复现需私有工作集和 CUDA BF16 | 人类动作及落点预测、未来画面变化、历史消融 |
 | Relay | Qwen、CUDA BF16、Edge | 计划抢占、动作回执和受限重试 |
 | Atlas | Qwen、CUDA BF16、Edge | 图标定位、跨页常用项记忆与复查 |
+
+## 回看取消的时刻
+
+[Tempo 回放](../research/TEMPO_REPLAY.md)无需模型或显卡。在新检出的仓库根目录执行以下命令。第一条写入单文件页面。已有页面时另选新输出路径。第三条用 NumPy 复核公开计数。
+
+```powershell
+python -m openskydive.tempo_viewer
+python -m openskydive.tempo_viewer --verify-only
+python -m tools.tempo_evidence
+```
+
+在新版浏览器打开 `artifacts/tempo/viewer/index.html`。选第 77 条第 8 格，核对第 6 格签发的松手如何在第 7 格收件以后生效，再看第 9 格怎样采纳取消。第 126 条展示误执行转述。4,608 条前台分支已经包含在 749,952 条离线轨迹内，不重复相加。参见[研究结果](../research/TEMPO.md)与[恢复边界](../research/TEMPO_EVAL.zh-CN.md)。
+
+重新测模型时，用独立输出目录，按[运动节奏](../research/TEMPO_PACE_PROTOCOL.zh-CN.md)、[指令判断](../research/TEMPO_INTENT_PLAN.md)和[独立验收](../research/TEMPO_EVAL_PROTOCOL.zh-CN.md)分别准备。重新运行的耗时会变化。公开证据保存当时的响应，复算可以继续使用原始计时。
 
 ## 直接看历史回放
 

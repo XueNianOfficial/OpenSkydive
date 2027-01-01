@@ -2,9 +2,9 @@
 
 [首页](../README.md) · [English](../README.en.md) · [研究进展](../docs/STATUS.md) · [Status](../docs/STATUS.en.md) · [评测](../EVALUATION.md) · [Metrics](../EVALUATION.en.md)
 
-先按问题找入口，再展开目录查看原始协议、完整结果与反例。同一条目优先并列两种语言。下方覆盖本目录及子目录中的 427 份研究文档（不含本页）。冻结方案保留实验当时的版本、步骤和结论。旧分支的去向见[提交与归档表](../docs/BRANCHES.md)。
+先按问题找入口，再展开目录查看原始协议、完整结果与反例。同一条目优先并列两种语言。下方覆盖本目录及子目录中的 433 份研究文档（不含本页）。冻结方案保留实验当时的版本、步骤和结论。旧分支的去向见[提交与归档表](../docs/BRANCHES.md)。
 
-Start with a question or expand a section for protocols, results and counterexamples. Paired links give both languages where available. This index covers 427 research documents below this directory, excluding this page. Frozen reports retain their original scope and paths. See the [branch record](../docs/BRANCHES.md) for superseded names.
+Start with a question or expand a section for protocols, results and counterexamples. Paired links give both languages where available. This index covers 433 research documents below this directory, excluding this page. Frozen reports retain their original scope and paths. See the [branch record](../docs/BRANCHES.md) for superseded names.
 
 | 想查什么 · Question | 阅读顺序 · Reading path |
 | --- | --- |
@@ -30,23 +30,27 @@ Start with a question or expand a section for protocols, results and counterexam
 </details>
 
 <details>
-<summary><strong>标记、换位与追问 · Visual identity and clarification</strong> (13)</summary>
+<summary><strong>标记、换位与追问 · Visual identity and clarification</strong> (17)</summary>
 
+- [为什么定位更准却多做错了 40 次](REFER.md) · [Why did better localization cause 40 more errors?](REFER.en.md)
 - [设计与判据](REFER_DESIGN.md) · [Design and criteria](REFER_DESIGN.en.md)
 - [模型训练登记](REFER_VISION_PROTOCOL.zh-CN.md) · [训练与开发](REFER_VISION.zh-CN.md) · [Visual development](REFER_VISION.en.md)
 - [两轮授权登记](REFER_DIALOG_PLAN.md) · [问题编号与回执](REFER_DIALOG.md)
 - [独立评测登记](REFER_EVAL_PROTOCOL.zh-CN.md) · [定位器替换](REFER_NCC_DIALOG.zh-CN.md) · [Paired locator control](REFER_NCC_DIALOG.en.md)
 - [迁移登记](REFER_TRANSFER_PROTOCOL.zh-CN.md) · [公开背景](REFER_TRANSFER.zh-CN.md) · [Public backgrounds](REFER_TRANSFER.en.md)
+- [双画风视觉与对话验收](REFER_EVAL.zh-CN.md) · [Relocation and clarification](REFER_EVAL.en.md)
 
 </details>
 
 <details>
-<summary><strong>发声、理解与动手 · Speech and action</strong> (6)</summary>
+<summary><strong>发声、理解与动手 · Speech and action</strong> (8)</summary>
 
 - [发声与执行的三个时刻](SPEECH_ACTION_DESIGN.md) · [Speech, understanding and effects](SPEECH_ACTION_DESIGN.en.md)
 - [语言读出与缓存登记](SPEECH_PROBE_PROTOCOL.zh-CN.md) · [训练顺序和转录误差](SPEECH_PROBE_DIAGNOSTICS.zh-CN.md)
 - [低余量回退诊断](SPEECH_PROBE_FALLBACK.zh-CN.md)
 - [语音、许可与物理结果的独立验收](SPEECH_EVAL_PROTOCOL.zh-CN.md)
+- [中文许可头的训练与运行](SPEECH_PROBE_RUNBOOK.zh-CN.md)
+- [离线语音交付与并发复查 · Audio and controller integration](SPEECH_AUDIO.md)
 
 </details>
 

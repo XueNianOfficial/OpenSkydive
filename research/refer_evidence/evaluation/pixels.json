@@ -1,0 +1,96 @@
+{
+  "overlap": {
+    "calibration/challenge": {
+      "frames": 0,
+      "thumbnails": 0
+    },
+    "calibration/default": {
+      "frames": 0,
+      "thumbnails": 0
+    },
+    "calibration/dev": {
+      "frames": 0,
+      "thumbnails": 0
+    },
+    "challenge/default": {
+      "frames": 0,
+      "thumbnails": 0
+    },
+    "dev/challenge": {
+      "frames": 0,
+      "thumbnails": 0
+    },
+    "dev/default": {
+      "frames": 0,
+      "thumbnails": 0
+    },
+    "train/calibration": {
+      "frames": 0,
+      "thumbnails": 0
+    },
+    "train/challenge": {
+      "frames": 0,
+      "thumbnails": 0
+    },
+    "train/default": {
+      "frames": 0,
+      "thumbnails": 0
+    },
+    "train/dev": {
+      "frames": 0,
+      "thumbnails": 0
+    }
+  },
+  "sets": {
+    "calibration": {
+      "frames": {
+        "distinct": 336,
+        "sha256": "62a2ec1852a11a92ffbdce3e4982f37eaa6509df50032607aa99e447bb4b4fb2"
+      },
+      "thumbnails": {
+        "distinct": 672,
+        "sha256": "4b28c2d7e3d68c2274604d03ae326bf782dedc435cb8a62d137bc6b1e1b05ae3"
+      }
+    },
+    "challenge": {
+      "frames": {
+        "distinct": 672,
+        "sha256": "1701cc23af2aadf490379d50815df12714f941625e9d38ed3d6011fc0db4b8e5"
+      },
+      "thumbnails": {
+        "distinct": 1344,
+        "sha256": "9ffb3f793761436f3d340bd891e053395e905c95f6ed4abf35b668adb7d0c182"
+      }
+    },
+    "default": {
+      "frames": {
+        "distinct": 672,
+        "sha256": "e5ac6a7353bc7b14cca263f856b5f69f7ee1bb6888a1de7031cf80f3e9da3be7"
+      },
+      "thumbnails": {
+        "distinct": 1344,
+        "sha256": "8345190c1ddef887bfd6d0acab6891535e94e17d6c5ca1e09be2c961df15cb8d"
+      }
+    },
+    "dev": {
+      "frames": {
+        "distinct": 224,
+        "sha256": "d18aa929036f3e1aaa26bc14815389fb0a2a62abc3fc0f510f6bf89238be84f0"
+      },
+      "thumbnails": {
+        "distinct": 448,
+        "sha256": "ac15b1be45208f566fb836d8ba7a040e6f8e0ffcb60c4600525d660216a13f5d"
+      }
+    },
+    "train": {
+      "frames": {
+        "distinct": 1344,
+        "sha256": "953978da842a6064dfeb25002eeef78cb8dc1f7b856a2c8a3a9f9f86c3537896"
+      },
+      "thumbnails": {
+        "distinct": 2688,
+        "sha256": "2b5355efa405752bdd1fe369926e48db2c05ec64ca35afb014a8ffebead2952a"
+      }
+    }
+  }
+}

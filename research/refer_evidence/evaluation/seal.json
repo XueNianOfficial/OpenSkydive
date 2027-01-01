@@ -1,0 +1,55 @@
+{
+  "files": {
+    "deck.json": "a23a26c6a27ae1de39bdafdf692565cab0c8eeb4b3afaed5a95c0fbfc60ea1d7",
+    "inputs.json": "542bc125ef7d0e09df86d60090e54d47230153b03ec5551b34c0296905132187",
+    "labels.json": "fe8d3c9bcf8da2a3294f1cb2e26620b74b3009eff4266789cd77aeb69877079e",
+    "pixels.json": "1d7f0fb0c8150c06d39bcc86176138ffbce0d5a257edbf7a9fa142e25b35b480"
+  },
+  "lock_sha256": "7656953dcfa2d60cd141957db052acfdd006cfbee9741524cf9da4b9422d434e",
+  "texts": {
+    "corpora": {
+      "cal": "e55201dbd67432bb58b4cd2fe1a1076958849fe4f96b93a61b341a3c3fea79e4",
+      "dev": "6b5118adbad8c4c5a34579049837a23ea20ae6f2f41b4f73eff60543fa27fffa",
+      "train": "a865425235447580c812f8f3c6879bf7d637c688f53816dd2fb14da45c5eff2e"
+    },
+    "count": 96,
+    "sources": {
+      "cal": {
+        "n": 3000,
+        "overlap": 0
+      },
+      "clock_inputs": {
+        "n": 96,
+        "overlap": 0
+      },
+      "clock_transport": {
+        "n": 96,
+        "overlap": 0
+      },
+      "dev": {
+        "n": 3000,
+        "overlap": 0
+      },
+      "language_fast_inputs": {
+        "n": 80,
+        "overlap": 0
+      },
+      "language_inputs": {
+        "n": 80,
+        "overlap": 0
+      },
+      "prior_dev": {
+        "n": 21,
+        "overlap": 0
+      },
+      "tempo_formal": {
+        "n": 144,
+        "overlap": 0
+      },
+      "train": {
+        "n": 24000,
+        "overlap": 0
+      }
+    }
+  }
+}

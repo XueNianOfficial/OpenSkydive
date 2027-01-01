@@ -25,6 +25,8 @@ python -m openskydive.tempo_viewer
 
 Open `artifacts/tempo/viewer/index.html` as described in the [replay guide](research/TEMPO_REPLAY.md). It starts at case 77. Both controllers identify a cancellation. The left one has already sent a release, and the copy lands 50 ms after receipt. The right one waited a few more ticks and can still cancel. Scrub the timeline and compare proposed, issued and applied actions. Case 126 shows another failure. The user is quoting someone else, yet the model acts on the quote.
 
+![At tick eight the left release lands while the right controller can still cancel](docs/tempo.png)
+
 [Results on 144 requests](research/TEMPO.en.md) · [Per-request records](research/tempo_evidence/results/calls.csv) · [Verification and recovery](research/TEMPO_EVAL.en.md)
 
 **These results come from isolated experiments.** All 144 individual requests passed recovery checks, but the original process summary is missing. Loading, warmup and exit status remain unknown. Every trajectory starts with a copy already held. These research policies are separate from the desktop client.

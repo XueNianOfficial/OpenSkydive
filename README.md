@@ -25,6 +25,8 @@ python -m openskydive.tempo_viewer
 
 按[回放指南](research/TEMPO_REPLAY.md)打开 `artifacts/tempo/viewer/index.html`，默认是第 77 条。两路都把新指令识别成取消。左路松手已经发出，副本仍在收件 50 ms 后落地。右路多等了几格，保住了改口的机会。拖动时间轴，把每格的建议、实际发出和生效结果逐列对照。第 126 条则是另一个错误，用户只是复述旁人的话，模型却当成了要执行的指令。
 
+![第 8 格，左路松手已生效，右路还有机会取消](docs/tempo.png)
+
 [144 条请求的结果](research/TEMPO.md) · [逐句原始数据](research/tempo_evidence/results/calls.csv) · [复算与恢复记录](research/TEMPO_EVAL.zh-CN.md)
 
 **本分支的结果来自隔离实验。** 144 条请求的逐条记录通过了恢复核验，原进程的收尾记录缺失。加载、预热和退出状态未知。所有轨迹都从副本已按住开始。这些研究策略均未接入实机控制。

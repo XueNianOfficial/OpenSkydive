@@ -1,0 +1,1746 @@
+{
+  "checkpoint": "29510d8a37b0777b1666fa5de6897d8b94ab7235dee1346f9bce24a576ffbe92",
+  "groups": {
+    "agentnet": {
+      "coverage": 0.9270833333333334,
+      "scores": {
+        "natural": {
+          "methods": {
+            "learned": {
+              "all": {
+                "abstain": 74,
+                "hit": 34,
+                "total": 356,
+                "unscored": 248,
+                "visible": 108
+              },
+              "still": {
+                "abstain": 74,
+                "hit": 34,
+                "total": 108,
+                "visible": 108
+              },
+              "unknown": {
+                "total": 248,
+                "unscored": 248
+              }
+            },
+            "ncc": {
+              "all": {
+                "abstain": 28,
+                "hit": 80,
+                "total": 356,
+                "unscored": 248,
+                "visible": 108
+              },
+              "still": {
+                "abstain": 28,
+                "hit": 80,
+                "total": 108,
+                "visible": 108
+              },
+              "unknown": {
+                "total": 248,
+                "unscored": 248
+              }
+            },
+            "no_reject": {
+              "all": {
+                "hit": 108,
+                "total": 356,
+                "unscored": 248,
+                "visible": 108
+              },
+              "still": {
+                "hit": 108,
+                "total": 108,
+                "visible": 108
+              },
+              "unknown": {
+                "total": 248,
+                "unscored": 248
+              }
+            },
+            "static": {
+              "all": {
+                "hit": 108,
+                "total": 356,
+                "unscored": 248,
+                "visible": 108
+              },
+              "still": {
+                "hit": 108,
+                "total": 108,
+                "visible": 108
+              },
+              "unknown": {
+                "total": 248,
+                "unscored": 248
+              }
+            }
+          },
+          "support": {
+            "moved": {
+              "groups": 0,
+              "objects": 0
+            },
+            "repeated": {
+              "groups": 0,
+              "objects": 0
+            },
+            "still": {
+              "groups": 36,
+              "objects": 54
+            },
+            "unknown": {
+              "groups": 71,
+              "objects": 124
+            }
+          }
+        },
+        "screen": {
+          "displaced": {
+            "effect": -0.32303370786516855,
+            "equal": 36,
+            "high": -0.2443820224719101,
+            "low": -0.40168539325842695,
+            "n": 89,
+            "negative": 50,
+            "positive": 3
+          },
+          "insufficient": {
+            "effect": -0.04868913857677902,
+            "equal": 77,
+            "high": -0.011235955056179775,
+            "low": -0.08988764044943819,
+            "n": 89,
+            "negative": 11,
+            "positive": 1
+          },
+          "methods": {
+            "learned": {
+              "alias": {
+                "abstain": 166,
+                "hit": 12,
+                "insufficient": 178,
+                "reject": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "all": {
+                "abstain": 1510,
+                "false_selection": 4,
+                "hit": 92,
+                "insufficient": 534,
+                "reject": 530,
+                "total": 2136,
+                "visible": 1602
+              },
+              "displaced": {
+                "abstain": 674,
+                "hit": 38,
+                "total": 712,
+                "visible": 712
+              },
+              "move": {
+                "abstain": 334,
+                "hit": 22,
+                "total": 356,
+                "visible": 356
+              },
+              "remove": {
+                "abstain": 168,
+                "false_selection": 2,
+                "hit": 10,
+                "insufficient": 178,
+                "reject": 176,
+                "total": 356,
+                "visible": 178
+              },
+              "replace": {
+                "abstain": 168,
+                "false_selection": 2,
+                "hit": 10,
+                "insufficient": 178,
+                "reject": 176,
+                "total": 356,
+                "visible": 178
+              },
+              "stay": {
+                "abstain": 334,
+                "hit": 22,
+                "total": 356,
+                "visible": 356
+              },
+              "swap": {
+                "abstain": 340,
+                "hit": 16,
+                "total": 356,
+                "visible": 356
+              }
+            },
+            "ncc": {
+              "alias": {
+                "abstain": 100,
+                "false_selection": 6,
+                "hit": 78,
+                "insufficient": 178,
+                "reject": 172,
+                "total": 356,
+                "visible": 178
+              },
+              "all": {
+                "abstain": 932,
+                "false_selection": 30,
+                "hit": 660,
+                "insufficient": 534,
+                "reject": 504,
+                "total": 2136,
+                "visible": 1602,
+                "wrong": 10
+              },
+              "displaced": {
+                "abstain": 436,
+                "hit": 268,
+                "total": 712,
+                "visible": 712,
+                "wrong": 8
+              },
+              "move": {
+                "abstain": 226,
+                "hit": 124,
+                "total": 356,
+                "visible": 356,
+                "wrong": 6
+              },
+              "remove": {
+                "abstain": 98,
+                "false_selection": 14,
+                "hit": 80,
+                "insufficient": 178,
+                "reject": 164,
+                "total": 356,
+                "visible": 178
+              },
+              "replace": {
+                "abstain": 100,
+                "false_selection": 10,
+                "hit": 78,
+                "insufficient": 178,
+                "reject": 168,
+                "total": 356,
+                "visible": 178
+              },
+              "stay": {
+                "abstain": 198,
+                "hit": 156,
+                "total": 356,
+                "visible": 356,
+                "wrong": 2
+              },
+              "swap": {
+                "abstain": 210,
+                "hit": 144,
+                "total": 356,
+                "visible": 356,
+                "wrong": 2
+              }
+            },
+            "no_reject": {
+              "alias": {
+                "false_selection": 178,
+                "hit": 74,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178,
+                "wrong": 104
+              },
+              "all": {
+                "false_selection": 534,
+                "hit": 698,
+                "insufficient": 534,
+                "total": 2136,
+                "visible": 1602,
+                "wrong": 904
+              },
+              "displaced": {
+                "hit": 306,
+                "total": 712,
+                "visible": 712,
+                "wrong": 406
+              },
+              "move": {
+                "hit": 154,
+                "total": 356,
+                "visible": 356,
+                "wrong": 202
+              },
+              "remove": {
+                "false_selection": 178,
+                "hit": 76,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178,
+                "wrong": 102
+              },
+              "replace": {
+                "false_selection": 178,
+                "hit": 76,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178,
+                "wrong": 102
+              },
+              "stay": {
+                "hit": 166,
+                "total": 356,
+                "visible": 356,
+                "wrong": 190
+              },
+              "swap": {
+                "hit": 152,
+                "total": 356,
+                "visible": 356,
+                "wrong": 204
+              }
+            },
+            "static": {
+              "alias": {
+                "false_selection": 178,
+                "hit": 178,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "all": {
+                "false_selection": 534,
+                "hit": 890,
+                "insufficient": 534,
+                "total": 2136,
+                "visible": 1602,
+                "wrong": 712
+              },
+              "displaced": {
+                "total": 712,
+                "visible": 712,
+                "wrong": 712
+              },
+              "move": {
+                "total": 356,
+                "visible": 356,
+                "wrong": 356
+              },
+              "remove": {
+                "false_selection": 178,
+                "hit": 178,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "replace": {
+                "false_selection": 178,
+                "hit": 178,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "stay": {
+                "hit": 356,
+                "total": 356,
+                "visible": 356
+              },
+              "swap": {
+                "total": 356,
+                "visible": 356,
+                "wrong": 356
+              }
+            }
+          }
+        },
+        "screen_exact": {
+          "displaced": {
+            "effect": -0.2949438202247191,
+            "equal": 40,
+            "high": -0.21629213483146068,
+            "low": -0.37640449438202245,
+            "n": 89,
+            "negative": 45,
+            "positive": 4
+          },
+          "insufficient": {
+            "effect": -0.026217228464419474,
+            "equal": 79,
+            "high": 0.0037453183520599256,
+            "low": -0.056179775280898875,
+            "n": 89,
+            "negative": 8,
+            "positive": 2
+          },
+          "methods": {
+            "learned": {
+              "alias": {
+                "abstain": 94,
+                "hit": 84,
+                "insufficient": 178,
+                "reject": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "all": {
+                "abstain": 884,
+                "false_selection": 8,
+                "hit": 718,
+                "insufficient": 534,
+                "reject": 526,
+                "total": 2136,
+                "visible": 1602
+              },
+              "displaced": {
+                "abstain": 398,
+                "hit": 314,
+                "total": 712,
+                "visible": 712
+              },
+              "move": {
+                "abstain": 198,
+                "hit": 158,
+                "total": 356,
+                "visible": 356
+              },
+              "remove": {
+                "abstain": 96,
+                "false_selection": 2,
+                "hit": 82,
+                "insufficient": 178,
+                "reject": 176,
+                "total": 356,
+                "visible": 178
+              },
+              "replace": {
+                "abstain": 94,
+                "false_selection": 6,
+                "hit": 84,
+                "insufficient": 178,
+                "reject": 172,
+                "total": 356,
+                "visible": 178
+              },
+              "stay": {
+                "abstain": 202,
+                "hit": 154,
+                "total": 356,
+                "visible": 356
+              },
+              "swap": {
+                "abstain": 200,
+                "hit": 156,
+                "total": 356,
+                "visible": 356
+              }
+            },
+            "ncc": {
+              "alias": {
+                "abstain": 42,
+                "hit": 136,
+                "insufficient": 178,
+                "reject": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "all": {
+                "abstain": 406,
+                "false_selection": 22,
+                "hit": 1196,
+                "insufficient": 534,
+                "reject": 512,
+                "total": 2136,
+                "visible": 1602
+              },
+              "displaced": {
+                "abstain": 188,
+                "hit": 524,
+                "total": 712,
+                "visible": 712
+              },
+              "move": {
+                "abstain": 96,
+                "hit": 260,
+                "total": 356,
+                "visible": 356
+              },
+              "remove": {
+                "abstain": 42,
+                "false_selection": 14,
+                "hit": 136,
+                "insufficient": 178,
+                "reject": 164,
+                "total": 356,
+                "visible": 178
+              },
+              "replace": {
+                "abstain": 42,
+                "false_selection": 8,
+                "hit": 136,
+                "insufficient": 178,
+                "reject": 170,
+                "total": 356,
+                "visible": 178
+              },
+              "stay": {
+                "abstain": 92,
+                "hit": 264,
+                "total": 356,
+                "visible": 356
+              },
+              "swap": {
+                "abstain": 92,
+                "hit": 264,
+                "total": 356,
+                "visible": 356
+              }
+            },
+            "no_reject": {
+              "alias": {
+                "false_selection": 178,
+                "hit": 178,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "all": {
+                "false_selection": 534,
+                "hit": 1602,
+                "insufficient": 534,
+                "total": 2136,
+                "visible": 1602
+              },
+              "displaced": {
+                "hit": 712,
+                "total": 712,
+                "visible": 712
+              },
+              "move": {
+                "hit": 356,
+                "total": 356,
+                "visible": 356
+              },
+              "remove": {
+                "false_selection": 178,
+                "hit": 178,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "replace": {
+                "false_selection": 178,
+                "hit": 178,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "stay": {
+                "hit": 356,
+                "total": 356,
+                "visible": 356
+              },
+              "swap": {
+                "hit": 356,
+                "total": 356,
+                "visible": 356
+              }
+            },
+            "static": {
+              "alias": {
+                "false_selection": 178,
+                "hit": 178,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "all": {
+                "false_selection": 534,
+                "hit": 890,
+                "insufficient": 534,
+                "total": 2136,
+                "visible": 1602,
+                "wrong": 712
+              },
+              "displaced": {
+                "total": 712,
+                "visible": 712,
+                "wrong": 712
+              },
+              "move": {
+                "total": 356,
+                "visible": 356,
+                "wrong": 356
+              },
+              "remove": {
+                "false_selection": 178,
+                "hit": 178,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "replace": {
+                "false_selection": 178,
+                "hit": 178,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "stay": {
+                "hit": 356,
+                "total": 356,
+                "visible": 356
+              },
+              "swap": {
+                "total": 356,
+                "visible": 356,
+                "wrong": 356
+              }
+            }
+          }
+        },
+        "thumbnail": {
+          "displaced": {
+            "effect": -0.4044943820224719,
+            "equal": 35,
+            "high": -0.3146067415730337,
+            "low": -0.4943820224719101,
+            "n": 89,
+            "negative": 51,
+            "positive": 3
+          },
+          "insufficient": {
+            "effect": -0.0037453183520599243,
+            "equal": 85,
+            "high": 0.02247191011235955,
+            "low": -0.029962546816479398,
+            "n": 89,
+            "negative": 2,
+            "positive": 2
+          },
+          "methods": {
+            "learned": {
+              "alias": {
+                "abstain": 168,
+                "hit": 10,
+                "insufficient": 178,
+                "reject": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "all": {
+                "abstain": 1500,
+                "false_selection": 6,
+                "hit": 102,
+                "insufficient": 534,
+                "reject": 528,
+                "total": 2136,
+                "visible": 1602
+              },
+              "displaced": {
+                "abstain": 660,
+                "hit": 52,
+                "total": 712,
+                "visible": 712
+              },
+              "move": {
+                "abstain": 330,
+                "hit": 26,
+                "total": 356,
+                "visible": 356
+              },
+              "remove": {
+                "abstain": 170,
+                "false_selection": 4,
+                "hit": 8,
+                "insufficient": 178,
+                "reject": 174,
+                "total": 356,
+                "visible": 178
+              },
+              "replace": {
+                "abstain": 172,
+                "false_selection": 2,
+                "hit": 6,
+                "insufficient": 178,
+                "reject": 176,
+                "total": 356,
+                "visible": 178
+              },
+              "stay": {
+                "abstain": 330,
+                "hit": 26,
+                "total": 356,
+                "visible": 356
+              },
+              "swap": {
+                "abstain": 330,
+                "hit": 26,
+                "total": 356,
+                "visible": 356
+              }
+            },
+            "ncc": {
+              "alias": {
+                "abstain": 98,
+                "hit": 80,
+                "insufficient": 178,
+                "reject": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "all": {
+                "abstain": 850,
+                "false_selection": 8,
+                "hit": 752,
+                "insufficient": 534,
+                "reject": 526,
+                "total": 2136,
+                "visible": 1602
+              },
+              "displaced": {
+                "abstain": 372,
+                "hit": 340,
+                "total": 712,
+                "visible": 712
+              },
+              "move": {
+                "abstain": 186,
+                "hit": 170,
+                "total": 356,
+                "visible": 356
+              },
+              "remove": {
+                "abstain": 96,
+                "false_selection": 4,
+                "hit": 82,
+                "insufficient": 178,
+                "reject": 174,
+                "total": 356,
+                "visible": 178
+              },
+              "replace": {
+                "abstain": 98,
+                "false_selection": 4,
+                "hit": 80,
+                "insufficient": 178,
+                "reject": 174,
+                "total": 356,
+                "visible": 178
+              },
+              "stay": {
+                "abstain": 186,
+                "hit": 170,
+                "total": 356,
+                "visible": 356
+              },
+              "swap": {
+                "abstain": 186,
+                "hit": 170,
+                "total": 356,
+                "visible": 356
+              }
+            },
+            "no_reject": {
+              "alias": {
+                "false_selection": 178,
+                "hit": 116,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178,
+                "wrong": 62
+              },
+              "all": {
+                "false_selection": 534,
+                "hit": 1044,
+                "insufficient": 534,
+                "total": 2136,
+                "visible": 1602,
+                "wrong": 558
+              },
+              "displaced": {
+                "hit": 474,
+                "total": 712,
+                "visible": 712,
+                "wrong": 238
+              },
+              "move": {
+                "hit": 236,
+                "total": 356,
+                "visible": 356,
+                "wrong": 120
+              },
+              "remove": {
+                "false_selection": 178,
+                "hit": 110,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178,
+                "wrong": 68
+              },
+              "replace": {
+                "false_selection": 178,
+                "hit": 106,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178,
+                "wrong": 72
+              },
+              "stay": {
+                "hit": 238,
+                "total": 356,
+                "visible": 356,
+                "wrong": 118
+              },
+              "swap": {
+                "hit": 238,
+                "total": 356,
+                "visible": 356,
+                "wrong": 118
+              }
+            },
+            "static": {
+              "alias": {
+                "false_selection": 178,
+                "hit": 178,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "all": {
+                "false_selection": 534,
+                "hit": 890,
+                "insufficient": 534,
+                "total": 2136,
+                "visible": 1602,
+                "wrong": 712
+              },
+              "displaced": {
+                "total": 712,
+                "visible": 712,
+                "wrong": 712
+              },
+              "move": {
+                "total": 356,
+                "visible": 356,
+                "wrong": 356
+              },
+              "remove": {
+                "false_selection": 178,
+                "hit": 178,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "replace": {
+                "false_selection": 178,
+                "hit": 178,
+                "insufficient": 178,
+                "total": 356,
+                "visible": 178
+              },
+              "stay": {
+                "hit": 356,
+                "total": 356,
+                "visible": 356
+              },
+              "swap": {
+                "total": 356,
+                "visible": 356,
+                "wrong": 356
+              }
+            }
+          }
+        }
+      },
+      "selection": {
+        "eligible": 89,
+        "low_texture": 7
+      },
+      "support": {
+        "consecutive_groups": 4857,
+        "consecutive_pairs": 8054,
+        "eligible_groups": 4856,
+        "groups": 11652,
+        "rows": 47685,
+        "selected_groups": 96,
+        "shared_groups": 1
+      }
+    },
+    "video": {
+      "coverage": 0.948051948051948,
+      "scores": {
+        "natural": {
+          "methods": {
+            "learned": {
+              "all": {
+                "abstain": 68,
+                "hit": 68,
+                "total": 292,
+                "unscored": 156,
+                "visible": 136
+              },
+              "still": {
+                "abstain": 68,
+                "hit": 68,
+                "total": 136,
+                "visible": 136
+              },
+              "unknown": {
+                "total": 156,
+                "unscored": 156
+              }
+            },
+            "ncc": {
+              "all": {
+                "abstain": 34,
+                "hit": 102,
+                "total": 292,
+                "unscored": 156,
+                "visible": 136
+              },
+              "still": {
+                "abstain": 34,
+                "hit": 102,
+                "total": 136,
+                "visible": 136
+              },
+              "unknown": {
+                "total": 156,
+                "unscored": 156
+              }
+            },
+            "no_reject": {
+              "all": {
+                "hit": 136,
+                "total": 292,
+                "unscored": 156,
+                "visible": 136
+              },
+              "still": {
+                "hit": 136,
+                "total": 136,
+                "visible": 136
+              },
+              "unknown": {
+                "total": 156,
+                "unscored": 156
+              }
+            },
+            "static": {
+              "all": {
+                "hit": 136,
+                "total": 292,
+                "unscored": 156,
+                "visible": 136
+              },
+              "still": {
+                "hit": 136,
+                "total": 136,
+                "visible": 136
+              },
+              "unknown": {
+                "total": 156,
+                "unscored": 156
+              }
+            }
+          },
+          "support": {
+            "moved": {
+              "groups": 0,
+              "objects": 0
+            },
+            "repeated": {
+              "groups": 0,
+              "objects": 0
+            },
+            "still": {
+              "groups": 43,
+              "objects": 68
+            },
+            "unknown": {
+              "groups": 48,
+              "objects": 78
+            }
+          }
+        },
+        "screen": {
+          "displaced": {
+            "effect": -0.4589041095890411,
+            "equal": 19,
+            "high": -0.3801369863013699,
+            "low": -0.5376712328767124,
+            "n": 73,
+            "negative": 54,
+            "positive": 0
+          },
+          "insufficient": {
+            "effect": -0.0639269406392694,
+            "equal": 61,
+            "high": -0.0182648401826484,
+            "low": -0.11415525114155249,
+            "n": 73,
+            "negative": 11,
+            "positive": 1
+          },
+          "methods": {
+            "learned": {
+              "alias": {
+                "abstain": 132,
+                "hit": 14,
+                "insufficient": 146,
+                "reject": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "all": {
+                "abstain": 1202,
+                "false_selection": 4,
+                "hit": 112,
+                "insufficient": 438,
+                "reject": 434,
+                "total": 1752,
+                "visible": 1314
+              },
+              "displaced": {
+                "abstain": 546,
+                "hit": 38,
+                "total": 584,
+                "visible": 584
+              },
+              "move": {
+                "abstain": 274,
+                "hit": 18,
+                "total": 292,
+                "visible": 292
+              },
+              "remove": {
+                "abstain": 132,
+                "false_selection": 2,
+                "hit": 14,
+                "insufficient": 146,
+                "reject": 144,
+                "total": 292,
+                "visible": 146
+              },
+              "replace": {
+                "abstain": 132,
+                "false_selection": 2,
+                "hit": 14,
+                "insufficient": 146,
+                "reject": 144,
+                "total": 292,
+                "visible": 146
+              },
+              "stay": {
+                "abstain": 260,
+                "hit": 32,
+                "total": 292,
+                "visible": 292
+              },
+              "swap": {
+                "abstain": 272,
+                "hit": 20,
+                "total": 292,
+                "visible": 292
+              }
+            },
+            "ncc": {
+              "alias": {
+                "abstain": 58,
+                "false_selection": 8,
+                "hit": 88,
+                "insufficient": 146,
+                "reject": 138,
+                "total": 292,
+                "visible": 146
+              },
+              "all": {
+                "abstain": 570,
+                "false_selection": 32,
+                "hit": 736,
+                "insufficient": 438,
+                "reject": 406,
+                "total": 1752,
+                "visible": 1314,
+                "wrong": 8
+              },
+              "displaced": {
+                "abstain": 272,
+                "hit": 306,
+                "total": 584,
+                "visible": 584,
+                "wrong": 6
+              },
+              "move": {
+                "abstain": 132,
+                "hit": 156,
+                "total": 292,
+                "visible": 292,
+                "wrong": 4
+              },
+              "remove": {
+                "abstain": 58,
+                "false_selection": 10,
+                "hit": 88,
+                "insufficient": 146,
+                "reject": 136,
+                "total": 292,
+                "visible": 146
+              },
+              "replace": {
+                "abstain": 58,
+                "false_selection": 14,
+                "hit": 88,
+                "insufficient": 146,
+                "reject": 132,
+                "total": 292,
+                "visible": 146
+              },
+              "stay": {
+                "abstain": 124,
+                "hit": 166,
+                "total": 292,
+                "visible": 292,
+                "wrong": 2
+              },
+              "swap": {
+                "abstain": 140,
+                "hit": 150,
+                "total": 292,
+                "visible": 292,
+                "wrong": 2
+              }
+            },
+            "no_reject": {
+              "alias": {
+                "false_selection": 146,
+                "hit": 94,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146,
+                "wrong": 52
+              },
+              "all": {
+                "false_selection": 438,
+                "hit": 800,
+                "insufficient": 438,
+                "total": 1752,
+                "visible": 1314,
+                "wrong": 514
+              },
+              "displaced": {
+                "hit": 336,
+                "total": 584,
+                "visible": 584,
+                "wrong": 248
+              },
+              "move": {
+                "hit": 172,
+                "total": 292,
+                "visible": 292,
+                "wrong": 120
+              },
+              "remove": {
+                "false_selection": 146,
+                "hit": 96,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146,
+                "wrong": 50
+              },
+              "replace": {
+                "false_selection": 146,
+                "hit": 98,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146,
+                "wrong": 48
+              },
+              "stay": {
+                "hit": 176,
+                "total": 292,
+                "visible": 292,
+                "wrong": 116
+              },
+              "swap": {
+                "hit": 164,
+                "total": 292,
+                "visible": 292,
+                "wrong": 128
+              }
+            },
+            "static": {
+              "alias": {
+                "false_selection": 146,
+                "hit": 146,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "all": {
+                "false_selection": 438,
+                "hit": 730,
+                "insufficient": 438,
+                "total": 1752,
+                "visible": 1314,
+                "wrong": 584
+              },
+              "displaced": {
+                "total": 584,
+                "visible": 584,
+                "wrong": 584
+              },
+              "move": {
+                "total": 292,
+                "visible": 292,
+                "wrong": 292
+              },
+              "remove": {
+                "false_selection": 146,
+                "hit": 146,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "replace": {
+                "false_selection": 146,
+                "hit": 146,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "stay": {
+                "hit": 292,
+                "total": 292,
+                "visible": 292
+              },
+              "swap": {
+                "total": 292,
+                "visible": 292,
+                "wrong": 292
+              }
+            }
+          }
+        },
+        "screen_exact": {
+          "displaced": {
+            "effect": -0.2705479452054795,
+            "equal": 33,
+            "high": -0.1917808219178082,
+            "low": -0.3527397260273973,
+            "n": 73,
+            "negative": 37,
+            "positive": 3
+          },
+          "insufficient": {
+            "effect": -0.0228310502283105,
+            "equal": 67,
+            "high": 0.0091324200913242,
+            "low": -0.0593607305936073,
+            "n": 73,
+            "negative": 5,
+            "positive": 1
+          },
+          "methods": {
+            "learned": {
+              "alias": {
+                "abstain": 82,
+                "hit": 64,
+                "insufficient": 146,
+                "reject": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "all": {
+                "abstain": 664,
+                "false_selection": 4,
+                "hit": 650,
+                "insufficient": 438,
+                "reject": 434,
+                "total": 1752,
+                "visible": 1314
+              },
+              "displaced": {
+                "abstain": 276,
+                "hit": 308,
+                "total": 584,
+                "visible": 584
+              },
+              "move": {
+                "abstain": 138,
+                "hit": 154,
+                "total": 292,
+                "visible": 292
+              },
+              "remove": {
+                "abstain": 80,
+                "false_selection": 2,
+                "hit": 66,
+                "insufficient": 146,
+                "reject": 144,
+                "total": 292,
+                "visible": 146
+              },
+              "replace": {
+                "abstain": 82,
+                "false_selection": 2,
+                "hit": 64,
+                "insufficient": 146,
+                "reject": 144,
+                "total": 292,
+                "visible": 146
+              },
+              "stay": {
+                "abstain": 144,
+                "hit": 148,
+                "total": 292,
+                "visible": 292
+              },
+              "swap": {
+                "abstain": 138,
+                "hit": 154,
+                "total": 292,
+                "visible": 292
+              }
+            },
+            "ncc": {
+              "alias": {
+                "abstain": 36,
+                "hit": 110,
+                "insufficient": 146,
+                "reject": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "all": {
+                "abstain": 290,
+                "false_selection": 14,
+                "hit": 1024,
+                "insufficient": 438,
+                "reject": 424,
+                "total": 1752,
+                "visible": 1314
+              },
+              "displaced": {
+                "abstain": 118,
+                "hit": 466,
+                "total": 584,
+                "visible": 584
+              },
+              "move": {
+                "abstain": 56,
+                "hit": 236,
+                "total": 292,
+                "visible": 292
+              },
+              "remove": {
+                "abstain": 36,
+                "false_selection": 6,
+                "hit": 110,
+                "insufficient": 146,
+                "reject": 140,
+                "total": 292,
+                "visible": 146
+              },
+              "replace": {
+                "abstain": 36,
+                "false_selection": 8,
+                "hit": 110,
+                "insufficient": 146,
+                "reject": 138,
+                "total": 292,
+                "visible": 146
+              },
+              "stay": {
+                "abstain": 64,
+                "hit": 228,
+                "total": 292,
+                "visible": 292
+              },
+              "swap": {
+                "abstain": 62,
+                "hit": 230,
+                "total": 292,
+                "visible": 292
+              }
+            },
+            "no_reject": {
+              "alias": {
+                "false_selection": 146,
+                "hit": 146,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "all": {
+                "false_selection": 438,
+                "hit": 1314,
+                "insufficient": 438,
+                "total": 1752,
+                "visible": 1314
+              },
+              "displaced": {
+                "hit": 584,
+                "total": 584,
+                "visible": 584
+              },
+              "move": {
+                "hit": 292,
+                "total": 292,
+                "visible": 292
+              },
+              "remove": {
+                "false_selection": 146,
+                "hit": 146,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "replace": {
+                "false_selection": 146,
+                "hit": 146,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "stay": {
+                "hit": 292,
+                "total": 292,
+                "visible": 292
+              },
+              "swap": {
+                "hit": 292,
+                "total": 292,
+                "visible": 292
+              }
+            },
+            "static": {
+              "alias": {
+                "false_selection": 146,
+                "hit": 146,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "all": {
+                "false_selection": 438,
+                "hit": 730,
+                "insufficient": 438,
+                "total": 1752,
+                "visible": 1314,
+                "wrong": 584
+              },
+              "displaced": {
+                "total": 584,
+                "visible": 584,
+                "wrong": 584
+              },
+              "move": {
+                "total": 292,
+                "visible": 292,
+                "wrong": 292
+              },
+              "remove": {
+                "false_selection": 146,
+                "hit": 146,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "replace": {
+                "false_selection": 146,
+                "hit": 146,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "stay": {
+                "hit": 292,
+                "total": 292,
+                "visible": 292
+              },
+              "swap": {
+                "total": 292,
+                "visible": 292,
+                "wrong": 292
+              }
+            }
+          }
+        },
+        "thumbnail": {
+          "displaced": {
+            "effect": -0.3424657534246575,
+            "equal": 28,
+            "high": -0.2602739726027397,
+            "low": -0.4246575342465753,
+            "n": 73,
+            "negative": 43,
+            "positive": 2
+          },
+          "insufficient": {
+            "effect": -0.0091324200913242,
+            "equal": 70,
+            "high": 0.0182648401826484,
+            "low": -0.03675799086757971,
+            "n": 73,
+            "negative": 2,
+            "positive": 1
+          },
+          "methods": {
+            "learned": {
+              "alias": {
+                "abstain": 120,
+                "hit": 26,
+                "insufficient": 146,
+                "reject": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "all": {
+                "abstain": 1116,
+                "false_selection": 4,
+                "hit": 198,
+                "insufficient": 438,
+                "reject": 434,
+                "total": 1752,
+                "visible": 1314
+              },
+              "displaced": {
+                "abstain": 504,
+                "hit": 80,
+                "total": 584,
+                "visible": 584
+              },
+              "move": {
+                "abstain": 252,
+                "hit": 40,
+                "total": 292,
+                "visible": 292
+              },
+              "remove": {
+                "abstain": 120,
+                "false_selection": 2,
+                "hit": 26,
+                "insufficient": 146,
+                "reject": 144,
+                "total": 292,
+                "visible": 146
+              },
+              "replace": {
+                "abstain": 120,
+                "false_selection": 2,
+                "hit": 26,
+                "insufficient": 146,
+                "reject": 144,
+                "total": 292,
+                "visible": 146
+              },
+              "stay": {
+                "abstain": 252,
+                "hit": 40,
+                "total": 292,
+                "visible": 292
+              },
+              "swap": {
+                "abstain": 252,
+                "hit": 40,
+                "total": 292,
+                "visible": 292
+              }
+            },
+            "ncc": {
+              "alias": {
+                "abstain": 70,
+                "hit": 76,
+                "insufficient": 146,
+                "reject": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "all": {
+                "abstain": 670,
+                "false_selection": 8,
+                "hit": 644,
+                "insufficient": 438,
+                "reject": 430,
+                "total": 1752,
+                "visible": 1314
+              },
+              "displaced": {
+                "abstain": 304,
+                "hit": 280,
+                "total": 584,
+                "visible": 584
+              },
+              "move": {
+                "abstain": 152,
+                "hit": 140,
+                "total": 292,
+                "visible": 292
+              },
+              "remove": {
+                "abstain": 72,
+                "false_selection": 4,
+                "hit": 74,
+                "insufficient": 146,
+                "reject": 142,
+                "total": 292,
+                "visible": 146
+              },
+              "replace": {
+                "abstain": 72,
+                "false_selection": 4,
+                "hit": 74,
+                "insufficient": 146,
+                "reject": 142,
+                "total": 292,
+                "visible": 146
+              },
+              "stay": {
+                "abstain": 152,
+                "hit": 140,
+                "total": 292,
+                "visible": 292
+              },
+              "swap": {
+                "abstain": 152,
+                "hit": 140,
+                "total": 292,
+                "visible": 292
+              }
+            },
+            "no_reject": {
+              "alias": {
+                "false_selection": 146,
+                "hit": 110,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146,
+                "wrong": 36
+              },
+              "all": {
+                "false_selection": 438,
+                "hit": 954,
+                "insufficient": 438,
+                "total": 1752,
+                "visible": 1314,
+                "wrong": 360
+              },
+              "displaced": {
+                "hit": 414,
+                "total": 584,
+                "visible": 584,
+                "wrong": 170
+              },
+              "move": {
+                "hit": 208,
+                "total": 292,
+                "visible": 292,
+                "wrong": 84
+              },
+              "remove": {
+                "false_selection": 146,
+                "hit": 110,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146,
+                "wrong": 36
+              },
+              "replace": {
+                "false_selection": 146,
+                "hit": 110,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146,
+                "wrong": 36
+              },
+              "stay": {
+                "hit": 210,
+                "total": 292,
+                "visible": 292,
+                "wrong": 82
+              },
+              "swap": {
+                "hit": 206,
+                "total": 292,
+                "visible": 292,
+                "wrong": 86
+              }
+            },
+            "static": {
+              "alias": {
+                "false_selection": 146,
+                "hit": 146,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "all": {
+                "false_selection": 438,
+                "hit": 730,
+                "insufficient": 438,
+                "total": 1752,
+                "visible": 1314,
+                "wrong": 584
+              },
+              "displaced": {
+                "total": 584,
+                "visible": 584,
+                "wrong": 584
+              },
+              "move": {
+                "total": 292,
+                "visible": 292,
+                "wrong": 292
+              },
+              "remove": {
+                "false_selection": 146,
+                "hit": 146,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "replace": {
+                "false_selection": 146,
+                "hit": 146,
+                "insufficient": 146,
+                "total": 292,
+                "visible": 146
+              },
+              "stay": {
+                "hit": 292,
+                "total": 292,
+                "visible": 292
+              },
+              "swap": {
+                "total": 292,
+                "visible": 292,
+                "wrong": 292
+              }
+            }
+          }
+        }
+      },
+      "selection": {
+        "eligible": 73,
+        "low_texture": 4
+      },
+      "support": {
+        "consecutive_groups": 78,
+        "consecutive_pairs": 56705,
+        "eligible_groups": 77,
+        "groups": 78,
+        "rows": 56819,
+        "selected_groups": 77,
+        "shared_groups": 1
+      }
+    }
+  },
+  "input_check_s": 18.303247499999998,
+  "total_s": 498.240814,
+  "version": "refer.transfer.v1"
+}

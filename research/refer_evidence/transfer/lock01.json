@@ -1,0 +1,11 @@
+{
+  "artifacts/refer/vision/40211.pt": "29510d8a37b0777b1666fa5de6897d8b94ab7235dee1346f9bce24a576ffbe92",
+  "openskydive/refer/canvas.py": "23b528343c46362d8b7af5bb6e2641310948337261f66b265eb8ee654871edd8",
+  "openskydive/refer/vision.py": "1b5e844d09899512dd829d248eadc32ee45592fa8c9eced1083f35b812a783ce",
+  "openskydive/refer_transfer/__init__.py": "51c9f907bb03344e46db7cc98879339c7309bd434d3ce0e851a7acbaa6987932",
+  "openskydive/refer_transfer/data.py": "079cf8e49020d040f72fb1ff4ea645016b874cfa8b22a23463b58546fd604755",
+  "openskydive/refer_transfer/probe.py": "792752dee9826418f06d40b2cea4545bb49ae2f0ca86cc55ee206bc2de072430",
+  "openskydive/refer_transfer/stimuli.py": "644d0116096c1e766a8bf2fbc0dd8163cdb9d6c2c6fb8baa8facf73e91f704ba",
+  "research/REFER_TRANSFER_PROTOCOL.zh-CN.md": "269bc1260349d2294a54a8f270151ec708917153381390e95a37bb1b71008412",
+  "tests/test_refer_transfer.py": "f9d757334c4aaf86ac3a65ed5600f1c89e221e7f75f028269099d291ddee6846"
+}

@@ -2,17 +2,59 @@
 
 [首页](../README.md) · [English](../README.en.md) · [研究进展](../docs/STATUS.md) · [Status](../docs/STATUS.en.md) · [评测](../EVALUATION.md) · [Metrics](../EVALUATION.en.md)
 
-先按问题找入口，再展开目录查看原始协议、完整结果与反例。同一条目优先并列两种语言。下方覆盖本目录及子目录中的 392 份研究文档（不含本页）。冻结方案保留实验当时的版本、步骤和结论。旧分支的去向见[提交与归档表](../docs/BRANCHES.md)。
+先按问题找入口，再展开目录查看原始协议、完整结果与反例。同一条目优先并列两种语言。下方覆盖本目录及子目录中的 424 份研究文档（不含本页）。冻结方案保留实验当时的版本、步骤和结论。旧分支的去向见[提交与归档表](../docs/BRANCHES.md)。
 
-Start with a question or expand a section for protocols, results and counterexamples. Paired links give both languages where available. This index covers 392 research documents below this directory, excluding this page. Frozen reports retain their original scope and paths. See the [branch record](../docs/BRANCHES.md) for superseded names.
+Start with a question or expand a section for protocols, results and counterexamples. Paired links give both languages where available. This index covers 424 research documents below this directory, excluding this page. Frozen reports retain their original scope and paths. See the [branch record](../docs/BRANCHES.md) for superseded names.
 
 | 想查什么 · Question | 阅读顺序 · Reading path |
 | --- | --- |
+| 同一句话为何有时来不及？ · Timing | [回放 / Replay](TEMPO_REPLAY.md) · [结果](TEMPO.md) · [Findings](TEMPO.en.md) |
+| 对象换位后怎样找回？ · Relocation | [视觉](REFER_VISION.zh-CN.md) · [真实背景](REFER_TRANSFER.zh-CN.md) · [Transfer](REFER_TRANSFER.en.md) · [运动 / Motion](FOLLOW_DESIGN.md) |
+| 何时可以动手？ · Authorization | [追问 / Clarification](REFER_DESIGN.md) · [语音](SPEECH_ACTION_DESIGN.md) · [Speech](SPEECH_ACTION_DESIGN.en.md) |
 | 拖动中改口 · Revising a drag | [研究结论](REVISION_MEMORY.md) · [Findings](REVISION_MEMORY.en.md) · [回放 / Replay](REVISION_LANGUAGE_REPLAY.md) · [验收 / Validation](REVISION_VALIDATION.md) |
 | 训练用了哪些数据？ · Training data | [V1](DESKTOP_REPRODUCTION.md) → [V2](DESKTOP_CONTINUITY.md) → [扩容方法 / Methods](../docs/desktop-scale.zh-CN.md) → [开发集结果 / Development](DESKTOP_SCALE_RESULTS.md) |
 | 模型能否及时改口？ · Revisions | [Policy 盲测](../tools/stream_policy_blind.md) → [Clock 方案](../tools/stream_clock_blind.md) → [独立结果 / Results](../tools/stream_clock_blind_results.md) → [激活 / Activation](FLOW_ACTIVATION.md) |
 | 模型点击后发生了什么？ · Effects | [Relay](RELAY.md) → [回执 / Receipts](RECALL_RECEIPTS.md) → [浏览器控制 / Controls](DUPLEX_CAUSAL_HEADLESS_RESULT.md) |
 | 下一轮优先解决什么？ · Priorities | [GPU 与记忆 / Status](../docs/STATUS.md) → [计划 / Agenda](STREAMING_RESEARCH_AGENDA.md) → [交接 / Handoff](../docs/AGENT_HANDOFF.zh-CN.md) |
+
+<details>
+<summary><strong>拖动中改口的时机 · Timing a revision</strong> (12)</summary>
+
+- [为什么听懂仍来不及](TEMPO.md) · [What was already in flight?](TEMPO.en.md)
+- [离线双路回放 · Offline replay](TEMPO_REPLAY.md)
+- [研究问题与判据](TEMPO_DESIGN.md) · [Design and criteria](TEMPO_DESIGN.en.md)
+- [起步时机登记](TEMPO_PACE_PROTOCOL.zh-CN.md) · [训练与开发](TEMPO_PACE_RESULT.zh-CN.md)
+- [中文指令登记](TEMPO_INTENT_PLAN.md) · [独立字符模型](TEMPO_INTENT.md)
+- [独立评测登记](TEMPO_EVAL_PROTOCOL.zh-CN.md) · [全量结果](TEMPO_EVAL.zh-CN.md) · [Evaluation](TEMPO_EVAL.en.md)
+
+</details>
+
+<details>
+<summary><strong>标记、换位与追问 · Visual identity and clarification</strong> (13)</summary>
+
+- [设计与判据](REFER_DESIGN.md) · [Design and criteria](REFER_DESIGN.en.md)
+- [模型训练登记](REFER_VISION_PROTOCOL.zh-CN.md) · [训练与开发](REFER_VISION.zh-CN.md) · [Visual development](REFER_VISION.en.md)
+- [两轮授权登记](REFER_DIALOG_PLAN.md) · [问题编号与回执](REFER_DIALOG.md)
+- [独立评测登记](REFER_EVAL_PROTOCOL.zh-CN.md) · [定位器替换](REFER_NCC_DIALOG.zh-CN.md) · [Paired locator control](REFER_NCC_DIALOG.en.md)
+- [迁移登记](REFER_TRANSFER_PROTOCOL.zh-CN.md) · [公开背景](REFER_TRANSFER.zh-CN.md) · [Public backgrounds](REFER_TRANSFER.en.md)
+
+</details>
+
+<details>
+<summary><strong>发声、理解与动手 · Speech and action</strong> (5)</summary>
+
+- [发声与执行的三个时刻](SPEECH_ACTION_DESIGN.md) · [Speech, understanding and effects](SPEECH_ACTION_DESIGN.en.md)
+- [语言读出与缓存登记](SPEECH_PROBE_PROTOCOL.zh-CN.md) · [训练顺序和转录误差](SPEECH_PROBE_DIAGNOSTICS.zh-CN.md)
+- [低余量回退诊断](SPEECH_PROBE_FALLBACK.zh-CN.md)
+
+</details>
+
+<details>
+<summary><strong>相同末帧下的运动 · Motion with matching final frames</strong> (2)</summary>
+
+- [为什么需要中间帧](FOLLOW_DESIGN.md) · [When do we need video?](FOLLOW_DESIGN.en.md)
+
+</details>
 
 <details>
 <summary><strong>拖动中的视觉记忆与改口 · Visual memory and changing requests during a drag</strong> (96)</summary>

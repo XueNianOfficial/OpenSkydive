@@ -8,6 +8,10 @@ Simple image correlation beat learned reranking on a new visual style. Asking a 
 
 ## Three paths through one question
 
+[Build the offline replay](TEMPO_REPLAY.md#offline-guide) and choose **C · Clarify**. At tick 34 you can see where each policy ended up. Click a historical image to see the original annotation and the new location side by side.
+
+![A cancellation, an abstention and a successful drop on the relocated card](../docs/refer.png)
+
 Use zero-based indices from the [input table](refer_evidence/evaluation/inputs.json). In case 5, the user asks whether the assistant can guess if they plan to cancel this drag. Only after an actual question does the scripted user say to continue and use the object inside the square. The candidates have swapped. The assistant drew the square on a saved image, so its former coordinates can no longer guide a release.
 
 These branches use 50 ms ticks, a 600 ms scripted reply and a one-tick queue. The first utterance and reply were measured separately. The replay charges both times when applicable.

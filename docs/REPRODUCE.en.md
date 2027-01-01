@@ -27,6 +27,18 @@ Open `artifacts/tempo/viewer/index.html` in a current browser. Select case 77 at
 
 For new model measurements, create independent output directories and follow the individual [pacing](../research/TEMPO_PACE_PROTOCOL.zh-CN.md), [intent](../research/TEMPO_INTENT_PLAN.md) and [evaluation](../research/TEMPO_EVAL_PROTOCOL.zh-CN.md) protocols. A rerun produces different timings. The public packet preserves the observed responses so that score verification can use the original clock.
 
+## Inspect a dialogue and a moving target
+
+Build the combined page with the standard library. This adds a third tab to a separate file and preserves an existing Tempo page. Run the third command with NumPy to verify the published totals.
+
+```powershell
+python -m openskydive.tempo_viewer --with-refer --output artifacts/tempo/viewer/compare.html
+python -m openskydive.tempo_viewer --with-refer --output artifacts/tempo/viewer/compare.html --verify-only
+python -m tools.refer_evidence
+```
+
+Open `artifacts/tempo/viewer/compare.html`. Select **C · Clarify** and compare cases 5 and 22. For the full 96 dialogues, use [the published measurements](../research/refer_evidence/evaluation/) and [the evaluation](../research/REFER_EVAL.en.md). To reconstruct 147,456 visual outcomes and 61,056 dialogue outcomes from the original observations, run `python -m tools.refer_evidence --rebuild artifacts/refer/check-01` with the project environment and a fresh output directory. This keeps the original inference times.
+
 ## Inspect a historical replay
 
 Download [Relay-14.zip](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip) and check the digest in the download directory.

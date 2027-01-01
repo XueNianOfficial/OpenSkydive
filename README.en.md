@@ -20,10 +20,10 @@ OpenSkydive studies how a local model can watch a screen, act and revise a plan 
 From the repository root, build a local replay with the Python 3.12 standard library. The page has no control of the desktop, keyboard or mouse.
 
 ```powershell
-python -m openskydive.tempo_viewer
+python -m openskydive.tempo_viewer --with-refer --output artifacts/tempo/viewer/compare.html
 ```
 
-Open `artifacts/tempo/viewer/index.html` as described in the [replay guide](research/TEMPO_REPLAY.md). It starts at case 77. Both controllers identify a cancellation. The left one has already sent a release, and the copy lands 50 ms after receipt. The right one waited a few more ticks and can still cancel. Scrub the timeline and compare proposed, issued and applied actions. Case 126 shows another failure. The user is quoting someone else, yet the model acts on the quote.
+Open `artifacts/tempo/viewer/compare.html` as described in the [replay guide](research/TEMPO_REPLAY.md). It starts at case 77. Both controllers identify a cancellation. The left one has already sent a release, and the copy lands 50 ms after receipt. The right one waited a few more ticks and can still cancel. Scrub the timeline and compare proposed, issued and applied actions. Case 126 shows another failure. The user is quoting someone else, yet the model acts on the quote.
 
 ![At tick eight the left release lands while the right controller can still cancel](docs/tempo.png)
 
@@ -31,11 +31,16 @@ Open `artifacts/tempo/viewer/index.html` as described in the [replay guide](rese
 
 **These results come from isolated experiments.** All 144 individual requests passed recovery checks, but the original process summary is missing. Loading, warmup and exit status remain unknown. Every trajectory starts with a copy already held. These research policies are separate from the desktop client.
 
+### When a better aim makes mistakes more likely
+
+Select **C · Clarify** in the same file. In case 5, one controller cancels too soon. Another asks and gets the answer but cannot find the target. The third tracks down the card and releases on it. Click an earlier snapshot to compare the marked image with the current canvas. In case 22, accurate localization turns a quote into an unauthorized drop. The page shows eight selected examples. The [full comparison](research/REFER.en.md) covers all 96 dialogues.
+
 ## Findings · 2027-01-01
 
 | Question | Observation | Scope |
 | --- | --- | --- |
 | Should the model choose when to move? | [Tempo](research/TEMPO.en.md) found that a fixed three-tick wait completed ordinary tasks in 494.0 ms and slightly outperformed learned pacing. Requiring agreement between two classifiers cut ambiguous terminations from 42.25% to 18.68%, but clear completion fell from 91.40% to 71.69%. | 144 synthetic scenes and 144 messages. Unclear cases can end in either a drop or a cancellation. Neither learned policy replaces the baseline. |
+| Is it enough to find the right object? | In [Refer](research/REFER.en.md), switching from learned ranking to image correlation increased strict completions from 484 to 576 and incorrect terminations from 140 to 180. | 1,152 matched branches per method. The 40 additional errors were all unauthorized drops. Earlier boxes and scripted replies were provided. |
 | Does a stored image still identify a moving object? | [Real-background transfer](research/REFER_TRANSFER.en.md) found 38/712 and 38/584 correct learned localizations on redraws with controlled motion. Simple correlation scored 268/712 and 306/584. | Public training partitions. All 122 confirmed natural repeats were static. [A new test](research/FOLLOW_DESIGN.en.md) holds cue frames and final images fixed while varying the intervening motion. |
 | Can a drag change course mid-action? | [Two-frame memory and asynchronous control](research/REVISION_MEMORY.en.md) completed 582/640 branches when waiting for the new instruction, up from 352/640 when continuing. Wrong placements fell from 96 to zero. [See the measured outcomes](research/REVISION_EVAL_LANGUAGE.en.md) | 80 clear Chinese requests, each with eight simulated branches. Only 5 of 12 ambiguous messages triggered uncertainty. No policy here is authorized to drive the desktop. |
 | Do larger policies help? | Across [12 training runs](research/DESKTOP_RESULTS.en.md), moving from 0.77M to 24.66M parameters with action data alone raised joint hits from **15.27% to 18.19%**. With video, the larger model reached 18.47% | 4,923 targets in the AgentNet Windows/macOS test split. A hit requires the right action and a predicted location within 0.05 normalized distance |

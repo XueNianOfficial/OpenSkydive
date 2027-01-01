@@ -27,6 +27,18 @@ python -m tools.tempo_evidence
 
 重新测模型时，用独立输出目录，按[运动节奏](../research/TEMPO_PACE_PROTOCOL.zh-CN.md)、[指令判断](../research/TEMPO_INTENT_PLAN.md)和[独立验收](../research/TEMPO_EVAL_PROTOCOL.zh-CN.md)分别准备。重新运行的耗时会变化。公开证据保存当时的响应，复算可以继续使用原始计时。
 
+## 回看追问与换位
+
+前两条命令用 Python 标准库生成并核对带第三个标签页的独立文件。原有的 Tempo 页面不变。第三条命令需要 NumPy，核对公开统计。
+
+```powershell
+python -m openskydive.tempo_viewer --with-refer --output artifacts/tempo/viewer/compare.html
+python -m openskydive.tempo_viewer --with-refer --output artifacts/tempo/viewer/compare.html --verify-only
+python -m tools.refer_evidence
+```
+
+打开 `artifacts/tempo/viewer/compare.html`，点 **C · 追问**，对照第 5 和第 22 号。全部 96 组见[公开观测](../research/refer_evidence/evaluation/)和[独立验收](../research/REFER_EVAL.zh-CN.md)。用完整项目环境和新目录执行 `python -m tools.refer_evidence --rebuild artifacts/refer/check-01`，可从原观测重建 147,456 条视觉与 61,056 条对话结果。这里保留当时的推理时间。
+
 ## 直接看历史回放
 
 下载 [Relay-14.zip](https://github.com/XueNianOfficial/OpenSkydive/releases/download/stage-14/Relay-14.zip)，在保存目录核对校验值。

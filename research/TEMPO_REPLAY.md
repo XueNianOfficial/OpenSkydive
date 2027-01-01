@@ -51,6 +51,26 @@ python -m openskydive.tempo_viewer --verify-only
 python -m pytest -q tests/test_tempo_viewer.py
 ```
 
+## 加入 Refer 的单次追问
+
+```powershell
+python -m openskydive.tempo_viewer --with-refer --output artifacts/tempo/viewer/compare.html
+python -m openskydive.tempo_viewer --with-refer --output artifacts/tempo/viewer/compare.html --verify-only
+python -m pytest -q tests/test_tempo_viewer.py tests/test_tempo_viewer_refer.py
+```
+
+此构建保留 A、B，并增加 C。已有的 A/B 单页和默认构建保持不变。打开 `compare.html#C-5`，对比同一个问题的三种处理。
+
+1. 原答直接取消了拖动，在第 3 格发出、第 4 格生效，未获授权。
+2. 双门触发追问。第 3 格提问，第 15 格收到“方框”的答复，第 18 格采用。学习定位拒绝了当前目标。
+3. 换成归一化互相关（NCC）定位后，同一回答得到可用坐标。移动 14 步，第 33 格发出松手，第 34 格落在正确对象上。
+
+再看 `#C-22`。没有问清楚时，位置匹配得更好也会把错误理解转成未经授权的放置。`#C-4` 显示原本明确的任务多问一次仍可能放对，但不满足本次最少提问的严格要求。`#C-0` 把对象移走。`#C-19` 让问题在处理答复期间失效。
+
+点击任一路旧快照，可在同一窗口放大比较当时的标记和当前底图。只有发出追问的路径才会在旧图出现圈框。清晰的当前底图没有这些标记。指针与路线来自封存观测重建的仿真队列，属于回看辅助图形。直接路径不读取答复。两次语言计算与视觉定位分别实测，用户答复等待由脚本指定，队列延后 1 或 3 格。截止格为 t40。不可把上述独立记录当作一次真实桌面会话。
+
+C 在 96 组中选取 8 组挑战画风，含六种画面、两种队列延迟和全部登记的对话条件，共 5,232 条关联分支。NCC 只在 600 ms 常规组和给定语义组可用。`python -m openskydive.tempo_viewer.refer_records --output NEW_FILE` 使用仓库公开的评测包逐个验证原图摘要，重建对话和动作，核对每组公开计数，再无损打包画面。公开构建直接读取 `research/refer_evidence/replay/refer.json.gz`。这些精选例子只用来解释机制，整体结论需查看完整评测。
+
 ## Offline guide
 
 Run `python -m openskydive.tempo_viewer` from the source checkout and open `artifacts/tempo/viewer/index.html` directly in a browser with `DecompressionStream`. The builder uses only Python's standard library. Add `--verify-only` to compare the saved file with a fresh build. Use `--output PATH` on both commands for an alternate destination.
@@ -60,3 +80,5 @@ The standalone HTML has no external dependencies. It replays simulated RGB image
 At `#77`, the left policy releases at t6. A cancellation arrives at t7, and the queued release takes effect at t8. Both policies correctly classify the message by t9. The right policy can still cancel, effective at t11. Inspect `#126` for reported speech mistaken for an instruction, `#4` for a useful abstention and `#23` for a false abstention. Steps are nominally 50 ms. The final badges summarize the entire trial.
 
 A presents ten deliberately selected contrasts, each with nine policies and no measured language or wall-clock data. B includes 144 language calls, each shared across 32 parallel branches. Timings are measured per batch. The 4,608 branches are dependent. After the interrupted session, all per-message foreground records were available. Loading, warmup and the original process exit status remain unknown. The viewer illustrates individual outcomes. See the study report for aggregate estimates.
+
+For the combined page, run `python -m openskydive.tempo_viewer --with-refer --output artifacts/tempo/viewer/compare.html`. Open `compare.html#C-5` to compare premature cancellation, a valid clarification followed by abstention, and successful object matching. In `#C-22`, matching more accurately can execute an unauthorized placement. Select a historical thumbnail to magnify it alongside the clean current image. Only prompted paths show annotations. C includes 8 selected examples from 96, with 5,232 dependent branches checked against the public evaluation. User reply intervals and pointer movement are simulated, while language and localization timings were measured separately.

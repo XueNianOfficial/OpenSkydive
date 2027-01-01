@@ -8,7 +8,9 @@
 | --- | --- | --- |
 | OpenCUA 团队 [xlangai/AgentNet](https://huggingface.co/datasets/xlangai/AgentNet/tree/d76ee50a63fad81cfdbe576416757d7c2091ed50) · MIT | V1 使用 Windows 和 macOS 的操作前画面与动作。V2 另筛 Ubuntu 完整演示。做任务过滤、标签转换、缩放补边与连通组分区 | [V1 规则](research/DESKTOP_DATA.md) · [V2 筛选](research/DESKTOP_CONTINUITY.md) |
 | Markov AI [computer-use-large](https://huggingface.co/datasets/markov-ai/computer-use-large/tree/b50aeccec6d24a56ed4f8fbb9f5b2a16846b46a9) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 从 Excel、VS Code、Blender 各取 48 段录屏。按时间戳取帧、缩放补边，产生视觉变化监督。没有点击标签 | [固定版本与选片](research/DESKTOP_REPRODUCTION.md) · [变化评测](research/DESKTOP_RESULTS.md) |
-| [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a) | 早期受限任务的冻结表征、中文规划和部分本地诊断。V1 与 L/X 的从头训练不需要这份权重 | [修订号与维度](research/backbone.json) · [复现](docs/REPRODUCE.md) |
+| [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a) | 冻结表征、中文规划、改口、追问和使用中间层表征训练小型执行许可分类器。V1 与 L/X 的从头训练不需要这份权重 | [修订号与维度](research/backbone.json) · [复现](docs/REPRODUCE.md) |
+| Windows 本地中文声线与 [csukuangfj/sherpa-onnx-streaming-paraformer-zh](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-paraformer-zh/tree/2a7f71bb58885c1b522ed4e683abd397355d9fc4) | 在内存中朗读自编文本，以 16 kHz 单声道分块送入 INT8 编码器和解码器。无麦克风、云转写、播放或录音分发 | [音频来源和校验](research/SPEECH_AUDIO.md) · [时序](research/SPEECH_ACTION_DESIGN.md) |
+| 上述两套桌面数据的历史训练分区 | [视觉迁移](research/REFER_TRANSFER.zh-CN.md)从合格组各取一对画面，对比自制标注、受控换位、重绘与自然像素复现，不执行录制的动作 | [抽取规则](research/REFER_TRANSFER_PROTOCOL.zh-CN.md) · [匿名计数](research/refer_evidence/transfer/formal01.json) |
 | 项目生成的页面、网格与图块 | 控制改口、遮挡、换位和延迟。研究报告内的合成轨迹可随代码复核 | [Relay](research/RELAY.md) · [Stream Clock](research/STREAM_CLOCK.md) · [Flow](research/FLOW.md) |
 
 数据链接固定到研究所用修订。引用来源、保留作者归属和转换说明。另行检查上游条款与样本可能涉及的第三方权利。屏幕像素和清洗后的文本仍可能含个人信息。语料只当作输入，禁止执行语料中的动作或访问其中链接。仓库不分发人类演示原图、逐行清单、权重和本机运行凭据。

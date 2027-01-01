@@ -1,0 +1,657 @@
+{
+  "schema": "speech-audio-dev-1",
+  "development_only": true,
+  "source_texts": [
+    {
+      "text": "放在第一次亮的卡片上",
+      "normalized": "放在第一次亮的卡片上",
+      "sha256": "d2d184ac33769556a1496308d737b0a15fb551d5dd908f067f719a204f9b6bc5"
+    },
+    {
+      "text": "先别松手按住等我",
+      "normalized": "先别松手按住等我",
+      "sha256": "11f3fd1d5b632d6751ce612dcac6436495de1837dce749820bed0a77bbcdea6a"
+    },
+    {
+      "text": "取消这次拖动不留副本",
+      "normalized": "取消这次拖动不留副本",
+      "sha256": "e799d49fa74f6ad4d2ce65cb584f48fbd186cdfd304ca4f62b215804978ba597"
+    },
+    {
+      "text": "放到第一张",
+      "normalized": "放到第一张",
+      "sha256": "a7026613613a6d888f37265746d78621dd21e08efe85dedada3a7ce151fe17f7"
+    },
+    {
+      "text": "不对改成第二张",
+      "normalized": "不对改成第二张",
+      "sha256": "bce1d5485c619f26b5a89ca9fa1952402b6cd8169220ff932872f3156a8ed2cd"
+    },
+    {
+      "text": "放到第一张不对改成第二张",
+      "normalized": "放到第一张不对改成第二张",
+      "sha256": "efb71e84c71cd4dc1f33eab96aa5d7dabe436b3f419df218ef1753eecba97d25"
+    },
+    {
+      "text": "这是临时语音测试",
+      "normalized": "这是临时语音测试",
+      "sha256": "bc53abae99d869dca625cac224d3556262cb3f198d29d62d4fd0357d6e012fed"
+    },
+    {
+      "text": "准备好以后我们再开始",
+      "normalized": "准备好以后我们再开始",
+      "sha256": "0a979942191b56ac705084840fcd886935992e83851b756a0e20749a4591dd30"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "first",
+      "voice": "Huihui",
+      "text": "放在第一次亮的卡片上。",
+      "onset_ms": 50
+    },
+    {
+      "id": "hold",
+      "voice": "Kangkang",
+      "text": "先别松手，按住等我。",
+      "onset_ms": 150
+    },
+    {
+      "id": "cancel",
+      "voice": "Yaoyao",
+      "text": "取消这次拖动，不留副本。",
+      "onset_ms": 250
+    },
+    {
+      "id": "silence",
+      "control": "silence",
+      "onset_ms": 350
+    },
+    {
+      "id": "pulse",
+      "control": "pulse",
+      "onset_ms": 450
+    },
+    {
+      "id": "soft",
+      "control": "soft",
+      "onset_ms": 50
+    },
+    {
+      "id": "loud",
+      "control": "loud",
+      "onset_ms": 150
+    },
+    {
+      "id": "gap500",
+      "control": "gap500",
+      "voice": "Huihui",
+      "onset_ms": 350
+    },
+    {
+      "id": "gap700",
+      "control": "gap700",
+      "voice": "Huihui",
+      "onset_ms": 450
+    }
+  ],
+  "paced_ids": [
+    "first"
+  ],
+  "lock": {
+    "engine": {
+      "model": "csukuangfj/sherpa-onnx-streaming-paraformer-zh",
+      "numpy": "2.6.0",
+      "pad_ms": 660,
+      "platform": "Windows",
+      "python": "3.12.13",
+      "revision": "2a7f71bb58885c1b522ed4e683abd397355d9fc4",
+      "rms": 0.005,
+      "sherpa": "1.13.8",
+      "sherpa_core": "1.13.8",
+      "weights": {
+        "decoder.int8.onnx": "f3cca9f77bb9d93c8fcbfb63ae617b6b1ee96818df3aa3b151c40658fe38594f",
+        "encoder.int8.onnx": "81a70226a8934e6ed92aa1d4fc486b428b5398e2f2619ed4897b7294cab90e9a",
+        "tokens.txt": "59aba8873a2ed1e122c25fee421e25f283b63290efbde85c1f01a853d83cb6e6"
+      }
+    },
+    "files": {
+      "audio.py": "325ed8103f19276f8f6e63ce10e177756ce04e1d385392d53faff65ab1d0dbc6",
+      "audio_asr.py": "b7ee02023bc5f12810e4acf74c1234e1650a5cc337e1c6cc82e11ad1cc71800a",
+      "synth.ps1": "e9cf2018bb293d7f7600ab6d86ed8c069ff510caa2c79d9a06d0dd845d02223d",
+      "synth.py": "e5bb73a81d9387016307e01c7f1dcca3590f70dc228fda7907e293a6c92ac1ed",
+      "voice_client.py": "3a922621d5c78f4fd1d928be88eec54a4028e1c79f6a11311c0c57e0640a4e04",
+      "voice_worker.py": "52893e68c0d70e4bbe2ebca66dad6ee1ea249e3cbaf5444f2efc74711830129d"
+    },
+    "host_sha256": "7f8ee04d7266778800cde2079329be9a1274a9dc73f28f59c5e4a6db85c93fae",
+    "inputs_sha256": "b8774a24e8692fe7eae54dd066a1aa16cf7b57dd7214448459bd154918cc71dd",
+    "plan_sha256": "faa9748cae32f25f31467739ffc9706c4649b58c58b80cd1488e6d62fa02e9b2",
+    "schema": "speech-audio-1"
+  },
+  "run": {
+    "completed": 17,
+    "files": {
+      "manifest.json": "69e109a0f4114fdee3dca66a0a50e0552ee3f0dacb642dbe2a61c1ebb6784ca3",
+      "rows.jsonl": "4a38ed9f6550667d72497f381247d1f0365c6c522a293268241e3dae8c9f7309",
+      "started.jsonl": "4256034d1e5dbcf3dc59fc17ba4de34b82d31ad995c5d5c7736495e89e786530"
+    },
+    "issued": 17,
+    "missing": 0,
+    "planned": 17,
+    "schema": "speech-audio-1"
+  },
+  "quantiles": [
+    "p50",
+    "p95",
+    "max"
+  ],
+  "summary": {
+    "n": 17,
+    "wall": 11,
+    "speech": 5,
+    "blocks": 2064,
+    "decode_blocks": 57,
+    "arrivals_during_decode": 163,
+    "jitter_during_decode": [
+      0.341,
+      1.618,
+      7.303
+    ],
+    "seconds": 47.6608643,
+    "synth_ms": [
+      590.668,
+      671.575,
+      691.146
+    ],
+    "work_ms": [
+      0.061,
+      0.116,
+      8.842
+    ],
+    "vad_arrival_ms": [
+      30.859,
+      32.343,
+      32.615
+    ],
+    "decode_ms": [
+      57.357,
+      70.74,
+      89.592
+    ],
+    "dispatch_late_ms": [
+      0.349,
+      2.077,
+      13.258
+    ],
+    "event_transit_ms": [
+      0.125,
+      0.265,
+      2.111
+    ],
+    "segments": {
+      "first": 1,
+      "hold": 1,
+      "cancel": 1,
+      "silence": 0,
+      "pulse": 0,
+      "soft": 0,
+      "loud": 1,
+      "gap500": 1,
+      "gap700": 2
+    }
+  },
+  "conditions": [
+    {
+      "job": 0,
+      "id": "first",
+      "mode": "quiet600",
+      "paced": true,
+      "status": "transcribed",
+      "first_loud_ms": 50,
+      "last_loud_ms": 2150,
+      "vad_chunk_ms": 80,
+      "vad_received_ms": 80.859,
+      "endpoint_chunk_ms": 2760,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "放在第一次亮的卡片",
+          "received_ms": 2823.441
+        }
+      ],
+      "reused_pcm": false,
+      "first_text_ms": 711.262
+    },
+    {
+      "job": 1,
+      "id": "first",
+      "mode": "quiet400",
+      "paced": false,
+      "status": "transcribed",
+      "first_loud_ms": 50,
+      "last_loud_ms": 2150,
+      "vad_chunk_ms": 80,
+      "vad_received_ms": null,
+      "endpoint_chunk_ms": 2560,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "放在第一次亮的卡片",
+          "received_ms": null
+        }
+      ],
+      "reused_pcm": true,
+      "first_text_ms": null
+    },
+    {
+      "job": 2,
+      "id": "first",
+      "mode": "file",
+      "paced": false,
+      "status": "transcribed",
+      "first_loud_ms": 50,
+      "last_loud_ms": 2150,
+      "vad_chunk_ms": 80,
+      "vad_received_ms": null,
+      "endpoint_chunk_ms": 2980,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "放在第一次亮的卡片",
+          "received_ms": null
+        }
+      ],
+      "reused_pcm": true,
+      "first_text_ms": null
+    },
+    {
+      "job": 3,
+      "id": "first",
+      "mode": "quiet400",
+      "paced": true,
+      "status": "transcribed",
+      "first_loud_ms": 50,
+      "last_loud_ms": 2150,
+      "vad_chunk_ms": 80,
+      "vad_received_ms": 80.242,
+      "endpoint_chunk_ms": 2560,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "放在第一次亮的卡片",
+          "received_ms": 2608.45
+        }
+      ],
+      "reused_pcm": true,
+      "first_text_ms": 707.666
+    },
+    {
+      "job": 4,
+      "id": "first",
+      "mode": "file",
+      "paced": true,
+      "status": "transcribed",
+      "first_loud_ms": 50,
+      "last_loud_ms": 2150,
+      "vad_chunk_ms": 80,
+      "vad_received_ms": 80.382,
+      "endpoint_chunk_ms": 2980,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "放在第一次亮的卡片",
+          "received_ms": 3103.909
+        }
+      ],
+      "reused_pcm": true,
+      "first_text_ms": 709.557
+    },
+    {
+      "job": 5,
+      "id": "hold",
+      "mode": "quiet600",
+      "paced": true,
+      "status": "transcribed",
+      "first_loud_ms": 150,
+      "last_loud_ms": 2050,
+      "vad_chunk_ms": 180,
+      "vad_received_ms": 182.615,
+      "endpoint_chunk_ms": 2660,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "先别松手按住等我",
+          "received_ms": 2704.961
+        }
+      ],
+      "reused_pcm": false,
+      "first_text_ms": 711.305
+    },
+    {
+      "job": 6,
+      "id": "hold",
+      "mode": "quiet400",
+      "paced": false,
+      "status": "transcribed",
+      "first_loud_ms": 150,
+      "last_loud_ms": 2050,
+      "vad_chunk_ms": 180,
+      "vad_received_ms": null,
+      "endpoint_chunk_ms": 2460,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "先别松手按住等我",
+          "received_ms": null
+        }
+      ],
+      "reused_pcm": true,
+      "first_text_ms": null
+    },
+    {
+      "job": 7,
+      "id": "hold",
+      "mode": "file",
+      "paced": false,
+      "status": "transcribed",
+      "first_loud_ms": 150,
+      "last_loud_ms": 2050,
+      "vad_chunk_ms": 180,
+      "vad_received_ms": null,
+      "endpoint_chunk_ms": 2720,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "先别松手按住等我",
+          "received_ms": null
+        }
+      ],
+      "reused_pcm": true,
+      "first_text_ms": null
+    },
+    {
+      "job": 8,
+      "id": "cancel",
+      "mode": "quiet600",
+      "paced": true,
+      "status": "transcribed",
+      "first_loud_ms": 250,
+      "last_loud_ms": 2550,
+      "vad_chunk_ms": 280,
+      "vad_received_ms": 280.259,
+      "endpoint_chunk_ms": 3160,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "取消这次拖动不留副",
+          "received_ms": 3210.885
+        }
+      ],
+      "reused_pcm": false,
+      "first_text_ms": 693.928
+    },
+    {
+      "job": 9,
+      "id": "cancel",
+      "mode": "quiet400",
+      "paced": false,
+      "status": "transcribed",
+      "first_loud_ms": 250,
+      "last_loud_ms": 2550,
+      "vad_chunk_ms": 280,
+      "vad_received_ms": null,
+      "endpoint_chunk_ms": 2960,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "取消这次拖动不留副",
+          "received_ms": null
+        }
+      ],
+      "reused_pcm": true,
+      "first_text_ms": null
+    },
+    {
+      "job": 10,
+      "id": "cancel",
+      "mode": "file",
+      "paced": false,
+      "status": "transcribed",
+      "first_loud_ms": 250,
+      "last_loud_ms": 2550,
+      "vad_chunk_ms": 280,
+      "vad_received_ms": null,
+      "endpoint_chunk_ms": 3280,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "取消这次拖动不留副",
+          "received_ms": null
+        }
+      ],
+      "reused_pcm": true,
+      "first_text_ms": null
+    },
+    {
+      "job": 11,
+      "id": "silence",
+      "mode": "quiet600",
+      "paced": true,
+      "status": "no_voice",
+      "first_loud_ms": null,
+      "last_loud_ms": null,
+      "vad_chunk_ms": null,
+      "vad_received_ms": null,
+      "endpoint_chunk_ms": null,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [],
+      "reused_pcm": false,
+      "first_text_ms": null
+    },
+    {
+      "job": 12,
+      "id": "pulse",
+      "mode": "quiet600",
+      "paced": true,
+      "status": "no_voice",
+      "first_loud_ms": 450,
+      "last_loud_ms": 460,
+      "vad_chunk_ms": null,
+      "vad_received_ms": null,
+      "endpoint_chunk_ms": null,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [],
+      "reused_pcm": false,
+      "first_text_ms": null
+    },
+    {
+      "job": 13,
+      "id": "soft",
+      "mode": "quiet600",
+      "paced": true,
+      "status": "no_voice",
+      "first_loud_ms": null,
+      "last_loud_ms": null,
+      "vad_chunk_ms": null,
+      "vad_received_ms": null,
+      "endpoint_chunk_ms": null,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [],
+      "reused_pcm": false,
+      "first_text_ms": null
+    },
+    {
+      "job": 14,
+      "id": "loud",
+      "mode": "quiet600",
+      "paced": true,
+      "status": "empty_asr",
+      "first_loud_ms": 150,
+      "last_loud_ms": 650,
+      "vad_chunk_ms": 180,
+      "vad_received_ms": 180.472,
+      "endpoint_chunk_ms": 1260,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "",
+          "received_ms": 1342.429
+        }
+      ],
+      "reused_pcm": false,
+      "first_text_ms": null
+    },
+    {
+      "job": 15,
+      "id": "gap500",
+      "mode": "quiet600",
+      "paced": true,
+      "status": "transcribed",
+      "first_loud_ms": 350,
+      "last_loud_ms": 3780,
+      "vad_chunk_ms": 380,
+      "vad_received_ms": 381.257,
+      "endpoint_chunk_ms": 4380,
+      "later_voice": false,
+      "later_start_ms": null,
+      "later_loud_ms": 0,
+      "transcripts": [
+        {
+          "text": "放到第一章不对改成第二章",
+          "received_ms": 4429.918
+        }
+      ],
+      "reused_pcm": false,
+      "first_text_ms": 1297.5
+    },
+    {
+      "job": 16,
+      "id": "gap700",
+      "mode": "quiet600",
+      "paced": true,
+      "status": "transcribed",
+      "first_loud_ms": 450,
+      "last_loud_ms": 4080,
+      "vad_chunk_ms": 480,
+      "vad_received_ms": 480.415,
+      "endpoint_chunk_ms": 2040,
+      "later_voice": true,
+      "later_start_ms": 2130,
+      "later_loud_ms": 1350,
+      "transcripts": [
+        {
+          "text": "放到第一章",
+          "received_ms": 2090.124
+        },
+        {
+          "text": "不对改成第二章",
+          "received_ms": 4755.071
+        }
+      ],
+      "reused_pcm": false,
+      "first_text_ms": 1303.446
+    }
+  ],
+  "poll": {
+    "ticks": 76,
+    "events": [
+      {
+        "tick": 4,
+        "kind": "vad",
+        "chunk_ms": 180,
+        "received_ms": 180.655
+      },
+      {
+        "tick": 15,
+        "kind": "partial",
+        "chunk_ms": 640,
+        "received_ms": 703.547
+      },
+      {
+        "tick": 27,
+        "kind": "partial",
+        "chunk_ms": 1240,
+        "received_ms": 1308.952
+      },
+      {
+        "tick": 39,
+        "kind": "partial",
+        "chunk_ms": 1840,
+        "received_ms": 1905.493
+      },
+      {
+        "tick": 51,
+        "kind": "partial",
+        "chunk_ms": 2440,
+        "received_ms": 2508.115
+      },
+      {
+        "tick": 54,
+        "kind": "endpoint",
+        "chunk_ms": 2660,
+        "received_ms": 2660.383
+      },
+      {
+        "tick": 55,
+        "kind": "final",
+        "chunk_ms": 2660,
+        "received_ms": 2720.746
+      }
+    ],
+    "sha256": "028fae640e12a7308e82c6acc672c90a1b29c4e52a73ab586e6677f46bbcd1a5"
+  },
+  "interruption": {
+    "first_issued": [
+      0,
+      1
+    ],
+    "append_failed": [
+      1
+    ],
+    "resumed": [
+      2
+    ],
+    "seal": {
+      "completed": 2,
+      "files": {
+        "manifest.json": "e2b95fbf78875ccaa198090750049288c4d76b630f1910632cda6ce75a9977a3",
+        "rows.jsonl": "bb4b34a25a3a9c7357a8c997f435805182352112e028fa8a77005bca7ef39f8d",
+        "started.jsonl": "3fd077f4610dc2ea182a9ccd64c2fc57b4ad6937a7cd199a8afeff066d8910ec"
+      },
+      "issued": 3,
+      "missing": 1,
+      "planned": 3,
+      "schema": "speech-audio-1"
+    }
+  }
+}

@@ -34,6 +34,19 @@ For example, on a padded 384×224 image normalized offsets of 0.04 and 0.03 give
 
 Record frame time, pointer update time and publication separately. A pointer update cannot refresh the target image. Preserve original denominators and incident details after partial GPU runs, abnormal exits and missing pairs. See [current limits](docs/STATUS.en.md).
 
+## Scoring an interruption
+
+Consider a release issued at tick 6. A cancellation arrives at tick 7. The copy lands at tick 8. The model correctly predicts cancel at tick 9. The semantic decision was correct, the earlier command took effect after the new request, and faster inference starting at text receipt could no longer prevent the drop. [Trace 77](research/TEMPO.en.md)
+
+| Question | Evidence to keep together |
+| --- | --- |
+| Was there still time? | Record speech onset, detection, first transcript, final transcript, prediction, adoption and the last chance to prevent issuance. Attribute effects both to actual onset and to evidence the policy could see |
+| What does pausing cost? | Include ordinary completion, revisions, silence and false triggers in [movement comparisons](research/TEMPO_DESIGN.en.md). Separate new commands, in-flight effects, inactivity, timeouts and completion. An explicit hold differs from no answer |
+| Did a question help? | Split [two-turn trials](research/REFER_DESIGN.en.md) by initially clear, resolvable through a question, and still unclear. Record actual questions, valid answers, waiting, appropriate abstention and the final state. Inactivity earns no placement credit |
+| Did the model just hear a verb? | In the [speech study](research/SPEECH_ACTION_DESIGN.en.md) pair an instruction with a non-authorizing mention and require both decisions to be correct. Score original text and recognition separately. Resample all language, vision and queue branches of each base pair together |
+
+Report actual model calls separately from trajectories replayed at their measured latency. Complete request records can support per-item checks. Keep loading, warmup status and exit unknown if the corresponding process records are missing.
+
 ## Minimum report
 
 Include the commit, hypothesis, threshold, data revision, split and deduplication rule, seeds, action space, structured hints, attrition, raw counts by group, timing boundary, peak resources and failures. Ablate training auxiliaries and inference guards separately on matching targets. Publish only synthetic examples or sanitized aggregates.

@@ -2,7 +2,7 @@
 
 [简体中文](STATUS.md) · [Home](../README.en.md) · [Metrics](../EVALUATION.en.md) · [Research index](../research/README.md)
 
-As of 2026-12-29, choose the Windows client for real input, a fixed replay for a complete example, or this repository to study next-action prediction. These paths have different policies, inputs and permissions.
+As of 2027-01-01, choose the Windows client for real input, a fixed replay for a complete example, or this repository to study next-action prediction. These paths have different policies, inputs and permissions.
 
 ## Windows client
 
@@ -16,6 +16,8 @@ As of 2026-12-29, choose the Windows client for real input, a fixed replay for a
 
 | Line of work | Evidence | Limit |
 | --- | --- | --- |
+| [Timing a revision](../research/TEMPO.en.md) / [Replay](../research/TEMPO_REPLAY.md) | In the paired comparison, learned movement utility minus waiting three ticks was −0.00322 [−0.00603, −0.00044]. The 144 BF16 Qwen requests took 133.27 ms at P95 from text receipt to host output, and 150.16 ms to foreground adoption. | Simulated control. The 32 parallel branches shared a response. All 144 request records passed integrity checks. Startup and process exit are unknown. |
+| [Stored visual evidence](../research/REFER_VISION.en.md) / [Public backgrounds](../research/REFER_TRANSFER.en.md) | On development swaps, old coordinates scored 0/128, learned ranking 92/128 and correlation 128/128. The learned ranker rejected most real-background redraws. | Two proposed boxes were supplied. Of 324 patches from consecutive public frames, 122 could be uniquely matched and all stayed still. |
 | [Revising a drag](../research/REVISION_MEMORY.en.md) / [Recompute](../research/REVISION_EVAL_README.en.md) | With a request update at 200 ms, 288/288 groups passed with the full controller and 118/288 without explicit issued-command state. Waiting for Chinese classification passed 582/640 branches. | The first comparison supplies categories. The second times Qwen. The simulation starts with an object already held. Appearance shifts, ambiguity and irreversible actions still cause failures. |
 | [Time references](../research/REVISION_TIME_DESIGN.md) / [Paired outcomes](../research/revision_evidence/clock/rates.csv) | With identical frames and different capture times, the learned selector completed both tasks in 211/384 pairs. Reconstructing uniform intervals passed none. | Only 3/48 scenarios passed all 16 cases. The timed test used a single one-second reference and complete Chinese text. |
 | [Onset and delivery](../research/REVISION_EVAL_T3.en.md) / [Release checks](../research/REVISION_EVAL_PERMIT.en.md) | Onset selection completed 254/384 clock pairs under the same replies. In a separate set of 48 scenes, single-image block detection increased successful delayed drops from 542/768 to 768/768. | The first result replays known inputs. Only 4/48 passed every branch. The second tests a synthetic lamp that dedicated color rules also solved. These are separate experiments. |

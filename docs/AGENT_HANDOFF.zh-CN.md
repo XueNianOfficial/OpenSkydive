@@ -4,7 +4,7 @@
 
 ## 从正确的版本开始
 
-研究仓库以 GitHub `main` 为当前基线，Windows 客户端在 [OpenSkydiveNative](https://github.com/XueNianOfficial/OpenSkydiveNative)。不要依赖旧文档里的工作目录、设备时段或研究分支仍然存在。旧版 [Relay 和 Atlas](REPRODUCE.md) 下载包固定在各自的发布版本。
+GitHub `main` 是主线基线。本轮使用独立分支 `research/tempo-20261231`，起点为 `research/revision-memory-20261229` 上的 `db058a4`。继续本轮前记录确切提交。Windows 客户端在 [OpenSkydiveNative](https://github.com/XueNianOfficial/OpenSkydiveNative)。不要依赖旧文档里的工作目录、设备时段或研究分支仍然存在。旧版 [Relay 和 Atlas](REPRODUCE.md) 下载包固定在各自的发布版本。
 
 在已有克隆中先读工作区状态，再建独立工作树。示例路径和分支名仅用一次，重复时改为本轮唯一名称。
 
@@ -13,8 +13,9 @@ git status --short --branch
 git worktree list
 git fetch origin --prune --tags
 git rev-parse origin/main
-git worktree add -b research/stop-timing-check ../OpenSkydive-stop-check origin/main
-Set-Location ../OpenSkydive-stop-check
+git rev-parse origin/research/tempo-20261231
+git worktree add -b research/timing-followup ../OpenSkydive-timing-followup origin/research/tempo-20261231
+Set-Location ../OpenSkydive-timing-followup
 git rev-parse HEAD
 ```
 
@@ -24,6 +25,9 @@ git rev-parse HEAD
 
 | 主题 | 现有材料 | 接手时先做什么 |
 | --- | --- | --- |
+| 改口时机 | [Tempo](../research/TEMPO.md) · [回放](../research/TEMPO_REPLAY.md) | 从第 77 条开始，分开记录签发、生效、收到和采用。再跑一遍模型不能补回原进程的缺失字段。复算必须使用当时的请求记录 |
+| 屏幕上的身份 | [视觉](../research/REFER_VISION.zh-CN.md) · [迁移](../research/REFER_TRANSFER.zh-CN.md) · [连续运动](../research/FOLLOW_DESIGN.md) | 给简单运动关联和学习方案同一探测器。核对提示帧、末帧确实相同，合法落点互不重叠 |
+| 声音与执行许可 | [设计](../research/SPEECH_ACTION_DESIGN.md) · [读出登记](../research/SPEECH_PROBE_PROTOCOL.zh-CN.md) | 分开记录发声、首字、终稿和可执行动作。把引述和同一要求配成一对。保留无声和误触发对照 |
 | 拖动中改口 | [研究结论](../research/REVISION_MEMORY.md) · [复算](../research/REVISION_EVAL_README.zh-CN.md) · [回放](../research/REVISION_REPLAY.md) | 公开合成题已经揭盲。新实验请另建分区并先锁策略。保留错放、漏停、迟到和每条请求的配对结果。不得把不同实验拼成一条整机成绩 |
 | 训练数据 | [V1](../research/DESKTOP_REPRODUCTION.md) · [Ubuntu 完整轨迹](../research/DESKTOP_CONTINUITY.md) | 核验固定修订、连通组与分区。新预筛只通过合成文件链，未在此版本用真实材料重建旧锁 |
 | 策略与规模 | [扩容方法](desktop-scale.zh-CN.md) · [结果](../research/DESKTOP_SCALE_RESULTS.md) | 保留相同目标和小模型基线。先看误报单击、停止召回与同屏换令。禁止把开发结果标为新终测 |

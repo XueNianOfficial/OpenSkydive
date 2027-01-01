@@ -4,7 +4,7 @@
 
 ## Establish a baseline
 
-Use GitHub `main` for research. The Windows client lives in [OpenSkydiveNative](https://github.com/XueNianOfficial/OpenSkydiveNative). Older work paths, device slots and branch names can expire. [Relay and Atlas](REPRODUCE.en.md) downloads are fixed to their release versions.
+GitHub `main` is the baseline. This research line is `research/tempo-20261231`, based on `db058a4` from `research/revision-memory-20261229`. Record the exact revision before continuing. The Windows client lives in [OpenSkydiveNative](https://github.com/XueNianOfficial/OpenSkydiveNative). Older work paths, device slots and branch names can expire. [Relay and Atlas](REPRODUCE.en.md) downloads are fixed to their release versions.
 
 Inspect the existing checkout and create a separate worktree. Choose unique names for subsequent runs.
 
@@ -13,8 +13,9 @@ git status --short --branch
 git worktree list
 git fetch origin --prune --tags
 git rev-parse origin/main
-git worktree add -b research/stop-timing-check ../OpenSkydive-stop-check origin/main
-Set-Location ../OpenSkydive-stop-check
+git rev-parse origin/research/tempo-20261231
+git worktree add -b research/timing-followup ../OpenSkydive-timing-followup origin/research/tempo-20261231
+Set-Location ../OpenSkydive-timing-followup
 git rev-parse HEAD
 ```
 
@@ -24,6 +25,9 @@ Record your identifier, base commit, scope, files and evaluation budget in [Issu
 
 | Topic | Evidence | First check |
 | --- | --- | --- |
+| Revision timing | [Tempo](../research/TEMPO.en.md) · [Replay](../research/TEMPO_REPLAY.md) | Start with case 77. Separate issue, effect, receipt and adoption. A fresh timing run cannot restore missing process metadata. Use the recovered request records to verify the published figures. |
+| Identity across screens | [Vision](../research/REFER_VISION.en.md) · [Transfer](../research/REFER_TRANSFER.en.md) · [Motion](../research/FOLLOW_DESIGN.en.md) | Keep the same candidate detector for a strong non-neural baseline. Verify that cue and final frames really are identical and that valid destinations differ. |
+| Speech and authorization | [Design](../research/SPEECH_ACTION_DESIGN.en.md) · [Readout protocol (中文)](../research/SPEECH_PROBE_PROTOCOL.zh-CN.md) | Record activity, first text, final text and the next eligible action separately. Pair quoted commands with explicit instructions. Include silence and false triggers. |
 | Revising an action | [Findings](../research/REVISION_MEMORY.en.md) · [Recompute](../research/REVISION_EVAL_README.en.md) · [Replay](../research/REVISION_REPLAY.md) | Published synthetic cases are now open. Lock a new policy and an independent split before evaluation. Keep paired errors, late actions and missed stops. Report each tested combination separately. |
 | Data | [V1](../research/DESKTOP_REPRODUCTION.md) · [Ubuntu trajectories](../research/DESKTOP_CONTINUITY.en.md) | Verify revisions, connected groups and splits. The new preflight passed synthetic file checks. Exact recreation of the historical lock with real data is pending |
 | Policy and scale | [Methods](desktop-scale.en.md) · [Results](../research/DESKTOP_SCALE_RESULTS.en.md) | Match targets and keep the small baseline. Track click bias, stop recall and same-screen revisions. Keep development results separate |

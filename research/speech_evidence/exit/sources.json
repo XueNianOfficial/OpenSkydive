@@ -1,0 +1,12 @@
+{
+  "encoding": "utf8-lf",
+  "sources": {
+    "openskydive/speech_exit/__init__.py": "10d8b80126d388a2eda56f6e9d4865dcab4c1c1cf9dd8773ea7509e62826a1e1",
+    "openskydive/speech_exit/heads.py": "b9e81dc005059ac8296189548b2a64f67b807b3be9d61d10bd33049f54412b0e",
+    "openskydive/speech_exit/measure.py": "396e7b13e94d2b36e8700658369e3e3251c736c60494862593928d71ca214ae4",
+    "openskydive/speech_exit/segments.py": "2741eb545f6aaa9a6655b7b32f2c87071b24b76cbd3116311d000c9160d912e7",
+    "research/SPEECH_EXIT_DESIGN.md": "47198aeccc047896c560e80a2aa1dc6b1413c0955c7dd7f855d75542cf5b1a8c",
+    "tests/test_speech_exit.py": "b82a84ea0887a3f8dd904f7c6b55039354e51dfd70569b777b306308e1b33b0d"
+  },
+  "version": "speech-exit-source-1"
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>OpenSkydive · 操作回看</title>
+<style>@@TEMPO_STYLE@@</style>
+</head>
+<body>
+<header>
+  <div class="wrap row top spread">
+    <div class="brand row">
+      <svg aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#08685f"/><path d="M7 20 18 9l11 11M11 25l7-7 7 7" fill="none" stroke="#ddf9ea" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"/><circle cx="18" cy="27" r="1.7" fill="#8addbd"/></svg>
+      OpenSkydive
+    </div>
+    <nav id="tabs" class="row tabs"></nav>
+    <nav class="row tools"><button id="help"></button><button id="language">EN</button></nav>
+  </div>
+</header>
+<main class="wrap">
+  <div id="loading" class="muted" role="status">正在读取离线记录 · Opening offline records…</div>
+  <div id="problem" role="alert" hidden></div>
+  <div id="studio" hidden>
+    <div class="toolbar row">
+      <button id="pick" class="row"></button>
+      <div id="quick" class="row"></div>
+      <div id="pager" class="row"><button id="prev"></button><button id="next"></button></div>
+    </div>
+    <section class="titleArea">
+      <div id="facts" class="row"></div>
+      <h1 id="statement"></h1>
+      <p id="subline"></p>
+    </section>
+    <div id="conditions"></div>
+    <section class="panels">
+      <article id="left" class="panel"></article>
+      <article id="right" class="panel"></article>
+    </section>
+    <section id="player" class="card">
+      <div class="playerHead row spread">
+        <div class="row transport">
+          <button class="square" id="back"></button>
+          <button class="square" id="play"></button>
+          <button class="square" id="ahead"></button>
+          <button class="speed" id="speed"></button>
+        </div>
+        <div id="now"></div>
+        <div class="row clockbox"><span class="mono" id="tick"></span><span class="muted" id="relative"></span></div>
+      </div>
+      <div class="timeline"><div class="track"></div><div id="marks"></div><input id="scrub" type="range" value="0" min="0" max="16" step="1"></div>
+      <div id="jumps"></div>
+    </section>
+    <p id="legend"></p>
+    <section class="inspector card" id="details">
+      <div class="row tabs" id="inspectTabs"></div>
+      <div id="detailBody"></div>
+    </section>
+    <footer class="row spread"><span id="credits"></span><span class="mono">OpenSkydive · Tempo</span></footer>
+  </div>
+</main>
+<dialog id="picker"><div class="modalMain">
+  <div class="modalHead row spread"><h2 id="pickerTitle"></h2><button class="close square"></button></div>
+  <input id="search" type="search" autocomplete="off">
+  <div id="filter"></div>
+  <div id="choices"></div>
+</div></dialog>
+<dialog id="about"><div class="modalMain">
+  <div class="modalHead row spread"><h2 id="helpTitle"></h2><button class="close square"></button></div>
+  <div id="helpText"></div>
+</div></dialog>
+<script type="application/octet-stream" id="packed">@@TEMPO_DATA@@</script>
+<script>
+"use strict";
+@@TEMPO_JS@@
+</script>
+</body>
+</html>

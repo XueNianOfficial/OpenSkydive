@@ -13,6 +13,41 @@ The repository isolates these questions in separate experiments. They have diffe
 | [Atlas](../openskydive/atlas/runtime.py) | Qwen plan, icon features and favorite memory → one click | Known icons in an isolated browser |
 | [Relay](../openskydive/relay/runtime.py) | Plan prefix, continuous frames and before/after evidence → one dispatch and a verdict | Isolated page, limited apps and retryable actions |
 | [Duplex](../openskydive/duplex/runtime.py) and [Flow](../openskydive/flow/) | Source, encoder, clock and requests → scheduling, reuse and commit decisions | Depends on the adapters used by each study |
+| [Tempo](../openskydive/tempo/live.py) | Screen, issued commands, timing and new text → motion, release, hold or cancel | One response shared across 32 simulated foreground branches |
+| [Refer](../openskydive/refer/) | Marked snapshot, current image and a valid reply → a new location or abstention | Scripted responses. Two prior proposals are supplied |
+
+## After a question, the user says “the circled one”
+
+In the [Refer editor](../research/REFER_DESIGN.en.md), two candidates may have swapped positions by the time the user answers. The old image identifies what was circled. The current image determines where a placement could still succeed. Separating these reads tests what the system actually remembers.
+
+```mermaid
+sequenceDiagram
+    participant User as Scripted user
+    participant Plan as Language
+    participant Vision as Visual memory
+    participant Loop as Controller
+    participant App as Isolated editor
+    App->>Vision: Initial view and two past proposals
+    User->>Plan: First utterance
+    Plan->>Loop: Need clarification
+    Loop->>User: Mark the captured view and send the question ID and epoch
+    App->>Vision: Candidates have moved
+    User->>Loop: The circled one
+    Loop->>Plan: Validate question ID and epoch on receipt
+    Plan->>Loop: Return prediction and recheck authority before adoption
+    Loop->>Vision: Select evidence by the earlier mark
+    Vision->>Loop: Locate on the new screen or abstain
+    Loop->>App: Issue movement and release only with authority and a location
+    App->>Loop: Apply after the queue delay and preserve late effects
+```
+
+This is the logical order for a valid reply. The scripted replay charges measured language and vision latencies. The scene changes on a predefined schedule. This diagram establishes neither concurrent device execution nor human response times.
+
+- [Dialogue](../openskydive/refer/dialog.py) distinguishes asking, receiving an answer and still having authority to use it. An unasked branch cannot borrow a hypothetical reply. Even a semantically correct but expired answer cannot authorize a command.
+- [Localization](../openskydive/refer/vision.py) retains two 32×32 RGB patches and a role byte per stream. Explicit ordinal requests bypass the overlay. For a shape reply the old mark identifies which patch to seek among shared current candidates. Identical copies can be indistinguishable. Abstaining can prevent a wrong choice or lose a feasible placement.
+- [Execution](../openskydive/refer/judge.py) moves at most 24 pixels per tick. Effects follow issuance by one or three ticks. The queue drains after the deadline. A release already sent cannot be recalled. [Tempo replay](../research/TEMPO_REPLAY.md) case 77 illustrates this timing failure.
+
+The separate [speech study](../research/SPEECH_ACTION_DESIGN.en.md) distinguishes pausing at voice onset, receiving a final transcript and authorizing an action. The first cue can delay commitment. The later decision requires semantic and current visual evidence. The [motion study](../research/FOLLOW_DESIGN.en.md) removes the two history boxes. Each protocol states exactly what its policy observes.
 
 ## How desktop policy V1 processes an observation
 

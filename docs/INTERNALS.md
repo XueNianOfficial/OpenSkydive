@@ -13,6 +13,41 @@
 | [Atlas](../openskydive/atlas/runtime.py) | Qwen 计划、图标特征和常用项记忆 → 一次点击 | 隔离浏览器内的已知图标 |
 | [Relay](../openskydive/relay/runtime.py) | 计划前缀、连续画面和操作前后证据 → 单次派发与验证 | 隔离页面、有限应用与可重试操作 |
 | [Duplex](../openskydive/duplex/runtime.py) 与 [Flow](../openskydive/flow/) | 帧源、编码器、时钟和请求 → 调度、复用与提交判断 | 具体能力取决于实验接入的适配器 |
+| [Tempo](../openskydive/tempo/live.py) | 画面、已发动作、计时与新文字 → 移动、松手、保持或取消 | 32 个模拟前台分支共用一次语言判断 |
+| [Refer](../openskydive/refer/) | 旧标注、当前底图与有效回复 → 新位置或拒绝 | 脚本回信，已给定两个历史提议 |
+
+## 提问以后，用户说「圈里的那张」
+
+在 [Refer](../research/REFER_DESIGN.md) 的编辑器里，两张备选图可能在用户回答前就换了位置。旧画面能告诉模型“圈里的”指哪张图。当前底图决定哪里还可以放置。将这两次读取分开，才能检验模型记住的是对象还是一对坐标。
+
+```mermaid
+sequenceDiagram
+    participant User as 用户脚本
+    participant Plan as 语言判断
+    participant Vision as 视觉记忆
+    participant Loop as 动作控制
+    participant App as 隔离编辑器
+    App->>Vision: 留存初始画面和两个历史提议
+    User->>Plan: 首句
+    Plan->>Loop: 需要澄清
+    Loop->>User: 展示旧快照及 AI 画的圈框，附问题号和任务代次
+    App->>Vision: 候选已经换位
+    User->>Loop: 回答圈里的那张
+    Loop->>Plan: 收件时验证问题号和任务代次
+    Plan->>Loop: 形成答复，采纳前再验证一次
+    Loop->>Vision: 按旧标记选择证据
+    Vision->>Loop: 在新画面重找，返回位置或拒绝
+    Loop->>App: 仅在有权限和有效位置时签发移动与松手
+    App->>Loop: 队列延迟后生效，保留迟到结果
+```
+
+这是一个有效回复的逻辑顺序。实验使用已测的语言和视觉延迟重放脚本，界面变化按事先安排发生。图中顺序不表示后台计算实际并行，也不代表测过真人回答速度。
+
+- [对话](../openskydive/refer/dialog.py)将是否提问、是否收到回复、回复是否仍有效分开。未提出问题的分支无法借用潜在补答。已经过期的答案即使语义正确，也不能签发动作。
+- [定位](../openskydive/refer/vision.py)把两块 32×32 RGB 证据和一个角色字节保留在每条流中。已知先后顺序时不用画板。按标记答复时，从旧标记读身份，再用共享候选检验当前屏幕上的位置。两张完全相同的副本可能无法区分。拒绝能避免选错，也可能错过可完成的任务。
+- [执行](../openskydive/refer/judge.py)每格最多移动 24 像素。签发与生效之间隔一格或三格，超过期限仍排空。已发出的松手无法撤回。[Tempo 回放](../research/TEMPO_REPLAY.md)第 77 条给出同类时序错误。
+
+另一项[语音试验](../research/SPEECH_ACTION_DESIGN.md)把发声暂停、识别终稿、动作授权拆成三个事件。前者可以暂缓提交，只有后续语义和当前证据才能支持具体操作。连续图像实验则[去掉预先给定的历史框](../research/FOLLOW_DESIGN.md)。两者的观测权限和证据分别记录。
 
 ## 桌面策略 V1 如何处理一次观察
 
